@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "declaration": true,
+    "declarationMap": true,
+    "noEmit": false,
+    "noUnusedLocals": true,
+    "removeComments": true,
+    "sourceMap": true
+  },
+  "exclude": [
+    "**/__fixtures__/**/*",
+    "**/__mocks__/**/*",
+    "**/*.fixture.ts",
+    "**/*.integration.ts",
+    "**/*.test.ts"
+  ]
+}

@@ -1,0 +1,31 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+*.tsbuildinfo
+
+# turbo
+.turbo/
+
+# test / coverage
+coverage/
+.vitest/
+
+# internal scratch: planning docs + working notes (not committed; official docs come later)
+.tmp/
+
+# raw-capture scanner output (large; never committed — see .tmp/docs/21)
+data/raw/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+
+# os
+.DS_Store

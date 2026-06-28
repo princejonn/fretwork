@@ -1,0 +1,8 @@
+{
+  "*.{js,jsx,ts,tsx,mjs}": ["eslint --fix", "prettier --write"],
+  "*.{json,md,yaml,yml}": ["prettier --write"],
+  "{package.json,packages/*/package.json,apps/*/package.json}": [
+    "bash -c 'npx syncpack fix && npx syncpack fix'",
+    "prettier --write"
+  ]
+}

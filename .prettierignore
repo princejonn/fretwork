@@ -1,0 +1,10 @@
+# Internal scratch (planning docs + working notes) — not auto-formatted
+.tmp/
+
+# Generated / vendored
+package-lock.json
+dist/
+.turbo/
+.vitest/
+coverage/
+CHANGELOG.md

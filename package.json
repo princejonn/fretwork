@@ -1,0 +1,51 @@
+{
+  "name": "fretwork",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Rhythm-game chart search/download app — React + Electron client and a caching proxy in front of api.enchor.us.",
+  "license": "AGPL-3.0-or-later",
+  "author": "Jonn Nilsson",
+  "type": "module",
+  "packageManager": "npm@11.9.0",
+  "engines": {
+    "node": ">=24.13.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "sync:peers": "syncpack lint",
+    "sync:peers:fix": "syncpack fix && syncpack fix",
+    "prepare": "husky || true"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^20.5.0",
+    "@commitlint/config-conventional": "^20.5.0",
+    "@eslint/js": "^10.0.1",
+    "@swc/core": "^1.15.30",
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "^4.1.4",
+    "eslint": "^10.2.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.5",
+    "globals": "^17.4.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.8.1",
+    "rimraf": "^6.1.3",
+    "syncpack": "^14.3.0",
+    "turbo": "^2.5.4",
+    "typescript": "^6.0.2",
+    "typescript-eslint": "^8.58.0",
+    "unplugin-swc": "^1.5.9",
+    "vitest": "^4.1.4"
+  }
+}

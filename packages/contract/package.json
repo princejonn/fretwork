@@ -1,0 +1,27 @@
+{
+  "name": "@fretwork/contract",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared zod request/response schema for the proxy /search API (server validates, client types).",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "typings": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rimraf dist && tsc -b ./tsconfig.build.json",
+    "lint": "eslint src",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "zod": "^4.3.6"
+  }
+}
