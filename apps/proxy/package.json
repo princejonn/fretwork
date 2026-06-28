@@ -13,6 +13,8 @@
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
+    "scan:backfill": "tsx src/features/ingest/run-backfill.ts",
+    "scan:delta": "tsx src/features/ingest/run-delta.ts",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down"
   },
