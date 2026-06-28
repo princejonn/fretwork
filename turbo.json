@@ -1,6 +1,15 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "stream",
+  "globalDependencies": [
+    "tsconfig.base.json",
+    "tsconfig.build.json",
+    "eslint.config.mjs",
+    "vitest.config.base.mjs",
+    "vitest.global-setup.mjs",
+    ".prettierrc",
+    ".prettierignore"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
@@ -14,7 +23,7 @@
     },
     "lint": {
       "dependsOn": ["^build"],
-      "inputs": ["src/**", "eslint.config.mjs"],
+      "inputs": ["src/**"],
       "outputs": []
     },
     "test": {

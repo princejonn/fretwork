@@ -45,7 +45,7 @@ export default defineConfig(
       // Baseline aligned with lindorm-services: the @lindorm surface is `any`-heavy,
       // so the type-checked "unsafe-*" family is turned off to stay usable.
       "@typescript-eslint/ban-ts-comment": "off",
-      "@typescript-eslint/explicit-function-return-type": "warn",
+      "@typescript-eslint/explicit-function-return-type": "off",
       // Forbid the redundant `public` keyword; still require explicit private/protected.
       "@typescript-eslint/explicit-member-accessibility": [
         "error",
