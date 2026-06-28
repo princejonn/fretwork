@@ -1,0 +1,38 @@
+# Default configuration loaded by @lindorm/config.
+#
+# Resolution order (later wins):
+#   1. config/default.yml      (this file — all environments)
+#   2. config/{NODE_ENV}.yml   (per-environment overrides)
+#   3. NODE_CONFIG             (a JSON blob in one env var)
+#   4. process.env             schema-driven, named SCHEMA__PATH__SEGMENT
+#                              (CONSTANT_CASE per segment, joined by __)
+#
+# Sensitive values (KEK, OIDC client secret) live in .env locally and in
+# your secret store (Kubernetes Secrets, Vault, AWS SM, etc.) in
+# production. Dev-only credentials that match docker-compose live in
+# config/development.yml.
+#
+# Env-var override reference for this service:
+#   nodeEnv               NODE_ENV
+#   pylon.kek             PYLON__KEK
+#   server.port           SERVER__PORT
+#   logger.level          LOGGER__LEVEL
+#   logger.readable       LOGGER__READABLE
+#   postgres.url          POSTGRES__URL
+#   postgres.synchronize  POSTGRES__SYNCHRONIZE
+#   postgres.migrations   POSTGRES__MIGRATIONS
+#   redis.url             REDIS__URL
+#   auth.clientId         AUTH__CLIENT_ID
+#   auth.clientSecret     AUTH__CLIENT_SECRET
+#   auth.issuer           AUTH__ISSUER
+
+server:
+  port: 3000
+
+logger:
+  level: info
+  readable: false
+
+postgres:
+  synchronize: false
+  migrations: false
