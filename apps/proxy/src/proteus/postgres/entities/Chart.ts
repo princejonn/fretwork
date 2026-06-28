@@ -1,0 +1,175 @@
+import {
+  Default,
+  Entity,
+  Field,
+  Generated,
+  Index,
+  ManyToOne,
+  Nullable,
+  OneToMany,
+  PrimaryKeyField,
+  RelationId,
+  Unique,
+} from "@lindorm/proteus";
+import { BaseEntity } from "./BaseEntity.js";
+import { ChartCharter } from "./ChartCharter.js";
+import { ChartInstrument } from "./ChartInstrument.js";
+import { Genre } from "./Genre.js";
+import { Song } from "./Song.js";
+
+@Entity()
+export class Chart extends BaseEntity {
+  @PrimaryKeyField()
+  @Generated("lindorm_id", { namespace: "cht" })
+  id!: string;
+
+  // enchor identifiers (referenced)
+  @Unique()
+  @Field("integer")
+  enchorChartId!: number;
+
+  @Unique()
+  @Field("string")
+  md5!: string;
+
+  @Index()
+  @Field("string")
+  chartHash!: string;
+
+  @Nullable()
+  @Field("string")
+  albumArtMd5!: string | null;
+
+  @Nullable()
+  @Field("string")
+  icon!: string | null;
+
+  // grouping
+  @ManyToOne(() => Song, "charts")
+  song!: Song;
+
+  @RelationId<Chart>("song")
+  @Field("string")
+  songId!: string;
+
+  // per-chart metadata (genuine overrides, not duplicated song data)
+  @Nullable()
+  @Field("string")
+  name!: string | null;
+
+  @Nullable()
+  @Field("string")
+  artist!: string | null;
+
+  @Nullable()
+  @Field("string")
+  album!: string | null;
+
+  @Nullable()
+  @Field("string")
+  year!: string | null;
+
+  @ManyToOne(() => Genre, "charts")
+  genre!: Genre | null;
+
+  @Nullable()
+  @RelationId<Chart>("genre")
+  @Field("string")
+  genreId!: string | null;
+
+  // lookups by FK id (labels via /config)
+  @Index()
+  @Field("string")
+  variantId!: string;
+
+  @Nullable()
+  @Index()
+  @Field("string")
+  drumTypeId!: string | null;
+
+  @Default(false)
+  @Field("boolean")
+  drumsReviewed!: boolean;
+
+  // numeric facets — lengthSec in SECONDS; avgNps/maxNps derived from notesData
+  // (enchor returns neither `intensity` nor `avgNps` on the row — verified).
+  @Nullable()
+  @Field("integer")
+  lengthSec!: number | null;
+
+  @Nullable()
+  @Field("integer")
+  yearNum!: number | null;
+
+  @Nullable()
+  @Field("decimal")
+  avgNps!: number | null;
+
+  @Nullable()
+  @Field("decimal")
+  maxNps!: number | null;
+
+  // boolean flags (hasFlexLanes = enchor's real notesData key, not hasRollLanes)
+  @Default(false)
+  @Field("boolean")
+  hasSoloSections!: boolean;
+
+  @Default(false)
+  @Field("boolean")
+  hasForcedNotes!: boolean;
+
+  @Default(false)
+  @Field("boolean")
+  hasOpenNotes!: boolean;
+
+  @Default(false)
+  @Field("boolean")
+  hasTapNotes!: boolean;
+
+  @Default(false)
+  @Field("boolean")
+  hasLyrics!: boolean;
+
+  @Default(false)
+  @Field("boolean")
+  hasVocals!: boolean;
+
+  @Default(false)
+  @Field("boolean")
+  hasFlexLanes!: boolean;
+
+  @Default(false)
+  @Field("boolean")
+  has2xKick!: boolean;
+
+  @Default(false)
+  @Field("boolean")
+  hasIssues!: boolean;
+
+  @Default(false)
+  @Field("boolean")
+  hasVideoBackground!: boolean;
+
+  @Default(false)
+  @Field("boolean")
+  modchart!: boolean;
+
+  @Index()
+  @Field("timestamp")
+  modifiedAt!: Date;
+
+  @Field("json")
+  raw!: Record<string, unknown>;
+
+  /** Game this chart is an official/dlc PORT of, by `icon` (FK → Setlist, null = "Other"). */
+  @Nullable()
+  @Index()
+  @Field("string")
+  sourceSetlistId!: string | null;
+
+  @OneToMany(() => ChartCharter, "chart")
+  charterLinks!: ChartCharter[];
+
+  @OneToMany(() => ChartInstrument, "chart")
+  instrumentLinks!: ChartInstrument[];
+}
