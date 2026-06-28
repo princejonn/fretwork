@@ -4,6 +4,9 @@ coverage/
 .nx/cache/
 .config-cache/
 
+# raw-capture output (ingest, see features/ingest)
+data/
+
 .env
 .env.*
 !.env.example
