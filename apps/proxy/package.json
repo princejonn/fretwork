@@ -15,10 +15,12 @@
     "test": "vitest run --passWithNoTests",
     "scan:backfill": "tsx src/features/ingest/run-backfill.ts",
     "scan:delta": "tsx src/features/ingest/run-delta.ts",
+    "analyze:capture": "tsx src/features/ingest/analyze-capture.ts",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down"
   },
   "dependencies": {
+    "@fretwork/core": "*",
     "@lindorm/aes": "^0.8.1",
     "@lindorm/amphora": "^0.6.1",
     "@lindorm/config": "^0.4.3",
