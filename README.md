@@ -5,14 +5,15 @@ A rhythm-game chart search/download app: a **React + Electron** desktop client p
 **Bridge** (the current Angular app). All TypeScript (ESM), built on the in-house
 `@lindorm/*` stack.
 
-The complete design lives in [`docs/`](./docs/README.md) — it is the source of truth.
+Design docs are kept internally while the project is built; official public documentation
+will land here as it matures.
 
 ## Layout
 
 ```
 apps/
-  proxy/        # Pylon API + @lindorm/worker ingest → Docker image (GHCR)   [M1+]
-  desktop/      # Electron + React (electron-vite + electron-builder)        [later]
+  proxy/        # @lindorm/pylon API + @lindorm/worker ingest → Docker image (GHCR)
+  desktop/      # Electron + React (electron-vite + electron-builder)   [later]
 packages/
   contract/     # shared zod /search request+response schema (server validates, client types)
   core/         # shared domain logic: songKey folding/similarity, preference resolver
@@ -29,13 +30,15 @@ npm run build        # turbo: build all packages
 npm run typecheck    # turbo: tsc across the workspace
 npm run lint         # turbo: eslint
 npm run test         # turbo: vitest
+npm run dev          # turbo: watch mode
+
+# local infra for the proxy (Postgres + Redis)
+npm run -w @fretwork/proxy docker:up
 ```
 
 ## Status
 
-**M0 — monorepo skeleton** (this commit): buildable workspace, shared TS/lint config,
-CI, release-please. `contract` and `core` are stubs.
-
-Next: **M1** — `packages/contract` (the real zod `/search` schema, docs/10) + the
-`apps/proxy` Pylon skeleton (create-pylon). Then **M2** — the raw-capture scanner
-(`@lindorm/worker`, docs/21 Phase 1).
+Monorepo skeleton is in place and the `apps/proxy` Pylon service is scaffolded (Postgres +
+Redis proteus sources, OIDC auth, rate limiting). `packages/contract` and `packages/core`
+are stubs. Next up: the search feature (the shared contract schema + `POST /search`) and
+the raw-capture ingest scanner.
