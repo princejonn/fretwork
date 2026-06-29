@@ -3,12 +3,16 @@ import {
   Field,
   Generated,
   Index,
+  ManyToOne,
   Nullable,
   OneToMany,
   PrimaryKeyField,
   RelationCount,
+  RelationId,
   Unique,
 } from "@lindorm/proteus";
+import { Album } from "./Album.js";
+import { Artist } from "./Artist.js";
 import { BaseEntity } from "./BaseEntity.js";
 import { Chart } from "./Chart.js";
 import { SetlistSong } from "./SetlistSong.js";
@@ -28,12 +32,26 @@ export class Song extends BaseEntity {
   @Field("string")
   name!: string;
 
+  /** Full artist credit for display, e.g. "Eminem feat. Rihanna". */
   @Field("string")
-  artist!: string;
+  artistCredit!: string;
+
+  /** Primary artist (the dimension) — a feature track files under its primary. */
+  @ManyToOne(() => Artist, "songs")
+  artist!: Artist;
+
+  @RelationId<Song>("artist")
+  @Field("string")
+  artistId!: string;
+
+  /** Album, scoped to the artist; null when the song has no real album. */
+  @ManyToOne(() => Album, "songs")
+  album!: Album | null;
 
   @Nullable()
+  @RelationId<Song>("album")
   @Field("string")
-  album!: string | null;
+  albumId!: string | null;
 
   @Nullable()
   @Field("string")

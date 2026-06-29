@@ -15,6 +15,8 @@ export * from "./FilterFlag.js";
 export * from "./Genre.js";
 export * from "./Charter.js";
 
+export * from "./Artist.js";
+export * from "./Album.js";
 export * from "./Song.js";
 export * from "./Chart.js";
 export * from "./ChartCharter.js";

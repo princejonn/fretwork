@@ -1,6 +1,13 @@
-import { normalizeCharterName } from "@fretwork/core";
+import {
+  fold,
+  isPlaceholderAlbum,
+  normalizeCharterName,
+  primaryArtist,
+} from "@fretwork/core";
 import type { IProteusSource } from "@lindorm/proteus";
 import {
+  Album,
+  Artist,
   Chart,
   ChartCharter,
   ChartInstrument,
@@ -17,6 +24,8 @@ import type { ChartInput } from "./transform.js";
 export type LoadResult = {
   songs: number;
   charts: number;
+  artists: number;
+  albums: number;
   genres: number;
   charters: number;
 };
@@ -42,9 +51,11 @@ const groupBySongKey = (charts: ChartInput[]): Map<string, ChartInput[]> => {
 
 /**
  * Load enriched charts into Postgres: group by songKey, resolve the canonical
- * Song, then upsert the Song/Chart graph (find-or-create Genre/Charter,
- * link instruments). Idempotent — Song by `songKey`, Chart by `enchorChartId`,
- * junctions by their composite keys — so re-runs converge.
+ * Song, then upsert the Song/Chart graph — find-or-create Artist (primary),
+ * Album (scoped to the artist), Genre, Charter, and link instruments. Idempotent
+ * (Song by `songKey`, Chart by `enchorChartId`, dimensions by their natural keys),
+ * so re-runs converge. Relations are set as objects (not @RelationId columns),
+ * because proteus derives the FK from the relation on the owning row.
  */
 export const loadCharts = async (
   source: IProteusSource,
@@ -53,6 +64,8 @@ export const loadCharts = async (
 ): Promise<LoadResult> => {
   const songRepo = source.repository(Song);
   const chartRepo = source.repository(Chart);
+  const artistRepo = source.repository(Artist);
+  const albumRepo = source.repository(Album);
   const genreRepo = source.repository(Genre);
   const charterRepo = source.repository(Charter);
   const chartCharterRepo = source.repository(ChartCharter);
@@ -62,12 +75,46 @@ export const loadCharts = async (
   const drumTypes = await keyToId(source, DrumType);
   const instruments = await keyToId(source, Instrument);
 
-  // Grown lookups, cached in memory and find-or-created on a miss.
-  // Grown lookups, cached in memory and find-or-created on a miss. We cache the
-  // entities (not ids) because proteus derives FK columns from the relation
-  // object set on the owning row, not from the @RelationId column.
+  // Grown dimensions, cached in memory and find-or-created on a miss. We cache the
+  // entities (not ids) because proteus derives FK columns from the relation object.
+  const artistCache = new Map<string, Artist>(); // normalizedName → Artist
+  const albumCache = new Map<string, Album>(); // `${artistId}|${normalizedName}` → Album
   const genreCache = new Map<string, Genre>(); // name → Genre
   const charterCache = new Map<string, Charter>(); // normalizedName → Charter
+
+  const resolveArtist = async (credit: string): Promise<Artist> => {
+    const name = primaryArtist(credit);
+    const normalizedName = fold(name) || name.trim().toLowerCase();
+    const cached = artistCache.get(normalizedName);
+    if (cached) return cached;
+    const artist = await artistRepo.findOneOrSave(
+      { normalizedName },
+      { name, normalizedName },
+    );
+    artistCache.set(normalizedName, artist);
+    return artist;
+  };
+
+  const resolveAlbum = async (
+    artist: Artist,
+    albumName: string | null,
+    albumArtMd5: string | null,
+    year: string | null,
+  ): Promise<Album | null> => {
+    if (isPlaceholderAlbum(albumName)) return null;
+    const name = albumName!.trim();
+    const normalizedName = fold(name) || name.toLowerCase();
+    const cacheKey = `${artist.id}|${normalizedName}`;
+    const cached = albumCache.get(cacheKey);
+    if (cached) return cached;
+    // First insert sets the representative art/year; later songs keep it.
+    const album = await albumRepo.findOneOrSave(
+      { artistId: artist.id, normalizedName },
+      { artist, name, normalizedName, albumArtMd5, year },
+    );
+    albumCache.set(cacheKey, album);
+    return album;
+  };
 
   const resolveGenre = async (name: string | null): Promise<Genre | null> => {
     if (!name) return null;
@@ -94,14 +141,22 @@ export const loadCharts = async (
 
   for (const group of groups.values()) {
     const identity = resolveSongIdentity(group, options);
-    // Song.genre is an FK-only column (no navigable relation), so set genreId.
+    const artist = await resolveArtist(identity.artist);
+    const album = await resolveAlbum(
+      artist,
+      identity.album,
+      identity.albumArtMd5,
+      identity.year,
+    );
     const songGenre = await resolveGenre(identity.genre);
+
     const song = await songRepo.upsert(
       songRepo.create({
         songKey: identity.songKey,
         name: identity.name,
-        artist: identity.artist,
-        album: identity.album,
+        artistCredit: identity.artist,
+        artist,
+        album,
         year: identity.year,
         albumArtMd5: identity.albumArtMd5,
         genreId: songGenre?.id ?? null,
@@ -113,9 +168,6 @@ export const loadCharts = async (
       const variantId = variants.get(chart.variant);
       if (!variantId) throw new Error(`loadCharts: unseeded variant "${chart.variant}"`);
 
-      // Chart.song and Chart.genre are navigable relations — set the entity so
-      // proteus populates song_id / genre_id. variant/drumType/source are FK-only
-      // columns set directly.
       const saved = await chartRepo.upsert(
         chartRepo.create({
           enchorChartId: chart.enchorChartId,
@@ -166,6 +218,8 @@ export const loadCharts = async (
   return {
     songs: groups.size,
     charts: charts.length,
+    artists: artistCache.size,
+    albums: albumCache.size,
     genres: genreCache.size,
     charters: charterCache.size,
   };
