@@ -20,6 +20,7 @@
     "docker:down": "docker compose down"
   },
   "dependencies": {
+    "@fretwork/contract": "*",
     "@fretwork/core": "*",
     "@lindorm/aes": "^0.8.1",
     "@lindorm/amphora": "^0.6.1",
