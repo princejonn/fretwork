@@ -9,3 +9,4 @@
 export * from "./flags.js";
 export * from "./search-request.js";
 export * from "./search-response.js";
+export * from "./config-response.js";
