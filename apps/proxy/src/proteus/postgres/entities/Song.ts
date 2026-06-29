@@ -15,6 +15,7 @@ import { Album } from "./Album.js";
 import { Artist } from "./Artist.js";
 import { BaseEntity } from "./BaseEntity.js";
 import { Chart } from "./Chart.js";
+import { Genre } from "./Genre.js";
 import { SetlistSong } from "./SetlistSong.js";
 
 @Entity()
@@ -61,9 +62,13 @@ export class Song extends BaseEntity {
   @Field("string")
   albumArtMd5!: string | null;
 
-  /** FK → Genre (label served via /config; JOIN for display). */
+  /** Genre (the dimension); null when the song has no genre. */
+  @ManyToOne(() => Genre, "songs")
+  genre!: Genre | null;
+
   @Nullable()
   @Index()
+  @RelationId<Song>("genre")
   @Field("string")
   genreId!: string | null;
 

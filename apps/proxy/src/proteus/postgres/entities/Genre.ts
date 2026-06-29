@@ -9,6 +9,7 @@ import {
 } from "@lindorm/proteus";
 import { BaseEntity } from "./BaseEntity.js";
 import { Chart } from "./Chart.js";
+import { Song } from "./Song.js";
 
 @Entity()
 export class Genre extends BaseEntity {
@@ -26,4 +27,11 @@ export class Genre extends BaseEntity {
   @RelationCount<Genre>("charts")
   @Field("integer")
   chartCount!: number;
+
+  @OneToMany(() => Song, "genre")
+  songs!: Song[];
+
+  @RelationCount<Genre>("songs")
+  @Field("integer")
+  songCount!: number;
 }

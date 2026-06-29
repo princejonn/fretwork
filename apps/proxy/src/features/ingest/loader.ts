@@ -157,9 +157,9 @@ export const loadCharts = async (
         artistCredit: identity.artist,
         artist,
         album,
+        genre: songGenre,
         year: identity.year,
         albumArtMd5: identity.albumArtMd5,
-        genreId: songGenre?.id ?? null,
       }),
       { conflictOn: ["songKey"] },
     );
