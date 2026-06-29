@@ -1,10 +1,10 @@
 import {
+  Default,
   Entity,
   Field,
   Generated,
   OneToMany,
   PrimaryKeyField,
-  RelationCount,
   Unique,
 } from "@lindorm/proteus";
 import { BaseEntity } from "./BaseEntity.js";
@@ -24,14 +24,15 @@ export class Genre extends BaseEntity {
   @OneToMany(() => Chart, "genre")
   charts!: Chart[];
 
-  @RelationCount<Genre>("charts")
+  // Denormalized counts, refreshed post-load (see ingest/refresh-counts).
+  @Default(0)
   @Field("integer")
   chartCount!: number;
 
   @OneToMany(() => Song, "genre")
   songs!: Song[];
 
-  @RelationCount<Genre>("songs")
+  @Default(0)
   @Field("integer")
   songCount!: number;
 }

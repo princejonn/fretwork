@@ -1,10 +1,10 @@
 import {
+  Default,
   Entity,
   Field,
   Generated,
   OneToMany,
   PrimaryKeyField,
-  RelationCount,
   Unique,
 } from "@lindorm/proteus";
 import { Album } from "./Album.js";
@@ -29,14 +29,17 @@ export class Artist extends BaseEntity {
   @OneToMany(() => Song, "artist")
   songs!: Song[];
 
-  @RelationCount<Artist>("songs")
+  // Denormalized counts, refreshed by a post-load step (see ingest/refresh-counts).
+  // The catalog is read-only between loads, so these stay accurate and are directly
+  // sortable — unlike @RelationCount, which is recomputed per read and not orderable.
+  @Default(0)
   @Field("integer")
   songCount!: number;
 
   @OneToMany(() => Album, "artist")
   albums!: Album[];
 
-  @RelationCount<Artist>("albums")
+  @Default(0)
   @Field("integer")
   albumCount!: number;
 }

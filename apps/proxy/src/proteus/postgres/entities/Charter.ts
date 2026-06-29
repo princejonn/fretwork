@@ -6,7 +6,6 @@ import {
   Index,
   OneToMany,
   PrimaryKeyField,
-  RelationCount,
   Unique,
 } from "@lindorm/proteus";
 import { BaseEntity } from "./BaseEntity.js";
@@ -35,7 +34,8 @@ export class Charter extends BaseEntity {
   @OneToMany(() => ChartCharter, "charter")
   chartLinks!: ChartCharter[];
 
-  @RelationCount<Charter>("chartLinks")
+  // Denormalized, refreshed post-load (see ingest/refresh-counts).
+  @Default(0)
   @Field("integer")
   chartCount!: number;
 }

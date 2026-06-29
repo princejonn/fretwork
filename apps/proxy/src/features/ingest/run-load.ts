@@ -4,6 +4,7 @@ import { logger } from "../../logger/index.js";
 import { source } from "../../proteus/postgres/source.js";
 import { seedLookups } from "../config/seed-lookups.js";
 import { loadCharts } from "./loader.js";
+import { refreshCounts } from "./refresh-counts.js";
 import { toChartInput, type ChartInput, type EnchorRow } from "./transform.js";
 
 // One-off load from the raw capture dir into Postgres (transform + load phases).
@@ -37,6 +38,7 @@ await source.setup();
 await seedLookups(source);
 const startedAt = Date.now();
 const result = await loadCharts(source, inputs);
+await refreshCounts(source);
 logger.info("loaded", {
   ...result,
   seconds: Math.round((Date.now() - startedAt) / 1000),

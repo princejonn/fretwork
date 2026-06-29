@@ -1,4 +1,5 @@
 import {
+  Default,
   Entity,
   Field,
   Generated,
@@ -7,7 +8,6 @@ import {
   Nullable,
   OneToMany,
   PrimaryKeyField,
-  RelationCount,
   RelationId,
   Unique,
 } from "@lindorm/proteus";
@@ -50,7 +50,8 @@ export class Album extends BaseEntity {
   @OneToMany(() => Song, "album")
   songs!: Song[];
 
-  @RelationCount<Album>("songs")
+  // Denormalized, refreshed post-load (see ingest/refresh-counts).
+  @Default(0)
   @Field("integer")
   songCount!: number;
 }
