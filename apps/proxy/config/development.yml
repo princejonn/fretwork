@@ -9,8 +9,14 @@ logger:
   readable: true
 
 postgres:
-  url: postgresql://postgres:postgres@localhost:5432/app
+  url: postgresql://postgres:postgres@localhost:55432/app
   synchronize: true
 
 redis:
-  url: redis://localhost:6379
+  url: redis://localhost:56379
+
+# OIDC client — dev placeholders so the config schema validates locally. The
+# secret lives in .env; real values come from your secret store in deployment.
+auth:
+  clientId: fretwork-dev
+  issuer: https://accounts.google.com

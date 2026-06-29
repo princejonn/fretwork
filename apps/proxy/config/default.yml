@@ -27,7 +27,9 @@
 #   auth.issuer           AUTH__ISSUER
 
 server:
-  port: 3000
+  # Shifted out of the common 3000 range so Fretwork's pylon can run alongside
+  # the lindorm-monorepo services.
+  port: 53000
 
 logger:
   level: info
