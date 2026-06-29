@@ -3,3 +3,5 @@
 export * from "./identity.js";
 export * from "./variant.js";
 export * from "./charter.js";
+export * from "./artist.js";
+export * from "./album.js";
