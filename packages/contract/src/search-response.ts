@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { chartFlagsSchema } from "./flags.js";
+import { paginatedSchema, type Paginated } from "./pagination.js";
 
 /** A charted instrument with its difficulty rating (0–6, null = unknown). */
 export const chartInstrumentSchema = z.object({
@@ -57,13 +58,8 @@ export const searchSongSchema = z.object({
 
 export type SearchSong = z.infer<typeof searchSongSchema>;
 
-/** `POST /search` response — song-grouped; `found`/`page`/`perPage` count songs. */
-export const searchResponseSchema = z.object({
-  found: z.number(),
-  page: z.number(),
-  perPage: z.number(),
-  tookMs: z.number(),
-  data: z.array(searchSongSchema),
-});
+/** `POST /search` response — the proteus paginated envelope over songs (`total`,
+ *  `page`, `pageSize`, `totalPages`, `hasMore` count songs; `data` is the page). */
+export const searchResponseSchema = paginatedSchema(searchSongSchema);
 
-export type SearchResponse = z.infer<typeof searchResponseSchema>;
+export type SearchResponse = Paginated<SearchSong>;

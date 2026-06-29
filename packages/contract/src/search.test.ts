@@ -6,7 +6,7 @@ describe("searchRequestSchema", () => {
   it("applies defaults for an empty request", () => {
     const parsed = searchRequestSchema.parse({});
     expect(parsed.page).toBe(1);
-    expect(parsed.perPage).toBe(25);
+    expect(parsed.pageSize).toBe(25);
   });
 
   it("defaults match/dir/mode within nested filters", () => {
@@ -24,7 +24,7 @@ describe("searchRequestSchema", () => {
   it("accepts a fully-specified request", () => {
     const result = searchRequestSchema.safeParse({
       page: 2,
-      perPage: 50,
+      pageSize: 50,
       query: "metallica",
       drumType: ["fourLanePro"],
       flags: { hasLyrics: true, modchart: false, hasVocals: null },
@@ -34,8 +34,8 @@ describe("searchRequestSchema", () => {
     expect(result.success).toBe(true);
   });
 
-  it("rejects perPage over 250 and an unknown sort field", () => {
-    expect(searchRequestSchema.safeParse({ perPage: 251 }).success).toBe(false);
+  it("rejects pageSize over 250 and an unknown sort field", () => {
+    expect(searchRequestSchema.safeParse({ pageSize: 251 }).success).toBe(false);
     expect(searchRequestSchema.safeParse({ sort: { field: "intensity" } }).success).toBe(
       false,
     );
@@ -51,10 +51,11 @@ describe("searchRequestSchema", () => {
 describe("searchResponseSchema", () => {
   it("validates a song-grouped envelope", () => {
     const result = searchResponseSchema.safeParse({
-      found: 1,
+      total: 1,
       page: 1,
-      perPage: 25,
-      tookMs: 3,
+      pageSize: 25,
+      totalPages: 1,
+      hasMore: false,
       data: [
         {
           songKey: "metallica|masterofpuppets",
