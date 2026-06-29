@@ -1,0 +1,99 @@
+import { z } from "zod";
+import { flagFilterSchema } from "./flags.js";
+
+/** Fields a search can be ordered by; null/omitted = relevance. */
+export const SORT_FIELDS = [
+  "name",
+  "artist",
+  "album",
+  "genre",
+  "year",
+  "charter",
+  "length",
+  "avgNps",
+  "maxNps",
+  "modifiedTime",
+] as const;
+
+export type SortField = (typeof SORT_FIELDS)[number];
+
+export const sortSchema = z.object({
+  field: z.enum(SORT_FIELDS),
+  dir: z.enum(["asc", "desc"]).default("asc"),
+});
+
+/** One text predicate: substring (fuzzy) or whole-field (exact); negate = exclude. */
+export const textFilterSchema = z.object({
+  value: z.string().min(1),
+  match: z.enum(["exact", "fuzzy"]).default("fuzzy"),
+  negate: z.boolean().default(false),
+});
+
+/** Multi-value enum filter — values are config keys from /config/*. */
+export const enumFilterSchema = z.object({
+  values: z.array(z.string().min(1)).min(1),
+  mode: z.enum(["any", "all"]).default("any"),
+});
+
+/** Inclusive numeric range; a null end is open. */
+export const numberRangeSchema = z.object({
+  min: z.number().nullish(),
+  max: z.number().nullish(),
+});
+
+/** ISO-8601 datetime range. */
+export const dateRangeSchema = z.object({
+  after: z.iso.datetime().nullish(),
+  before: z.iso.datetime().nullish(),
+});
+
+/** Song-level setlist membership filter; `roles` (config keys) narrows by role. */
+export const setlistFilterSchema = z.object({
+  id: z.string().min(1),
+  roles: z.array(z.string().min(1)).optional(),
+});
+
+/**
+ * The unified `POST /search` request. All fields optional (omitted = no
+ * constraint). Arrays mean OR within a field; across fields AND. camelCase —
+ * pylon transforms the snake_case wire on the way in.
+ */
+export const searchRequestSchema = z.object({
+  page: z.number().int().min(1).default(1),
+  perPage: z.number().int().min(1).max(250).default(25),
+  sort: sortSchema.nullish(),
+
+  query: z.string().min(1).optional(),
+
+  text: z
+    .object({
+      name: z.array(textFilterSchema).optional(),
+      artist: z.array(textFilterSchema).optional(),
+      album: z.array(textFilterSchema).optional(),
+      genre: z.array(textFilterSchema).optional(),
+      charter: z.array(textFilterSchema).optional(),
+      year: z.array(textFilterSchema).optional(),
+    })
+    .optional(),
+
+  instruments: enumFilterSchema.optional(),
+  difficulties: enumFilterSchema.optional(),
+  drumType: z.array(z.string().min(1)).optional(),
+  drumsReviewed: z.boolean().nullish(),
+
+  lengthSec: numberRangeSchema.optional(),
+  year: numberRangeSchema.optional(),
+  avgNps: numberRangeSchema.optional(),
+  maxNps: numberRangeSchema.optional(),
+
+  modified: dateRangeSchema.optional(),
+
+  flags: flagFilterSchema.optional(),
+
+  md5: z.array(z.string().min(1)).optional(),
+  chartHash: z.array(z.string().min(1)).optional(),
+  source: z.array(z.string().min(1)).optional(),
+  setlists: z.array(setlistFilterSchema).optional(),
+});
+
+export type SearchRequest = z.infer<typeof searchRequestSchema>;

@@ -1,0 +1,110 @@
+import { describe, expect, it } from "vitest";
+import { searchRequestSchema } from "./search-request.js";
+import { searchResponseSchema } from "./search-response.js";
+
+describe("searchRequestSchema", () => {
+  it("applies defaults for an empty request", () => {
+    const parsed = searchRequestSchema.parse({});
+    expect(parsed.page).toBe(1);
+    expect(parsed.perPage).toBe(25);
+  });
+
+  it("defaults match/dir/mode within nested filters", () => {
+    const parsed = searchRequestSchema.parse({
+      sort: { field: "modifiedTime" },
+      text: { charter: [{ value: "Harmonix" }] },
+      instruments: { values: ["guitar", "drums"] },
+      modified: { after: "2026-06-01T00:00:00Z" },
+    });
+    expect(parsed.sort?.dir).toBe("asc");
+    expect(parsed.text?.charter?.[0]).toMatchObject({ match: "fuzzy", negate: false });
+    expect(parsed.instruments?.mode).toBe("any");
+  });
+
+  it("accepts a fully-specified request", () => {
+    const result = searchRequestSchema.safeParse({
+      page: 2,
+      perPage: 50,
+      query: "metallica",
+      drumType: ["fourLanePro"],
+      flags: { hasLyrics: true, modchart: false, hasVocals: null },
+      lengthSec: { min: 120, max: null },
+      setlists: [{ id: "rb1", roles: ["official", "dlcPack"] }],
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects perPage over 250 and an unknown sort field", () => {
+    expect(searchRequestSchema.safeParse({ perPage: 251 }).success).toBe(false);
+    expect(searchRequestSchema.safeParse({ sort: { field: "intensity" } }).success).toBe(
+      false,
+    );
+  });
+
+  it("rejects a non-ISO modified date", () => {
+    expect(
+      searchRequestSchema.safeParse({ modified: { after: "2026-06-01" } }).success,
+    ).toBe(false);
+  });
+});
+
+describe("searchResponseSchema", () => {
+  it("validates a song-grouped envelope", () => {
+    const result = searchResponseSchema.safeParse({
+      found: 1,
+      page: 1,
+      perPage: 25,
+      tookMs: 3,
+      data: [
+        {
+          songKey: "metallica|masterofpuppets",
+          name: "Master of Puppets",
+          artist: "Metallica",
+          album: "Master of Puppets",
+          year: "1986",
+          genre: "Thrash Metal",
+          albumArtMd5: "abc",
+          chartCount: 1,
+          totalCharts: 9,
+          setlists: [{ id: "rb1", role: "official" }],
+          charts: [
+            {
+              id: "cht_abc",
+              enchorChartId: 401313,
+              md5: "m",
+              chartHash: "h",
+              albumArtMd5: "abc",
+              icon: null,
+              charters: ["Harmonix"],
+              instruments: [{ instrument: "guitar", rating: 5 }],
+              source: "Rock Band 1",
+              variant: "studio",
+              drumType: null,
+              drumsReviewed: false,
+              lengthSec: 515,
+              yearNum: 1986,
+              avgNps: 4.2,
+              maxNps: 9,
+              flags: {
+                hasSoloSections: true,
+                hasForcedNotes: false,
+                hasOpenNotes: false,
+                hasTapNotes: false,
+                hasLyrics: true,
+                hasVocals: false,
+                hasFlexLanes: false,
+                has2xKick: false,
+                hasIssues: false,
+                hasVideoBackground: false,
+                modchart: false,
+              },
+              modifiedAt: "2026-06-28T00:00:00Z",
+            },
+          ],
+        },
+      ],
+    });
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.data[0].charts[0].versions).toEqual([]);
+  });
+});
