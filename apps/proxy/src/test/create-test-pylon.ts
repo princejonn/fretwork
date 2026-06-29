@@ -1,9 +1,12 @@
 import { createMockAmphora } from "@lindorm/amphora/mocks/vitest";
 import { createMockLogger } from "@lindorm/logger/mocks/vitest";
-import { createMockProteusSource } from "@lindorm/proteus/mocks/vitest";
+import {
+  createMockProteusSession,
+  createMockProteusSource,
+  createMockRepository,
+} from "@lindorm/proteus/mocks/vitest";
 import { Pylon } from "@lindorm/pylon";
 import { join } from "node:path";
-import { vi } from "vitest";
 
 /** Canned rows per entity name, served by the stub's findPaginated. */
 export type BrowseRows = {
@@ -40,23 +43,24 @@ const paginate = (rows: any[], criteria: any, opts: any, entityName: string) => 
  */
 export const createTestPylon = async (rows: BrowseRows = {}): Promise<Pylon> => {
   const proteus = createMockProteusSource();
+  const rowsFor = (entity: any): any[] =>
+    (rows as Record<string, any[]>)[entity.name] ?? [];
 
-  const session: any = {
-    repository: (entity: any) => ({
-      findPaginated: vi.fn(async (criteria: any, opts: any) =>
-        paginate(
-          (rows as Record<string, any[]>)[entity.name] ?? [],
-          criteria,
-          opts,
-          entity.name,
-        ),
-      ),
-    }),
-    setFilterParams: vi.fn(),
-    enableFilter: vi.fn(),
-    disableFilter: vi.fn(),
-  };
-  (proteus as any).session = vi.fn(() => session);
+  // One mock session whose repository(Entity) dispatches the canned rows by name.
+  const session = createMockProteusSession();
+  session.repository.mockImplementation((entity: any) => {
+    const repo = createMockRepository();
+    repo.findPaginated.mockImplementation(
+      (criteria: any, opts: any) =>
+        paginate(rowsFor(entity), criteria, opts, entity.name) as never,
+    );
+    repo.findOne.mockImplementation(
+      (criteria: any) =>
+        (rowsFor(entity).find((row) => row.id === criteria?.id) ?? null) as never,
+    );
+    return repo;
+  });
+  proteus.session.mockReturnValue(session);
 
   const pylon = new Pylon({
     amphora: createMockAmphora(),

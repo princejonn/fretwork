@@ -1,14 +1,11 @@
-import { albumsRequestSchema, albumsResponseSchema } from "@fretwork/contract";
-import { describe, expect, it, vi } from "vitest";
+import { albumsResponseSchema } from "@fretwork/contract";
+import {
+  createMockProteusSession,
+  createMockRepository,
+} from "@lindorm/proteus/mocks/vitest";
+import { describe, expect, it } from "vitest";
+import { albumsRequestSchema } from "./browse-request.js";
 import { albumsHandler } from "./albums-handler.js";
-
-type FindPaginated = ReturnType<typeof vi.fn>;
-
-const makeCtx = (data: unknown, findPaginated: FindPaginated) =>
-  ({
-    data: albumsRequestSchema.parse(data),
-    proteus: { repository: () => ({ findPaginated }) },
-  }) as never;
 
 const page = (data: unknown[]) => ({
   data,
@@ -19,9 +16,16 @@ const page = (data: unknown[]) => ({
   hasMore: false,
 });
 
+const makeCtx = (data: unknown, repo: ReturnType<typeof createMockRepository>) => {
+  const proteus = createMockProteusSession();
+  proteus.repository.mockReturnValue(repo);
+  return { data: albumsRequestSchema.parse(data), proteus } as never;
+};
+
 describe("albumsHandler", () => {
   it("defaults to an unfiltered songCount-DESC query and projects the album DTO", async () => {
-    const findPaginated = vi.fn(async () =>
+    const repo = createMockRepository();
+    repo.findPaginated.mockResolvedValue(
       page([
         {
           id: "alb_1",
@@ -32,14 +36,14 @@ describe("albumsHandler", () => {
           songCount: 13,
           version: 2,
         },
-      ]),
+      ]) as never,
     );
 
-    const result = await albumsHandler(makeCtx({}, findPaginated));
-    if (!result) throw new Error("handler returned void");
+    const result = await albumsHandler(makeCtx({}, repo));
+    if (!result?.body) throw new Error("handler returned no body");
 
     // no artistId -> empty criteria
-    expect(findPaginated).toHaveBeenCalledWith(
+    expect(repo.findPaginated).toHaveBeenCalledWith(
       {},
       { order: { songCount: "DESC" }, page: 1, pageSize: 50 },
     );
@@ -56,21 +60,21 @@ describe("albumsHandler", () => {
     expect(albumsResponseSchema.safeParse(result.body).success).toBe(true);
   });
 
-  it("narrows to one artist when artistId is supplied", async () => {
-    const findPaginated = vi.fn(async () => page([]));
+  it("narrows to one artist when artistId is present on ctx.data (from the path param)", async () => {
+    const repo = createMockRepository();
+    repo.findPaginated.mockResolvedValue(page([]) as never);
 
-    await albumsHandler(
-      makeCtx({ artistId: "art_42", order: "year", dir: "asc" }, findPaginated),
-    );
+    await albumsHandler(makeCtx({ artistId: "art_42", order: "year", dir: "asc" }, repo));
 
-    expect(findPaginated).toHaveBeenCalledWith(
+    expect(repo.findPaginated).toHaveBeenCalledWith(
       { artistId: "art_42" },
       { order: { year: "ASC" }, page: 1, pageSize: 50 },
     );
   });
 
   it("tolerates null year / album art in the projection", async () => {
-    const findPaginated = vi.fn(async () =>
+    const repo = createMockRepository();
+    repo.findPaginated.mockResolvedValue(
       page([
         {
           id: "alb_2",
@@ -80,11 +84,11 @@ describe("albumsHandler", () => {
           albumArtMd5: null,
           songCount: 1,
         },
-      ]),
+      ]) as never,
     );
 
-    const result = await albumsHandler(makeCtx({}, findPaginated));
-    if (!result) throw new Error("handler returned void");
+    const result = await albumsHandler(makeCtx({}, repo));
+    if (!result?.body) throw new Error("handler returned no body");
 
     expect(result.body.data[0]).toMatchObject({ year: null, albumArtMd5: null });
     expect(albumsResponseSchema.safeParse(result.body).success).toBe(true);
@@ -92,6 +96,6 @@ describe("albumsHandler", () => {
 
   it("throws when no proteus source is configured", async () => {
     const ctx = { data: albumsRequestSchema.parse({}), proteus: undefined } as never;
-    await expect(albumsHandler(ctx)).rejects.toThrow(/proteus/);
+    await expect(albumsHandler(ctx)).rejects.toThrow(/proteus/i);
   });
 });

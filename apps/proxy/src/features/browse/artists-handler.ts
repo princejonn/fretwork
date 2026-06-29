@@ -1,15 +1,23 @@
-import { artistsRequestSchema, type ArtistsResponse } from "@fretwork/contract";
+import type { ArtistsResponse } from "@fretwork/contract";
+import { InternalServerError } from "@lindorm/errors";
+import { artistsRequestSchema } from "./browse-request.js";
 import { Artist } from "../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../types/context.js";
 
 /**
- * `POST /v1/artists` — the artist browse list, ordered by a denormalized count
+ * `GET /v1/artists` — the artist browse list, ordered by a denormalized count
  * (default songCount) or name. Projects to lightweight DTOs; pagination metadata
  * passes through from proteus's findPaginated.
  */
-export const artistsHandler: ServerHandler<typeof artistsRequestSchema> = async (ctx) => {
+export const artistsHandler: ServerHandler<
+  typeof artistsRequestSchema,
+  ArtistsResponse
+> = async (ctx) => {
   const proteus = ctx.proteus;
-  if (!proteus) throw new Error("artists: proteus source not configured");
+  if (!proteus)
+    throw new InternalServerError("Proteus source not configured", {
+      code: "proteus_not_configured",
+    });
 
   const { page, pageSize, order, dir } = ctx.data;
   const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC" } as Partial<
@@ -20,14 +28,15 @@ export const artistsHandler: ServerHandler<typeof artistsRequestSchema> = async 
     .repository(Artist)
     .findPaginated({}, { order: orderBy, page, pageSize });
 
-  const body: ArtistsResponse = {
-    ...pagination,
-    data: data.map((artist) => ({
-      id: artist.id,
-      name: artist.name,
-      songCount: artist.songCount,
-      albumCount: artist.albumCount,
-    })),
+  return {
+    body: {
+      ...pagination,
+      data: data.map((artist) => ({
+        id: artist.id,
+        name: artist.name,
+        songCount: artist.songCount,
+        albumCount: artist.albumCount,
+      })),
+    },
   };
-  return { body };
 };

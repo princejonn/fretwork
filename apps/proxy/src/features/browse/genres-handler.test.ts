@@ -1,14 +1,11 @@
-import { genresRequestSchema, genresResponseSchema } from "@fretwork/contract";
-import { describe, expect, it, vi } from "vitest";
+import { genresResponseSchema } from "@fretwork/contract";
+import {
+  createMockProteusSession,
+  createMockRepository,
+} from "@lindorm/proteus/mocks/vitest";
+import { describe, expect, it } from "vitest";
+import { genresRequestSchema } from "./browse-request.js";
 import { genresHandler } from "./genres-handler.js";
-
-type FindPaginated = ReturnType<typeof vi.fn>;
-
-const makeCtx = (data: unknown, findPaginated: FindPaginated) =>
-  ({
-    data: genresRequestSchema.parse(data),
-    proteus: { repository: () => ({ findPaginated }) },
-  }) as never;
 
 const page = (data: unknown[]) => ({
   data,
@@ -19,18 +16,25 @@ const page = (data: unknown[]) => ({
   hasMore: false,
 });
 
+const makeCtx = (data: unknown, repo: ReturnType<typeof createMockRepository>) => {
+  const proteus = createMockProteusSession();
+  proteus.repository.mockReturnValue(repo);
+  return { data: genresRequestSchema.parse(data), proteus } as never;
+};
+
 describe("genresHandler", () => {
   it("defaults to songCount DESC and projects to the genre DTO", async () => {
-    const findPaginated = vi.fn(async () =>
+    const repo = createMockRepository();
+    repo.findPaginated.mockResolvedValue(
       page([
         { id: "gnr_1", name: "Metal", songCount: 4366, chartCount: 6143, version: 1 },
-      ]),
+      ]) as never,
     );
 
-    const result = await genresHandler(makeCtx({}, findPaginated));
-    if (!result) throw new Error("handler returned void");
+    const result = await genresHandler(makeCtx({}, repo));
+    if (!result?.body) throw new Error("handler returned no body");
 
-    expect(findPaginated).toHaveBeenCalledWith(
+    expect(repo.findPaginated).toHaveBeenCalledWith(
       {},
       { order: { songCount: "DESC" }, page: 1, pageSize: 50 },
     );
@@ -41,11 +45,12 @@ describe("genresHandler", () => {
   });
 
   it("supports ordering by chartCount asc", async () => {
-    const findPaginated = vi.fn(async () => page([]));
+    const repo = createMockRepository();
+    repo.findPaginated.mockResolvedValue(page([]) as never);
 
-    await genresHandler(makeCtx({ order: "chartCount", dir: "asc" }, findPaginated));
+    await genresHandler(makeCtx({ order: "chartCount", dir: "asc" }, repo));
 
-    expect(findPaginated).toHaveBeenCalledWith(
+    expect(repo.findPaginated).toHaveBeenCalledWith(
       {},
       { order: { chartCount: "ASC" }, page: 1, pageSize: 50 },
     );
@@ -53,6 +58,6 @@ describe("genresHandler", () => {
 
   it("throws when no proteus source is configured", async () => {
     const ctx = { data: genresRequestSchema.parse({}), proteus: undefined } as never;
-    await expect(genresHandler(ctx)).rejects.toThrow(/proteus/);
+    await expect(genresHandler(ctx)).rejects.toThrow(/proteus/i);
   });
 });

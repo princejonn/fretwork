@@ -1,4 +1,5 @@
 import type { ConfigResponse } from "@fretwork/contract";
+import { InternalServerError } from "@lindorm/errors";
 import {
   Difficulty,
   DrumType,
@@ -21,7 +22,10 @@ const byDisplayOrder = <T extends { displayOrder: number }>(rows: T[]): T[] =>
  */
 export const configHandler: ServerHandler = async (ctx) => {
   const proteus = ctx.proteus;
-  if (!proteus) throw new Error("config: proteus source not configured");
+  if (!proteus)
+    throw new InternalServerError("Proteus source not configured", {
+      code: "proteus_not_configured",
+    });
 
   const instruments = byDisplayOrder(await proteus.repository(Instrument).find({}));
   const difficulties = byDisplayOrder(await proteus.repository(Difficulty).find({}));

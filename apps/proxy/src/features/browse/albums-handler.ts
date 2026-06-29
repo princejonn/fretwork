@@ -1,14 +1,23 @@
-import { albumsRequestSchema, type AlbumsResponse } from "@fretwork/contract";
+import type { AlbumsResponse } from "@fretwork/contract";
+import { InternalServerError } from "@lindorm/errors";
+import { albumsRequestSchema } from "./browse-request.js";
 import { Album } from "../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../types/context.js";
 
 /**
- * `POST /v1/albums` — the album browse list, optionally narrowed to one artist
- * (`artistId`), ordered by songCount (default), year, or name.
+ * The album browse list, ordered by songCount (default), year, or name. Serves
+ * both `GET /v1/albums` (global) and `GET /v1/artists/:artistId/albums` — the
+ * latter narrows by the `artistId` path param.
  */
-export const albumsHandler: ServerHandler<typeof albumsRequestSchema> = async (ctx) => {
+export const albumsHandler: ServerHandler<
+  typeof albumsRequestSchema,
+  AlbumsResponse
+> = async (ctx) => {
   const proteus = ctx.proteus;
-  if (!proteus) throw new Error("albums: proteus source not configured");
+  if (!proteus)
+    throw new InternalServerError("Proteus source not configured", {
+      code: "proteus_not_configured",
+    });
 
   const { page, pageSize, order, dir, artistId } = ctx.data;
   const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC" } as Partial<
@@ -20,16 +29,17 @@ export const albumsHandler: ServerHandler<typeof albumsRequestSchema> = async (c
     .repository(Album)
     .findPaginated(criteria, { order: orderBy, page, pageSize });
 
-  const body: AlbumsResponse = {
-    ...pagination,
-    data: data.map((album) => ({
-      id: album.id,
-      name: album.name,
-      artistId: album.artistId,
-      year: album.year,
-      albumArtMd5: album.albumArtMd5,
-      songCount: album.songCount,
-    })),
+  return {
+    body: {
+      ...pagination,
+      data: data.map((album) => ({
+        id: album.id,
+        name: album.name,
+        artistId: album.artistId,
+        year: album.year,
+        albumArtMd5: album.albumArtMd5,
+        songCount: album.songCount,
+      })),
+    },
   };
-  return { body };
 };

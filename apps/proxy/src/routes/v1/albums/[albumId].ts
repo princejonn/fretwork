@@ -1,0 +1,10 @@
+import { albumRequestSchema } from "../../../features/browse/browse-request.js";
+import { useHandler, useSchema } from "@lindorm/pylon";
+import { albumHandler } from "../../../features/browse/album-handler.js";
+import type { ServerHttpMiddleware } from "../../../types/context.js";
+
+// GET /v1/albums/:albumId — the albumId path param is validated onto ctx.data.
+export const GET: Array<ServerHttpMiddleware> = [
+  useSchema(albumRequestSchema),
+  useHandler(albumHandler),
+];

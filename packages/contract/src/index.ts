@@ -10,6 +10,5 @@ export * from "./flags.js";
 export * from "./pagination.js";
 export * from "./search-request.js";
 export * from "./search-response.js";
-export * from "./browse-request.js";
 export * from "./browse-response.js";
 export * from "./config-response.js";

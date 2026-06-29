@@ -1,8 +1,10 @@
 import { z } from "zod";
 
-// Browse requests for the dimension lists (artists / albums / genres). Small,
-// paginated, sortable by a denormalized count (default) or name. camelCase —
-// pylon transforms the snake_case wire on the way in.
+// Request schemas for the browse endpoints. These are proxy-internal input
+// validation (server-side only), so they live with their handlers rather than in
+// the shared contract package — only the *responses* are shared with the client.
+// camelCase: pylon merges + camelCases body/query/path into ctx.data before
+// useSchema validates against these.
 
 const page = z.number().int().min(1).default(1);
 const pageSize = z.number().int().min(1).max(250).default(50);
@@ -22,15 +24,23 @@ export type ArtistsRequest = z.infer<typeof artistsRequestSchema>;
 export const ALBUM_ORDER_FIELDS = ["songCount", "year", "name"] as const;
 export type AlbumOrderField = (typeof ALBUM_ORDER_FIELDS)[number];
 
+// Album list query — one shape for the global list and for an artist's albums.
+// `artistId` is supplied by the /v1/artists/:artistId/albums path param, which
+// pylon merges into ctx.data and validates here; absent for the global list.
 export const albumsRequestSchema = z.object({
   page,
   pageSize,
   dir,
   order: z.enum(ALBUM_ORDER_FIELDS).default("songCount"),
-  /** Narrow to one artist's albums (omit for the global album list). */
   artistId: z.string().min(1).optional(),
 });
 export type AlbumsRequest = z.infer<typeof albumsRequestSchema>;
+
+/** Single album by id — the :albumId path param, validated on ctx.data. */
+export const albumRequestSchema = z.object({
+  albumId: z.string().min(1),
+});
+export type AlbumRequest = z.infer<typeof albumRequestSchema>;
 
 export const GENRE_ORDER_FIELDS = ["songCount", "chartCount", "name"] as const;
 export type GenreOrderField = (typeof GENRE_ORDER_FIELDS)[number];

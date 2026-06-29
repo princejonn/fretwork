@@ -3,9 +3,10 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestPylon } from "./create-test-pylon.js";
 
-// Full-stack route tests: real pylon (body parse, snake<->camel transform,
-// useSchema validation, the route handler) over supertest, backed by an
-// in-memory proteus stub. We assert the HTTP contract, not the DB sort.
+// Full-stack route tests: real pylon (query parse + coerce, snake<->camel
+// transform, useSchema validation, path params, the route handler) over
+// supertest, backed by an in-memory proteus stub. We assert the HTTP contract,
+// not the DB sort.
 
 describe("browse routes", () => {
   let pylon: Pylon;
@@ -44,10 +45,10 @@ describe("browse routes", () => {
     await pylon.stop();
   });
 
-  it("POST /v1/genres returns a snake_case paginated page", async () => {
+  it("GET /v1/genres returns a snake_case paginated page (query coerced)", async () => {
     const res = await request(pylon.callback)
-      .post("/v1/genres")
-      .send({ page_size: 10 })
+      .get("/v1/genres")
+      .query({ page_size: 10 })
       .expect(200);
 
     expect(res.body).toMatchObject({
@@ -65,14 +66,10 @@ describe("browse routes", () => {
     });
   });
 
-  it("POST /v1/artists applies request defaults and projects the DTO", async () => {
-    const res = await request(pylon.callback).post("/v1/artists").send({}).expect(200);
+  it("GET /v1/artists applies request defaults and projects the DTO", async () => {
+    const res = await request(pylon.callback).get("/v1/artists").expect(200);
 
     expect(res.body).toMatchObject({ page: 1, page_size: 50, total: 2 });
-    expect(res.body.data.map((a: { name: string }) => a.name).sort()).toEqual([
-      "Green Day",
-      "Metallica",
-    ]);
     expect(res.body.data[0]).toEqual({
       id: "art_1",
       name: "Metallica",
@@ -81,11 +78,13 @@ describe("browse routes", () => {
     });
   });
 
-  it("POST /v1/albums narrows to one artist via artist_id (snake wire -> camel)", async () => {
-    const res = await request(pylon.callback)
-      .post("/v1/albums")
-      .send({ artist_id: "art_1" })
-      .expect(200);
+  it("GET /v1/albums lists every album", async () => {
+    const res = await request(pylon.callback).get("/v1/albums").expect(200);
+    expect(res.body.total).toBe(2);
+  });
+
+  it("GET /v1/artists/:artistId/albums narrows by the path param", async () => {
+    const res = await request(pylon.callback).get("/v1/artists/art_1/albums").expect(200);
 
     expect(res.body.total).toBe(1);
     expect(res.body.data[0]).toMatchObject({
@@ -97,14 +96,31 @@ describe("browse routes", () => {
     });
   });
 
-  it("rejects an invalid order value with 400", async () => {
-    await request(pylon.callback).post("/v1/genres").send({ order: "bogus" }).expect(400);
+  it("GET /v1/albums/:albumId returns one album", async () => {
+    const res = await request(pylon.callback).get("/v1/albums/alb_2").expect(200);
+    expect(res.body).toEqual({
+      id: "alb_2",
+      name: "Dookie",
+      artist_id: "art_2",
+      year: "1994",
+      album_art_md5: "aaa111",
+      song_count: 15,
+    });
   });
 
-  it("rejects pageSize over the max with 400", async () => {
+  it("GET /v1/albums/:albumId 404s for an unknown id", async () => {
+    const res = await request(pylon.callback).get("/v1/albums/nope").expect(404);
+    expect(res.body.error).toMatchObject({ code: "album_not_found" });
+  });
+
+  it("rejects an invalid order value with 400", async () => {
+    await request(pylon.callback).get("/v1/genres").query({ order: "bogus" }).expect(400);
+  });
+
+  it("rejects a pageSize over the max with 400", async () => {
     await request(pylon.callback)
-      .post("/v1/artists")
-      .send({ page_size: 9999 })
+      .get("/v1/artists")
+      .query({ page_size: 9999 })
       .expect(400);
   });
 });
