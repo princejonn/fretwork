@@ -113,6 +113,36 @@ describe("browse routes", () => {
     expect(res.body.error).toMatchObject({ code: "album_not_found" });
   });
 
+  it("GET /v1/artists/:artistId returns one artist", async () => {
+    const res = await request(pylon.callback).get("/v1/artists/art_1").expect(200);
+    expect(res.body).toEqual({
+      id: "art_1",
+      name: "Metallica",
+      song_count: 192,
+      album_count: 34,
+    });
+  });
+
+  it("GET /v1/artists/:artistId 404s for an unknown id", async () => {
+    const res = await request(pylon.callback).get("/v1/artists/nope").expect(404);
+    expect(res.body.error).toMatchObject({ code: "artist_not_found" });
+  });
+
+  it("GET /v1/genres/:genreId returns one genre", async () => {
+    const res = await request(pylon.callback).get("/v1/genres/gnr_1").expect(200);
+    expect(res.body).toEqual({
+      id: "gnr_1",
+      name: "Metal",
+      song_count: 4366,
+      chart_count: 6143,
+    });
+  });
+
+  it("GET /v1/genres/:genreId 404s for an unknown id", async () => {
+    const res = await request(pylon.callback).get("/v1/genres/nope").expect(404);
+    expect(res.body.error).toMatchObject({ code: "genre_not_found" });
+  });
+
   it("rejects an invalid order value with 400", async () => {
     await request(pylon.callback).get("/v1/genres").query({ order: "bogus" }).expect(400);
   });

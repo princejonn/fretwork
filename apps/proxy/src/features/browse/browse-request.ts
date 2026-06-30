@@ -21,6 +21,12 @@ export const artistsRequestSchema = z.object({
 });
 export type ArtistsRequest = z.infer<typeof artistsRequestSchema>;
 
+/** Single artist by id — the :artistId path param, validated on ctx.data. */
+export const artistRequestSchema = z.object({
+  artistId: z.string().min(1),
+});
+export type ArtistRequest = z.infer<typeof artistRequestSchema>;
+
 export const ALBUM_ORDER_FIELDS = ["songCount", "year", "name"] as const;
 export type AlbumOrderField = (typeof ALBUM_ORDER_FIELDS)[number];
 
@@ -52,3 +58,9 @@ export const genresRequestSchema = z.object({
   order: z.enum(GENRE_ORDER_FIELDS).default("songCount"),
 });
 export type GenresRequest = z.infer<typeof genresRequestSchema>;
+
+/** Single genre by id — the :genreId path param, validated on ctx.data. */
+export const genreRequestSchema = z.object({
+  genreId: z.string().min(1),
+});
+export type GenreRequest = z.infer<typeof genreRequestSchema>;
