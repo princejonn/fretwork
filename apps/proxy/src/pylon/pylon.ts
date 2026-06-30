@@ -4,7 +4,7 @@ import { logger } from "../logger/index.js";
 import { amphora } from "./amphora.js";
 import { config } from "./config.js";
 import { source as proteusSource } from "../proteus/postgres/source.js";
-import { source as rateLimitSource } from "../proteus/redis/source.js";
+import { source as keyValueSource } from "../proteus/redis/source.js";
 import { attachSourcesMiddlewares } from "../middleware/attach-sources.js";
 
 export const pylon = new Pylon({
@@ -17,10 +17,13 @@ export const pylon = new Pylon({
   routes: join(import.meta.dirname, "..", "routes"),
   httpMiddleware: [...attachSourcesMiddlewares],
   proteus: proteusSource,
+  // Shared ephemeral (redis) source: backs session, rate limit, and the response
+  // cache (useCache). Each feature resolves its source as <feature>.keyValue ?? keyValue.
+  keyValue: keyValueSource,
+  cache: { enabled: true },
   kryptos: { enabled: true },
   session: {
     enabled: true,
-    proteus: rateLimitSource,
     name: "sid",
     encrypted: true,
     httpOnly: true,
@@ -42,7 +45,6 @@ export const pylon = new Pylon({
   },
   rateLimit: {
     enabled: true,
-    proteus: rateLimitSource,
     strategy: "fixed",
     window: "1m",
     max: 60,
@@ -50,7 +52,7 @@ export const pylon = new Pylon({
   },
   setup: async () => {
     await proteusSource.connect();
-    await rateLimitSource.connect();
+    await keyValueSource.connect();
   },
   teardown: async () => {
     // pylon handles proteus/iris disconnect automatically
