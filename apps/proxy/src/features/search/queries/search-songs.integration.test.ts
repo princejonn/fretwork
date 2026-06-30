@@ -1,0 +1,83 @@
+import { searchResponseSchema } from "@fretwork/contract";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+// DB-backed: runs against a loaded Postgres. Opt-in (the default `vitest run`
+// stays hermetic) — enable with DB_TESTS=1 and a synced + loaded database. Run:
+//   set -a; . ./.env; set +a; DB_TESTS=1 npx vitest run integration
+// (sourcing .env supplies the config secrets that vitest's NODE_ENV=test hides).
+// The source/config graph is imported lazily so this file collects cleanly when
+// the suite is skipped (top-level config loading would otherwise throw).
+const RUN = !!process.env.DB_TESTS;
+
+describe.skipIf(!RUN)("searchSongs [integration]", () => {
+  let source: (typeof import("../../../proteus/postgres/source.js"))["source"];
+  let searchSongs: (typeof import("./search-songs.js"))["searchSongs"];
+  let session: ReturnType<typeof source.session>;
+
+  beforeAll(async () => {
+    ({ source } = await import("../../../proteus/postgres/source.js"));
+    ({ searchSongs } = await import("./search-songs.js"));
+    await source.connect();
+    session = source.session();
+  });
+  afterAll(async () => {
+    if (source) await source.disconnect();
+  });
+
+  const search = (over: Record<string, unknown> = {}) =>
+    searchSongs(session, { page: 1, pageSize: 10, ...over } as never);
+
+  it("returns a contract-valid paginated page of songs", async () => {
+    const res = await search();
+    expect(searchResponseSchema.safeParse(res).success).toBe(true);
+    expect(res.total).toBeGreaterThan(0);
+    expect(res.data.length).toBeGreaterThan(0);
+    // default order is relevance: totalCharts non-increasing across the page
+    const counts = res.data.map((s) => s.totalCharts);
+    expect([...counts].sort((a, b) => b - a)).toEqual(counts);
+  });
+
+  it("narrows by a fuzzy source filter and matches only those charts", async () => {
+    const res = await search({
+      source: [{ value: "rock band network", match: "fuzzy" }],
+    });
+    expect(res.total).toBeGreaterThan(0);
+    for (const song of res.data)
+      for (const chart of song.charts) expect(chart.source).toMatch(/rock band network/i);
+  });
+
+  it("honors req.sort — field and direction both change the order", async () => {
+    // PG en_US.utf8 collation isn't replicable in JS, so prove sort is *honored*
+    // (not the old hardcoded chartCount) by comparing orderings, not exact strings.
+    const keys = async (over: Record<string, unknown>) =>
+      (await search(over)).data.map((s) => s.songKey);
+    const relevance = await keys({});
+    const nameAsc = await keys({ sort: { field: "name", dir: "asc" } });
+    const nameDesc = await keys({ sort: { field: "name", dir: "desc" } });
+    expect(nameAsc).not.toEqual(relevance); // sort field takes effect
+    expect(nameAsc).not.toEqual(nameDesc); // direction takes effect
+  });
+
+  it("narrows by an instrument filter (guitar) to fewer songs than unfiltered", async () => {
+    const all = await search();
+    const guitar = await search({ instruments: { values: ["guitar"] } });
+    expect(guitar.total).toBeGreaterThan(0);
+    expect(guitar.total).toBeLessThanOrEqual(all.total);
+    for (const song of guitar.data) expect(song.chartCount).toBeGreaterThan(0);
+  });
+
+  it("rejects unbacked filters with a 400", async () => {
+    await expect(search({ difficulties: { values: ["expert"] } })).rejects.toThrow(
+      /difficulties is not yet supported/i,
+    );
+    await expect(search({ setlists: [{ id: "set_1" }] })).rejects.toThrow(
+      /setlists is not yet supported/i,
+    );
+  });
+
+  it("rejects an unbacked sort field with a 400", async () => {
+    await expect(search({ sort: { field: "album", dir: "asc" } })).rejects.toThrow(
+      /not yet supported/i,
+    );
+  });
+});

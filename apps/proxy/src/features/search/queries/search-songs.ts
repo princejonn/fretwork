@@ -15,6 +15,7 @@ import {
 } from "../../../proteus/postgres/entities/index.js";
 import { buildChartFragment, songExistsFragment } from "./chart-fragment.js";
 import { buildRelatedTextFragment } from "./related-text-fragment.js";
+import { assertSupportedFilters, resolveSongOrder } from "./request-support.js";
 import { buildSongWhere } from "./song-where.js";
 import type { SqlFrag } from "./sql-fragment.js";
 
@@ -106,6 +107,8 @@ export const searchSongs = async (
   req: SearchRequest,
 ): Promise<Paginated<SearchSong>> => {
   const { page, pageSize } = req;
+  assertSupportedFilters(req);
+  const order = resolveSongOrder(req) as Partial<Record<keyof Song, "ASC" | "DESC">>;
 
   const lk = await loadLookups(source);
   const chartKeys = { instrument: lk.instrumentKeyToId, drumType: lk.drumTypeKeyToId };
@@ -119,7 +122,7 @@ export const searchSongs = async (
   if (relatedText) songQb = songQb.whereRaw(frag(relatedText));
 
   const [songs, total] = await songQb
-    .orderBy({ chartCount: "DESC" })
+    .orderBy(order)
     .skip((page - 1) * pageSize)
     .take(pageSize)
     .getManyAndCount();
