@@ -48,6 +48,8 @@ export class Chart extends BaseEntity {
   @ManyToOne(() => Song, "charts")
   song!: Song;
 
+  // Indexed: song -> charts is the hot join for the search projection.
+  @Index()
   @RelationId<Chart>("song")
   @Field("string")
   songId!: string;
@@ -101,12 +103,14 @@ export class Chart extends BaseEntity {
   @Field("integer")
   yearNum!: number | null;
 
+  // NPS are derived measurements, not exact values — REAL/float, so pg returns
+  // them as JS numbers natively (NUMERIC would come back as a string; see F16).
   @Nullable()
-  @Field("decimal")
+  @Field("real")
   avgNps!: number | null;
 
   @Nullable()
-  @Field("decimal")
+  @Field("real")
   maxNps!: number | null;
 
   // boolean flags (hasFlexLanes = enchor's real notesData key, not hasRollLanes)

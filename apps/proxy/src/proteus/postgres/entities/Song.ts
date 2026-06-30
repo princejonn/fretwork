@@ -41,6 +41,7 @@ export class Song extends BaseEntity {
   @ManyToOne(() => Artist, "songs")
   artist!: Artist;
 
+  @Index()
   @RelationId<Song>("artist")
   @Field("string")
   artistId!: string;
@@ -50,6 +51,7 @@ export class Song extends BaseEntity {
   album!: Album | null;
 
   @Nullable()
+  @Index()
   @RelationId<Song>("album")
   @Field("string")
   albumId!: string | null;
@@ -75,7 +77,9 @@ export class Song extends BaseEntity {
   @OneToMany(() => Chart, "song")
   charts!: Chart[];
 
-  // Denormalized, refreshed post-load (see ingest/refresh-counts).
+  // Denormalized, refreshed post-load (see ingest/refresh-counts). Indexed: it's
+  // the default search/browse sort (popularity).
+  @Index()
   @Default(0)
   @Field("integer")
   chartCount!: number;
