@@ -39,3 +39,18 @@ export const browseGenreSchema = z.object({
 export type BrowseGenre = z.infer<typeof browseGenreSchema>;
 export const genresResponseSchema = paginatedSchema(browseGenreSchema);
 export type GenresResponse = Paginated<BrowseGenre>;
+
+/** One song in a browse list (e.g. a genre's songs) — lightweight, no charts.
+ *  The client fetches a song's charts separately when it needs them. */
+export const browseSongSchema = z.object({
+  songKey: z.string(),
+  name: z.string(),
+  artist: z.string(),
+  album: z.string().nullable(),
+  year: z.string().nullable(),
+  albumArtMd5: z.string().nullable(),
+  chartCount: z.number(),
+});
+export type BrowseSong = z.infer<typeof browseSongSchema>;
+export const songsResponseSchema = paginatedSchema(browseSongSchema);
+export type SongsResponse = Paginated<BrowseSong>;

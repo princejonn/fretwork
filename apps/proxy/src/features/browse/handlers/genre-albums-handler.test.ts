@@ -1,0 +1,73 @@
+import { albumsResponseSchema } from "@fretwork/contract";
+import {
+  createMockProteusSession,
+  createMockRepository,
+} from "@lindorm/proteus/mocks/vitest";
+import { describe, expect, it } from "vitest";
+import { genreAlbumsRequestSchema } from "../schemas/genre-albums-request.js";
+import { genreAlbumsHandler } from "./genre-albums-handler.js";
+
+const page = (data: unknown[], over: Record<string, unknown> = {}) => ({
+  data,
+  total: data.length,
+  page: 1,
+  pageSize: 50,
+  totalPages: 1,
+  hasMore: false,
+  ...over,
+});
+
+const makeCtx = (data: unknown, repo: ReturnType<typeof createMockRepository>) => {
+  const proteus = createMockProteusSession();
+  proteus.repository.mockReturnValue(repo);
+  return { data: genreAlbumsRequestSchema.parse(data), proteus } as never;
+};
+
+describe("genreAlbumsHandler", () => {
+  it("orders by the genre-scoped count and hydrates album display fields", async () => {
+    const repo = createMockRepository();
+    repo.findPaginated.mockResolvedValue(
+      page([{ genreId: "gnr_1", albumId: "alb_1", songCount: 18, version: 1 }]) as never,
+    );
+    repo.find.mockResolvedValue([
+      {
+        id: "alb_1",
+        name: "CD-R",
+        artistId: "art_9",
+        year: "2009",
+        albumArtMd5: "abc",
+        songCount: 500,
+        version: 2,
+      },
+    ] as never);
+
+    const result = await genreAlbumsHandler(makeCtx({ genreId: "gnr_1" }, repo));
+    if (!result?.body) throw new Error("handler returned no body");
+
+    expect(repo.findPaginated).toHaveBeenCalledWith(
+      { genreId: "gnr_1" },
+      { order: { songCount: "DESC" }, page: 1, pageSize: 50 },
+    );
+    expect(repo.find).toHaveBeenCalledWith({ id: { $in: ["alb_1"] } });
+    // songCount is the genre-scoped 18 (from the junction), not the global 500
+    expect(result.body.data).toEqual([
+      {
+        id: "alb_1",
+        name: "CD-R",
+        artistId: "art_9",
+        year: "2009",
+        albumArtMd5: "abc",
+        songCount: 18,
+      },
+    ]);
+    expect(albumsResponseSchema.safeParse(result.body).success).toBe(true);
+  });
+
+  it("throws when no proteus source is configured", async () => {
+    const ctx = {
+      data: genreAlbumsRequestSchema.parse({ genreId: "gnr_1" }),
+      proteus: undefined,
+    } as never;
+    await expect(genreAlbumsHandler(ctx)).rejects.toThrow(/proteus/i);
+  });
+});

@@ -21,6 +21,8 @@ export * from "./Song.js";
 export * from "./Chart.js";
 export * from "./ChartCharter.js";
 export * from "./ChartInstrument.js";
+export * from "./GenreArtist.js";
+export * from "./GenreAlbum.js";
 
 export * from "./Setlist.js";
 export * from "./DlcPack.js";
