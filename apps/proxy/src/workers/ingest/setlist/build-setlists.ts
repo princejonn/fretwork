@@ -30,7 +30,7 @@ export type BuildResult = {
   setlistSongs: number;
   matched: number;
   missing: number;
-  fuzzy: number;
+  recovered: number; // wiki songs linked via another source (not the game's own)
 };
 
 /**
@@ -193,53 +193,48 @@ export const buildSetlists = async (source: IProteusSource): Promise<BuildResult
       rows.push({ setlistId, songId: f.song_id, artist: f.artist, name: f.name });
     }
 
-    // Per-game catalog index (folded artist -> [{ folded name, songId }]) for the
-    // conservative fuzzy pass over wiki songs we didn't match exactly.
-    const gameCatalog = new Map<
-      string,
-      Map<string, Array<{ name: string; songId: string }>>
-    >();
-    for (const f of facts) {
-      const sm = roleBySource.get(f.source);
-      const game = sm && gameByName.get(sm.game);
-      if (!game || game.category !== "game") continue;
-      const byArtist = gameCatalog.get(sm.game) ?? new Map();
-      const fa = fold(f.artist);
-      (byArtist.get(fa) ?? byArtist.set(fa, []).get(fa)!).push({
-        name: fold(f.name),
-        songId: f.song_id,
+    // Full-catalog index: a wiki song we don't have from the game's own source may
+    // still exist under another (a community rip of a disc song). Match those too —
+    // for a tracklist, "do we have this disc song" is what matters, not the rip's
+    // source. songKey exact, then a conservative same-folded-artist fuzzy (>= 0.9).
+    const { rows: allSongs } = await client.query<{
+      id: string;
+      song_key: string;
+      artist: string;
+      name: string;
+    }>(`SELECT id, song_key, artist_credit artist, name FROM "Song"`);
+    const idBySongKey = new Map(allSongs.map((s) => [s.song_key, s.id]));
+    const idByFoldArtist = new Map<string, Array<{ name: string; songId: string }>>();
+    for (const s of allSongs) {
+      const fa = fold(s.artist);
+      (idByFoldArtist.get(fa) ?? idByFoldArtist.set(fa, []).get(fa)!).push({
+        name: fold(s.name),
+        songId: s.id,
       });
-      gameCatalog.set(sm.game, byArtist);
     }
 
-    // For each unmatched wiki-official song: try a same-folded-artist name match
-    // (>= 0.9) among that game's catalog; else it's "missing" (songId null).
     let missing = 0;
-    let fuzzy = 0;
+    let recovered = 0;
     for (const [game, wiki] of wikiByGame) {
       const child = idByKey.get(`${game}|official`);
       if (!child) continue;
-      const byArtist = gameCatalog.get(game);
       for (const [key, song] of wiki) {
         if (matchedWiki.has(`${game}|${key}`)) continue;
-        const target = fold(song.name);
-        let hit: string | null = null;
-        for (const c of byArtist?.get(fold(song.artist)) ?? []) {
-          if (similarity(target, c.name) >= 0.9) {
-            hit = c.songId;
-            break;
+        let songId = idBySongKey.get(key) ?? null;
+        if (!songId) {
+          const target = fold(song.name);
+          for (const c of idByFoldArtist.get(fold(song.artist)) ?? []) {
+            if (similarity(target, c.name) >= 0.9) {
+              songId = c.songId;
+              break;
+            }
           }
         }
-        if (hit && !seen.has(`${hit}|${child}`)) {
-          seen.add(`${hit}|${child}`);
-          rows.push({
-            setlistId: child,
-            songId: hit,
-            artist: song.artist,
-            name: song.name,
-          });
-          fuzzy++;
-        } else if (!hit) {
+        if (songId && !seen.has(`${songId}|${child}`)) {
+          seen.add(`${songId}|${child}`);
+          rows.push({ setlistId: child, songId, artist: song.artist, name: song.name });
+          recovered++;
+        } else if (!songId) {
           rows.push({
             setlistId: child,
             songId: null,
@@ -275,7 +270,7 @@ export const buildSetlists = async (source: IProteusSource): Promise<BuildResult
       setlistSongs: inserted,
       matched: rows.filter((r) => r.songId).length,
       missing,
-      fuzzy,
+      recovered,
     };
   } finally {
     client.release();
