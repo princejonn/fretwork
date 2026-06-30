@@ -70,6 +70,17 @@ export class Setlist extends BaseEntity {
   @Field("integer")
   displayOrder!: number;
 
+  /** Denormalized, refreshed each build: a leaf/child's direct membership count;
+   *  a parent's is the sum across its children. Backs the browse list/detail. */
+  @Default(0)
+  @Field("integer")
+  songCount!: number;
+
+  /** Denormalized child setlist count (0 for children/leaves). */
+  @Default(0)
+  @Field("integer")
+  childCount!: number;
+
   @Nullable()
   @Field("text")
   description!: string | null;

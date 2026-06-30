@@ -1,0 +1,18 @@
+import { z } from "zod";
+import { dir, page, pageSize } from "./list-params.js";
+
+export const SETLIST_ORDER_FIELDS = ["displayOrder", "songCount", "name"] as const;
+export type SetlistOrderField = (typeof SETLIST_ORDER_FIELDS)[number];
+
+/**
+ * `GET /v1/setlists` — the top-level setlist browse list (parents + standalone
+ * leaves; children are reached via the detail endpoint). Ordered by curation
+ * (displayOrder, default), songCount, or name.
+ */
+export const setlistsRequestSchema = z.object({
+  page,
+  pageSize,
+  dir: dir.default("asc"),
+  order: z.enum(SETLIST_ORDER_FIELDS).default("displayOrder"),
+});
+export type SetlistsRequest = z.infer<typeof setlistsRequestSchema>;

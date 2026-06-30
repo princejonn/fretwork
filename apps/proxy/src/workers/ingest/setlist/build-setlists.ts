@@ -265,6 +265,22 @@ export const buildSetlists = async (source: IProteusSource): Promise<BuildResult
       inserted += slice.length;
     }
 
+    // Denormalize counts (refreshed each build, like the browse dimensions):
+    // children/leaves get their direct membership count; parents get the sum
+    // across their children plus a child count. Backs /v1/setlists.
+    await client.query(
+      `UPDATE "Setlist" s SET song_count = COALESCE(sub.c, 0)
+         FROM (SELECT setlist_id, count(*) c FROM "SetlistSong" GROUP BY setlist_id) sub
+        WHERE s.id = sub.setlist_id`,
+    );
+    await client.query(
+      `UPDATE "Setlist" p
+          SET song_count = COALESCE(sub.c, 0), child_count = COALESCE(sub.n, 0)
+         FROM (SELECT parent_id, sum(song_count) c, count(*) n
+                 FROM "Setlist" WHERE parent_id IS NOT NULL GROUP BY parent_id) sub
+        WHERE p.id = sub.parent_id`,
+    );
+
     return {
       setlists: idByKey.size,
       setlistSongs: inserted,
