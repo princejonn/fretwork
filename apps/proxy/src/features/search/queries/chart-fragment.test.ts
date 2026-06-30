@@ -14,6 +14,10 @@ const keys: ChartFilterKeys = {
     ["drums", "ins_d"],
   ]),
   drumType: new Map([["pro", "dt_pro"]]),
+  difficulty: new Map([
+    ["expert", "dif_x"],
+    ["hard", "dif_h"],
+  ]),
 };
 
 describe("buildChartFragment", () => {
@@ -51,6 +55,33 @@ describe("buildChartFragment", () => {
       sql: "false",
       params: [],
     });
+  });
+
+  it("difficulties (any) -> EXISTS over ChartDifficulty with resolved ids", () => {
+    expect(
+      buildChartFragment(req({ difficulties: { values: ["expert"] } }), keys, "c"),
+    ).toEqual({
+      sql: 'EXISTS (SELECT 1 FROM "ChartDifficulty" cd WHERE cd.chart_id = c.id AND cd.difficulty_id IN ($1))',
+      params: ["dif_x"],
+    });
+  });
+
+  it("difficulties (all) -> one EXISTS per difficulty, AND'd", () => {
+    const frag = buildChartFragment(
+      req({ difficulties: { values: ["expert", "hard"], mode: "all" } }),
+      keys,
+      "t0",
+    );
+    expect(frag?.params).toEqual(["dif_x", "dif_h"]);
+    expect(frag?.sql).toContain("cd.difficulty_id = $1");
+    expect(frag?.sql).toContain("cd.difficulty_id = $2");
+    expect(frag?.sql).toContain(" AND ");
+  });
+
+  it("all-unknown difficulties -> false (no chart matches)", () => {
+    expect(
+      buildChartFragment(req({ difficulties: { values: ["nope"] } }), keys, "c"),
+    ).toEqual({ sql: "false", params: [] });
   });
 
   it("flags -> column equality on the alias", () => {

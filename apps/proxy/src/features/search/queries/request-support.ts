@@ -28,15 +28,10 @@ export const resolveSongOrder = (req: SearchRequest): Record<string, "ASC" | "DE
 
 /**
  * Reject filters the search accepts in its schema but can't yet honor (no backing
- * data), so they fail loudly instead of being silently dropped. Both land when
- * their ingestion does (per-difficulty noteCounts; setlist membership).
+ * data), so they fail loudly instead of being silently dropped. `setlists` lands
+ * when setlist ingestion does. (`difficulties` is now backed by ChartDifficulty.)
  */
 export const assertSupportedFilters = (req: SearchRequest): void => {
-  if (req.difficulties)
-    throw new ClientError("Filtering by difficulties is not yet supported", {
-      code: "unsupported_filter",
-      data: { filter: "difficulties" },
-    });
   if (req.setlists?.length)
     throw new ClientError("Filtering by setlists is not yet supported", {
       code: "unsupported_filter",

@@ -7,6 +7,7 @@ import {
   ChartCharter,
   ChartInstrument,
   Charter,
+  Difficulty,
   DrumType,
   Genre,
   Instrument,
@@ -28,15 +29,17 @@ type LookupMaps = {
   instrument: Map<string, string>; // id -> key
   instrumentKeyToId: Map<string, string>;
   drumTypeKeyToId: Map<string, string>;
+  difficultyKeyToId: Map<string, string>;
 };
 let lookupCache: LookupMaps | null = null;
 
 const loadLookups = async (source: IProteusSession): Promise<LookupMaps> => {
   if (lookupCache) return lookupCache;
-  const [variants, drumTypes, instruments] = await Promise.all([
+  const [variants, drumTypes, instruments, difficulties] = await Promise.all([
     source.repository(Variant).find({}),
     source.repository(DrumType).find({}),
     source.repository(Instrument).find({}),
+    source.repository(Difficulty).find({}),
   ]);
   lookupCache = {
     variant: new Map(variants.map((v) => [v.id, v.key])),
@@ -44,6 +47,7 @@ const loadLookups = async (source: IProteusSession): Promise<LookupMaps> => {
     instrument: new Map(instruments.map((i) => [i.id, i.key])),
     instrumentKeyToId: new Map(instruments.map((i) => [i.key, i.id])),
     drumTypeKeyToId: new Map(drumTypes.map((d) => [d.key, d.id])),
+    difficultyKeyToId: new Map(difficulties.map((d) => [d.key, d.id])),
   };
   return lookupCache;
 };
@@ -111,7 +115,11 @@ export const searchSongs = async (
   const order = resolveSongOrder(req) as Partial<Record<keyof Song, "ASC" | "DESC">>;
 
   const lk = await loadLookups(source);
-  const chartKeys = { instrument: lk.instrumentKeyToId, drumType: lk.drumTypeKeyToId };
+  const chartKeys = {
+    instrument: lk.instrumentKeyToId,
+    drumType: lk.drumTypeKeyToId,
+    difficulty: lk.difficultyKeyToId,
+  };
 
   // Song page: song-level predicate + a chart-level EXISTS (when chart filters apply).
   let songQb = source.queryBuilder(Song).where(buildSongWhere(req));

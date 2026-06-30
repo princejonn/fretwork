@@ -10,8 +10,10 @@ import {
   Artist,
   Chart,
   ChartCharter,
+  ChartDifficulty,
   ChartInstrument,
   Charter,
+  Difficulty,
   DrumType,
   Genre,
   Instrument,
@@ -33,7 +35,7 @@ export type LoadResult = {
 /** Load a lookup table into a `key → id` map (seeded lookups are small + fixed). */
 const keyToId = async (
   source: IProteusSource,
-  entity: typeof Variant | typeof DrumType | typeof Instrument,
+  entity: typeof Variant | typeof DrumType | typeof Instrument | typeof Difficulty,
 ): Promise<Map<string, string>> => {
   const rows = await source.repository(entity).find({});
   return new Map(rows.map((row) => [row.key, row.id]));
@@ -70,10 +72,12 @@ export const loadCharts = async (
   const charterRepo = source.repository(Charter);
   const chartCharterRepo = source.repository(ChartCharter);
   const chartInstrumentRepo = source.repository(ChartInstrument);
+  const chartDifficultyRepo = source.repository(ChartDifficulty);
 
   const variants = await keyToId(source, Variant);
   const drumTypes = await keyToId(source, DrumType);
   const instruments = await keyToId(source, Instrument);
+  const difficulties = await keyToId(source, Difficulty);
 
   // Grown dimensions, cached in memory and find-or-created on a miss. We cache the
   // entities (not ids) because proteus derives FK columns from the relation object.
@@ -211,6 +215,23 @@ export const loadCharts = async (
         await chartInstrumentRepo.findOneOrSave(
           { chartId: saved.id, instrumentId },
           { chart: saved, instrumentId, rating },
+        );
+      }
+
+      for (const tier of chart.difficulties) {
+        const instrumentId = instruments.get(tier.instrument);
+        const difficultyId = difficulties.get(tier.difficulty);
+        if (!instrumentId || !difficultyId) continue;
+        await chartDifficultyRepo.findOneOrSave(
+          { chartId: saved.id, instrumentId, difficultyId },
+          {
+            chartId: saved.id,
+            instrumentId,
+            difficultyId,
+            noteCount: tier.noteCount,
+            maxNps: tier.maxNps,
+            trackHash: tier.trackHash,
+          },
         );
       }
     }

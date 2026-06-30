@@ -66,10 +66,17 @@ describe.skipIf(!RUN)("searchSongs [integration]", () => {
     for (const song of guitar.data) expect(song.chartCount).toBeGreaterThan(0);
   });
 
-  it("rejects unbacked filters with a 400", async () => {
-    await expect(search({ difficulties: { values: ["expert"] } })).rejects.toThrow(
-      /difficulties is not yet supported/i,
-    );
+  it("narrows by a difficulties filter (backed by ChartDifficulty)", async () => {
+    const all = await search();
+    const expert = await search({ difficulties: { values: ["expert"] } });
+    expect(expert.total).toBeGreaterThan(0);
+    expect(expert.total).toBeLessThanOrEqual(all.total);
+    // an unknown difficulty resolves to no ids -> no matches
+    const none = await search({ difficulties: { values: ["nope"] } });
+    expect(none.total).toBe(0);
+  });
+
+  it("still rejects the unbacked setlists filter with a 400", async () => {
     await expect(search({ setlists: [{ id: "set_1" }] })).rejects.toThrow(
       /setlists is not yet supported/i,
     );

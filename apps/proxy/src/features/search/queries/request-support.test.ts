@@ -38,14 +38,10 @@ describe("resolveSongOrder", () => {
 });
 
 describe("assertSupportedFilters", () => {
-  it("passes when neither difficulties nor setlists is set", () => {
-    expect(() => assertSupportedFilters(req({ query: "x" }))).not.toThrow();
-  });
-
-  it("rejects difficulties (unbacked) with a 400", () => {
+  it("passes for supported filters, incl. difficulties (now backed)", () => {
     expect(() =>
       assertSupportedFilters(req({ difficulties: { values: ["expert"] } })),
-    ).toThrow(/difficulties is not yet supported/i);
+    ).not.toThrow();
   });
 
   it("rejects setlists (unbacked) with a 400", () => {

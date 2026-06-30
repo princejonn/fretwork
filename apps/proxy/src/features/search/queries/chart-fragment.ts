@@ -21,6 +21,7 @@ const FLAG_COLUMNS: Record<string, string> = {
 export type ChartFilterKeys = {
   instrument: Map<string, string>;
   drumType: Map<string, string>;
+  difficulty: Map<string, string>;
 };
 
 /**
@@ -55,6 +56,22 @@ export const buildChartFragment = (
     } else {
       parts.push(
         `EXISTS (SELECT 1 FROM "ChartInstrument" ci WHERE ci.chart_id = ${alias}.id AND ci.instrument_id IN (${inList(ids)}))`,
+      );
+    }
+  }
+
+  if (req.difficulties) {
+    const ids = resolve(req.difficulties.values, keys.difficulty);
+    if (ids.length === 0) {
+      parts.push("false"); // all-unknown difficulties -> no chart matches
+    } else if (req.difficulties.mode === "all") {
+      for (const id of ids)
+        parts.push(
+          `EXISTS (SELECT 1 FROM "ChartDifficulty" cd WHERE cd.chart_id = ${alias}.id AND cd.difficulty_id = ${ph(id)})`,
+        );
+    } else {
+      parts.push(
+        `EXISTS (SELECT 1 FROM "ChartDifficulty" cd WHERE cd.chart_id = ${alias}.id AND cd.difficulty_id IN (${inList(ids)}))`,
       );
     }
   }

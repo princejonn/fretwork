@@ -21,11 +21,14 @@ const INSTRUMENT_DIFF_FIELD: Record<string, string> = {
 };
 
 type NoteCount = { instrument: string; difficulty: string; count: number };
+type MaxNpsEntry = { instrument: string; difficulty: string; nps: number };
+type TrackHashEntry = { instrument: string; difficulty: string; hash: string };
 
 type NotesData = {
   instruments?: string[];
   noteCounts?: NoteCount[];
-  maxNps?: Array<{ nps: number }>;
+  maxNps?: MaxNpsEntry[];
+  trackHashes?: TrackHashEntry[];
   effectiveLength?: number;
   hasSoloSections?: boolean;
   hasForcedNotes?: boolean;
@@ -67,6 +70,15 @@ export type EnchorRow = {
 
 export type InstrumentInput = { instrument: string; rating: number | null };
 
+/** One charted difficulty tier (per instrument) — keys resolved to ids by the loader. */
+export type DifficultyInput = {
+  instrument: string;
+  difficulty: string;
+  noteCount: number;
+  maxNps: number | null;
+  trackHash: string | null;
+};
+
 export type ChartFlags = {
   hasSoloSections: boolean;
   hasForcedNotes: boolean;
@@ -98,6 +110,7 @@ export type ChartInput = {
   variant: VariantKey;
   charters: string[];
   instruments: InstrumentInput[];
+  difficulties: DifficultyInput[];
   drumType: string | null;
   drumsReviewed: boolean;
   lengthSec: number | null;
@@ -132,6 +145,24 @@ export const toChartInput = (row: EnchorRow): ChartInput | null => {
     const field = INSTRUMENT_DIFF_FIELD[instrument];
     return { instrument, rating: field ? nonNegative(row[field]) : null };
   });
+
+  // Per-tier breakdown, keyed by `${instrument}|${difficulty}` — noteCounts drive
+  // which tiers exist; maxNps + trackHashes enrich each (loader resolves ids).
+  const tierKey = (e: { instrument: string; difficulty: string }): string =>
+    `${e.instrument}|${e.difficulty}`;
+  const npsByTier = new Map((notes.maxNps ?? []).map((e) => [tierKey(e), e.nps]));
+  const hashByTier = new Map((notes.trackHashes ?? []).map((e) => [tierKey(e), e.hash]));
+  // count > 0 only: enchor includes empty (0-note) tiers; those aren't actually
+  // charted, so — like Bridge's difficulty-badges — they don't count as coverage.
+  const difficulties: DifficultyInput[] = (notes.noteCounts ?? [])
+    .filter((nc) => (nc.count ?? 0) > 0)
+    .map((nc) => ({
+      instrument: nc.instrument,
+      difficulty: nc.difficulty,
+      noteCount: nc.count,
+      maxNps: npsByTier.get(tierKey(nc)) ?? null,
+      trackHash: hashByTier.get(tierKey(nc)) ?? null,
+    }));
 
   const drumType = instrumentKeys.includes("drums")
     ? row.five_lane_drums
@@ -171,6 +202,7 @@ export const toChartInput = (row: EnchorRow): ChartInput | null => {
     variant: detectVariant(row.name),
     charters: splitCharters(row.charter),
     instruments,
+    difficulties,
     drumType,
     drumsReviewed: Boolean(row.drumsReviewed),
     lengthSec:

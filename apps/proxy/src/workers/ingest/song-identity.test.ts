@@ -18,6 +18,7 @@ const chart = (over: Partial<ChartInput>): ChartInput => ({
   variant: "studio",
   charters: [],
   instruments: [],
+  difficulties: [],
   drumType: null,
   drumsReviewed: false,
   lengthSec: 500,

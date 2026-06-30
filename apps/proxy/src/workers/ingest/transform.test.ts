@@ -21,7 +21,7 @@ const guitarCover: EnchorRow = {
   notesData: {
     instruments: ["guitar"],
     noteCounts: [{ instrument: "guitar", difficulty: "expert", count: 455 }],
-    maxNps: [{ nps: 9 }],
+    maxNps: [{ instrument: "guitar", difficulty: "expert", nps: 9 }],
     effectiveLength: 179436.429,
     hasForcedNotes: true,
     hasOpenNotes: true,
@@ -40,6 +40,15 @@ describe("toChartInput", () => {
     expect(chart.variant).toBe("cover");
     expect(chart.charters).toEqual(["Pix_"]);
     expect(chart.instruments).toEqual([{ instrument: "guitar", rating: 3 }]);
+    expect(chart.difficulties).toEqual([
+      {
+        instrument: "guitar",
+        difficulty: "expert",
+        noteCount: 455,
+        maxNps: 9,
+        trackHash: null,
+      },
+    ]);
     expect(chart.drumType).toBeNull();
     expect(chart.lengthSec).toBe(186);
     expect(chart.yearNum).toBe(2010);
@@ -66,7 +75,7 @@ describe("toChartInput", () => {
       notesData: {
         instruments: ["guitar", "bass", "drums"],
         noteCounts: [{ instrument: "drums", difficulty: "expert", count: 3000 }],
-        maxNps: [{ nps: 22 }],
+        maxNps: [{ instrument: "drums", difficulty: "expert", nps: 22 }],
         effectiveLength: 300000,
         hasFlexLanes: true,
       },
@@ -79,6 +88,53 @@ describe("toChartInput", () => {
     ]);
     expect(chart?.drumType).toBe("fourLanePro");
     expect(chart?.flags.hasFlexLanes).toBe(true);
+  });
+
+  it("merges noteCounts + maxNps + trackHashes into per-tier difficulties", () => {
+    const chart = toChartInput({
+      ...guitarCover,
+      notesData: {
+        instruments: ["guitar"],
+        noteCounts: [
+          { instrument: "guitar", difficulty: "hard", count: 300 },
+          { instrument: "guitar", difficulty: "expert", count: 455 },
+        ],
+        maxNps: [{ instrument: "guitar", difficulty: "expert", nps: 9 }], // only expert
+        trackHashes: [{ instrument: "guitar", difficulty: "hard", hash: "H" }], // only hard
+        effectiveLength: 179436.429,
+      },
+    });
+    expect(chart?.difficulties).toEqual([
+      {
+        instrument: "guitar",
+        difficulty: "hard",
+        noteCount: 300,
+        maxNps: null,
+        trackHash: "H",
+      },
+      {
+        instrument: "guitar",
+        difficulty: "expert",
+        noteCount: 455,
+        maxNps: 9,
+        trackHash: null,
+      },
+    ]);
+  });
+
+  it("excludes 0-note tiers from difficulties (not actually charted)", () => {
+    const chart = toChartInput({
+      ...guitarCover,
+      notesData: {
+        instruments: ["guitar"],
+        noteCounts: [
+          { instrument: "guitar", difficulty: "easy", count: 0 }, // empty tier -> excluded
+          { instrument: "guitar", difficulty: "expert", count: 455 },
+        ],
+        effectiveLength: 179436.429,
+      },
+    });
+    expect(chart?.difficulties.map((d) => d.difficulty)).toEqual(["expert"]);
   });
 
   it("treats an unknown difficulty (-1) as a null rating", () => {
