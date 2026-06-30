@@ -1,7 +1,12 @@
-import { AbstractEntity, Default, Field, Unique } from "@lindorm/proteus";
+import { AbstractEntity, Cache, Default, Field, Unique } from "@lindorm/proteus";
 import { BaseEntity } from "./BaseEntity.js";
 
-/** Shared shape for simple config lookups served to the client as dropdowns. */
+/**
+ * Shared shape for simple config lookups served to the client as dropdowns.
+ * Immutable between seeds, so cache reads well past the 1m source default —
+ * the seeder's repository.upsert invalidates on any re-seed.
+ */
+@Cache("6h")
 @AbstractEntity()
 export abstract class LookupEntity extends BaseEntity {
   /** Stable machine key used on the wire / in filters, e.g. "guitar", "expert". */
