@@ -1,6 +1,6 @@
 import { searchRequestSchema } from "@fretwork/contract";
 import { describe, expect, it } from "vitest";
-import { assertSupportedFilters, resolveSongOrder } from "./request-support.js";
+import { resolveSongOrder } from "./request-support.js";
 
 const req = (over: Record<string, unknown>) => searchRequestSchema.parse(over);
 
@@ -34,19 +34,5 @@ describe("resolveSongOrder", () => {
         /not yet supported/i,
       );
     }
-  });
-});
-
-describe("assertSupportedFilters", () => {
-  it("passes for supported filters, incl. difficulties (now backed)", () => {
-    expect(() =>
-      assertSupportedFilters(req({ difficulties: { values: ["expert"] } })),
-    ).not.toThrow();
-  });
-
-  it("rejects setlists (unbacked) with a 400", () => {
-    expect(() => assertSupportedFilters(req({ setlists: [{ id: "set_1" }] }))).toThrow(
-      /setlists is not yet supported/i,
-    );
   });
 });

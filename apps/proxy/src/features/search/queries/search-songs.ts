@@ -11,12 +11,14 @@ import {
   DrumType,
   Genre,
   Instrument,
+  SetlistRole,
   Song,
   Variant,
 } from "../../../proteus/postgres/entities/index.js";
 import { buildChartFragment, songExistsFragment } from "./chart-fragment.js";
 import { buildRelatedTextFragment } from "./related-text-fragment.js";
-import { assertSupportedFilters, resolveSongOrder } from "./request-support.js";
+import { resolveSongOrder } from "./request-support.js";
+import { buildSetlistFragment } from "./setlist-fragment.js";
 import { buildSongWhere } from "./song-where.js";
 import type { SqlFrag } from "./sql-fragment.js";
 
@@ -30,17 +32,20 @@ type LookupMaps = {
   instrumentKeyToId: Map<string, string>;
   drumTypeKeyToId: Map<string, string>;
   difficultyKeyToId: Map<string, string>;
+  setlistRoleKeyToId: Map<string, string>;
 };
 let lookupCache: LookupMaps | null = null;
 
 const loadLookups = async (source: IProteusSession): Promise<LookupMaps> => {
   if (lookupCache) return lookupCache;
-  const [variants, drumTypes, instruments, difficulties] = await Promise.all([
-    source.repository(Variant).find({}),
-    source.repository(DrumType).find({}),
-    source.repository(Instrument).find({}),
-    source.repository(Difficulty).find({}),
-  ]);
+  const [variants, drumTypes, instruments, difficulties, setlistRoles] =
+    await Promise.all([
+      source.repository(Variant).find({}),
+      source.repository(DrumType).find({}),
+      source.repository(Instrument).find({}),
+      source.repository(Difficulty).find({}),
+      source.repository(SetlistRole).find({}),
+    ]);
   lookupCache = {
     variant: new Map(variants.map((v) => [v.id, v.key])),
     drumType: new Map(drumTypes.map((d) => [d.id, d.key])),
@@ -48,6 +53,7 @@ const loadLookups = async (source: IProteusSession): Promise<LookupMaps> => {
     instrumentKeyToId: new Map(instruments.map((i) => [i.key, i.id])),
     drumTypeKeyToId: new Map(drumTypes.map((d) => [d.key, d.id])),
     difficultyKeyToId: new Map(difficulties.map((d) => [d.key, d.id])),
+    setlistRoleKeyToId: new Map(setlistRoles.map((r) => [r.key, r.id])),
   };
   return lookupCache;
 };
@@ -111,7 +117,6 @@ export const searchSongs = async (
   req: SearchRequest,
 ): Promise<Paginated<SearchSong>> => {
   const { page, pageSize } = req;
-  assertSupportedFilters(req);
   const order = resolveSongOrder(req) as Partial<Record<keyof Song, "ASC" | "DESC">>;
 
   const lk = await loadLookups(source);
@@ -128,6 +133,8 @@ export const searchSongs = async (
     songQb = songQb.whereRaw(frag(songExistsFragment(songChartFilter)));
   const relatedText = buildRelatedTextFragment(req);
   if (relatedText) songQb = songQb.whereRaw(frag(relatedText));
+  const setlistFrag = buildSetlistFragment(req, lk.setlistRoleKeyToId);
+  if (setlistFrag) songQb = songQb.whereRaw(frag(setlistFrag));
 
   const [songs, total] = await songQb
     .orderBy(order)

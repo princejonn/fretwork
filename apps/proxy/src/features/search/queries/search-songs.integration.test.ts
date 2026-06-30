@@ -76,10 +76,18 @@ describe.skipIf(!RUN)("searchSongs [integration]", () => {
     expect(none.total).toBe(0);
   });
 
-  it("still rejects the unbacked setlists filter with a 400", async () => {
-    await expect(search({ setlists: [{ id: "set_1" }] })).rejects.toThrow(
-      /setlists is not yet supported/i,
-    );
+  it("narrows by a setlist filter to its matched members", async () => {
+    const { Setlist, SetlistSong } =
+      await import("../../../proteus/postgres/entities/index.js");
+    const rb3 = (await session.repository(Setlist).find({ slug: "rb3" }))[0];
+    expect(rb3).toBeDefined();
+    const matched = (
+      await session.repository(SetlistSong).find({ setlistId: rb3!.id })
+    ).filter((m) => m.songId).length;
+
+    const res = await search({ setlists: [{ id: rb3!.id }] });
+    expect(res.total).toBe(matched);
+    expect(res.total).toBeGreaterThan(0);
   });
 
   it("rejects an unbacked sort field with a 400", async () => {

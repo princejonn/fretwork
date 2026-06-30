@@ -25,16 +25,3 @@ export const resolveSongOrder = (req: SearchRequest): Record<string, "ASC" | "DE
     });
   return { [column]: req.sort.dir === "asc" ? "ASC" : "DESC" };
 };
-
-/**
- * Reject filters the search accepts in its schema but can't yet honor (no backing
- * data), so they fail loudly instead of being silently dropped. `setlists` lands
- * when setlist ingestion does. (`difficulties` is now backed by ChartDifficulty.)
- */
-export const assertSupportedFilters = (req: SearchRequest): void => {
-  if (req.setlists?.length)
-    throw new ClientError("Filtering by setlists is not yet supported", {
-      code: "unsupported_filter",
-      data: { filter: "setlists" },
-    });
-};
