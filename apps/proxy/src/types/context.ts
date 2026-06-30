@@ -7,9 +7,12 @@ import type {
 } from "@lindorm/pylon";
 import type { IProteusSession } from "@lindorm/proteus";
 import type { z, ZodType } from "zod";
+import type { ResponseCache } from "../utils/response-cache.js";
 
 type ExtraSources = {
   redis?: IProteusSession;
+  /** Optional best-effort response cache (Redis). Absent in tests → recompute. */
+  cache?: ResponseCache;
 };
 
 // pylon 0.14's PylonHttpContext doesn't surface koa-router's `params` to the type
