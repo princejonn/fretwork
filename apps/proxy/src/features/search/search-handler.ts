@@ -1,25 +1,24 @@
 import { searchRequestSchema, type SearchResponse } from "@fretwork/contract";
+import { InternalServerError } from "@lindorm/errors";
 import type { ServerHandler } from "../../types/context.js";
+import { searchSongs } from "./search-query.js";
 
 /**
- * `POST /search` — the unified search. Request is validated + defaulted by
- * `useSchema(searchRequestSchema)`, so `ctx.data` is a complete SearchRequest.
- *
- * STUB: returns an empty proteus-shaped page echoing the requested pagination.
- * The real routing (query → Typesense, else → Postgres `findPaginated`) and the
- * Song→SearchSong projection land once the loader has populated the catalog.
+ * `POST /v1/search` — the unified search. `useSchema(searchRequestSchema)` has
+ * validated + defaulted `ctx.data` into a complete SearchRequest; searchSongs
+ * runs the queryBuilder query + projection and returns the proteus paginated
+ * envelope over SearchSong.
  */
-export const searchHandler: ServerHandler<typeof searchRequestSchema> = async (ctx) => {
-  const { page, pageSize } = ctx.data;
+export const searchHandler: ServerHandler<
+  typeof searchRequestSchema,
+  SearchResponse
+> = async (ctx) => {
+  const proteus = ctx.proteus;
+  if (!proteus)
+    throw new InternalServerError("Proteus source not configured", {
+      code: "proteus_not_configured",
+    });
 
-  const body: SearchResponse = {
-    data: [],
-    total: 0,
-    page,
-    pageSize,
-    totalPages: 0,
-    hasMore: false,
-  };
-
+  const body = await searchSongs(proteus, ctx.data);
   return { body };
 };

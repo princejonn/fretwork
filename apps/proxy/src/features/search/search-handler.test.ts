@@ -1,21 +1,41 @@
 import { searchRequestSchema, searchResponseSchema } from "@fretwork/contract";
-import { describe, expect, it } from "vitest";
+import { createMockProteusSession } from "@lindorm/proteus/mocks/vitest";
+import { describe, expect, it, vi } from "vitest";
 import { searchHandler } from "./search-handler.js";
 
-describe("searchHandler (stub)", () => {
-  it("returns a contract-valid empty page echoing the requested pagination", async () => {
+const emptyPage = (page: number, pageSize: number) => ({
+  data: [],
+  total: 0,
+  page,
+  pageSize,
+  totalPages: 0,
+  hasMore: false,
+});
+
+describe("searchHandler", () => {
+  it("delegates to searchSongs and returns a contract-valid envelope", async () => {
+    // empty Song page -> searchSongs short-circuits to the empty envelope
+    const proteus = createMockProteusSession();
+    proteus.queryBuilder.mockReturnValue({
+      where: vi.fn().mockReturnThis(),
+      orderBy: vi.fn().mockReturnThis(),
+      skip: vi.fn().mockReturnThis(),
+      take: vi.fn().mockReturnThis(),
+      getManyAndCount: vi.fn().mockResolvedValue([[], 0]),
+    } as never);
+
     const data = searchRequestSchema.parse({ page: 2, pageSize: 10, query: "metallica" });
-    const result = await searchHandler({ data } as never);
-    if (!result) throw new Error("handler returned void");
+    const result = await searchHandler({ data, proteus } as never);
+    if (!result?.body) throw new Error("handler returned no body");
 
     expect(searchResponseSchema.safeParse(result.body).success).toBe(true);
-    expect(result.body).toMatchObject({
-      data: [],
-      total: 0,
-      page: 2,
-      pageSize: 10,
-      totalPages: 0,
-      hasMore: false,
-    });
+    expect(result.body).toMatchObject(emptyPage(2, 10));
+  });
+
+  it("throws when no proteus source is configured", async () => {
+    const data = searchRequestSchema.parse({});
+    await expect(searchHandler({ data, proteus: undefined } as never)).rejects.toThrow(
+      /proteus/i,
+    );
   });
 });
