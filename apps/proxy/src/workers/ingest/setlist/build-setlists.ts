@@ -16,12 +16,15 @@ type Tracklist = { source: string; songs: Array<{ artist: string; name: string }
 const readData = <T>(file: string): T =>
   JSON.parse(readFileSync(join(import.meta.dirname, "data", file), "utf8")) as T;
 
-// The source's role hints at a non-wiki song's child: a recognized special list
-// (demo/tutorial/bonus) keeps its kind; everything else (official/dlc/track on a
-// game) falls to `store` — we have it, the wiki doesn't bless it as official.
+// The child a non-wiki song lands in. A recognized special list (demo/tutorial/
+// bonus) keeps its kind. Otherwise: a game that HAS a wiki puts it in `store` (we
+// have it, the wiki doesn't bless it as official); a game with NO wiki at all puts
+// it in `track` — a plain list with no official/missing semantics (the source IS
+// the game, e.g. the On Tour handhelds — we just can't verify a tracklist), the
+// same honest role we give community customs.
 const SPECIAL = new Set(["demo", "tutorial", "bonus"]);
-const storeOrSpecial = (sourceRole: string): string =>
-  SPECIAL.has(sourceRole) ? sourceRole : "store";
+const storeKind = (sourceRole: string, hasWiki: boolean): string =>
+  SPECIAL.has(sourceRole) ? sourceRole : hasWiki ? "store" : "track";
 
 const childSlug = (gameSlug: string, role: string): string => `${gameSlug}-${role}`;
 
@@ -80,7 +83,7 @@ export const buildSetlists = async (source: IProteusSource): Promise<BuildResult
       if (!game || game.category !== "game") continue;
       const set = childRoles.get(sm.game) ?? new Set<string>();
       if (wikiByGame.has(sm.game)) set.add("official");
-      set.add(storeOrSpecial(sm.role));
+      set.add(storeKind(sm.role, wikiByGame.has(sm.game)));
       childRoles.set(sm.game, set);
     }
 
@@ -184,7 +187,7 @@ export const buildSetlists = async (source: IProteusSource): Promise<BuildResult
       else if (wikiByGame.get(sm.game)?.has(f.song_key)) {
         role = "official";
         matchedWiki.add(`${sm.game}|${f.song_key}`);
-      } else role = storeOrSpecial(sm.role);
+      } else role = storeKind(sm.role, wikiByGame.has(sm.game));
       const setlistId = idByKey.get(`${sm.game}|${role}`);
       if (!setlistId) continue;
       const dedupe = `${f.song_id}|${setlistId}`;
