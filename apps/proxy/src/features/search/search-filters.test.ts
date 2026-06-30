@@ -1,8 +1,21 @@
 import { searchRequestSchema } from "@fretwork/contract";
 import { describe, expect, it } from "vitest";
-import { buildSongWhere } from "./search-filters.js";
+import {
+  buildChartFragment,
+  buildSongWhere,
+  songExistsFragment,
+  type ChartFilterKeys,
+} from "./search-filters.js";
 
 const req = (over: Record<string, unknown>) => searchRequestSchema.parse(over);
+
+const keys: ChartFilterKeys = {
+  instrument: new Map([
+    ["guitar", "ins_g"],
+    ["drums", "ins_d"],
+  ]),
+  drumType: new Map([["pro", "dt_pro"]]),
+};
 
 describe("buildSongWhere", () => {
   it("is empty when nothing constrains the songs", () => {
@@ -56,6 +69,90 @@ describe("buildSongWhere", () => {
           ],
         },
       ],
+    });
+  });
+});
+
+describe("buildChartFragment", () => {
+  it("is null when no chart-level filter is active", () => {
+    expect(
+      buildChartFragment(req({ text: { name: [{ value: "x" }] } }), keys, "c"),
+    ).toBeNull();
+  });
+
+  it("instruments (any) -> EXISTS over ChartInstrument with resolved ids", () => {
+    expect(
+      buildChartFragment(req({ instruments: { values: ["guitar"] } }), keys, "c"),
+    ).toEqual({
+      sql: 'EXISTS (SELECT 1 FROM "ChartInstrument" ci WHERE ci.chart_id = c.id AND ci.instrument_id IN ($1))',
+      params: ["ins_g"],
+    });
+  });
+
+  it("instruments (all) -> one EXISTS per instrument, AND'd", () => {
+    const frag = buildChartFragment(
+      req({ instruments: { values: ["guitar", "drums"], mode: "all" } }),
+      keys,
+      "c",
+    );
+    expect(frag?.params).toEqual(["ins_g", "ins_d"]);
+    expect(frag?.sql).toContain("ci.instrument_id = $1");
+    expect(frag?.sql).toContain("ci.instrument_id = $2");
+    expect(frag?.sql).toContain(" AND ");
+  });
+
+  it("all-unknown instruments -> false (no chart matches)", () => {
+    expect(
+      buildChartFragment(req({ instruments: { values: ["nope"] } }), keys, "c"),
+    ).toEqual({
+      sql: "false",
+      params: [],
+    });
+  });
+
+  it("flags -> column equality on the alias", () => {
+    expect(
+      buildChartFragment(
+        req({ flags: { hasSoloSections: true, has2xKick: false } }),
+        keys,
+        "t0",
+      ),
+    ).toEqual({
+      sql: "t0.has_solo_sections = $1 AND t0.has2x_kick = $2",
+      params: [true, false],
+    });
+  });
+
+  it("numeric range -> >= / <= on the column", () => {
+    expect(buildChartFragment(req({ avgNps: { min: 25 } }), keys, "c")).toEqual({
+      sql: "c.avg_nps >= $1",
+      params: [25],
+    });
+    expect(
+      buildChartFragment(req({ lengthSec: { min: 60, max: 300 } }), keys, "c"),
+    ).toEqual({
+      sql: "c.length_sec >= $1 AND c.length_sec <= $2",
+      params: [60, 300],
+    });
+  });
+
+  it("ANDs multiple chart filters with sequential params", () => {
+    const frag = buildChartFragment(
+      req({ drumsReviewed: true, maxNps: { max: 40 } }),
+      keys,
+      "c",
+    );
+    expect(frag).toEqual({
+      sql: "c.drums_reviewed = $1 AND c.max_nps <= $2",
+      params: [true, 40],
+    });
+  });
+
+  it("songExistsFragment wraps a chart fragment as an EXISTS over t0", () => {
+    const chart = buildChartFragment(req({ flags: { hasLyrics: true } }), keys, "c")!;
+    expect(songExistsFragment(chart)).toEqual({
+      sql: 'EXISTS (SELECT 1 FROM "Chart" c WHERE c.song_id = t0.id AND (c.has_lyrics = $1))',
+      params: [true],
     });
   });
 });

@@ -12,13 +12,22 @@ import {
   Song,
   Variant,
 } from "../../proteus/postgres/entities/index.js";
-import { buildSongWhere } from "./search-filters.js";
+import {
+  buildChartFragment,
+  buildSongWhere,
+  songExistsFragment,
+  type SqlFrag,
+} from "./search-filters.js";
 
-// Lookup id -> machine key maps. Seed data is small + static, so load once.
+// Lookup maps, both directions. id->key hydrates the projection; key->id resolves
+// filter values (the request speaks config keys; the DB stores lookup ids). Seed
+// data is small + static, so load once.
 type LookupMaps = {
-  variant: Map<string, string>;
-  drumType: Map<string, string>;
-  instrument: Map<string, string>;
+  variant: Map<string, string>; // id -> key
+  drumType: Map<string, string>; // id -> key
+  instrument: Map<string, string>; // id -> key
+  instrumentKeyToId: Map<string, string>;
+  drumTypeKeyToId: Map<string, string>;
 };
 let lookupCache: LookupMaps | null = null;
 
@@ -33,9 +42,18 @@ const loadLookups = async (source: IProteusSession): Promise<LookupMaps> => {
     variant: new Map(variants.map((v) => [v.id, v.key])),
     drumType: new Map(drumTypes.map((d) => [d.id, d.key])),
     instrument: new Map(instruments.map((i) => [i.id, i.key])),
+    instrumentKeyToId: new Map(instruments.map((i) => [i.key, i.id])),
+    drumTypeKeyToId: new Map(drumTypes.map((d) => [d.key, d.id])),
   };
   return lookupCache;
 };
+
+/** Wrap a raw fragment as a proteus SqlFragment for queryBuilder.whereRaw. */
+const frag = (f: SqlFrag) => ({
+  __brand: "SqlFragment" as const,
+  sql: f.sql,
+  params: f.params,
+});
 
 /** Game a chart ports from, derived from its icon. TODO: real icon->game map. */
 const iconToSource = (icon: string | null): string => icon ?? "Other";
@@ -96,11 +114,11 @@ const groupBy = <T, K>(items: T[], key: (item: T) => K): Map<K, T[]> => {
 
 /**
  * The unified search over Songs, projected to SearchSong with nested charts.
- * queryBuilder selects the Song page (filters/sort/pagination), then a fixed set
- * of `$in` batch loads fetch the page's charts + junctions + referenced names,
- * which we assemble in app (resolving lookup keys, charter names, flags).
- *
- * STEP 1: projection only — default popularity sort, no filters yet.
+ * queryBuilder selects the Song page — a song-level predicate (text/query) plus a
+ * chart-level EXISTS (instruments/flags/ranges/…) — then a fixed set of `$in`
+ * batch loads fetch the page's charts + junctions + referenced names, assembled
+ * in app (lookup keys, charter names, flags). When a chart filter is active the
+ * chart batch is filtered too, so charts[] + chartCount reflect only the matches.
  */
 export const searchSongs = async (
   source: IProteusSession,
@@ -108,9 +126,16 @@ export const searchSongs = async (
 ): Promise<Paginated<SearchSong>> => {
   const { page, pageSize } = req;
 
-  const [songs, total] = await source
-    .queryBuilder(Song)
-    .where(buildSongWhere(req))
+  const lk = await loadLookups(source);
+  const chartKeys = { instrument: lk.instrumentKeyToId, drumType: lk.drumTypeKeyToId };
+
+  // Song page: song-level predicate + a chart-level EXISTS (when chart filters apply).
+  let songQb = source.queryBuilder(Song).where(buildSongWhere(req));
+  const songChartFilter = buildChartFragment(req, chartKeys, "c");
+  if (songChartFilter)
+    songQb = songQb.whereRaw(frag(songExistsFragment(songChartFilter)));
+
+  const [songs, total] = await songQb
     .orderBy({ chartCount: "DESC" })
     .skip((page - 1) * pageSize)
     .take(pageSize)
@@ -127,13 +152,14 @@ export const searchSongs = async (
   };
   if (songs.length === 0) return empty;
 
-  const lk = await loadLookups(source);
   const songIds = songs.map((s) => s.id);
 
-  const charts = await source
-    .queryBuilder(Chart)
-    .where({ songId: { $in: songIds } })
-    .getMany();
+  // Charts for the page. When a chart filter is active, load only the matching
+  // charts (same predicate, t0 alias) so charts[] + chartCount reflect matches.
+  let chartQb = source.queryBuilder(Chart).where({ songId: { $in: songIds } });
+  const chartMatchFilter = buildChartFragment(req, chartKeys, "t0");
+  if (chartMatchFilter) chartQb = chartQb.whereRaw(frag(chartMatchFilter));
+  const charts = await chartQb.getMany();
   const chartIds = charts.map((c) => c.id);
 
   const [chartCharters, chartInstruments] = await Promise.all([
