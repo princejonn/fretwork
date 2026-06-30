@@ -1,3 +1,4 @@
-import { httpExampleMiddleware } from "../middleware/http-example.js";
+import type { ServerHttpMiddleware } from "../types/context.js";
 
-export const MIDDLEWARE = [httpExampleMiddleware];
+// Global route middleware, applied to every route. Empty for now.
+export const MIDDLEWARE: Array<ServerHttpMiddleware> = [];

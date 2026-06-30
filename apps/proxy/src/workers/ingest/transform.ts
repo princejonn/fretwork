@@ -1,0 +1,199 @@
+import {
+  detectVariant,
+  isDegenerateSongKey,
+  songKey,
+  splitCharters,
+  type VariantKey,
+} from "@fretwork/core";
+
+// enchor instrument key → its diff_* rating field on the row.
+const INSTRUMENT_DIFF_FIELD: Record<string, string> = {
+  guitar: "diff_guitar",
+  guitarcoop: "diff_guitar_coop",
+  rhythm: "diff_rhythm",
+  bass: "diff_bass",
+  drums: "diff_drums",
+  keys: "diff_keys",
+  guitarghl: "diff_guitarghl",
+  guitarcoopghl: "diff_guitar_coop_ghl",
+  rhythmghl: "diff_rhythm_ghl",
+  bassghl: "diff_bassghl",
+};
+
+type NoteCount = { instrument: string; difficulty: string; count: number };
+
+type NotesData = {
+  instruments?: string[];
+  noteCounts?: NoteCount[];
+  maxNps?: Array<{ nps: number }>;
+  effectiveLength?: number;
+  hasSoloSections?: boolean;
+  hasForcedNotes?: boolean;
+  hasOpenNotes?: boolean;
+  hasTapNotes?: boolean;
+  hasLyrics?: boolean;
+  hasVocals?: boolean;
+  hasFlexLanes?: boolean;
+  has2xKick?: boolean;
+  chartIssues?: unknown[];
+};
+
+/** The subset of an enchor `/search/advanced` row the transform reads. */
+export type EnchorRow = {
+  chartId: number;
+  md5: string;
+  chartHash: string;
+  albumArtMd5?: string | null;
+  icon?: string | null;
+  packName?: string | null;
+  name?: string | null;
+  artist?: string | null;
+  album?: string | null;
+  year?: string | null;
+  genre?: string | null;
+  charter?: string | null;
+  song_length?: number | null;
+  modifiedTime: string;
+  modchart?: boolean;
+  hasVideoBackground?: boolean;
+  drumsReviewed?: boolean;
+  five_lane_drums?: boolean;
+  pro_drums?: boolean;
+  notesData?: NotesData;
+  folderIssues?: unknown[];
+  metadataIssues?: unknown[];
+  [key: string]: unknown; // diff_* fields read dynamically
+};
+
+export type InstrumentInput = { instrument: string; rating: number | null };
+
+export type ChartFlags = {
+  hasSoloSections: boolean;
+  hasForcedNotes: boolean;
+  hasOpenNotes: boolean;
+  hasTapNotes: boolean;
+  hasLyrics: boolean;
+  hasVocals: boolean;
+  hasFlexLanes: boolean;
+  has2xKick: boolean;
+  hasIssues: boolean;
+  hasVideoBackground: boolean;
+  modchart: boolean;
+};
+
+/** Enriched, normalized chart ready to load (lookups still by key/name; the loader resolves ids). */
+export type ChartInput = {
+  enchorChartId: number;
+  md5: string;
+  chartHash: string;
+  albumArtMd5: string | null;
+  icon: string | null;
+  source: string | null;
+  songKey: string;
+  name: string | null;
+  artist: string | null;
+  album: string | null;
+  year: string | null;
+  genre: string | null;
+  variant: VariantKey;
+  charters: string[];
+  instruments: InstrumentInput[];
+  drumType: string | null;
+  drumsReviewed: boolean;
+  lengthSec: number | null;
+  yearNum: number | null;
+  avgNps: number | null;
+  maxNps: number | null;
+  flags: ChartFlags;
+  modifiedAt: Date;
+  raw: EnchorRow;
+};
+
+/** A non-negative number, else null (enchor uses -1 / "?" for unknown difficulties). */
+const nonNegative = (value: unknown): number | null =>
+  typeof value === "number" && value >= 0 ? value : null;
+
+const count = (value: unknown): number => (Array.isArray(value) ? value.length : 0);
+
+/**
+ * Map one captured enchor row to a normalized {@link ChartInput}, computing the
+ * derived fields (songKey, variant, split charters, per-instrument ratings,
+ * drum type, length/year, avg/max NPS, flags). Returns `null` for a degenerate
+ * songKey (no usable identity) — those charts are skipped.
+ */
+export const toChartInput = (row: EnchorRow): ChartInput | null => {
+  const key = songKey(row.artist, row.name);
+  if (isDegenerateSongKey(key)) return null;
+
+  const notes: NotesData = row.notesData ?? {};
+  const instrumentKeys = notes.instruments ?? [];
+
+  const instruments: InstrumentInput[] = instrumentKeys.map((instrument) => {
+    const field = INSTRUMENT_DIFF_FIELD[instrument];
+    return { instrument, rating: field ? nonNegative(row[field]) : null };
+  });
+
+  const drumType = instrumentKeys.includes("drums")
+    ? row.five_lane_drums
+      ? "fiveLane"
+      : row.pro_drums
+        ? "fourLanePro"
+        : "fourLane"
+    : null;
+
+  const effectiveLengthSec = notes.effectiveLength ? notes.effectiveLength / 1000 : null;
+  const peakNoteCount = (notes.noteCounts ?? []).reduce(
+    (m, nc) => Math.max(m, nc.count ?? 0),
+    0,
+  );
+  const avgNps =
+    effectiveLengthSec && peakNoteCount
+      ? Number((peakNoteCount / effectiveLengthSec).toFixed(2))
+      : null;
+  const maxNps =
+    (notes.maxNps ?? []).reduce((m, x) => Math.max(m, x.nps ?? 0), 0) || null;
+
+  const yearNum = row.year && /^\d{4}$/.test(row.year) ? Number(row.year) : null;
+
+  return {
+    enchorChartId: row.chartId,
+    md5: row.md5,
+    chartHash: row.chartHash,
+    albumArtMd5: row.albumArtMd5 ?? null,
+    icon: row.icon ? row.icon : null,
+    source: row.packName?.trim() || null,
+    songKey: key,
+    name: row.name ?? null,
+    artist: row.artist ?? null,
+    album: row.album ?? null,
+    year: row.year ?? null,
+    genre: row.genre ? row.genre : null,
+    variant: detectVariant(row.name),
+    charters: splitCharters(row.charter),
+    instruments,
+    drumType,
+    drumsReviewed: Boolean(row.drumsReviewed),
+    lengthSec:
+      typeof row.song_length === "number" ? Math.round(row.song_length / 1000) : null,
+    yearNum,
+    avgNps,
+    maxNps,
+    flags: {
+      hasSoloSections: Boolean(notes.hasSoloSections),
+      hasForcedNotes: Boolean(notes.hasForcedNotes),
+      hasOpenNotes: Boolean(notes.hasOpenNotes),
+      hasTapNotes: Boolean(notes.hasTapNotes),
+      hasLyrics: Boolean(notes.hasLyrics),
+      hasVocals: Boolean(notes.hasVocals),
+      hasFlexLanes: Boolean(notes.hasFlexLanes),
+      has2xKick: Boolean(notes.has2xKick),
+      hasIssues:
+        count(row.folderIssues) + count(row.metadataIssues) + count(notes.chartIssues) >
+        0,
+      hasVideoBackground: Boolean(row.hasVideoBackground),
+      modchart: Boolean(row.modchart),
+    },
+    modifiedAt: new Date(row.modifiedTime),
+    raw: row,
+  };
+};

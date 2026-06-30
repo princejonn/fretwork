@@ -92,7 +92,8 @@ export const searchRequestSchema = z.object({
 
   md5: z.array(z.string().min(1)).optional(),
   chartHash: z.array(z.string().min(1)).optional(),
-  source: z.array(z.string().min(1)).optional(),
+  // chart pack/source name — fuzzy text like album/genre (Chart.source, stored at ingest)
+  source: z.array(textFilterSchema).optional(),
   setlists: z.array(setlistFilterSchema).optional(),
 });
 

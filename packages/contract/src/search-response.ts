@@ -20,7 +20,7 @@ export const songChartSchema = z.object({
   icon: z.string().nullable(),
   charters: z.array(z.string()),
   instruments: z.array(chartInstrumentSchema),
-  source: z.string(), // game this chart ports (by icon), else "Other"
+  source: z.string().nullable(), // pack/source name (enchor packName); null if loose
   variant: z.string(),
   drumType: z.string().nullable(),
   drumsReviewed: z.boolean(),

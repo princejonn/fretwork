@@ -44,6 +44,12 @@ export class Chart extends BaseEntity {
   @Field("string")
   icon!: string | null;
 
+  /** Friendly source/pack name (enchor's packName), e.g. "Rock Band Network";
+   *  null for loose community/custom charts. Derived at ingest — searched as text. */
+  @Nullable()
+  @Field("string")
+  source!: string | null;
+
   // grouping
   @ManyToOne(() => Song, "charts")
   song!: Song;

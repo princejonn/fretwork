@@ -1,0 +1,8 @@
+import { z } from "zod";
+
+// Shared list-query primitives for the browse endpoints. proxy-internal input
+// validation (server-side only) — camelCase, since pylon merges + camelCases
+// body/query/path into ctx.data before useSchema validates against these.
+export const page = z.number().int().min(1).default(1);
+export const pageSize = z.number().int().min(1).max(250).default(50);
+export const dir = z.enum(["asc", "desc"]).default("desc");
