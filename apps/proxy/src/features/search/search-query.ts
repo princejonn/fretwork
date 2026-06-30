@@ -1,5 +1,6 @@
 import type { Paginated, SearchRequest, SearchSong, SongChart } from "@fretwork/contract";
 import type { IProteusSession } from "@lindorm/proteus";
+import { uniq } from "@lindorm/utils";
 import {
   Album,
   Chart,
@@ -19,6 +20,7 @@ import {
   songExistsFragment,
   type SqlFrag,
 } from "./search-filters.js";
+import { groupBy } from "../../utils/group-by.js";
 
 // Lookup maps, both directions. id->key hydrates the projection; key->id resolves
 // filter values (the request speaks config keys; the DB stores lookup ids). Seed
@@ -98,21 +100,6 @@ const toSongChart = (
   versions: [],
 });
 
-const uniq = <T>(values: Array<T | null | undefined>): T[] => [
-  ...new Set(values.filter((v): v is T => v != null)),
-];
-
-const groupBy = <T, K>(items: T[], key: (item: T) => K): Map<K, T[]> => {
-  const map = new Map<K, T[]>();
-  for (const item of items) {
-    const k = key(item);
-    const arr = map.get(k);
-    if (arr) arr.push(item);
-    else map.set(k, [item]);
-  }
-  return map;
-};
-
 /**
  * The unified search over Songs, projected to SearchSong with nested charts.
  * queryBuilder selects the Song page — a song-level predicate (text/query) plus a
@@ -180,9 +167,10 @@ export const searchSongs = async (
       : [],
   ]);
 
-  const albumIds = uniq(songs.map((s) => s.albumId));
-  const genreIds = uniq(songs.map((s) => s.genreId));
-  const charterIds = uniq(chartCharters.map((cc) => cc.charterId));
+  const nonNull = (v: string | null): v is string => v != null;
+  const albumIds = uniq<string>(songs.map((s) => s.albumId).filter(nonNull));
+  const genreIds = uniq<string>(songs.map((s) => s.genreId).filter(nonNull));
+  const charterIds = uniq<string>(chartCharters.map((cc) => cc.charterId));
 
   const [albums, genres, charters] = await Promise.all([
     albumIds.length
