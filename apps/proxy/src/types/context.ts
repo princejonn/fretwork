@@ -5,22 +5,17 @@ import type {
   PylonSocketContext,
   PylonSocketMiddleware,
 } from "@lindorm/pylon";
-import type { IProteusSession } from "@lindorm/proteus";
 import type { z, ZodType } from "zod";
-
-type ExtraSources = {
-  redis?: IProteusSession;
-};
 
 // pylon 0.14's PylonHttpContext doesn't surface koa-router's `params` to the type
 // checker, but useSchema() yields the base PylonMiddleware<PylonContext> (which
 // requires `params`). Declaring it keeps mixed [useSchema, useHandler] route
 // arrays assignable to ServerHttpMiddleware. It's present at runtime via koa-router.
-export type ServerHttpContext<Data = any> = PylonHttpContext<Data> &
-  ExtraSources & { params: Record<string, string> };
+export type ServerHttpContext<Data = any> = PylonHttpContext<Data> & {
+  params: Record<string, string>;
+};
 
-export type ServerSocketContext<Payload = any> = PylonSocketContext<Payload> &
-  ExtraSources;
+export type ServerSocketContext<Payload = any> = PylonSocketContext<Payload>;
 
 export type ServerHttpMiddleware<C extends ServerHttpContext = ServerHttpContext> =
   PylonHttpMiddleware<C>;
