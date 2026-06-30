@@ -1,15 +1,19 @@
 import type { SearchRequest } from "@fretwork/contract";
 import type { SqlFrag } from "./sql-fragment.js";
 
+export type SetlistNode = { id: string; parentId: string | null; roleId: string | null };
+
 /**
- * Song-level setlist membership filter. Each entry matches songs in that setlist
- * (optionally narrowed to membership roles — official/dlcPack/…); multiple
- * entries are OR'd (a song in ANY listed setlist). EXISTS over SetlistSong on the
- * Song (`t0`). Role keys resolve to ids via the lookup; an all-unknown role set
- * matches nothing. Returns null when no setlist filter is set.
+ * Song-level setlist membership filter over the two-level tree. A filter `id` is
+ * a parent (a game/collection) → match any of its child setlists, or a leaf/child
+ * → match just it. Optional `roles` narrow a parent's children by role. A song
+ * matches if it has a SetlistSong (with a resolved song) in one of the targeted
+ * setlists. Multiple entries are OR'd. EXISTS over SetlistSong on the Song (`t0`).
  */
 export const buildSetlistFragment = (
   req: SearchRequest,
+  nodes: Map<string, SetlistNode>,
+  childrenByParent: Map<string, SetlistNode[]>,
   roleKeyToId: Map<string, string>,
 ): SqlFrag | null => {
   if (!req.setlists?.length) return null;
@@ -21,14 +25,24 @@ export const buildSetlistFragment = (
   };
 
   const ors = req.setlists.map((filter) => {
-    const conds = [`ss.setlist_id = ${ph(filter.id)}`];
+    const node = nodes.get(filter.id);
+    if (!node) return "false";
+
+    const kids = childrenByParent.get(filter.id) ?? [];
+    let targets = kids.length ? kids : [node]; // parent -> children, else the leaf
+
     if (filter.roles?.length) {
-      const ids = filter.roles
-        .map((role) => roleKeyToId.get(role))
-        .filter((id): id is string => id != null);
-      conds.push(ids.length ? `ss.role_id IN (${ids.map(ph).join(", ")})` : "false");
+      const ids = new Set(
+        filter.roles
+          .map((role) => roleKeyToId.get(role))
+          .filter((id): id is string => id != null),
+      );
+      targets = targets.filter((t) => t.roleId && ids.has(t.roleId));
     }
-    return `EXISTS (SELECT 1 FROM "SetlistSong" ss WHERE ss.song_id = t0.id AND ${conds.join(" AND ")})`;
+    if (!targets.length) return "false";
+
+    const inList = targets.map((t) => ph(t.id)).join(", ");
+    return `EXISTS (SELECT 1 FROM "SetlistSong" ss WHERE ss.song_id = t0.id AND ss.setlist_id IN (${inList}))`;
   });
 
   return { sql: ors.length > 1 ? `(${ors.join(" OR ")})` : ors[0], params };

@@ -1,0 +1,242 @@
+[
+  {
+    "slug": "custom-songs-central",
+    "name": "Custom Songs Central",
+    "category": "custom"
+  },
+  {
+    "slug": "archived-charts",
+    "name": "Archived Charts",
+    "category": "custom"
+  },
+  {
+    "slug": "rock-band-network",
+    "name": "Rock Band Network",
+    "category": "custom"
+  },
+  {
+    "slug": "world-charts-community",
+    "name": "World Charts Community",
+    "category": "custom"
+  },
+  {
+    "slug": "rock-band-2",
+    "name": "Rock Band 2",
+    "category": "game"
+  },
+  {
+    "slug": "rock-band-3",
+    "name": "Rock Band 3",
+    "category": "game"
+  },
+  {
+    "slug": "guitar-hero-tv",
+    "name": "Guitar Hero TV",
+    "category": "custom"
+  },
+  {
+    "slug": "community-track-packs",
+    "name": "Community Track Packs",
+    "category": "custom"
+  },
+  {
+    "slug": "small-charters-united",
+    "name": "Small Charters United",
+    "category": "custom"
+  },
+  {
+    "slug": "j-rock-band-project",
+    "name": "J-Rock Band Project",
+    "category": "custom"
+  },
+  {
+    "slug": "rock-band-1",
+    "name": "Rock Band 1",
+    "category": "game"
+  },
+  {
+    "slug": "guitar-hero-5",
+    "name": "Guitar Hero 5",
+    "category": "game"
+  },
+  {
+    "slug": "guitar-hero-world-tour",
+    "name": "Guitar Hero World Tour",
+    "category": "game"
+  },
+  {
+    "slug": "saturday-cups",
+    "name": "Saturday Cups",
+    "category": "custom"
+  },
+  {
+    "slug": "blanket-statement",
+    "name": "Blanket Statement",
+    "category": "custom"
+  },
+  {
+    "slug": "quag",
+    "name": "QUAG",
+    "category": "custom"
+  },
+  {
+    "slug": "guitar-hero-x",
+    "name": "Guitar Hero X",
+    "category": "custom"
+  },
+  {
+    "slug": "koreaboo-hero-2",
+    "name": "Koreaboo Hero 2",
+    "category": "custom"
+  },
+  {
+    "slug": "guitar-hero-warriors-of-rock",
+    "name": "Guitar Hero: Warriors of Rock",
+    "category": "game"
+  },
+  {
+    "slug": "sunrise",
+    "name": "Sunrise",
+    "category": "custom"
+  },
+  {
+    "slug": "guitar-hero-iii",
+    "name": "Guitar Hero III",
+    "category": "game"
+  },
+  {
+    "slug": "311-hero",
+    "name": "311 Hero",
+    "category": "custom"
+  },
+  {
+    "slug": "guitar-hero-ii",
+    "name": "Guitar Hero II",
+    "category": "game"
+  },
+  {
+    "slug": "rock-band-4",
+    "name": "Rock Band 4",
+    "category": "game"
+  },
+  {
+    "slug": "band-hero",
+    "name": "Band Hero",
+    "category": "game"
+  },
+  {
+    "slug": "koreaboo-hero",
+    "name": "Koreaboo Hero",
+    "category": "custom"
+  },
+  {
+    "slug": "guitar-hero-smash-hits",
+    "name": "Guitar Hero: Smash Hits",
+    "category": "game"
+  },
+  {
+    "slug": "guitar-hero-i",
+    "name": "Guitar Hero I",
+    "category": "game"
+  },
+  {
+    "slug": "guitar-hero-metallica",
+    "name": "Guitar Hero: Metallica",
+    "category": "game"
+  },
+  {
+    "slug": "green-day-rock-band",
+    "name": "Green Day: Rock Band",
+    "category": "game"
+  },
+  {
+    "slug": "guitar-hero-van-halen",
+    "name": "Guitar Hero: Van Halen",
+    "category": "game"
+  },
+  {
+    "slug": "guitar-hero-aerosmith",
+    "name": "Guitar Hero: Aerosmith",
+    "category": "game"
+  },
+  {
+    "slug": "the-beatles-rock-band",
+    "name": "The Beatles: Rock Band",
+    "category": "game"
+  },
+  {
+    "slug": "lego-rock-band",
+    "name": "Lego Rock Band",
+    "category": "game"
+  },
+  {
+    "slug": "guitar-hero-on-tour-modern-hits",
+    "name": "Guitar Hero On Tour - Modern Hits",
+    "category": "game"
+  },
+  {
+    "slug": "guitar-hero-live",
+    "name": "Guitar Hero Live",
+    "category": "game"
+  },
+  {
+    "slug": "doll-s-charts",
+    "name": "Doll's Charts",
+    "category": "custom"
+  },
+  {
+    "slug": "guitar-hero-on-tour-decades",
+    "name": "Guitar Hero On Tour - Decades",
+    "category": "game"
+  },
+  {
+    "slug": "the-meme-team-supreme-setlist",
+    "name": "The Meme Team Supreme Setlist",
+    "category": "custom"
+  },
+  {
+    "slug": "guitar-hero-on-tour",
+    "name": "Guitar Hero On Tour",
+    "category": "game"
+  },
+  {
+    "slug": "guitar-hero-encore-rocks-the-80s",
+    "name": "Guitar Hero Encore: Rocks the 80s",
+    "category": "game"
+  },
+  {
+    "slug": "rock-band-blitz",
+    "name": "Rock Band Blitz",
+    "category": "game"
+  },
+  {
+    "slug": "rock-band-rivals",
+    "name": "Rock Band Rivals",
+    "category": "custom"
+  },
+  {
+    "slug": "verified-unverified",
+    "name": "Verified Unverified",
+    "category": "custom"
+  },
+  {
+    "slug": "destructive-deluxe-kill-lincoln",
+    "name": "DESTRUCTIVE DELUXE - KILL LINCOLN",
+    "category": "custom"
+  },
+  {
+    "slug": "rock-band-ac-dc-live",
+    "name": "Rock Band AC/DC Live",
+    "category": "game"
+  },
+  {
+    "slug": "neversoft-harmonix-series-extras",
+    "name": "Neversoft & Harmonix Series Extras",
+    "category": "custom"
+  },
+  {
+    "slug": "green-day-gh-live-charts",
+    "name": "Green Day GH Live Charts",
+    "category": "custom"
+  }
+]

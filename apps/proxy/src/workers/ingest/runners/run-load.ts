@@ -5,8 +5,6 @@ import { source } from "../../../proteus/postgres/source.js";
 import { seedLookups } from "../seed-lookups.js";
 import { loadCharts } from "../loader.js";
 import { refreshCounts } from "../refresh-counts.js";
-import { matchSetlistSongs } from "../setlist/match-setlist-songs.js";
-import { seedSetlists } from "../setlist/seed-setlists.js";
 import { toChartInput, type ChartInput, type EnchorRow } from "../transform.js";
 
 // One-off load from the raw capture dir into Postgres (transform + load phases).
@@ -38,14 +36,12 @@ logger.info("transformed", { rawCharts: byChartId.size, charts: inputs.length, s
 await source.connect();
 await source.setup();
 await seedLookups(source);
-await seedSetlists(source); // setlists before charts (the chart->setlist link needs them)
 const startedAt = Date.now();
 const result = await loadCharts(source, inputs);
 await refreshCounts(source);
-const match = await matchSetlistSongs(source); // resolve setlist membership to songs
+// Setlists are built separately + idempotently (run-setlists), over loaded data.
 logger.info("loaded", {
   ...result,
-  setlistSongsMatched: `${match.matched}/${match.total}`,
   seconds: Math.round((Date.now() - startedAt) / 1000),
 });
 process.exit(0);

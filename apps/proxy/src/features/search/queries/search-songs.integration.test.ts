@@ -76,18 +76,29 @@ describe.skipIf(!RUN)("searchSongs [integration]", () => {
     expect(none.total).toBe(0);
   });
 
-  it("narrows by a setlist filter to its matched members", async () => {
-    const { Setlist, SetlistSong } =
-      await import("../../../proteus/postgres/entities/index.js");
-    const rb3 = (await session.repository(Setlist).find({ slug: "rb3" }))[0];
-    expect(rb3).toBeDefined();
-    const matched = (
-      await session.repository(SetlistSong).find({ setlistId: rb3!.id })
-    ).filter((m) => m.songId).length;
+  it("narrows by a setlist: parent expands to children, role narrows, child is direct", async () => {
+    const { Setlist } = await import("../../../proteus/postgres/entities/index.js");
+    const slug = (s: string) =>
+      session
+        .repository(Setlist)
+        .find({ slug: s })
+        .then((x) => x[0]);
+    const parent = await slug("rock-band-3");
+    const official = await slug("rock-band-3-official");
+    const store = await slug("rock-band-3-store");
+    expect(parent && official && store).toBeTruthy();
 
-    const res = await search({ setlists: [{ id: rb3!.id }] });
-    expect(res.total).toBe(matched);
-    expect(res.total).toBeGreaterThan(0);
+    const total = (over: Record<string, unknown>) => search(over).then((r) => r.total);
+    const all = await total({ setlists: [{ id: parent!.id }] });
+    const off = await total({ setlists: [{ id: official!.id }] });
+    const sto = await total({ setlists: [{ id: store!.id }] });
+
+    expect(off).toBeGreaterThan(0);
+    expect(sto).toBeGreaterThan(0);
+    expect(all).toBe(off + sto); // parent = union of its (disjoint) children
+    expect(await total({ setlists: [{ id: parent!.id, roles: ["official"] }] })).toBe(
+      off,
+    );
   });
 
   it("rejects an unbacked sort field with a 400", async () => {

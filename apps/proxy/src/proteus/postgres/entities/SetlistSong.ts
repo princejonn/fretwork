@@ -2,7 +2,6 @@ import {
   Entity,
   Field,
   Generated,
-  Index,
   ManyToOne,
   Nullable,
   PrimaryKeyField,
@@ -34,12 +33,7 @@ export class SetlistSong extends BaseEntity {
   @Field("string")
   name!: string;
 
-  /** FK → SetlistRole (official | dlcPack | dlcSingle | track). */
-  @Index()
-  @Field("string")
-  roleId!: string;
-
-  /** Set when role = dlcPack. */
+  /** Set when the membership is a named DLC pack. */
   @ManyToOne(() => DlcPack, "songs")
   pack!: DlcPack | null;
 

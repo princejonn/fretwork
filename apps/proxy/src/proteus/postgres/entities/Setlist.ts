@@ -4,22 +4,31 @@ import {
   Field,
   Generated,
   Index,
+  ManyToOne,
   Nullable,
   OneToMany,
   PrimaryKeyField,
+  RelationId,
   Unique,
 } from "@lindorm/proteus";
 import { BaseEntity } from "./BaseEntity.js";
 import { DlcPack } from "./DlcPack.js";
 import { SetlistSong } from "./SetlistSong.js";
 
+/**
+ * A setlist — a game/collection (parent) or one of its source-categories (child).
+ * Two levels: a parent groups its children (e.g. "Rock Band 3" ← "Rock Band 3"
+ * on-disc + "Rock Band 3 DLC"); a child maps 1:1 to an enchor `source` (packName)
+ * and carries its role (official/dlc/…). Community sources with no sub-structure
+ * are standalone leaves (no parent). Charts link to the leaf via Chart.sourceSetlist.
+ */
 @Entity()
 export class Setlist extends BaseEntity {
   @PrimaryKeyField()
   @Generated("lindorm_id", { namespace: "stl" })
   id!: string;
 
-  /** "rb1", "gh3", "fortnite-festival", "spiderman-2". */
+  /** Slugified name, e.g. "rock-band-3", "rock-band-3-dlc", "custom-songs-central". */
   @Unique()
   @Field("string")
   slug!: string;
@@ -27,10 +36,35 @@ export class Setlist extends BaseEntity {
   @Field("string")
   name!: string;
 
-  /** FK → SetlistCategory (grouping/display only; label via /config). */
+  /** FK → SetlistCategory (game/custom/…; label via /config). On the parent/leaf. */
   @Index()
   @Field("string")
   categoryId!: string;
+
+  /** Parent setlist (the game/collection); null for top-level. Children join through it. */
+  @ManyToOne(() => Setlist, "children")
+  parent!: Setlist | null;
+
+  @Nullable()
+  @Index()
+  @RelationId<Setlist>("parent")
+  @Field("string")
+  parentId!: string | null;
+
+  @OneToMany(() => Setlist, "parent")
+  children!: Setlist[];
+
+  /** FK → SetlistRole (official/dlcPack/dlcSingle/track) — a child's category; null for parents. */
+  @Nullable()
+  @Index()
+  @Field("string")
+  roleId!: string | null;
+
+  /** The enchor source (packName) this leaf/child maps to; null for parents. */
+  @Nullable()
+  @Index()
+  @Field("string")
+  sourceName!: string | null;
 
   @Default(0)
   @Field("integer")
@@ -43,15 +77,6 @@ export class Setlist extends BaseEntity {
   @Nullable()
   @Field("url")
   artUrl!: string | null;
-
-  /** Empty for festival / movie / custom (no enchor port). */
-  @Default(() => [])
-  @Field("array", { arrayType: "string" })
-  officialIcons!: string[];
-
-  @Default(() => [])
-  @Field("array", { arrayType: "string" })
-  dlcIcons!: string[];
 
   @OneToMany(() => SetlistSong, "setlist")
   songs!: SetlistSong[];

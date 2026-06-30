@@ -6968,5 +6968,623 @@
         "artist": "AC/DC"
       }
     ]
+  },
+  {
+    "source": "Band Hero",
+    "primaryCharter": "Neversoft",
+    "songs": [
+      {
+        "artist": "OK Go",
+        "name": "A Million Ways"
+      },
+      {
+        "artist": "The Jackson 5",
+        "name": "ABC"
+      },
+      {
+        "artist": "Don McLean",
+        "name": "American Pie"
+      },
+      {
+        "artist": "Counting Crows",
+        "name": "Angels of the Silences"
+      },
+      {
+        "artist": "Parachute",
+        "name": "Back Again"
+      },
+      {
+        "artist": "Joan Jett",
+        "name": "Bad Reputation"
+      },
+      {
+        "artist": "Jesse McCartney",
+        "name": "Beautiful Soul"
+      },
+      {
+        "artist": "The Bravery",
+        "name": "Believe"
+      },
+      {
+        "artist": "Janet Jackson",
+        "name": "Black Cat"
+      },
+      {
+        "artist": "KT Tunstall",
+        "name": "Black Horse and the Cherry Tree"
+      },
+      {
+        "artist": "Evanescence",
+        "name": "Bring Me to Life"
+      },
+      {
+        "artist": "The All-American Rejects",
+        "name": "Dirty Little Secret"
+      },
+      {
+        "artist": "Culture Club",
+        "name": "Do You Really Want to Hurt Me"
+      },
+      {
+        "artist": "No Doubt",
+        "name": "Don't Speak"
+      },
+      {
+        "artist": "Poison",
+        "name": "Every Rose Has Its Thorn"
+      },
+      {
+        "artist": "Alphabeat",
+        "name": "Fascination"
+      },
+      {
+        "artist": "The Airborne Toxic Event",
+        "name": "Gasoline"
+      },
+      {
+        "artist": "Dashboard Confessional",
+        "name": "Hands Down"
+      },
+      {
+        "artist": "Cold War Kids",
+        "name": "Hang Me Up to Dry"
+      },
+      {
+        "artist": "The Turtles",
+        "name": "Happy Together"
+      },
+      {
+        "artist": "The Rolling Stones",
+        "name": "Honky Tonk Women"
+      },
+      {
+        "artist": "Marvin Gaye",
+        "name": "I Heard It Through the Grapevine"
+      },
+      {
+        "artist": "Cheap Trick",
+        "name": "I Want You to Want Me (Live)"
+      },
+      {
+        "artist": "Tonic",
+        "name": "If You Could Only See"
+      },
+      {
+        "artist": "Big Country",
+        "name": "In a Big Country"
+      },
+      {
+        "artist": "No Doubt",
+        "name": "Just a Girl"
+      },
+      {
+        "artist": "Robbie Williams & Kylie Minogue",
+        "name": "Kids"
+      },
+      {
+        "artist": "Carl Douglas",
+        "name": "Kung Fu Fighting"
+      },
+      {
+        "artist": "Santigold",
+        "name": "L.E.S. Artistes"
+      },
+      {
+        "artist": "David Bowie",
+        "name": "Let's Dance"
+      },
+      {
+        "artist": "Papa Roach",
+        "name": "Lifeline"
+      },
+      {
+        "artist": "Aly & AJ",
+        "name": "Like Whoa"
+      },
+      {
+        "artist": "Hinder",
+        "name": "Lips of an Angel"
+      },
+      {
+        "artist": "Pat Benatar",
+        "name": "Love Is a Battlefield"
+      },
+      {
+        "artist": "Styx",
+        "name": "Mr. Roboto"
+      },
+      {
+        "artist": "The Kooks",
+        "name": "Naïve"
+      },
+      {
+        "artist": "Yellowcard",
+        "name": "Ocean Avenue"
+      },
+      {
+        "artist": "Roy Orbison",
+        "name": "Oh, Pretty Woman"
+      },
+      {
+        "artist": "The Go-Go's",
+        "name": "Our Lips Are Sealed"
+      },
+      {
+        "artist": "Finger Eleven",
+        "name": "Paralyzer"
+      },
+      {
+        "artist": "Taylor Swift",
+        "name": "Picture to Burn"
+      },
+      {
+        "artist": "The Last Goodnight",
+        "name": "Pictures of You"
+      },
+      {
+        "artist": "Corinne Bailey Rae",
+        "name": "Put Your Records On"
+      },
+      {
+        "artist": "Duran Duran",
+        "name": "Rio"
+      },
+      {
+        "artist": "N.E.R.D",
+        "name": "Rock Star"
+      },
+      {
+        "artist": "Everclear",
+        "name": "Santa Monica"
+      },
+      {
+        "artist": "Maroon 5",
+        "name": "She Will Be Loved"
+      },
+      {
+        "artist": "Hilary Duff",
+        "name": "So Yesterday"
+      },
+      {
+        "artist": "Ben Harper and the Innocent Criminals",
+        "name": "Steal My Kisses"
+      },
+      {
+        "artist": "Fall Out Boy",
+        "name": "Sugar, We're Goin Down"
+      },
+      {
+        "artist": "Filter",
+        "name": "Take a Picture"
+      },
+      {
+        "artist": "Snow Patrol",
+        "name": "Take Back the City"
+      },
+      {
+        "artist": "Lily Allen",
+        "name": "Take What You Take"
+      },
+      {
+        "artist": "Angels & Airwaves",
+        "name": "The Adventure"
+      },
+      {
+        "artist": "The Mighty Mighty Bosstones",
+        "name": "The Impression That I Get"
+      },
+      {
+        "artist": "Nelly Furtado",
+        "name": "Turn Off the Light"
+      },
+      {
+        "artist": "Katrina and the Waves",
+        "name": "Walking on Sunshine"
+      },
+      {
+        "artist": "Spice Girls",
+        "name": "Wannabe"
+      },
+      {
+        "artist": "Duffy",
+        "name": "Warwick Avenue"
+      },
+      {
+        "artist": "3 Doors Down",
+        "name": "When I'm Gone"
+      },
+      {
+        "artist": "Devo",
+        "name": "Whip It"
+      },
+      {
+        "artist": "Village People",
+        "name": "Y.M.C.A."
+      },
+      {
+        "artist": "Taylor Swift",
+        "name": "You Belong with Me"
+      },
+      {
+        "artist": "Joss Stone",
+        "name": "You Had Me"
+      }
+    ]
+  },
+  {
+    "source": "Green Day: Rock Band",
+    "primaryCharter": "Harmonix",
+    "songs": [
+      {
+        "artist": "Green Day",
+        "name": "21st Century Breakdown"
+      },
+      {
+        "artist": "Green Day",
+        "name": "American Eulogy"
+      },
+      {
+        "artist": "Green Day",
+        "name": "American Idiot"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Are We the Waiting/St. Jimmy"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Before the Lobotomy"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Boulevard of Broken Dreams"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Brain Stew/Jaded"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Basket Case"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Burnout"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Chump"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Coming Clean"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Emenius Sleepus"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Extraordinary Girl"
+      },
+      {
+        "artist": "Green Day",
+        "name": "F.O.D."
+      },
+      {
+        "artist": "Green Day",
+        "name": "Geek Stink Breath"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Give Me Novacaine/She's A Rebel"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Good Riddance (Time of Your Life)"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Having a Blast"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Hitchin' a Ride"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Holiday"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Homecoming"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Horseshoes and Handgrenades"
+      },
+      {
+        "artist": "Green Day",
+        "name": "In the End"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Jesus of Suburbia"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Last Night on Earth"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Letterbomb"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Longview"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Minority"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Murder City"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Nice Guys Finish Last"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Peacemaker"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Pulling Teeth"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Restless Heart Syndrome"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Sassafras Roots"
+      },
+      {
+        "artist": "Green Day",
+        "name": "See the Light"
+      },
+      {
+        "artist": "Green Day",
+        "name": "She"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Song of the Century"
+      },
+      {
+        "artist": "Green Day",
+        "name": "The Static Age"
+      },
+      {
+        "artist": "Green Day",
+        "name": "¿Viva La Gloria? (Little Girl)"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Wake Me Up When September Ends"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Warning"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Welcome to Paradise"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Whatsername"
+      },
+      {
+        "artist": "Green Day",
+        "name": "When I Come Around"
+      }
+    ]
+  },
+  {
+    "source": "Guitar Hero Live",
+    "primaryCharter": "FreeStyleGames",
+    "songs": [
+      {
+        "artist": "The Gaslight Anthem",
+        "name": "45"
+      },
+      {
+        "artist": "Good Charlotte",
+        "name": "The Anthem"
+      },
+      {
+        "artist": "Skrillex",
+        "name": "Bangarang (ft. Sirah)"
+      },
+      {
+        "artist": "Soundgarden",
+        "name": "Been Away Too Long"
+      },
+      {
+        "artist": "Eminem",
+        "name": "Berzerk"
+      },
+      {
+        "artist": "Of Mice & Men",
+        "name": "Bones Exposed"
+      },
+      {
+        "artist": "Rihanna",
+        "name": "California King Bed"
+      },
+      {
+        "artist": "Kasabian",
+        "name": "Club Foot"
+      },
+      {
+        "artist": "OneRepublic",
+        "name": "Counting Stars"
+      },
+      {
+        "artist": "Imagine Dragons",
+        "name": "Demons"
+      },
+      {
+        "artist": "Neon Trees",
+        "name": "Everybody Talks"
+      },
+      {
+        "artist": "The 1975",
+        "name": "Girls"
+      },
+      {
+        "artist": "The Black Keys",
+        "name": "Gold on the Ceiling"
+      },
+      {
+        "artist": "Elbow",
+        "name": "Grounds for Divorce"
+      },
+      {
+        "artist": "Avril Lavigne",
+        "name": "Here's to Never Growing Up"
+      },
+      {
+        "artist": "The Lumineers",
+        "name": "Ho Hey"
+      },
+      {
+        "artist": "Mumford & Sons",
+        "name": "I Will Wait"
+      },
+      {
+        "artist": "Rival Sons",
+        "name": "Keep on Swinging"
+      },
+      {
+        "artist": "Thirty Seconds to Mars",
+        "name": "The Kill"
+      },
+      {
+        "artist": "Pierce the Veil",
+        "name": "King for a Day (ft. Kellin Quinn)"
+      },
+      {
+        "artist": "Jack White",
+        "name": "Lazaretto"
+      },
+      {
+        "artist": "Deap Vally",
+        "name": "Lies"
+      },
+      {
+        "artist": "Royal Blood",
+        "name": "Little Monster"
+      },
+      {
+        "artist": "You Me at Six",
+        "name": "Lived a Lie"
+      },
+      {
+        "artist": "Halestorm",
+        "name": "Love Bites (So Do I)"
+      },
+      {
+        "artist": "Pearl Jam",
+        "name": "Mind Your Manners"
+      },
+      {
+        "artist": "Of Monsters and Men",
+        "name": "Mountain Sound"
+      },
+      {
+        "artist": "Fall Out Boy",
+        "name": "My Songs Know What You Did in the Dark (Light Em Up)"
+      },
+      {
+        "artist": "Paramore",
+        "name": "Now"
+      },
+      {
+        "artist": "Green Day",
+        "name": "Nuclear Family"
+      },
+      {
+        "artist": "The Rolling Stones",
+        "name": "Paint It Black"
+      },
+      {
+        "artist": "Arctic Monkeys",
+        "name": "R U Mine?"
+      },
+      {
+        "artist": "Blink-182",
+        "name": "The Rock Show"
+      },
+      {
+        "artist": "Bring Me the Horizon",
+        "name": "Shadow Moses"
+      },
+      {
+        "artist": "Wolfmother",
+        "name": "Sundial"
+      },
+      {
+        "artist": "Queen",
+        "name": "Tie Your Mother Down"
+      },
+      {
+        "artist": "Rise Against",
+        "name": "Tragedy + Time"
+      },
+      {
+        "artist": "Biffy Clyro",
+        "name": "Victory Over the Sun"
+      },
+      {
+        "artist": "Katy Perry",
+        "name": "Waking Up in Vegas"
+      },
+      {
+        "artist": "Linkin Park",
+        "name": "Wastelands"
+      },
+      {
+        "artist": "The Killers",
+        "name": "When You Were Young"
+      },
+      {
+        "artist": "The Who",
+        "name": "Won't Get Fooled Again"
+      }
+    ]
   }
 ]

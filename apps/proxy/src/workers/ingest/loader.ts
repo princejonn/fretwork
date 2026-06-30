@@ -17,12 +17,10 @@ import {
   DrumType,
   Genre,
   Instrument,
-  Setlist,
   Song,
   Variant,
 } from "../../proteus/postgres/entities/index.js";
 import { resolveSongIdentity, type ResolveSongOptions } from "./song-identity.js";
-import { iconToSlug } from "./setlist/sources.js";
 import type { ChartInput } from "./transform.js";
 
 export type LoadResult = {
@@ -80,15 +78,6 @@ export const loadCharts = async (
   const drumTypes = await keyToId(source, DrumType);
   const instruments = await keyToId(source, Instrument);
   const difficulties = await keyToId(source, Difficulty);
-
-  // icon -> setlist id, for the chart -> source-setlist link (seeded setlists).
-  const setlists = await source.repository(Setlist).find({});
-  const slugToSetlistId = new Map(setlists.map((s) => [s.slug, s.id]));
-  const iconToSetlistId = new Map<string, string>();
-  for (const [icon, slug] of iconToSlug()) {
-    const id = slugToSetlistId.get(slug);
-    if (id) iconToSetlistId.set(icon, id);
-  }
 
   // Grown dimensions, cached in memory and find-or-created on a miss. We cache the
   // entities (not ids) because proteus derives FK columns from the relation object.
@@ -207,9 +196,7 @@ export const loadCharts = async (
           ...chart.flags,
           modifiedAt: chart.modifiedAt,
           raw: chart.raw,
-          sourceSetlistId: chart.icon
-            ? (iconToSetlistId.get(chart.icon.toLowerCase()) ?? null)
-            : null,
+          sourceSetlistId: null, // set by the standalone setlist build (by source)
         }),
         { conflictOn: ["enchorChartId"] },
       );

@@ -40,10 +40,15 @@ export const VARIANTS: Array<{ key: string; label: string }> = [
   { key: "other", label: "Other" },
 ];
 
+// A song's role WITHIN a setlist (the child it sits in). official = wiki on-disc;
+// store = we have it but the wiki doesn't list it (downloadable/unverified);
+// demo/tutorial/bonus = console-release special lists; track = community pack.
 export const SETLIST_ROLES: Array<{ key: string; label: string }> = [
   { key: "official", label: "Official" },
-  { key: "dlcPack", label: "DLC Pack" },
-  { key: "dlcSingle", label: "DLC Single" },
+  { key: "store", label: "Store" },
+  { key: "demo", label: "Demo" },
+  { key: "tutorial", label: "Tutorial" },
+  { key: "bonus", label: "Bonus" },
   { key: "track", label: "Track" },
 ];
 

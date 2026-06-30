@@ -1,0 +1,322 @@
+[
+  {
+    "source": "Custom Songs Central",
+    "game": "Custom Songs Central",
+    "role": "track"
+  },
+  {
+    "source": "Archived Charts",
+    "game": "Archived Charts",
+    "role": "track"
+  },
+  {
+    "source": "Rock Band Network",
+    "game": "Rock Band Network",
+    "role": "track"
+  },
+  {
+    "source": "World Charts Community",
+    "game": "World Charts Community",
+    "role": "track"
+  },
+  {
+    "source": "Rock Band 2 DLC",
+    "game": "Rock Band 2",
+    "role": "dlc"
+  },
+  {
+    "source": "Rock Band 3 DLC",
+    "game": "Rock Band 3",
+    "role": "dlc"
+  },
+  {
+    "source": "Guitar Hero TV",
+    "game": "Guitar Hero TV",
+    "role": "track"
+  },
+  {
+    "source": "Community Track Packs",
+    "game": "Community Track Packs",
+    "role": "track"
+  },
+  {
+    "source": "Small Charters United",
+    "game": "Small Charters United",
+    "role": "track"
+  },
+  {
+    "source": "J-Rock Band Project",
+    "game": "J-Rock Band Project",
+    "role": "track"
+  },
+  {
+    "source": "Rock Band 1 DLC",
+    "game": "Rock Band 1",
+    "role": "dlc"
+  },
+  {
+    "source": "Guitar Hero 5 DLC",
+    "game": "Guitar Hero 5",
+    "role": "dlc"
+  },
+  {
+    "source": "Guitar Hero World Tour DLC",
+    "game": "Guitar Hero World Tour",
+    "role": "dlc"
+  },
+  {
+    "source": "Saturday Cups",
+    "game": "Saturday Cups",
+    "role": "track"
+  },
+  {
+    "source": "Blanket Statement",
+    "game": "Blanket Statement",
+    "role": "track"
+  },
+  {
+    "source": "QUAG",
+    "game": "QUAG",
+    "role": "track"
+  },
+  {
+    "source": "Guitar Hero X",
+    "game": "Guitar Hero X",
+    "role": "track"
+  },
+  {
+    "source": "Koreaboo Hero 2",
+    "game": "Koreaboo Hero 2",
+    "role": "track"
+  },
+  {
+    "source": "Guitar Hero: Warriors of Rock",
+    "game": "Guitar Hero: Warriors of Rock",
+    "role": "official"
+  },
+  {
+    "source": "Guitar Hero 5",
+    "game": "Guitar Hero 5",
+    "role": "official"
+  },
+  {
+    "source": "Guitar Hero World Tour",
+    "game": "Guitar Hero World Tour",
+    "role": "official"
+  },
+  {
+    "source": "Rock Band 2",
+    "game": "Rock Band 2",
+    "role": "official"
+  },
+  {
+    "source": "Guitar Hero: Warriors of Rock DLC",
+    "game": "Guitar Hero: Warriors of Rock",
+    "role": "dlc"
+  },
+  {
+    "source": "Rock Band 3",
+    "game": "Rock Band 3",
+    "role": "official"
+  },
+  {
+    "source": "Sunrise",
+    "game": "Sunrise",
+    "role": "track"
+  },
+  {
+    "source": "Guitar Hero III DLC",
+    "game": "Guitar Hero III",
+    "role": "dlc"
+  },
+  {
+    "source": "311 Hero",
+    "game": "311 Hero",
+    "role": "track"
+  },
+  {
+    "source": "Guitar Hero III - Legends of Rock",
+    "game": "Guitar Hero III",
+    "role": "official"
+  },
+  {
+    "source": "Guitar Hero II",
+    "game": "Guitar Hero II",
+    "role": "official"
+  },
+  {
+    "source": "Rock Band 4",
+    "game": "Rock Band 4",
+    "role": "official"
+  },
+  {
+    "source": "Band Hero",
+    "game": "Band Hero",
+    "role": "official"
+  },
+  {
+    "source": "Rock Band 1",
+    "game": "Rock Band 1",
+    "role": "official"
+  },
+  {
+    "source": "Koreaboo Hero",
+    "game": "Koreaboo Hero",
+    "role": "track"
+  },
+  {
+    "source": "Guitar Hero: Smash Hits",
+    "game": "Guitar Hero: Smash Hits",
+    "role": "official"
+  },
+  {
+    "source": "Guitar Hero I",
+    "game": "Guitar Hero I",
+    "role": "official"
+  },
+  {
+    "source": "Guitar Hero Metallica",
+    "game": "Guitar Hero: Metallica",
+    "role": "official"
+  },
+  {
+    "source": "Green Day Rock Band",
+    "game": "Green Day: Rock Band",
+    "role": "official"
+  },
+  {
+    "source": "Guitar Hero: Van Halen",
+    "game": "Guitar Hero: Van Halen",
+    "role": "official"
+  },
+  {
+    "source": "Guitar Hero Aerosmith",
+    "game": "Guitar Hero: Aerosmith",
+    "role": "official"
+  },
+  {
+    "source": "The Beatles Rock Band",
+    "game": "The Beatles: Rock Band",
+    "role": "official"
+  },
+  {
+    "source": "Lego Rock Band",
+    "game": "Lego Rock Band",
+    "role": "official"
+  },
+  {
+    "source": "Guitar Hero On Tour - Modern Hits (Individual Songs)",
+    "game": "Guitar Hero On Tour - Modern Hits",
+    "role": "official"
+  },
+  {
+    "source": "Guitar Hero II (Late 06 Retail Demo)",
+    "game": "Guitar Hero II",
+    "role": "demo"
+  },
+  {
+    "source": "Guitar Hero Live",
+    "game": "Guitar Hero Live",
+    "role": "official"
+  },
+  {
+    "source": "Doll's Charts",
+    "game": "Doll's Charts",
+    "role": "track"
+  },
+  {
+    "source": "Guitar Hero On Tour - Decades (Individual Songs)",
+    "game": "Guitar Hero On Tour - Decades",
+    "role": "official"
+  },
+  {
+    "source": "The Meme Team Supreme Setlist",
+    "game": "The Meme Team Supreme Setlist",
+    "role": "track"
+  },
+  {
+    "source": "Guitar Hero On Tour (Individual Songs)",
+    "game": "Guitar Hero On Tour",
+    "role": "official"
+  },
+  {
+    "source": "Guitar Hero - Rock The 80s (6 Fret)",
+    "game": "Guitar Hero Encore: Rocks the 80s",
+    "role": "official"
+  },
+  {
+    "source": "Guitar Hero Encore: Rocks the 80s",
+    "game": "Guitar Hero Encore: Rocks the 80s",
+    "role": "official"
+  },
+  {
+    "source": "The Beatles Rock Band DLC",
+    "game": "The Beatles: Rock Band",
+    "role": "dlc"
+  },
+  {
+    "source": "Rock Band Blitz",
+    "game": "Rock Band Blitz",
+    "role": "official"
+  },
+  {
+    "source": "Guitar Hero II DLC",
+    "game": "Guitar Hero II",
+    "role": "dlc"
+  },
+  {
+    "source": "Rock Band Rivals",
+    "game": "Rock Band Rivals",
+    "role": "track"
+  },
+  {
+    "source": "Verified Unverified",
+    "game": "Verified Unverified",
+    "role": "track"
+  },
+  {
+    "source": "DESTRUCTIVE DELUXE - KILL LINCOLN",
+    "game": "DESTRUCTIVE DELUXE - KILL LINCOLN",
+    "role": "track"
+  },
+  {
+    "source": "Rock Band ACDC Live Track Pack",
+    "game": "Rock Band AC/DC Live",
+    "role": "official"
+  },
+  {
+    "source": "Guitar Hero Metallica DLC",
+    "game": "Guitar Hero: Metallica",
+    "role": "dlc"
+  },
+  {
+    "source": "Guitar Hero II (Tutorials)",
+    "game": "Guitar Hero II",
+    "role": "tutorial"
+  },
+  {
+    "source": "Neversoft & Harmonix Series Extras",
+    "game": "Neversoft & Harmonix Series Extras",
+    "role": "track"
+  },
+  {
+    "source": "Green Day GH Live Charts",
+    "game": "Green Day GH Live Charts",
+    "role": "track"
+  },
+  {
+    "source": "Guitar Hero II (Official PlayStation Magazine Demo)",
+    "game": "Guitar Hero II",
+    "role": "demo"
+  },
+  {
+    "source": "Guitar Hero 5 Hidden Songs",
+    "game": "Guitar Hero 5",
+    "role": "bonus"
+  },
+  {
+    "source": "Green Day Rock Band DLC",
+    "game": "Green Day: Rock Band",
+    "role": "dlc"
+  }
+]

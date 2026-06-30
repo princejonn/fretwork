@@ -4,8 +4,8 @@ coverage/
 .nx/cache/
 .config-cache/
 
-# raw-capture output (ingest, see features/ingest)
-data/
+# raw-capture output (ingest) — anchored to apps/proxy/data, not nested src data dirs
+/data/
 
 .env
 .env.*

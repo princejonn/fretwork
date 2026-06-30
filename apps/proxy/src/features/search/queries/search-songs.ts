@@ -11,6 +11,7 @@ import {
   DrumType,
   Genre,
   Instrument,
+  Setlist,
   SetlistRole,
   Song,
   Variant,
@@ -18,7 +19,7 @@ import {
 import { buildChartFragment, songExistsFragment } from "./chart-fragment.js";
 import { buildRelatedTextFragment } from "./related-text-fragment.js";
 import { resolveSongOrder } from "./request-support.js";
-import { buildSetlistFragment } from "./setlist-fragment.js";
+import { buildSetlistFragment, type SetlistNode } from "./setlist-fragment.js";
 import { buildSongWhere } from "./song-where.js";
 import type { SqlFrag } from "./sql-fragment.js";
 
@@ -33,19 +34,33 @@ type LookupMaps = {
   drumTypeKeyToId: Map<string, string>;
   difficultyKeyToId: Map<string, string>;
   setlistRoleKeyToId: Map<string, string>;
+  setlistNodes: Map<string, SetlistNode>;
+  setlistChildren: Map<string, SetlistNode[]>;
 };
 let lookupCache: LookupMaps | null = null;
 
 const loadLookups = async (source: IProteusSession): Promise<LookupMaps> => {
   if (lookupCache) return lookupCache;
-  const [variants, drumTypes, instruments, difficulties, setlistRoles] =
+  const [variants, drumTypes, instruments, difficulties, setlistRoles, setlists] =
     await Promise.all([
       source.repository(Variant).find({}),
       source.repository(DrumType).find({}),
       source.repository(Instrument).find({}),
       source.repository(Difficulty).find({}),
       source.repository(SetlistRole).find({}),
+      source.repository(Setlist).find({}),
     ]);
+  const setlistNodes = new Map<string, SetlistNode>();
+  const setlistChildren = new Map<string, SetlistNode[]>();
+  for (const s of setlists) {
+    const node = { id: s.id, parentId: s.parentId, roleId: s.roleId };
+    setlistNodes.set(s.id, node);
+    if (s.parentId) {
+      const kids = setlistChildren.get(s.parentId) ?? [];
+      kids.push(node);
+      setlistChildren.set(s.parentId, kids);
+    }
+  }
   lookupCache = {
     variant: new Map(variants.map((v) => [v.id, v.key])),
     drumType: new Map(drumTypes.map((d) => [d.id, d.key])),
@@ -54,6 +69,8 @@ const loadLookups = async (source: IProteusSession): Promise<LookupMaps> => {
     drumTypeKeyToId: new Map(drumTypes.map((d) => [d.key, d.id])),
     difficultyKeyToId: new Map(difficulties.map((d) => [d.key, d.id])),
     setlistRoleKeyToId: new Map(setlistRoles.map((r) => [r.key, r.id])),
+    setlistNodes,
+    setlistChildren,
   };
   return lookupCache;
 };
@@ -133,7 +150,12 @@ export const searchSongs = async (
     songQb = songQb.whereRaw(frag(songExistsFragment(songChartFilter)));
   const relatedText = buildRelatedTextFragment(req);
   if (relatedText) songQb = songQb.whereRaw(frag(relatedText));
-  const setlistFrag = buildSetlistFragment(req, lk.setlistRoleKeyToId);
+  const setlistFrag = buildSetlistFragment(
+    req,
+    lk.setlistNodes,
+    lk.setlistChildren,
+    lk.setlistRoleKeyToId,
+  );
   if (setlistFrag) songQb = songQb.whereRaw(frag(setlistFrag));
 
   const [songs, total] = await songQb
