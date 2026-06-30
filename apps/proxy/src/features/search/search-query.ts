@@ -14,6 +14,7 @@ import {
 } from "../../proteus/postgres/entities/index.js";
 import {
   buildChartFragment,
+  buildRelatedTextFragment,
   buildSongWhere,
   songExistsFragment,
   type SqlFrag,
@@ -134,6 +135,8 @@ export const searchSongs = async (
   const songChartFilter = buildChartFragment(req, chartKeys, "c");
   if (songChartFilter)
     songQb = songQb.whereRaw(frag(songExistsFragment(songChartFilter)));
+  const relatedText = buildRelatedTextFragment(req);
+  if (relatedText) songQb = songQb.whereRaw(frag(relatedText));
 
   const [songs, total] = await songQb
     .orderBy({ chartCount: "DESC" })
