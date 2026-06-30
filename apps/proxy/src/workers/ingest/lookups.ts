@@ -42,7 +42,8 @@ export const VARIANTS: Array<{ key: string; label: string }> = [
 
 // A song's role WITHIN a setlist (the child it sits in). official = wiki on-disc;
 // store = we have it but the wiki doesn't list it (downloadable/unverified);
-// demo/tutorial/bonus = console-release special lists; track = community pack.
+// demo/tutorial/bonus = console-release special lists; track = community pack;
+// daily = Fortnite Festival's rotating "free today" subset.
 export const SETLIST_ROLES: Array<{ key: string; label: string }> = [
   { key: "official", label: "Official" },
   { key: "store", label: "Store" },
@@ -50,6 +51,7 @@ export const SETLIST_ROLES: Array<{ key: string; label: string }> = [
   { key: "tutorial", label: "Tutorial" },
   { key: "bonus", label: "Bonus" },
   { key: "track", label: "Track" },
+  { key: "daily", label: "Free Today" },
 ];
 
 export const SETLIST_CATEGORIES: Array<{ key: string; label: string }> = [

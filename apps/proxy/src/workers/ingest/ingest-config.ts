@@ -18,6 +18,23 @@ export const ingestConfig = configuration(
         perPage: z.number().default(250),
       })
       .prefault({}),
+    // Fortnite Festival feeds (see docs/11): the first-party Epic catalog and the
+    // FNFestival community mirror used to derive the daily free rotation. Captured
+    // to the same rawDir as enchor (the file-capture middleware namespaces by host).
+    festival: z
+      .object({
+        sparkUrl: z
+          .string()
+          .default(
+            "https://fortnitecontent-website-prod07.ol.epicgames.com/content/api/pages/fortnite-game/spark-tracks",
+          ),
+        mirrorUrl: z
+          .string()
+          .default(
+            "https://raw.githubusercontent.com/FNFestival/fnfestival.github.io/main/data/tracks.json",
+          ),
+      })
+      .prefault({}),
   },
   { scope: import.meta.url },
 );

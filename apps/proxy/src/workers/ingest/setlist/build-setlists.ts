@@ -1,4 +1,4 @@
-import { fold, similarity, songKey } from "@fretwork/core";
+import { songKey } from "@fretwork/core";
 import type { IProteusSource } from "@lindorm/proteus";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,6 +8,8 @@ import {
   SetlistCategory,
   SetlistRole,
 } from "../../../proteus/postgres/entities/index.js";
+import { buildCatalogIndex, matchSong } from "./match-catalog.js";
+import { refreshSetlistCounts } from "./refresh-setlist-counts.js";
 
 type Game = { slug: string; name: string; category: "game" | "custom" };
 type SourceMapping = { source: string; game: string; role: string };
@@ -196,25 +198,11 @@ export const buildSetlists = async (source: IProteusSource): Promise<BuildResult
       rows.push({ setlistId, songId: f.song_id, artist: f.artist, name: f.name });
     }
 
-    // Full-catalog index: a wiki song we don't have from the game's own source may
-    // still exist under another (a community rip of a disc song). Match those too —
-    // for a tracklist, "do we have this disc song" is what matters, not the rip's
-    // source. songKey exact, then a conservative same-folded-artist fuzzy (>= 0.9).
-    const { rows: allSongs } = await client.query<{
-      id: string;
-      song_key: string;
-      artist: string;
-      name: string;
-    }>(`SELECT id, song_key, artist_credit artist, name FROM "Song"`);
-    const idBySongKey = new Map(allSongs.map((s) => [s.song_key, s.id]));
-    const idByFoldArtist = new Map<string, Array<{ name: string; songId: string }>>();
-    for (const s of allSongs) {
-      const fa = fold(s.artist);
-      (idByFoldArtist.get(fa) ?? idByFoldArtist.set(fa, []).get(fa)!).push({
-        name: fold(s.name),
-        songId: s.id,
-      });
-    }
+    // A wiki song we don't have from the game's own source may still exist under
+    // another (a community rip of a disc song). Match those against the whole
+    // catalog too — for a tracklist, "do we have this disc song" is what matters,
+    // not the rip's source.
+    const index = await buildCatalogIndex(client);
 
     let missing = 0;
     let recovered = 0;
@@ -223,16 +211,7 @@ export const buildSetlists = async (source: IProteusSource): Promise<BuildResult
       if (!child) continue;
       for (const [key, song] of wiki) {
         if (matchedWiki.has(`${game}|${key}`)) continue;
-        let songId = idBySongKey.get(key) ?? null;
-        if (!songId) {
-          const target = fold(song.name);
-          for (const c of idByFoldArtist.get(fold(song.artist)) ?? []) {
-            if (similarity(target, c.name) >= 0.9) {
-              songId = c.songId;
-              break;
-            }
-          }
-        }
+        const songId = matchSong(index, song.artist, song.name);
         if (songId && !seen.has(`${songId}|${child}`)) {
           seen.add(`${songId}|${child}`);
           rows.push({ setlistId: child, songId, artist: song.artist, name: song.name });
@@ -268,21 +247,8 @@ export const buildSetlists = async (source: IProteusSource): Promise<BuildResult
       inserted += slice.length;
     }
 
-    // Denormalize counts (refreshed each build, like the browse dimensions):
-    // children/leaves get their direct membership count; parents get the sum
-    // across their children plus a child count. Backs /v1/setlists.
-    await client.query(
-      `UPDATE "Setlist" s SET song_count = COALESCE(sub.c, 0)
-         FROM (SELECT setlist_id, count(*) c FROM "SetlistSong" GROUP BY setlist_id) sub
-        WHERE s.id = sub.setlist_id`,
-    );
-    await client.query(
-      `UPDATE "Setlist" p
-          SET song_count = COALESCE(sub.c, 0), child_count = COALESCE(sub.n, 0)
-         FROM (SELECT parent_id, sum(song_count) c, count(*) n
-                 FROM "Setlist" WHERE parent_id IS NOT NULL GROUP BY parent_id) sub
-        WHERE p.id = sub.parent_id`,
-    );
+    // Denormalize counts (refreshed each build) so /v1/setlists stays cached reads.
+    await refreshSetlistCounts(client);
 
     return {
       setlists: idByKey.size,
