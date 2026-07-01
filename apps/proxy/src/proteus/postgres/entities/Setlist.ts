@@ -12,7 +12,6 @@ import {
   Unique,
 } from "@lindorm/proteus";
 import { BaseEntity } from "./BaseEntity.js";
-import { DlcPack } from "./DlcPack.js";
 import { SetlistSong } from "./SetlistSong.js";
 
 /**
@@ -91,7 +90,4 @@ export class Setlist extends BaseEntity {
 
   @OneToMany(() => SetlistSong, "setlist")
   songs!: SetlistSong[];
-
-  @OneToMany(() => DlcPack, "setlist")
-  packs!: DlcPack[];
 }

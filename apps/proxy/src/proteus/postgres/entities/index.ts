@@ -26,7 +26,6 @@ export * from "./GenreArtist.js";
 export * from "./GenreAlbum.js";
 
 export * from "./Setlist.js";
-export * from "./DlcPack.js";
 export * from "./SetlistSong.js";
 
 export * from "./ScanCheckpoint.js";

@@ -8,7 +8,6 @@ import {
   RelationId,
 } from "@lindorm/proteus";
 import { BaseEntity } from "./BaseEntity.js";
-import { DlcPack } from "./DlcPack.js";
 import { Setlist } from "./Setlist.js";
 import { Song } from "./Song.js";
 
@@ -32,15 +31,6 @@ export class SetlistSong extends BaseEntity {
 
   @Field("string")
   name!: string;
-
-  /** Set when the membership is a named DLC pack. */
-  @ManyToOne(() => DlcPack, "songs")
-  pack!: DlcPack | null;
-
-  @Nullable()
-  @RelationId<SetlistSong>("pack")
-  @Field("string")
-  packId!: string | null;
 
   /** Resolved to our catalog (null → "missing": in the setlist but no chart exists). */
   @ManyToOne(() => Song, "setlistSongs")

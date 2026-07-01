@@ -114,8 +114,8 @@ export const buildFestival = async (
     for (let i = 0; i < rows.length; i += CHUNK) {
       const slice = rows.slice(i, i + CHUNK);
       await client.query(
-        `INSERT INTO "SetlistSong" (id, setlist_id, artist, name, song_id, pack_id, version, created_at, updated_at)
-         SELECT 'sls_' || substr(replace(gen_random_uuid()::text,'-',''), 1, 24), u.setlist_id, u.artist, u.name, u.song_id, NULL, 1, now(), now()
+        `INSERT INTO "SetlistSong" (id, setlist_id, artist, name, song_id, version, created_at, updated_at)
+         SELECT 'sls_' || substr(replace(gen_random_uuid()::text,'-',''), 1, 24), u.setlist_id, u.artist, u.name, u.song_id, 1, now(), now()
            FROM unnest($1::text[], $2::text[], $3::text[], $4::text[]) AS u(setlist_id, artist, name, song_id)`,
         [
           slice.map((r) => r.setlistId),
