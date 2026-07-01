@@ -1,0 +1,91 @@
+import { recentChartsResponseSchema } from "@fretwork/contract";
+import {
+  createMockProteusSession,
+  createMockRepository,
+} from "@lindorm/proteus/mocks/vitest";
+import { describe, expect, it } from "vitest";
+import { Chart, ChartAuthor } from "../../../proteus/postgres/entities/index.js";
+import { recentChartsHandler } from "./recent-charts-handler.js";
+
+const page = (data: unknown[]) => ({
+  data,
+  total: data.length,
+  page: 1,
+  pageSize: 50,
+  totalPages: 1,
+  hasMore: false,
+});
+
+const makeCtx = (charts: unknown[], links: unknown[]) => {
+  const chartRepo = createMockRepository();
+  chartRepo.findPaginated.mockResolvedValue(page(charts) as never);
+  const linkRepo = createMockRepository();
+  linkRepo.find.mockResolvedValue(links as never);
+  const proteus = createMockProteusSession();
+  proteus.repository.mockImplementation((e: unknown) =>
+    e === Chart ? chartRepo : e === ChartAuthor ? linkRepo : chartRepo,
+  );
+  return { ctx: { data: { page: 1, pageSize: 50 }, proteus } as never, chartRepo };
+};
+
+describe("recentChartsHandler", () => {
+  it("orders by modifiedAt DESC with the song relation, projects credits + official", async () => {
+    const { ctx, chartRepo } = makeCtx(
+      [
+        {
+          id: "cht_1",
+          md5: "abc",
+          source: "Rock Band 3",
+          modifiedAt: new Date("2026-06-30T10:00:00.000Z"),
+          name: null,
+          artist: null,
+          albumArtMd5: "artChart",
+          song: {
+            songKey: "queen|bohemianrhapsody",
+            name: "Bohemian Rhapsody",
+            artistCredit: "Queen",
+            albumArtMd5: "artSong",
+          },
+        },
+      ],
+      [
+        {
+          chartId: "cht_1",
+          position: 1,
+          author: { name: "SomeCharter", isOfficial: false },
+        },
+        { chartId: "cht_1", position: 0, author: { name: "Harmonix", isOfficial: true } },
+      ],
+    );
+
+    const result = await recentChartsHandler(ctx);
+    if (!result?.body) throw new Error("no body");
+
+    // relation-loaded query, newest first
+    expect(chartRepo.findPaginated).toHaveBeenCalledWith(
+      {},
+      { order: { modifiedAt: "DESC" }, relations: ["song"], page: 1, pageSize: 50 },
+    );
+    expect(result.body.data).toEqual([
+      {
+        chartId: "cht_1",
+        md5: "abc",
+        source: "Rock Band 3",
+        modifiedAt: "2026-06-30T10:00:00.000Z",
+        songKey: "queen|bohemianrhapsody",
+        name: "Bohemian Rhapsody",
+        artist: "Queen",
+        albumArtMd5: "artChart", // chart override wins
+        authors: ["Harmonix", "SomeCharter"], // position order
+        official: true, // Harmonix is official
+      },
+    ]);
+    expect(recentChartsResponseSchema.safeParse(result.body).success).toBe(true);
+  });
+
+  it("returns an empty page with no charts", async () => {
+    const { ctx } = makeCtx([], []);
+    const result = await recentChartsHandler(ctx);
+    expect(result?.body?.data).toEqual([]);
+  });
+});

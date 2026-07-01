@@ -1,0 +1,23 @@
+import { z } from "zod";
+import { paginatedSchema, type Paginated } from "./pagination.js";
+
+/**
+ * A recently-updated chart — the "what's new" feed. Carries the song for display,
+ * its author credits (+ whether any is an official studio), and md5/modifiedAt for
+ * download + recency.
+ */
+export const recentChartSchema = z.object({
+  chartId: z.string(),
+  md5: z.string(),
+  source: z.string().nullable(),
+  modifiedAt: z.string(), // ISO
+  songKey: z.string(),
+  name: z.string(),
+  artist: z.string(),
+  albumArtMd5: z.string().nullable(),
+  authors: z.array(z.string()),
+  official: z.boolean(),
+});
+export type RecentChart = z.infer<typeof recentChartSchema>;
+export const recentChartsResponseSchema = paginatedSchema(recentChartSchema);
+export type RecentChartsResponse = Paginated<RecentChart>;

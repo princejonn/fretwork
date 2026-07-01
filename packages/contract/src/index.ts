@@ -12,5 +12,6 @@ export * from "./search-request.js";
 export * from "./search-response.js";
 export * from "./browse-response.js";
 export * from "./setlist-response.js";
+export * from "./chart-response.js";
 export * from "./stats-response.js";
 export * from "./config-response.js";
