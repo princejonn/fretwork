@@ -32,3 +32,7 @@ export * from "./SetlistSong.js";
 export * from "./FestivalTrack.js";
 export * from "./FestivalRotation.js";
 export * from "./ScanCheckpoint.js";
+
+export * from "./User.js";
+export * from "./UserIdentity.js";
+export * from "./Session.js";

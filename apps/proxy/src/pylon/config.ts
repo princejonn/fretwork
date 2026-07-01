@@ -33,11 +33,27 @@ export const config = configuration(
     redis: z.object({
       url: z.string(),
     }),
-    auth: z.object({
-      clientId: z.string(),
-      clientSecret: z.string(),
-      issuer: z.string(),
-    }),
+    // Multi-provider OAuth (Discord + Google), our own flow (not pylon's built-in
+    // single-provider OIDC). Credentials default to "" so config loads without them;
+    // set per provider via AUTH__GOOGLE__CLIENT_ID / AUTH__GOOGLE__CLIENT_SECRET etc.
+    // baseUrl is the public origin used to build each provider's redirect_uri.
+    auth: z
+      .object({
+        baseUrl: z.string().default("http://localhost:53000"),
+        google: z
+          .object({
+            clientId: z.string().default(""),
+            clientSecret: z.string().default(""),
+          })
+          .prefault({}),
+        discord: z
+          .object({
+            clientId: z.string().default(""),
+            clientSecret: z.string().default(""),
+          })
+          .prefault({}),
+      })
+      .prefault({}),
   },
   { scope: import.meta.url },
 );

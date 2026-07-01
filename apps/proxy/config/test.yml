@@ -2,3 +2,12 @@
 # Keeps test output quiet unless something actually goes wrong.
 logger:
   level: error
+
+# Dummy connection URLs so the config singleton loads under a plain `vitest run` —
+# the route tree now imports config via the auth feature (provider credentials).
+# Tests stub proteus/redis and never connect; DB-backed integration runs override
+# these from the sourced .env.
+postgres:
+  url: postgresql://test:test@localhost:55432/test_unused
+redis:
+  url: redis://localhost:56379

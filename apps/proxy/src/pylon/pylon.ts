@@ -29,18 +29,8 @@ export const pylon = new Pylon({
     secure: false, // TODO: flip to true in production (behind HTTPS)
     expiry: "7d",
   },
-  auth: {
-    clientId: config.auth.clientId,
-    clientSecret: config.auth.clientSecret,
-    issuer: config.auth.issuer,
-    router: {
-      pathPrefix: "/auth",
-      authorize: {
-        scope: ["openid", "profile", "email"],
-        responseType: "code",
-      },
-    },
-  },
+  // Auth is our own multi-provider OAuth flow (src/features/auth + src/routes/auth),
+  // not pylon's built-in single-provider OIDC router — so no `auth` block here.
   rateLimit: {
     enabled: true,
     strategy: "fixed",
