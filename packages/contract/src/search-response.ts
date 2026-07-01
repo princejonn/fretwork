@@ -19,6 +19,8 @@ export const songChartSchema = z.object({
   albumArtMd5: z.string().nullable(),
   icon: z.string().nullable(),
   authors: z.array(z.string()),
+  /** True when any author is an official studio (Harmonix/Neversoft/…) — a disc chart. */
+  official: z.boolean(),
   instruments: z.array(chartInstrumentSchema),
   source: z.string().nullable(), // pack/source name (enchor packName); null if loose
   variant: z.string(),

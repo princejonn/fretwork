@@ -77,6 +77,7 @@ describe("searchResponseSchema", () => {
               albumArtMd5: "abc",
               icon: null,
               authors: ["Harmonix"],
+              official: true,
               instruments: [{ instrument: "guitar", rating: 5 }],
               source: "Rock Band 1",
               variant: "studio",

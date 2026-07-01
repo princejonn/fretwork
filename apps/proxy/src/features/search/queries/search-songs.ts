@@ -85,6 +85,7 @@ const frag = (f: SqlFrag) => ({
 const toSongChart = (
   chart: Chart,
   authors: string[],
+  official: boolean,
   instruments: SongChart["instruments"],
   lk: LookupMaps,
 ): SongChart => ({
@@ -95,6 +96,7 @@ const toSongChart = (
   albumArtMd5: chart.albumArtMd5,
   icon: chart.icon,
   authors,
+  official,
   instruments,
   source: chart.source,
   variant: lk.variant.get(chart.variantId) ?? chart.variantId,
@@ -228,10 +230,13 @@ export const searchSongs = async (
   const albumName = new Map(albums.map((a) => [a.id, a.name]));
   const genreName = new Map(genres.map((g) => [g.id, g.name]));
   const authorName = new Map(authors.map((c) => [c.id, c.name]));
+  const authorOfficial = new Map(authors.map((c) => [c.id, c.isOfficial]));
 
-  // author names per chart, in credited order
+  // author names per chart, in credited order; + charts with any official studio
   const authorsByChart = new Map<string, string[]>();
+  const officialCharts = new Set<string>();
   for (const cc of [...chartAuthors].sort((a, b) => a.position - b.position)) {
+    if (authorOfficial.get(cc.authorId)) officialCharts.add(cc.chartId);
     const name = authorName.get(cc.authorId);
     if (!name) continue;
     const arr = authorsByChart.get(cc.chartId) ?? [];
@@ -255,6 +260,7 @@ export const searchSongs = async (
       toSongChart(
         chart,
         authorsByChart.get(chart.id) ?? [],
+        officialCharts.has(chart.id),
         instrumentsByChart.get(chart.id) ?? [],
         lk,
       ),
