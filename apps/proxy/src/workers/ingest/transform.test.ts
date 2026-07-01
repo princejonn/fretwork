@@ -38,7 +38,7 @@ describe("toChartInput", () => {
 
     expect(chart.songKey).toBe("juliocesar|backtothefuture");
     expect(chart.variant).toBe("cover");
-    expect(chart.charters).toEqual(["Pix_"]);
+    expect(chart.authors).toEqual(["Pix_"]);
     expect(chart.instruments).toEqual([{ instrument: "guitar", rating: 3 }]);
     expect(chart.difficulties).toEqual([
       {

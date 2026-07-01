@@ -2,7 +2,7 @@ import {
   detectVariant,
   isDegenerateSongKey,
   songKey,
-  splitCharters,
+  splitAuthors,
   type VariantKey,
 } from "@fretwork/core";
 
@@ -41,7 +41,13 @@ type NotesData = {
   chartIssues?: unknown[];
 };
 
-/** The subset of an enchor `/search/advanced` row the transform reads. */
+/**
+ * The subset of an enchor `/search/advanced` row the transform reads. Field names
+ * here mirror ENCHOR'S wire keys verbatim — this is the translation boundary: what
+ * enchor calls something, it calls it, and we rename to our own vocabulary on the
+ * way out (in `transformRow` below). The notable one is `charter` → our `author`
+ * (see the `charter` field and its mapping to `authors`).
+ */
 export type EnchorRow = {
   chartId: number;
   md5: string;
@@ -54,6 +60,12 @@ export type EnchorRow = {
   album?: string | null;
   year?: string | null;
   genre?: string | null;
+  /**
+   * Enchor's term for the chart's author credit(s). We translate this to our
+   * `author` concept (renamed from "charter" to avoid confusion with `Chart`):
+   * downstream, everything is `author`/`Author`/`authorId`. This is the ONLY place
+   * enchor's `charter` term survives — do NOT rename it, it must match enchor's key.
+   */
   charter?: string | null;
   song_length?: number | null;
   modifiedTime: string;
@@ -108,7 +120,7 @@ export type ChartInput = {
   year: string | null;
   genre: string | null;
   variant: VariantKey;
-  charters: string[];
+  authors: string[];
   instruments: InstrumentInput[];
   difficulties: DifficultyInput[];
   drumType: string | null;
@@ -130,7 +142,7 @@ const count = (value: unknown): number => (Array.isArray(value) ? value.length :
 
 /**
  * Map one captured enchor row to a normalized {@link ChartInput}, computing the
- * derived fields (songKey, variant, split charters, per-instrument ratings,
+ * derived fields (songKey, variant, split authors, per-instrument ratings,
  * drum type, length/year, avg/max NPS, flags). Returns `null` for a degenerate
  * songKey (no usable identity) — those charts are skipped.
  */
@@ -200,7 +212,8 @@ export const toChartInput = (row: EnchorRow): ChartInput | null => {
     year: row.year ?? null,
     genre: row.genre ? row.genre : null,
     variant: detectVariant(row.name),
-    charters: splitCharters(row.charter),
+    // translate enchor's `charter` credit string → our list of `authors`
+    authors: splitAuthors(row.charter),
     instruments,
     difficulties,
     drumType,

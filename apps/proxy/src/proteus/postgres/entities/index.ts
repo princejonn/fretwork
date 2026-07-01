@@ -13,13 +13,13 @@ export * from "./SetlistCategory.js";
 export * from "./SortOption.js";
 export * from "./FilterFlag.js";
 export * from "./Genre.js";
-export * from "./Charter.js";
+export * from "./Author.js";
 
 export * from "./Artist.js";
 export * from "./Album.js";
 export * from "./Song.js";
 export * from "./Chart.js";
-export * from "./ChartCharter.js";
+export * from "./ChartAuthor.js";
 export * from "./ChartInstrument.js";
 export * from "./ChartDifficulty.js";
 export * from "./GenreArtist.js";

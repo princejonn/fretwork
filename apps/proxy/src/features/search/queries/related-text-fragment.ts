@@ -6,7 +6,7 @@ type TextFilter = z.infer<typeof textFilterSchema>;
 
 /**
  * Song-level text filters whose values live on a related table — album/genre
- * (Song's FK) and charter (via the chart credits). Each becomes an EXISTS over
+ * (Song's FK) and author (via the chart credits). Each becomes an EXISTS over
  * the Song (`t0`); negate -> NOT EXISTS. Returns null when none are set.
  */
 export const buildRelatedTextFragment = (req: SearchRequest): SqlFrag | null => {
@@ -33,12 +33,12 @@ export const buildRelatedTextFragment = (req: SearchRequest): SqlFrag | null => 
       parts.push(f.negate ? `NOT ${e}` : e);
     }
   }
-  if (req.text?.charter) {
-    for (const f of req.text.charter) {
+  if (req.text?.author) {
+    for (const f of req.text.author) {
       const e =
         `EXISTS (SELECT 1 FROM "Chart" c` +
-        ` JOIN "ChartCharter" cc ON cc.chart_id = c.id` +
-        ` JOIN "Charter" ch ON ch.id = cc.charter_id` +
+        ` JOIN "ChartAuthor" cc ON cc.chart_id = c.id` +
+        ` JOIN "Author" ch ON ch.id = cc.author_id` +
         ` WHERE c.song_id = t0.id AND ${nameCond("ch.name", f)})`;
       parts.push(f.negate ? `NOT ${e}` : e);
     }

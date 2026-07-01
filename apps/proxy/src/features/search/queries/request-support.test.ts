@@ -25,7 +25,7 @@ describe("resolveSongOrder", () => {
     for (const field of [
       "album",
       "genre",
-      "charter",
+      "author",
       "length",
       "maxNps",
       "modifiedTime",

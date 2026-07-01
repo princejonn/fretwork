@@ -1,9 +1,9 @@
 import {
   detectVariant,
   isDegenerateSongKey,
-  normalizeCharterName,
+  normalizeAuthorName,
   songKey,
-  splitCharters,
+  splitAuthors,
   type VariantKey,
 } from "@fretwork/core";
 import { readdirSync, readFileSync } from "node:fs";
@@ -22,6 +22,9 @@ type Row = {
   chartId: number;
   name: string | null;
   artist: string | null;
+  // Enchor's raw key for the author credit(s). We keep enchor's `charter` name only
+  // at this read boundary and translate to our `author` concept (via splitAuthors)
+  // — see the EnchorRow doc in transform.ts. Don't rename: must match enchor's key.
   charter: string | null;
 };
 
@@ -54,13 +57,13 @@ for (const row of rows) {
 }
 const songsBySize = [...songCharts.entries()].sort((a, b) => b[1] - a[1]);
 
-// 3. Charters — distinct raw strings vs split+normalized.
-const rawCharterStrings = new Set<string>();
-const charters = new Map<string, string>(); // normalized key → a display name
+// 3. Authors — distinct raw strings vs split+normalized.
+const rawAuthorStrings = new Set<string>();
+const authors = new Map<string, string>(); // normalized key → a display name
 for (const row of rows) {
-  if (row.charter) rawCharterStrings.add(row.charter);
-  for (const name of splitCharters(row.charter)) {
-    charters.set(normalizeCharterName(name), name);
+  if (row.charter) rawAuthorStrings.add(row.charter);
+  for (const name of splitAuthors(row.charter)) {
+    authors.set(normalizeAuthorName(name), name);
   }
 }
 
@@ -92,7 +95,7 @@ console.log(
 );
 console.log("");
 console.log(
-  `CHARTERS: ${rawCharterStrings.size} raw strings → ${charters.size} after split+normalize`,
+  `AUTHORS: ${rawAuthorStrings.size} raw strings → ${authors.size} after split+normalize`,
 );
 console.log("");
 console.log("VARIANTS:");

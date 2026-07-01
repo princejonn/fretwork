@@ -6,7 +6,7 @@ type TextFilter = z.infer<typeof textFilterSchema>;
 /** A loose proteus predicate (queryBuilder `.where` arg). */
 export type WherePredicate = Record<string, unknown>;
 
-// Song columns a text filter group targets. album/genre/charter live on related
+// Song columns a text filter group targets. album/genre/author live on related
 // tables (chart-level / joined) and are handled separately, not here.
 const SONG_TEXT_COLUMNS: Partial<
   Record<keyof NonNullable<SearchRequest["text"]>, string>

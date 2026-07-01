@@ -15,7 +15,7 @@ type StringField = "name" | "artist" | "album" | "year" | "genre" | "albumArtMd5
 export type ResolveSongOptions = {
   /**
    * Whether a chart comes from an official source (its `sourceSetlist` is set,
-   * or an official charter like Harmonix/Neversoft). Resolved at load time;
+   * or an official author like Harmonix/Neversoft). Resolved at load time;
    * defaults to "never" so the resolver stays pure.
    */
   isOfficial?: (chart: ChartInput) => boolean;

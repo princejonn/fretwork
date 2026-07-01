@@ -25,9 +25,9 @@ const REFRESH_STATEMENTS: readonly string[] = [
   `UPDATE "Song" t SET chart_count = c.n
      FROM (SELECT song_id, COUNT(*) n FROM "Chart" GROUP BY song_id) c
      WHERE c.song_id = t.id`,
-  `UPDATE "Charter" t SET chart_count = c.n
-     FROM (SELECT charter_id, COUNT(*) n FROM "ChartCharter" GROUP BY charter_id) c
-     WHERE c.charter_id = t.id`,
+  `UPDATE "Author" t SET chart_count = c.n
+     FROM (SELECT author_id, COUNT(*) n FROM "ChartAuthor" GROUP BY author_id) c
+     WHERE c.author_id = t.id`,
 ];
 
 const INSERT_CHUNK = 1000;

@@ -72,7 +72,7 @@ export const SORT_OPTIONS: Array<{
   { key: "album", label: "Album", defaultDirection: "asc" },
   { key: "genre", label: "Genre", defaultDirection: "asc" },
   { key: "year", label: "Year", defaultDirection: "asc" },
-  { key: "charter", label: "Charter", defaultDirection: "asc" },
+  { key: "author", label: "Author", defaultDirection: "asc" },
   { key: "length", label: "Length", defaultDirection: "asc" },
   { key: "avgNps", label: "Avg NPS", defaultDirection: "desc" },
   { key: "maxNps", label: "Max NPS", defaultDirection: "desc" },

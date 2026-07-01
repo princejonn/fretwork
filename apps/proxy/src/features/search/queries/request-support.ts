@@ -2,7 +2,7 @@ import type { SearchRequest } from "@fretwork/contract";
 import { ClientError } from "@lindorm/errors";
 
 // SORT_FIELDS that map directly to a Song column, sortable today. The rest
-// (album/genre/charter/length/avgNps/maxNps/modifiedTime) order by values that
+// (album/genre/author/length/avgNps/maxNps/modifiedTime) order by values that
 // live on related/child tables — deferred until they're denormalized onto Song.
 const SONG_SORT_COLUMNS: Record<string, string> = {
   name: "name",

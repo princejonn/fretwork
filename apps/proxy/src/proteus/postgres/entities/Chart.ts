@@ -12,7 +12,7 @@ import {
   Unique,
 } from "@lindorm/proteus";
 import { BaseEntity } from "./BaseEntity.js";
-import { ChartCharter } from "./ChartCharter.js";
+import { ChartAuthor } from "./ChartAuthor.js";
 import { ChartInstrument } from "./ChartInstrument.js";
 import { Genre } from "./Genre.js";
 import { Song } from "./Song.js";
@@ -177,8 +177,8 @@ export class Chart extends BaseEntity {
   @Field("string")
   sourceSetlistId!: string | null;
 
-  @OneToMany(() => ChartCharter, "chart")
-  charterLinks!: ChartCharter[];
+  @OneToMany(() => ChartAuthor, "chart")
+  authorLinks!: ChartAuthor[];
 
   @OneToMany(() => ChartInstrument, "chart")
   instrumentLinks!: ChartInstrument[];

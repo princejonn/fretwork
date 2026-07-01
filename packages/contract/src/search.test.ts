@@ -12,12 +12,12 @@ describe("searchRequestSchema", () => {
   it("defaults match/dir/mode within nested filters", () => {
     const parsed = searchRequestSchema.parse({
       sort: { field: "modifiedTime" },
-      text: { charter: [{ value: "Harmonix" }] },
+      text: { author: [{ value: "Harmonix" }] },
       instruments: { values: ["guitar", "drums"] },
       modified: { after: "2026-06-01T00:00:00Z" },
     });
     expect(parsed.sort?.dir).toBe("asc");
-    expect(parsed.text?.charter?.[0]).toMatchObject({ match: "fuzzy", negate: false });
+    expect(parsed.text?.author?.[0]).toMatchObject({ match: "fuzzy", negate: false });
     expect(parsed.instruments?.mode).toBe("any");
   });
 
@@ -76,7 +76,7 @@ describe("searchResponseSchema", () => {
               chartHash: "h",
               albumArtMd5: "abc",
               icon: null,
-              charters: ["Harmonix"],
+              authors: ["Harmonix"],
               instruments: [{ instrument: "guitar", rating: 5 }],
               source: "Rock Band 1",
               variant: "studio",

@@ -5,7 +5,7 @@ import { buildRelatedTextFragment } from "./related-text-fragment.js";
 const req = (over: Record<string, unknown>) => searchRequestSchema.parse(over);
 
 describe("buildRelatedTextFragment", () => {
-  it("is null when no album/genre/charter text filter is set", () => {
+  it("is null when no album/genre/author text filter is set", () => {
     expect(
       buildRelatedTextFragment(req({ text: { name: [{ value: "x" }] } })),
     ).toBeNull();
@@ -31,14 +31,14 @@ describe("buildRelatedTextFragment", () => {
     });
   });
 
-  it("charter -> EXISTS joining ChartCharter + Charter", () => {
+  it("author -> EXISTS joining ChartAuthor + Author", () => {
     const frag = buildRelatedTextFragment(
-      req({ text: { charter: [{ value: "harmonix" }] } }),
+      req({ text: { author: [{ value: "harmonix" }] } }),
     );
     expect(frag?.params).toEqual(["%harmonix%"]);
     expect(frag?.sql).toContain('FROM "Chart" c');
-    expect(frag?.sql).toContain('JOIN "ChartCharter" cc');
-    expect(frag?.sql).toContain('JOIN "Charter" ch');
+    expect(frag?.sql).toContain('JOIN "ChartAuthor" cc');
+    expect(frag?.sql).toContain('JOIN "Author" ch');
     expect(frag?.sql).toContain("c.song_id = t0.id AND ch.name ILIKE $1");
   });
 

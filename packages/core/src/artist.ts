@@ -1,6 +1,6 @@
 // Artist-credit parsing. enchor's `artist` field is a free string that sometimes
 // carries a featured credit ("Eminem feat. Rihanna"). For the Artist dimension we
-// file a song under its PRIMARY artist (unlike charters, where we split into all
+// file a song under its PRIMARY artist (unlike authors, where we split into all
 // credits) — the full credit stays on the song for display.
 
 const FEAT = "feat\\.?|ft\\.?|featuring";

@@ -9,12 +9,12 @@ import {
   Unique,
 } from "@lindorm/proteus";
 import { BaseEntity } from "./BaseEntity.js";
-import { ChartCharter } from "./ChartCharter.js";
+import { ChartAuthor } from "./ChartAuthor.js";
 
 @Entity()
-export class Charter extends BaseEntity {
+export class Author extends BaseEntity {
   @PrimaryKeyField()
-  @Generated("lindorm_id", { namespace: "cha" })
+  @Generated("lindorm_id", { namespace: "aut" })
   id!: string;
 
   /** Display name as credited. */
@@ -22,7 +22,7 @@ export class Charter extends BaseEntity {
   @Field("string")
   name!: string;
 
-  /** Folded, for matching/dedupe (see @fretwork/core normalizeCharterName). */
+  /** Folded, for matching/dedupe (see @fretwork/core normalizeAuthorName). */
   @Index()
   @Field("string")
   normalizedName!: string;
@@ -31,8 +31,8 @@ export class Charter extends BaseEntity {
   @Field("boolean")
   isOfficial!: boolean;
 
-  @OneToMany(() => ChartCharter, "charter")
-  chartLinks!: ChartCharter[];
+  @OneToMany(() => ChartAuthor, "author")
+  chartLinks!: ChartAuthor[];
 
   // Denormalized, refreshed post-load (see ingest/refresh-counts).
   @Default(0)

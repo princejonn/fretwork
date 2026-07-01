@@ -4,9 +4,9 @@ import { groupBy, uniq } from "@lindorm/utils";
 import {
   Album,
   Chart,
-  ChartCharter,
+  ChartAuthor,
   ChartInstrument,
-  Charter,
+  Author,
   Difficulty,
   DrumType,
   Genre,
@@ -84,7 +84,7 @@ const frag = (f: SqlFrag) => ({
 
 const toSongChart = (
   chart: Chart,
-  charters: string[],
+  authors: string[],
   instruments: SongChart["instruments"],
   lk: LookupMaps,
 ): SongChart => ({
@@ -94,7 +94,7 @@ const toSongChart = (
   chartHash: chart.chartHash,
   albumArtMd5: chart.albumArtMd5,
   icon: chart.icon,
-  charters,
+  authors,
   instruments,
   source: chart.source,
   variant: lk.variant.get(chart.variantId) ?? chart.variantId,
@@ -126,7 +126,7 @@ const toSongChart = (
  * queryBuilder selects the Song page — a song-level predicate (text/query) plus a
  * chart-level EXISTS (instruments/flags/ranges/…) — then a fixed set of `$in`
  * batch loads fetch the page's charts + junctions + referenced names, assembled
- * in app (lookup keys, charter names, flags). When a chart filter is active the
+ * in app (lookup keys, author names, flags). When a chart filter is active the
  * chart batch is filtered too, so charts[] + chartCount reflect only the matches.
  */
 export const searchSongs = async (
@@ -185,10 +185,10 @@ export const searchSongs = async (
   const charts = await chartQb.getMany();
   const chartIds = charts.map((c) => c.id);
 
-  const [chartCharters, chartInstruments] = await Promise.all([
+  const [chartAuthors, chartInstruments] = await Promise.all([
     chartIds.length
       ? source
-          .queryBuilder(ChartCharter)
+          .queryBuilder(ChartAuthor)
           .where({ chartId: { $in: chartIds } })
           .getMany()
       : [],
@@ -203,9 +203,9 @@ export const searchSongs = async (
   const nonNull = (v: string | null): v is string => v != null;
   const albumIds = uniq<string>(songs.map((s) => s.albumId).filter(nonNull));
   const genreIds = uniq<string>(songs.map((s) => s.genreId).filter(nonNull));
-  const charterIds = uniq<string>(chartCharters.map((cc) => cc.charterId));
+  const authorIds = uniq<string>(chartAuthors.map((cc) => cc.authorId));
 
-  const [albums, genres, charters] = await Promise.all([
+  const [albums, genres, authors] = await Promise.all([
     albumIds.length
       ? source
           .queryBuilder(Album)
@@ -218,25 +218,25 @@ export const searchSongs = async (
           .where({ id: { $in: genreIds } })
           .getMany()
       : [],
-    charterIds.length
+    authorIds.length
       ? source
-          .queryBuilder(Charter)
-          .where({ id: { $in: charterIds } })
+          .queryBuilder(Author)
+          .where({ id: { $in: authorIds } })
           .getMany()
       : [],
   ]);
   const albumName = new Map(albums.map((a) => [a.id, a.name]));
   const genreName = new Map(genres.map((g) => [g.id, g.name]));
-  const charterName = new Map(charters.map((c) => [c.id, c.name]));
+  const authorName = new Map(authors.map((c) => [c.id, c.name]));
 
-  // charter names per chart, in credited order
-  const chartersByChart = new Map<string, string[]>();
-  for (const cc of [...chartCharters].sort((a, b) => a.position - b.position)) {
-    const name = charterName.get(cc.charterId);
+  // author names per chart, in credited order
+  const authorsByChart = new Map<string, string[]>();
+  for (const cc of [...chartAuthors].sort((a, b) => a.position - b.position)) {
+    const name = authorName.get(cc.authorId);
     if (!name) continue;
-    const arr = chartersByChart.get(cc.chartId) ?? [];
+    const arr = authorsByChart.get(cc.chartId) ?? [];
     arr.push(name);
-    chartersByChart.set(cc.chartId, arr);
+    authorsByChart.set(cc.chartId, arr);
   }
 
   const instrumentsByChart = new Map<string, SongChart["instruments"]>();
@@ -254,7 +254,7 @@ export const searchSongs = async (
     const songCharts = (chartsBySong.get(song.id) ?? []).map((chart) =>
       toSongChart(
         chart,
-        chartersByChart.get(chart.id) ?? [],
+        authorsByChart.get(chart.id) ?? [],
         instrumentsByChart.get(chart.id) ?? [],
         lk,
       ),

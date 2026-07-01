@@ -16,7 +16,7 @@ const chart = (over: Partial<ChartInput>): ChartInput => ({
   year: "1986",
   genre: "Metal",
   variant: "studio",
-  charters: [],
+  authors: [],
   instruments: [],
   difficulties: [],
   drumType: null,

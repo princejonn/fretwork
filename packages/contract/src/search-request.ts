@@ -8,7 +8,7 @@ export const SORT_FIELDS = [
   "album",
   "genre",
   "year",
-  "charter",
+  "author",
   "length",
   "avgNps",
   "maxNps",
@@ -71,7 +71,7 @@ export const searchRequestSchema = z.object({
       artist: z.array(textFilterSchema).optional(),
       album: z.array(textFilterSchema).optional(),
       genre: z.array(textFilterSchema).optional(),
-      charter: z.array(textFilterSchema).optional(),
+      author: z.array(textFilterSchema).optional(),
       year: z.array(textFilterSchema).optional(),
     })
     .optional(),

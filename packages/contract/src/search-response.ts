@@ -18,7 +18,7 @@ export const songChartSchema = z.object({
   chartHash: z.string(),
   albumArtMd5: z.string().nullable(),
   icon: z.string().nullable(),
-  charters: z.array(z.string()),
+  authors: z.array(z.string()),
   instruments: z.array(chartInstrumentSchema),
   source: z.string().nullable(), // pack/source name (enchor packName); null if loose
   variant: z.string(),

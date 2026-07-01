@@ -1,7 +1,7 @@
 import {
   fold,
   isPlaceholderAlbum,
-  normalizeCharterName,
+  normalizeAuthorName,
   primaryArtist,
 } from "@fretwork/core";
 import type { IProteusSource } from "@lindorm/proteus";
@@ -9,10 +9,10 @@ import {
   Album,
   Artist,
   Chart,
-  ChartCharter,
+  ChartAuthor,
   ChartDifficulty,
   ChartInstrument,
-  Charter,
+  Author,
   Difficulty,
   DrumType,
   Genre,
@@ -29,7 +29,7 @@ export type LoadResult = {
   artists: number;
   albums: number;
   genres: number;
-  charters: number;
+  authors: number;
 };
 
 /** Load a lookup table into a `key → id` map (seeded lookups are small + fixed). */
@@ -54,7 +54,7 @@ const groupBySongKey = (charts: ChartInput[]): Map<string, ChartInput[]> => {
 /**
  * Load enriched charts into Postgres: group by songKey, resolve the canonical
  * Song, then upsert the Song/Chart graph — find-or-create Artist (primary),
- * Album (scoped to the artist), Genre, Charter, and link instruments. Idempotent
+ * Album (scoped to the artist), Genre, Author, and link instruments. Idempotent
  * (Song by `songKey`, Chart by `enchorChartId`, dimensions by their natural keys),
  * so re-runs converge. Relations are set as objects (not @RelationId columns),
  * because proteus derives the FK from the relation on the owning row.
@@ -69,8 +69,8 @@ export const loadCharts = async (
   const artistRepo = source.repository(Artist);
   const albumRepo = source.repository(Album);
   const genreRepo = source.repository(Genre);
-  const charterRepo = source.repository(Charter);
-  const chartCharterRepo = source.repository(ChartCharter);
+  const authorRepo = source.repository(Author);
+  const chartAuthorRepo = source.repository(ChartAuthor);
   const chartInstrumentRepo = source.repository(ChartInstrument);
   const chartDifficultyRepo = source.repository(ChartDifficulty);
 
@@ -84,7 +84,7 @@ export const loadCharts = async (
   const artistCache = new Map<string, Artist>(); // normalizedName → Artist
   const albumCache = new Map<string, Album>(); // `${artistId}|${normalizedName}` → Album
   const genreCache = new Map<string, Genre>(); // name → Genre
-  const charterCache = new Map<string, Charter>(); // normalizedName → Charter
+  const authorCache = new Map<string, Author>(); // normalizedName → Author
 
   const resolveArtist = async (credit: string): Promise<Artist> => {
     const name = primaryArtist(credit);
@@ -129,16 +129,16 @@ export const loadCharts = async (
     return genre;
   };
 
-  const resolveCharter = async (displayName: string): Promise<Charter> => {
-    const normalizedName = normalizeCharterName(displayName);
-    const cached = charterCache.get(normalizedName);
+  const resolveAuthor = async (displayName: string): Promise<Author> => {
+    const normalizedName = normalizeAuthorName(displayName);
+    const cached = authorCache.get(normalizedName);
     if (cached) return cached;
-    const charter = await charterRepo.findOneOrSave(
+    const author = await authorRepo.findOneOrSave(
       { normalizedName },
       { name: displayName, normalizedName, isOfficial: false },
     );
-    charterCache.set(normalizedName, charter);
-    return charter;
+    authorCache.set(normalizedName, author);
+    return author;
   };
 
   const groups = groupBySongKey(charts);
@@ -201,11 +201,11 @@ export const loadCharts = async (
         { conflictOn: ["enchorChartId"] },
       );
 
-      for (const [position, displayName] of chart.charters.entries()) {
-        const charter = await resolveCharter(displayName);
-        await chartCharterRepo.findOneOrSave(
-          { chartId: saved.id, charterId: charter.id },
-          { chart: saved, charter, position },
+      for (const [position, displayName] of chart.authors.entries()) {
+        const author = await resolveAuthor(displayName);
+        await chartAuthorRepo.findOneOrSave(
+          { chartId: saved.id, authorId: author.id },
+          { chart: saved, author, position },
         );
       }
 
@@ -243,6 +243,6 @@ export const loadCharts = async (
     artists: artistCache.size,
     albums: albumCache.size,
     genres: genreCache.size,
-    charters: charterCache.size,
+    authors: authorCache.size,
   };
 };
