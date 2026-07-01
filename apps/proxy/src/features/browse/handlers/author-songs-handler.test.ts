@@ -1,0 +1,105 @@
+import { songsResponseSchema } from "@fretwork/contract";
+import {
+  createMockProteusSession,
+  createMockRepository,
+} from "@lindorm/proteus/mocks/vitest";
+import { describe, expect, it, vi } from "vitest";
+import { Album, Author, Song } from "../../../proteus/postgres/entities/index.js";
+import { authorSongsRequestSchema } from "../schemas/author-songs-request.js";
+import { authorSongsHandler } from "./author-songs-handler.js";
+
+/** A chainable queryBuilder stub whose getManyAndCount resolves [rows, total]. */
+const makeQb = (result: [unknown[], number]) => {
+  const b: Record<string, ReturnType<typeof vi.fn>> = {};
+  for (const m of ["whereRaw", "orderBy", "skip", "take"]) b[m] = vi.fn(() => b);
+  b.getManyAndCount = vi.fn(async () => result);
+  return b;
+};
+
+const makeCtx = (over: {
+  author?: unknown;
+  albums?: unknown[];
+  qbResult?: [unknown[], number];
+  data?: Record<string, unknown>;
+}) => {
+  const authorRepo = createMockRepository();
+  authorRepo.findOne.mockResolvedValue(
+    ("author" in over ? over.author : { id: "aut_1" }) as never,
+  );
+  const albumRepo = createMockRepository();
+  albumRepo.find.mockResolvedValue((over.albums ?? []) as never);
+  const qb = makeQb(over.qbResult ?? [[], 0]);
+  const proteus = createMockProteusSession();
+  proteus.repository.mockImplementation((e: unknown) =>
+    e === Author ? authorRepo : e === Album ? albumRepo : authorRepo,
+  );
+  proteus.queryBuilder.mockReturnValue(qb as never);
+  const data = authorSongsRequestSchema.parse({ authorId: "aut_1", ...over.data });
+  return { ctx: { data, proteus } as never, qb, authorRepo };
+};
+
+describe("authorSongsHandler", () => {
+  it("404s when the author is unknown", async () => {
+    const { ctx } = makeCtx({ author: null });
+    await expect(authorSongsHandler(ctx)).rejects.toMatchObject({
+      code: "author_not_found",
+    });
+  });
+
+  it("EXISTS-filters by authorId and projects BrowseSong with album hydration", async () => {
+    const { ctx, qb } = makeCtx({
+      qbResult: [
+        [
+          {
+            id: "sng_1",
+            songKey: "metallica|one",
+            name: "One",
+            artistCredit: "Metallica",
+            albumId: "alb_1",
+            year: "1988",
+            albumArtMd5: "md5a",
+            chartCount: 12,
+          },
+        ],
+        1,
+      ],
+      albums: [{ id: "alb_1", name: "...And Justice for All" }],
+    });
+
+    const result = await authorSongsHandler(ctx);
+    if (!result?.body) throw new Error("no body");
+
+    // the EXISTS predicate binds the authorId param
+    expect(qb.whereRaw).toHaveBeenCalledWith(
+      expect.objectContaining({ params: ["aut_1"] }),
+    );
+    expect(qb.whereRaw.mock.calls[0][0].sql).toMatch(/ChartAuthor.*ca\.author_id = \$1/s);
+    // default order name ASC
+    expect(qb.orderBy).toHaveBeenCalledWith({ name: "ASC" });
+    expect(result.body).toEqual({
+      total: 1,
+      page: 1,
+      pageSize: 50,
+      totalPages: 1,
+      hasMore: false,
+      data: [
+        {
+          songKey: "metallica|one",
+          name: "One",
+          artist: "Metallica",
+          album: "...And Justice for All",
+          year: "1988",
+          albumArtMd5: "md5a",
+          chartCount: 12,
+        },
+      ],
+    });
+    expect(songsResponseSchema.safeParse(result.body).success).toBe(true);
+  });
+
+  it("orders by chartCount desc when asked", async () => {
+    const { ctx, qb } = makeCtx({ data: { order: "chartCount", dir: "desc" } });
+    await authorSongsHandler(ctx);
+    expect(qb.orderBy).toHaveBeenCalledWith({ chartCount: "DESC" });
+  });
+});

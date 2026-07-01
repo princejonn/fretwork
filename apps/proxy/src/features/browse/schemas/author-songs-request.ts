@@ -1,0 +1,19 @@
+import { z } from "zod";
+import { dir, page, pageSize } from "./list-params.js";
+
+export const AUTHOR_SONG_ORDER_FIELDS = ["name", "chartCount", "year"] as const;
+export type AuthorSongOrderField = (typeof AUTHOR_SONG_ORDER_FIELDS)[number];
+
+/**
+ * `GET /v1/authors/:authorId/songs` — the distinct songs this author has charted.
+ * `authorId` comes from the path param; ordered by name (default), chartCount, or
+ * year.
+ */
+export const authorSongsRequestSchema = z.object({
+  authorId: z.string().min(1),
+  page,
+  pageSize,
+  dir: dir.default("asc"),
+  order: z.enum(AUTHOR_SONG_ORDER_FIELDS).default("name"),
+});
+export type AuthorSongsRequest = z.infer<typeof authorSongsRequestSchema>;
