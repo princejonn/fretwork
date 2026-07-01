@@ -15,11 +15,9 @@ export const revokeSessionsHandler: ServerHandler<
   const repo = ctx.proteus!.repository(Session);
   const rows = await repo.find({ userId: user.id });
 
-  let revoked = 0;
-  for (const s of rows) {
-    if (s.id === session.id) continue;
-    await repo.delete({ id: s.id });
-    revoked += 1;
-  }
-  return { body: { revoked } };
+  // Single delete over the others (not the current one). Idempotent — a re-run
+  // finds nothing left to revoke.
+  const otherIds = rows.filter((s) => s.id !== session.id).map((s) => s.id);
+  if (otherIds.length) await repo.delete({ id: { $in: otherIds } });
+  return { body: { revoked: otherIds.length } };
 };

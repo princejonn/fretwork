@@ -183,9 +183,22 @@ describe("revokeSessionsHandler", () => {
 
     const result = await revokeSessionsHandler(ctx);
     expect(result?.body).toEqual({ revoked: 2 });
-    expect(session.delete).toHaveBeenCalledWith({ id: "ses_a" });
-    expect(session.delete).toHaveBeenCalledWith({ id: "ses_b" });
-    expect(session.delete).not.toHaveBeenCalledWith({ id: "ses_cur" });
+    // one delete over the others (not the current one)
+    expect(session.delete).toHaveBeenCalledTimes(1);
+    expect(session.delete).toHaveBeenCalledWith({ id: { $in: ["ses_a", "ses_b"] } });
+  });
+
+  it("revokes nothing (idempotent) when only the current session exists", async () => {
+    const session = createMockRepository();
+    session.find.mockResolvedValue([{ id: "ses_cur" }] as never);
+    const ctx = ctxWith({
+      auth: { user: { id: "usr_1" }, session: { id: "ses_cur" } },
+      proteus: proteusWith({ session }),
+    });
+
+    const result = await revokeSessionsHandler(ctx);
+    expect(result?.body).toEqual({ revoked: 0 });
+    expect(session.delete).not.toHaveBeenCalled();
   });
 });
 
