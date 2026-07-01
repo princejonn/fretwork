@@ -40,6 +40,17 @@ export type BrowseGenre = z.infer<typeof browseGenreSchema>;
 export const genresResponseSchema = paginatedSchema(browseGenreSchema);
 export type GenresResponse = Paginated<BrowseGenre>;
 
+/** One author (charter) in the browse list. `isOfficial` = Harmonix/Neversoft. */
+export const browseAuthorSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  chartCount: z.number(),
+  isOfficial: z.boolean(),
+});
+export type BrowseAuthor = z.infer<typeof browseAuthorSchema>;
+export const authorsResponseSchema = paginatedSchema(browseAuthorSchema);
+export type AuthorsResponse = Paginated<BrowseAuthor>;
+
 /** One song in a browse list (e.g. a genre's songs) — lightweight, no charts.
  *  The client fetches a song's charts separately when it needs them. */
 export const browseSongSchema = z.object({

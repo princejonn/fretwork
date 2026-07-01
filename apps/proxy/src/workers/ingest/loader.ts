@@ -129,13 +129,22 @@ export const loadCharts = async (
     return genre;
   };
 
+  // The studios that authored the official on-disc charts (GH/RB/Live). Only their
+  // EXACT credit marks an author official — community re-rips that merely mention a
+  // studio (e.g. "Neversoft (FB)") are not. Curated; extend as needed.
+  const OFFICIAL_AUTHORS = new Set(["harmonix", "neversoft", "freestylegames"]);
+
   const resolveAuthor = async (displayName: string): Promise<Author> => {
     const normalizedName = normalizeAuthorName(displayName);
     const cached = authorCache.get(normalizedName);
     if (cached) return cached;
     const author = await authorRepo.findOneOrSave(
       { normalizedName },
-      { name: displayName, normalizedName, isOfficial: false },
+      {
+        name: displayName,
+        normalizedName,
+        isOfficial: OFFICIAL_AUTHORS.has(normalizedName),
+      },
     );
     authorCache.set(normalizedName, author);
     return author;
