@@ -1,14 +1,13 @@
 import type { BrowseSong, SongsResponse } from "@fretwork/contract";
 import { InternalServerError } from "@lindorm/errors";
-import { uniq } from "@lindorm/utils";
-import { genreSongsRequestSchema } from "../schemas/genre-songs-request.js";
-import { Album, Song } from "../../../proteus/postgres/entities/index.js";
+import { Song } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
+import { genreSongsRequestSchema } from "../schemas/genre-songs-request.js";
 
 /**
  * `GET /v1/genres/:genreId/songs` — songs in this genre. `Song.genreId` is a real
  * column, so this is a direct paginated repository read (cached), sortable by any
- * Song column. Album names are hydrated with one batched, cached `find`.
+ * Song column, with the album loaded via a relation.
  */
 export const genreSongsHandler: ServerHandler<
   typeof genreSongsRequestSchema,
@@ -24,16 +23,10 @@ export const genreSongsHandler: ServerHandler<
   const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC" } as Partial<
     Record<keyof Song, "ASC" | "DESC">
   >;
+
   const { data: songs, ...pagination } = await proteus
     .repository(Song)
-    .findPaginated({ genreId }, { order: orderBy, page, pageSize });
-
-  const nonNull = (v: string | null): v is string => v != null;
-  const albumIds = uniq<string>(songs.map((s) => s.albumId).filter(nonNull));
-  const albums = albumIds.length
-    ? await proteus.repository(Album).find({ id: { $in: albumIds } })
-    : [];
-  const albumName = new Map(albums.map((a) => [a.id, a.name]));
+    .findPaginated({ genreId }, { order: orderBy, relations: ["album"], page, pageSize });
 
   return {
     body: {
@@ -42,7 +35,7 @@ export const genreSongsHandler: ServerHandler<
         songKey: song.songKey,
         name: song.name,
         artist: song.artistCredit,
-        album: song.albumId ? (albumName.get(song.albumId) ?? null) : null,
+        album: song.album?.name ?? null,
         year: song.year,
         albumArtMd5: song.albumArtMd5,
         chartCount: song.chartCount,

@@ -27,7 +27,7 @@ const song = (over: Record<string, unknown> = {}) => ({
   songKey: "metallica|masterofpuppets",
   name: "Master of Puppets",
   artistCredit: "Metallica",
-  albumId: "alb_1",
+  album: { id: "alb_1", name: "Master of Puppets" }, // loaded via relations: ["album"]
   year: "1986",
   albumArtMd5: "art",
   chartCount: 3,
@@ -36,21 +36,17 @@ const song = (over: Record<string, unknown> = {}) => ({
 });
 
 describe("genreSongsHandler", () => {
-  it("defaults to chartCount DESC and hydrates the album name", async () => {
+  it("defaults to chartCount DESC and reads the album via a relation", async () => {
     const repo = createMockRepository();
     repo.findPaginated.mockResolvedValue(page([song()]) as never);
-    repo.find.mockResolvedValue([
-      { id: "alb_1", name: "Master of Puppets", version: 1 },
-    ] as never);
 
     const result = await genreSongsHandler(makeCtx({ genreId: "gnr_1" }, repo));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       { genreId: "gnr_1" },
-      { order: { chartCount: "DESC" }, page: 1, pageSize: 50 },
+      { order: { chartCount: "DESC" }, relations: ["album"], page: 1, pageSize: 50 },
     );
-    expect(repo.find).toHaveBeenCalledWith({ id: { $in: ["alb_1"] } });
     expect(result.body.data).toEqual([
       {
         songKey: "metallica|masterofpuppets",
@@ -65,10 +61,10 @@ describe("genreSongsHandler", () => {
     expect(songsResponseSchema.safeParse(result.body).success).toBe(true);
   });
 
-  it("maps order=name dir=asc and leaves album null + skips hydrate when albumless", async () => {
+  it("maps order=name dir=asc and leaves album null when the song has none", async () => {
     const repo = createMockRepository();
     repo.findPaginated.mockResolvedValue(
-      page([song({ albumId: null, albumArtMd5: null })]) as never,
+      page([song({ album: null, albumArtMd5: null })]) as never,
     );
 
     const result = await genreSongsHandler(
@@ -78,9 +74,8 @@ describe("genreSongsHandler", () => {
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       { genreId: "gnr_1" },
-      { order: { name: "ASC" }, page: 1, pageSize: 50 },
+      { order: { name: "ASC" }, relations: ["album"], page: 1, pageSize: 50 },
     );
-    expect(repo.find).not.toHaveBeenCalled();
     expect(result.body.data[0]?.album).toBeNull();
   });
 
