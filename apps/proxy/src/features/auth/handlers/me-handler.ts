@@ -1,7 +1,5 @@
-import { InternalServerError, NotFoundError, UnauthorizedError } from "@lindorm/errors";
-import { User, UserIdentity } from "../../../proteus/postgres/entities/index.js";
-import { readSessionToken } from "../read-token.js";
-import { resolveSession } from "../session.js";
+import { UserIdentity } from "../../../proteus/postgres/entities/index.js";
+import { getAuth } from "../session-middleware.js";
 import { meRequestSchema } from "../schemas/me-request.js";
 import type { ServerHandler } from "../../../types/context.js";
 
@@ -20,25 +18,16 @@ type MeBody = {
 };
 
 /**
- * `GET /auth/me` — the authenticated user + their connected identities, resolved
- * from the bearer token (Authorization header or the web cookie). 401 if no live
- * session. This is the endpoint to test both providers post-login.
+ * `GET /auth/me` — the authenticated user + their connected identities. Gated by
+ * `requireSession` (like every other authenticated route), so `getAuth` yields the
+ * resolved user; 401 when there's no live session.
  */
 export const meHandler: ServerHandler<typeof meRequestSchema, MeBody> = async (ctx) => {
-  const proteus = ctx.proteus;
-  if (!proteus)
-    throw new InternalServerError("Proteus source not configured", {
-      code: "proteus_not_configured",
-    });
+  const { user } = getAuth(ctx);
 
-  const session = await resolveSession(proteus, await readSessionToken(ctx));
-  if (!session)
-    throw new UnauthorizedError("Not authenticated", { code: "not_authenticated" });
-
-  const user = await proteus.repository(User).findOne({ id: session.userId });
-  if (!user) throw new NotFoundError("User not found", { code: "user_not_found" });
-
-  const identities = await proteus.repository(UserIdentity).find({ userId: user.id });
+  const identities = await ctx
+    .proteus!.repository(UserIdentity)
+    .find({ userId: user.id });
 
   return {
     body: {

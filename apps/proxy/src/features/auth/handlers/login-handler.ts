@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { buildAuthorizeUrl, createPkce } from "../oauth.js";
 import { getProvider, redirectUriFor } from "../providers/registry.js";
+import { secureCookies } from "../session.js";
 import { loginRequestSchema } from "../schemas/login-request.js";
 import type { ServerHandler } from "../../../types/context.js";
 
@@ -22,7 +23,13 @@ export const loginHandler: ServerHandler<typeof loginRequestSchema, never> = asy
   await ctx.cookies.set(
     TX_COOKIE,
     JSON.stringify({ verifier: pkce.verifier, state, mode, provider: key }),
-    { encrypted: true, httpOnly: true, sameSite: "lax", expiry: "10m" },
+    {
+      encrypted: true,
+      httpOnly: true,
+      sameSite: "lax",
+      secure: secureCookies,
+      expiry: "10m",
+    },
   );
 
   return {

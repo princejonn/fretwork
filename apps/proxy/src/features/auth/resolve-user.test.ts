@@ -63,7 +63,7 @@ describe("resolveUser", () => {
     expect(users.save).not.toHaveBeenCalled(); // no new account
   });
 
-  it("does NOT auto-link on an unverified email — creates a new account", async () => {
+  it("does NOT auto-link OR store an unverified email — creates a clean account", async () => {
     const { proteus, users, identities } = setup();
 
     const user = await resolveUser(
@@ -73,9 +73,33 @@ describe("resolveUser", () => {
     );
 
     expect(user.displayName).toBe("Alice"); // new account from the echoed create
+    expect(user.email).toBeNull(); // unverified email is NOT persisted (anti pre-hijack)
     expect(users.findOne).not.toHaveBeenCalled(); // never looked up by email
     expect(users.save).toHaveBeenCalled();
     expect(identities.save).toHaveBeenCalled();
+  });
+
+  it("persists a VERIFIED email on a new account", async () => {
+    const { proteus } = setup();
+    const user = await resolveUser(proteus, AuthProvider.Google, profile());
+    expect(user.email).toBe("alice@x.com");
+  });
+
+  it("re-points an orphaned identity (its user is gone) to a fresh account", async () => {
+    const { proteus, users, identities } = setup();
+    identities.findOne.mockResolvedValue({
+      id: "uid1",
+      userId: "gone",
+      provider: "google",
+      subject: "sub1",
+    } as never);
+    users.findOne.mockResolvedValue(null); // orphan: the referenced user is missing
+
+    const user = await resolveUser(proteus, AuthProvider.Google, profile());
+
+    expect(user.displayName).toBe("Alice"); // a fresh account was created
+    expect(users.save).toHaveBeenCalled(); // createUser
+    expect(identities.save).toHaveBeenCalled(); // identity re-pointed (no re-insert)
   });
 
   it("creates a new user + identity, deriving displayName (handle → email → Player)", async () => {

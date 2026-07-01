@@ -5,6 +5,7 @@ import {
   Generated,
   Nullable,
   PrimaryKeyField,
+  Unique,
 } from "@lindorm/proteus";
 import { BaseEntity } from "./BaseEntity.js";
 
@@ -21,8 +22,13 @@ export class User extends BaseEntity {
   @Generated("lindorm_id", { namespace: "usr" })
   id!: string;
 
-  /** Recognizable anchor + verified-email auto-link key; null if no provider shared one. */
+  /**
+   * Recognizable anchor + verified-email auto-link key; null when no provider
+   * shared a verified email. Unique among non-null values (Postgres allows many
+   * NULLs), so a verified email maps to exactly one account.
+   */
   @Nullable()
+  @Unique()
   @Field("string")
   email!: string | null;
 

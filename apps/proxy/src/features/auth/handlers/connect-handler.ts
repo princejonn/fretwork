@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { buildAuthorizeUrl, createPkce } from "../oauth.js";
 import { getProvider, redirectUriFor } from "../providers/registry.js";
+import { secureCookies } from "../session.js";
 import { getAuth } from "../session-middleware.js";
 import { connectRequestSchema } from "../schemas/connect-request.js";
 import { TX_COOKIE } from "./login-handler.js";
@@ -30,7 +31,13 @@ export const connectHandler: ServerHandler<typeof connectRequestSchema, never> =
       provider: key,
       userId: user.id,
     }),
-    { encrypted: true, httpOnly: true, sameSite: "lax", expiry: "10m" },
+    {
+      encrypted: true,
+      httpOnly: true,
+      sameSite: "lax",
+      secure: secureCookies,
+      expiry: "10m",
+    },
   );
 
   return {

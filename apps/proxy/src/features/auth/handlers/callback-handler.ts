@@ -3,7 +3,7 @@ import { AuthProvider, SessionKind } from "../../../proteus/postgres/entities/in
 import { exchangeCodeForProfile } from "../oauth.js";
 import { getProvider, redirectUriFor } from "../providers/registry.js";
 import { linkIdentity, resolveUser } from "../resolve-user.js";
-import { createSession, SESSION_COOKIE } from "../session.js";
+import { createSession, secureCookies, SESSION_COOKIE } from "../session.js";
 import { callbackRequestSchema } from "../schemas/callback-request.js";
 import { TX_COOKIE } from "./login-handler.js";
 import type { ServerHandler } from "../../../types/context.js";
@@ -82,7 +82,12 @@ export const callbackHandler: ServerHandler<
   });
 
   // Connect flow: attach this identity to the already-authenticated user.
-  if (tx.mode === "connect" && tx.userId) {
+  if (tx.mode === "connect") {
+    if (!tx.userId)
+      throw new ClientError("Connect transaction is missing its user", {
+        code: "connect_no_user",
+        status: ClientError.Status.BadRequest,
+      });
     await linkIdentity(proteus, tx.userId, key, profile);
     return { body: { linked: true, provider: key } };
   }
@@ -96,6 +101,7 @@ export const callbackHandler: ServerHandler<
     await ctx.cookies.set(SESSION_COOKIE, token, {
       httpOnly: true,
       sameSite: "lax",
+      secure: secureCookies,
       expiry: "365d",
     });
   }

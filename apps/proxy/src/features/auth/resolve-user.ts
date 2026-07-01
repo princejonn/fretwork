@@ -63,10 +63,17 @@ export const resolveUser = async (
     await refreshIdentity(proteus, existing, profile);
     const user = await userRepo.findOne({ id: existing.userId });
     if (user) return user;
-    // Orphaned identity (shouldn't happen) — fall through to recreate the account.
+    // Orphaned identity (its User is gone): re-point it to a fresh account instead
+    // of falling through, which would re-insert the same (provider, subject) and
+    // hit the unique constraint.
+    const recovered = await createUser(proteus, profile);
+    await identityRepo.save({ ...existing, userId: recovered.id });
+    return recovered;
   }
 
-  // 2. Auto-link by verified email.
+  // 2. Auto-link — attach this identity to an account with the same email. We only
+  // ever store VERIFIED emails (see createUser), so a match is verified↔verified;
+  // an attacker can't pre-create an account under a victim's unverified address.
   if (profile.email && profile.emailVerified) {
     const match = await userRepo.findOne({ email: profile.email });
     if (match) {
@@ -76,16 +83,29 @@ export const resolveUser = async (
   }
 
   // 3. New account.
-  const user = await userRepo.save(
-    userRepo.create({
-      email: profile.email,
+  const user = await createUser(proteus, profile);
+  await createIdentity(proteus, user.id, provider, profile);
+  return user;
+};
+
+/**
+ * Create a User from a profile. Only a VERIFIED email is persisted — storing an
+ * unverified one would let an attacker pre-create an account under a victim's
+ * address and capture the victim's later verified-email auto-link.
+ */
+const createUser = async (
+  proteus: IProteusSession,
+  profile: NormalizedProfile,
+): Promise<User> => {
+  const repo = proteus.repository(User);
+  return repo.save(
+    repo.create({
+      email: profile.emailVerified ? profile.email : null,
       displayName: displayNameFrom(profile),
       avatarUrl: profile.avatarUrl,
       isAdmin: false,
     }),
   );
-  await createIdentity(proteus, user.id, provider, profile);
-  return user;
 };
 
 /**

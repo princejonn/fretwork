@@ -1,9 +1,18 @@
 import type { IProteusSession } from "@lindorm/proteus";
 import { createHash, randomBytes } from "node:crypto";
+import { config } from "../../pylon/config.js";
 import { Session, SessionKind } from "../../proteus/postgres/entities/index.js";
 
 /** Cookie name for the web session token. */
 export const SESSION_COOKIE = "fret_session";
+
+/**
+ * Whether auth cookies (session + OAuth transaction) must be `Secure`. On outside
+ * local dev/test, where the app rides HTTPS — a Secure cookie isn't sent over plain
+ * http://localhost, so it stays off there.
+ */
+export const secureCookies =
+  config.nodeEnv === "production" || config.nodeEnv === "staging";
 
 const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 const TTL_MS: Record<SessionKind, number> = {
