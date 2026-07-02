@@ -46,7 +46,7 @@ describe("genreAlbumsHandler", () => {
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       { genreId: "gnr_1" },
-      { order: { songCount: "DESC" }, page: 1, pageSize: 50 },
+      { order: { songCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
     );
     expect(repo.find).toHaveBeenCalledWith({ id: { $in: ["alb_1"] } });
     // songCount is the genre-scoped 18 (from the junction), not the global 500

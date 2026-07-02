@@ -3,6 +3,7 @@ import {
   Entity,
   Field,
   Generated,
+  Index,
   OneToMany,
   PrimaryKeyField,
   Unique,
@@ -17,14 +18,22 @@ export class Genre extends BaseEntity {
   @Generated("lindorm_id", { namespace: "gnr" })
   id!: string;
 
-  @Unique()
+  /** Display name as credited (first-seen casing). */
   @Field("string")
   name!: string;
+
+  /** Folded, for matching/dedupe (see @fretwork/core fold). The real dedup key —
+   *  "Rock" / "rock" / "Rock " collapse to one genre. */
+  @Unique()
+  @Field("string")
+  normalizedName!: string;
 
   @OneToMany(() => Chart, "genre")
   charts!: Chart[];
 
   // Denormalized counts, refreshed post-load (see ingest/refresh-counts).
+  // Indexed: default sorts for the genres browse list.
+  @Index()
   @Default(0)
   @Field("integer")
   chartCount!: number;
@@ -32,6 +41,7 @@ export class Genre extends BaseEntity {
   @OneToMany(() => Song, "genre")
   songs!: Song[];
 
+  @Index()
   @Default(0)
   @Field("integer")
   songCount!: number;

@@ -24,7 +24,7 @@ export const genreArtistsHandler: ServerHandler<
     .repository(GenreArtist)
     .findPaginated(
       { genreId },
-      { order: { songCount: dir === "asc" ? "ASC" : "DESC" }, page, pageSize },
+      { order: { songCount: dir === "asc" ? "ASC" : "DESC", id: "ASC" }, page, pageSize },
     );
 
   const artists = links.length

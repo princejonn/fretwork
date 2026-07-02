@@ -2,6 +2,7 @@ import {
   Entity,
   Field,
   Generated,
+  Index,
   ManyToOne,
   Nullable,
   PrimaryKeyField,
@@ -21,6 +22,8 @@ export class SetlistSong extends BaseEntity {
   @ManyToOne(() => Setlist, "songs")
   setlist!: Setlist;
 
+  // Hot join column: every tracklist page paginates SetlistSong by setlistId.
+  @Index()
   @RelationId<SetlistSong>("setlist")
   @Field("string")
   setlistId!: string;
@@ -36,6 +39,8 @@ export class SetlistSong extends BaseEntity {
   @ManyToOne(() => Song, "setlistSongs")
   song!: Song | null;
 
+  // Hot join column: the setlist-filtered search correlates on song_id.
+  @Index()
   @Nullable()
   @RelationId<SetlistSong>("song")
   @Field("string")

@@ -39,7 +39,6 @@ const chart = (over: Partial<ChartInput>): ChartInput => ({
     modchart: false,
   },
   modifiedAt: new Date("2020-01-01T00:00:00.000Z"),
-  raw: { chartId: 1, md5: "m", chartHash: "h", modifiedTime: "2020-01-01T00:00:00.000Z" },
   ...over,
 });
 
@@ -60,15 +59,6 @@ describe("resolveSongIdentity", () => {
       chart({ enchorChartId: 3, album: "MoP" }),
     ]);
     expect(song.album).toBe("Master of Puppets");
-  });
-
-  it("lets an official-source chart win its field", () => {
-    const community = chart({ enchorChartId: 1, album: "Wrong Album" });
-    const official = chart({ enchorChartId: 2, album: "Official Album" });
-    const song = resolveSongIdentity([community, official], {
-      isOfficial: (c) => c.enchorChartId === 2,
-    });
-    expect(song.album).toBe("Official Album");
   });
 
   it("breaks ties by recency, then lexicographically, then lowest id", () => {

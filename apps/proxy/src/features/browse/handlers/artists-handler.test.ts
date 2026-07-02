@@ -38,7 +38,7 @@ describe("artistsHandler", () => {
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       {},
-      { order: { songCount: "DESC" }, page: 1, pageSize: 50 },
+      { order: { songCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
     );
     expect(result.body.data).toEqual([
       { id: "art_1", name: "Metallica", songCount: 192, albumCount: 34 },
@@ -56,7 +56,7 @@ describe("artistsHandler", () => {
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       {},
-      { order: { name: "ASC" }, page: 2, pageSize: 10 },
+      { order: { name: "ASC", id: "ASC" }, page: 2, pageSize: 10 },
     );
   });
 

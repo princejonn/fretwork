@@ -117,6 +117,12 @@ export const buildChartFragment = (
   range("max_nps", req.maxNps);
   range("year_num", req.year);
 
+  // modified: ISO date range on the chart's modifiedAt (pg compares timestamp↔ISO).
+  if (req.modified?.after)
+    parts.push(`${alias}.modified_at >= ${ph(req.modified.after)}`);
+  if (req.modified?.before)
+    parts.push(`${alias}.modified_at <= ${ph(req.modified.before)}`);
+
   return parts.length ? { sql: parts.join(" AND "), params } : null;
 };
 

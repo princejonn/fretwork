@@ -5,6 +5,7 @@ import {
   splitAuthors,
   type VariantKey,
 } from "@fretwork/core";
+import { parseYear } from "./parse-year.js";
 
 // enchor instrument key → its diff_* rating field on the row.
 const INSTRUMENT_DIFF_FIELD: Record<string, string> = {
@@ -131,7 +132,6 @@ export type ChartInput = {
   maxNps: number | null;
   flags: ChartFlags;
   modifiedAt: Date;
-  raw: EnchorRow;
 };
 
 /** A non-negative number, else null (enchor uses -1 / "?" for unknown difficulties). */
@@ -196,7 +196,7 @@ export const toChartInput = (row: EnchorRow): ChartInput | null => {
   const maxNps =
     (notes.maxNps ?? []).reduce((m, x) => Math.max(m, x.nps ?? 0), 0) || null;
 
-  const yearNum = row.year && /^\d{4}$/.test(row.year) ? Number(row.year) : null;
+  const yearNum = parseYear(row.year);
 
   return {
     enchorChartId: row.chartId,
@@ -239,6 +239,5 @@ export const toChartInput = (row: EnchorRow): ChartInput | null => {
       modchart: Boolean(row.modchart),
     },
     modifiedAt: new Date(row.modifiedTime),
-    raw: row,
   };
 };

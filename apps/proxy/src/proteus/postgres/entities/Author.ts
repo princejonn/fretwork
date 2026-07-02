@@ -18,12 +18,12 @@ export class Author extends BaseEntity {
   id!: string;
 
   /** Display name as credited. */
-  @Unique()
   @Field("string")
   name!: string;
 
-  /** Folded, for matching/dedupe (see @fretwork/core normalizeAuthorName). */
-  @Index()
+  /** Folded, for matching/dedupe (see @fretwork/core normalizeAuthorName). The
+   *  real dedup key — matches how the loader find-or-saves authors. */
+  @Unique()
   @Field("string")
   normalizedName!: string;
 
@@ -35,6 +35,8 @@ export class Author extends BaseEntity {
   chartLinks!: ChartAuthor[];
 
   // Denormalized, refreshed post-load (see ingest/refresh-counts).
+  // Indexed: the default sort for the authors browse list.
+  @Index()
   @Default(0)
   @Field("integer")
   chartCount!: number;

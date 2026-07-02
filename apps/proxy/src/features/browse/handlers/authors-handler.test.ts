@@ -36,7 +36,7 @@ describe("authorsHandler", () => {
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       {},
-      { order: { chartCount: "DESC" }, page: 1, pageSize: 50 },
+      { order: { chartCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
     );
     expect(result.body.data).toEqual([
       { id: "aut_1", name: "Harmonix", chartCount: 3000, isOfficial: true },
@@ -52,7 +52,7 @@ describe("authorsHandler", () => {
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       { isOfficial: true },
-      { order: { name: "ASC" }, page: 1, pageSize: 50 },
+      { order: { name: "ASC", id: "ASC" }, page: 1, pageSize: 50 },
     );
   });
 

@@ -19,7 +19,8 @@ import { SetlistSong } from "./SetlistSong.js";
  * Two levels: a parent groups its children (e.g. "Rock Band 3" ← "Rock Band 3"
  * on-disc + "Rock Band 3 DLC"); a child maps 1:1 to an enchor `source` (packName)
  * and carries its role (official/dlc/…). Community sources with no sub-structure
- * are standalone leaves (no parent). Charts link to the leaf via Chart.sourceSetlist.
+ * are standalone leaves (no parent). Song membership hangs off children/leaves via
+ * SetlistSong.
  */
 @Entity()
 export class Setlist extends BaseEntity {

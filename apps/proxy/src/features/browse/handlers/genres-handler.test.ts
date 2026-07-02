@@ -36,7 +36,7 @@ describe("genresHandler", () => {
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       {},
-      { order: { songCount: "DESC" }, page: 1, pageSize: 50 },
+      { order: { songCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
     );
     expect(result.body.data).toEqual([
       { id: "gnr_1", name: "Metal", songCount: 4366, chartCount: 6143 },
@@ -52,7 +52,7 @@ describe("genresHandler", () => {
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       {},
-      { order: { chartCount: "ASC" }, page: 1, pageSize: 50 },
+      { order: { chartCount: "ASC", id: "ASC" }, page: 1, pageSize: 50 },
     );
   });
 

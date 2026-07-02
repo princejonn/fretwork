@@ -20,7 +20,8 @@ import {
   Song,
   Variant,
 } from "../../proteus/postgres/entities/index.js";
-import { resolveSongIdentity, type ResolveSongOptions } from "./song-identity.js";
+import { parseYear } from "./parse-year.js";
+import { resolveSongIdentity } from "./song-identity.js";
 import type { ChartInput } from "./transform.js";
 
 export type LoadResult = {
@@ -62,7 +63,6 @@ const groupBySongKey = (charts: ChartInput[]): Map<string, ChartInput[]> => {
 export const loadCharts = async (
   source: IProteusSource,
   charts: ChartInput[],
-  options: ResolveSongOptions = {},
 ): Promise<LoadResult> => {
   const songRepo = source.repository(Song);
   const chartRepo = source.repository(Chart);
@@ -83,7 +83,7 @@ export const loadCharts = async (
   // entities (not ids) because proteus derives FK columns from the relation object.
   const artistCache = new Map<string, Artist>(); // normalizedName → Artist
   const albumCache = new Map<string, Album>(); // `${artistId}|${normalizedName}` → Album
-  const genreCache = new Map<string, Genre>(); // name → Genre
+  const genreCache = new Map<string, Genre>(); // normalizedName → Genre
   const authorCache = new Map<string, Author>(); // normalizedName → Author
 
   const resolveArtist = async (credit: string): Promise<Artist> => {
@@ -120,12 +120,17 @@ export const loadCharts = async (
     return album;
   };
 
-  const resolveGenre = async (name: string | null): Promise<Genre | null> => {
+  const resolveGenre = async (rawName: string | null): Promise<Genre | null> => {
+    const name = rawName?.trim();
     if (!name) return null;
-    const cached = genreCache.get(name);
+    const normalizedName = fold(name) || name.toLowerCase();
+    const cached = genreCache.get(normalizedName);
     if (cached) return cached;
-    const genre = await genreRepo.findOneOrSave({ name }, { name });
-    genreCache.set(name, genre);
+    const genre = await genreRepo.findOneOrSave(
+      { normalizedName },
+      { name, normalizedName },
+    );
+    genreCache.set(normalizedName, genre);
     return genre;
   };
 
@@ -153,7 +158,7 @@ export const loadCharts = async (
   const groups = groupBySongKey(charts);
 
   for (const group of groups.values()) {
-    const identity = resolveSongIdentity(group, options);
+    const identity = resolveSongIdentity(group);
     const artist = await resolveArtist(identity.artist);
     const album = await resolveAlbum(
       artist,
@@ -172,6 +177,7 @@ export const loadCharts = async (
         album,
         genre: songGenre,
         year: identity.year,
+        yearNum: parseYear(identity.year),
         albumArtMd5: identity.albumArtMd5,
       }),
       { conflictOn: ["songKey"] },
@@ -204,8 +210,6 @@ export const loadCharts = async (
           maxNps: chart.maxNps,
           ...chart.flags,
           modifiedAt: chart.modifiedAt,
-          raw: chart.raw,
-          sourceSetlistId: null, // set by the standalone setlist build (by source)
         }),
         { conflictOn: ["enchorChartId"] },
       );

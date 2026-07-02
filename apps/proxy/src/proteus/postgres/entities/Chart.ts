@@ -168,15 +168,6 @@ export class Chart extends BaseEntity {
   @Field("timestamp")
   modifiedAt!: Date;
 
-  @Field("json")
-  raw!: Record<string, unknown>;
-
-  /** Game this chart is an official/dlc PORT of, by `icon` (FK → Setlist, null = "Other"). */
-  @Nullable()
-  @Index()
-  @Field("string")
-  sourceSetlistId!: string | null;
-
   @OneToMany(() => ChartAuthor, "chart")
   authorLinks!: ChartAuthor[];
 

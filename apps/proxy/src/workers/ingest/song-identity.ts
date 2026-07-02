@@ -12,15 +12,6 @@ export type SongIdentity = {
 
 type StringField = "name" | "artist" | "album" | "year" | "genre" | "albumArtMd5";
 
-export type ResolveSongOptions = {
-  /**
-   * Whether a chart comes from an official source (its `sourceSetlist` is set,
-   * or an official author like Harmonix/Neversoft). Resolved at load time;
-   * defaults to "never" so the resolver stays pure.
-   */
-  isOfficial?: (chart: ChartInput) => boolean;
-};
-
 const isNonEmpty = (value: string | null): value is string =>
   value != null && value.trim().length > 0;
 
@@ -34,15 +25,11 @@ const byScoreDesc = (a: number[], b: number[]): number => {
 
 /**
  * Pick the canonical value for one field across a song's charts, by the
- * deterministic priority (docs/21 §3c): base/studio form (name only) → official
- * source → agreement (mode) → quality (no issues, more instruments) → recency →
- * lexicographic, then lowest enchor id.
+ * deterministic priority (docs/21 §3c): base/studio form (name only) → agreement
+ * (mode) → quality (no issues, more instruments) → recency → lexicographic, then
+ * lowest enchor id.
  */
-const pickField = (
-  charts: ChartInput[],
-  field: StringField,
-  isOfficial: (chart: ChartInput) => boolean,
-): string | null => {
+const pickField = (charts: ChartInput[], field: StringField): string | null => {
   const candidates = charts.filter((chart) => isNonEmpty(chart[field]));
   if (candidates.length === 0) return null;
 
@@ -54,7 +41,6 @@ const pickField = (
 
   const score = (chart: ChartInput): number[] => [
     field === "name" && chart.variant === "studio" ? 1 : 0,
-    isOfficial(chart) ? 1 : 0,
     frequency.get(chart[field]!.toLowerCase()) ?? 0,
     chart.flags.hasIssues ? 0 : 1,
     chart.instruments.length,
@@ -76,22 +62,18 @@ const pickField = (
  * independently and deterministically, so re-ingest never flaps. `charts` must
  * all share one songKey (a song group).
  */
-export const resolveSongIdentity = (
-  charts: ChartInput[],
-  options: ResolveSongOptions = {},
-): SongIdentity => {
+export const resolveSongIdentity = (charts: ChartInput[]): SongIdentity => {
   if (charts.length === 0) {
     throw new Error("resolveSongIdentity: cannot resolve a song with no charts");
   }
-  const isOfficial = options.isOfficial ?? (() => false);
 
   return {
     songKey: charts[0].songKey,
-    name: pickField(charts, "name", isOfficial) ?? "",
-    artist: pickField(charts, "artist", isOfficial) ?? "",
-    album: pickField(charts, "album", isOfficial),
-    year: pickField(charts, "year", isOfficial),
-    genre: pickField(charts, "genre", isOfficial),
-    albumArtMd5: pickField(charts, "albumArtMd5", isOfficial),
+    name: pickField(charts, "name") ?? "",
+    artist: pickField(charts, "artist") ?? "",
+    album: pickField(charts, "album"),
+    year: pickField(charts, "year"),
+    genre: pickField(charts, "genre"),
+    albumArtMd5: pickField(charts, "albumArtMd5"),
   };
 };

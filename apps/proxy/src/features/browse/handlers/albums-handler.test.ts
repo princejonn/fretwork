@@ -45,7 +45,7 @@ describe("albumsHandler", () => {
     // no artistId -> empty criteria
     expect(repo.findPaginated).toHaveBeenCalledWith(
       {},
-      { order: { songCount: "DESC" }, page: 1, pageSize: 50 },
+      { order: { songCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
     );
     expect(result.body.data).toEqual([
       {
@@ -68,7 +68,7 @@ describe("albumsHandler", () => {
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       { artistId: "art_42" },
-      { order: { year: "ASC" }, page: 1, pageSize: 50 },
+      { order: { year: "ASC", id: "ASC" }, page: 1, pageSize: 50 },
     );
   });
 

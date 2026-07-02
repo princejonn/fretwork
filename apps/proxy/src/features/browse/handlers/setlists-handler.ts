@@ -25,7 +25,7 @@ export const setlistsHandler: ServerHandler<
     });
 
   const { page, pageSize, dir, order } = ctx.data;
-  const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC" } as Partial<
+  const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
     Record<keyof Setlist, "ASC" | "DESC">
   >;
 

@@ -80,7 +80,7 @@ describe("setlistHandler", () => {
     expect(setlist.findOne).toHaveBeenCalledWith({ id: "stl_rb3" });
     expect(setlist.find).toHaveBeenCalledWith(
       { parentId: "stl_rb3" },
-      { order: { displayOrder: "ASC" } },
+      { order: { displayOrder: "ASC", id: "ASC" } },
     );
     expect(result.body).toEqual({
       id: "stl_rb3",

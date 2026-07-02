@@ -84,7 +84,7 @@ describe("setlistsHandler", () => {
 
     expect(setlist.findPaginated).toHaveBeenCalledWith(
       { parentId: null },
-      { order: { displayOrder: "ASC" }, page: 1, pageSize: 50 },
+      { order: { displayOrder: "ASC", id: "ASC" }, page: 1, pageSize: 50 },
     );
     expect(result.body.data).toEqual([
       {
@@ -119,7 +119,7 @@ describe("setlistsHandler", () => {
 
     expect(setlist.findPaginated).toHaveBeenCalledWith(
       { parentId: null },
-      { order: { songCount: "DESC" }, page: 1, pageSize: 50 },
+      { order: { songCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
     );
   });
 

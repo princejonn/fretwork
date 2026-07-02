@@ -45,7 +45,12 @@ describe("genreSongsHandler", () => {
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       { genreId: "gnr_1" },
-      { order: { chartCount: "DESC" }, relations: ["album"], page: 1, pageSize: 50 },
+      {
+        order: { chartCount: "DESC", id: "ASC" },
+        relations: ["album"],
+        page: 1,
+        pageSize: 50,
+      },
     );
     expect(result.body.data).toEqual([
       {
@@ -74,7 +79,7 @@ describe("genreSongsHandler", () => {
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       { genreId: "gnr_1" },
-      { order: { name: "ASC" }, relations: ["album"], page: 1, pageSize: 50 },
+      { order: { name: "ASC", id: "ASC" }, relations: ["album"], page: 1, pageSize: 50 },
     );
     expect(result.body.data[0]?.album).toBeNull();
   });

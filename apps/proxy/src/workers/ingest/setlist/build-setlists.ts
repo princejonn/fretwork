@@ -73,7 +73,6 @@ export const buildSetlists = async (source: IProteusSource): Promise<BuildResult
   try {
     // Clean slate so re-runs are idempotent and never accumulate stale setlists.
     // (Charts/songs are untouched — only the derived setlist layer is rebuilt.)
-    await client.query(`UPDATE "Chart" SET source_setlist_id = NULL`);
     await client.query(`DELETE FROM "SetlistSong"`);
     await client.query(`DELETE FROM "Setlist" WHERE parent_id IS NOT NULL`);
     await client.query(`DELETE FROM "Setlist"`);
@@ -144,20 +143,6 @@ export const buildSetlists = async (source: IProteusSource): Promise<BuildResult
         );
         idByKey.set(`${game.name}|${role}`, child.id);
       }
-    }
-
-    // ── Link charts: Chart.sourceSetlist = the game parent / community leaf ──
-    for (const game of games) {
-      const sources = sourceMap.filter((s) => s.game === game.name).map((s) => s.source);
-      const target =
-        game.category === "custom"
-          ? idByKey.get(`${game.name}|track`)
-          : idByKey.get(`${game.name}|`);
-      if (!target || !sources.length) continue;
-      await client.query(
-        `UPDATE "Chart" SET source_setlist_id = $1 WHERE source = ANY($2::text[])`,
-        [target, sources],
-      );
     }
 
     // ── Memberships (SetlistSong): one row per (song, child setlist) ────────

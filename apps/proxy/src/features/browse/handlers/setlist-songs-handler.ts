@@ -6,7 +6,6 @@ import {
   Setlist,
   SetlistRole,
   SetlistSong,
-  Song,
 } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
 import { setlistSongsRequestSchema } from "../schemas/setlist-songs-request.js";
@@ -14,9 +13,10 @@ import { setlistSongsRequestSchema } from "../schemas/setlist-songs-request.js";
 /**
  * `GET /v1/setlists/:setlistId/songs` — the setlist's tracklist. A parent unions
  * its children (memberships hang off children/leaves, never parents), tagging each
- * row with the child's role; a child/leaf reads its own. Matched songs are
- * hydrated from Song (+ Album names) in two batched, cached reads; unmatched
- * ("missing") rows keep their curated artist/name. 404 when the setlist is unknown.
+ * row with the child's role; a child/leaf reads its own. The matched Song rides
+ * along via the `song` relation; album names are one further batched, cached read
+ * (a second hop). Unmatched ("missing") rows keep their curated artist/name. 404
+ * when the setlist is unknown.
  */
 export const setlistSongsHandler: ServerHandler<
   typeof setlistSongsRequestSchema,
@@ -48,24 +48,20 @@ export const setlistSongsHandler: ServerHandler<
     targets.map((t) => [t.id, t.roleId ? (roleKey.get(t.roleId) ?? null) : null]),
   );
 
-  const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC" } as Partial<
+  const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
     Record<keyof SetlistSong, "ASC" | "DESC">
   >;
   const { data: members, ...pagination } = await proteus
     .repository(SetlistSong)
     .findPaginated(
       { setlistId: { $in: targets.map((t) => t.id) } },
-      { order: orderBy, page, pageSize },
+      { order: orderBy, relations: ["song"], page, pageSize },
     );
 
   const nonNull = (v: string | null): v is string => v != null;
-  const songIds = uniq<string>(members.map((m) => m.songId).filter(nonNull));
-  const songs = songIds.length
-    ? await proteus.repository(Song).find({ id: { $in: songIds } })
-    : [];
-  const songById = new Map(songs.map((s) => [s.id, s]));
-
-  const albumIds = uniq<string>(songs.map((s) => s.albumId).filter(nonNull));
+  const albumIds = uniq<string>(
+    members.map((m) => m.song?.albumId ?? null).filter(nonNull),
+  );
   const albums = albumIds.length
     ? await proteus.repository(Album).find({ id: { $in: albumIds } })
     : [];
@@ -75,7 +71,7 @@ export const setlistSongsHandler: ServerHandler<
     body: {
       ...pagination,
       data: members.map((member): SetlistSongItem => {
-        const song = member.songId ? songById.get(member.songId) : undefined;
+        const song = member.song;
         return {
           name: member.name,
           artist: member.artist,

@@ -9,7 +9,6 @@ import {
   Setlist,
   SetlistRole,
   SetlistSong,
-  Song,
 } from "../../../proteus/postgres/entities/index.js";
 import { setlistSongsRequestSchema } from "../schemas/setlist-songs-request.js";
 import { setlistSongsHandler } from "./setlist-songs-handler.js";
@@ -27,7 +26,6 @@ type Repos = {
   setlist: ReturnType<typeof createMockRepository>;
   role: ReturnType<typeof createMockRepository>;
   member: ReturnType<typeof createMockRepository>;
-  song: ReturnType<typeof createMockRepository>;
   album: ReturnType<typeof createMockRepository>;
 };
 
@@ -37,7 +35,6 @@ const makeCtx = (setlistId: string, repos: Repos) => {
     if (entity === Setlist) return repos.setlist;
     if (entity === SetlistRole) return repos.role;
     if (entity === SetlistSong) return repos.member;
-    if (entity === Song) return repos.song;
     if (entity === Album) return repos.album;
     throw new Error("unexpected entity");
   });
@@ -54,7 +51,6 @@ const base = (): Repos => {
     setlist: createMockRepository(),
     role,
     member: createMockRepository(),
-    song: createMockRepository(),
     album: createMockRepository(),
   };
 };
@@ -75,38 +71,52 @@ describe("setlistSongsHandler", () => {
     ] as never);
     repos.member.findPaginated.mockResolvedValue(
       page([
-        { setlistId: "stl_o", songId: "sng_1", artist: "The Who", name: "Baba O'Riley" },
-        { setlistId: "stl_o", songId: null, artist: "Missing Co", name: "Uncharted" },
-        { setlistId: "stl_s", songId: "sng_2", artist: "Foo", name: "DLC Track" },
+        {
+          setlistId: "stl_o",
+          songId: "sng_1",
+          artist: "The Who",
+          name: "Baba O'Riley",
+          song: {
+            id: "sng_1",
+            songKey: "thewho|babaoriley",
+            albumId: "alb_1",
+            year: "1971",
+            albumArtMd5: "md5a",
+            chartCount: 3,
+          },
+        },
+        {
+          setlistId: "stl_o",
+          songId: null,
+          artist: "Missing Co",
+          name: "Uncharted",
+          song: null,
+        },
+        {
+          setlistId: "stl_s",
+          songId: "sng_2",
+          artist: "Foo",
+          name: "DLC Track",
+          song: {
+            id: "sng_2",
+            songKey: "foo|dlctrack",
+            albumId: null,
+            year: null,
+            albumArtMd5: null,
+            chartCount: 1,
+          },
+        },
       ]) as never,
     );
-    repos.song.find.mockResolvedValue([
-      {
-        id: "sng_1",
-        songKey: "thewho|babaoriley",
-        albumId: "alb_1",
-        year: "1971",
-        albumArtMd5: "md5a",
-        chartCount: 3,
-      },
-      {
-        id: "sng_2",
-        songKey: "foo|dlctrack",
-        albumId: null,
-        year: null,
-        albumArtMd5: null,
-        chartCount: 1,
-      },
-    ] as never);
     repos.album.find.mockResolvedValue([{ id: "alb_1", name: "Who's Next" }] as never);
 
     const result = await setlistSongsHandler(makeCtx("stl_rb3", repos));
     if (!result?.body) throw new Error("handler returned no body");
 
-    // union over both child ids
+    // union over both child ids, matched Song loaded via the relation
     expect(repos.member.findPaginated).toHaveBeenCalledWith(
       { setlistId: { $in: ["stl_o", "stl_s"] } },
-      { order: { name: "ASC" }, page: 1, pageSize: 50 },
+      { order: { name: "ASC", id: "ASC" }, relations: ["song"], page: 1, pageSize: 50 },
     );
     expect(result.body.data).toEqual([
       {
@@ -164,7 +174,7 @@ describe("setlistSongsHandler", () => {
 
     expect(repos.member.findPaginated).toHaveBeenCalledWith(
       { setlistId: { $in: ["stl_csc"] } },
-      { order: { name: "ASC" }, page: 1, pageSize: 50 },
+      { order: { name: "ASC", id: "ASC" }, relations: ["song"], page: 1, pageSize: 50 },
     );
   });
 

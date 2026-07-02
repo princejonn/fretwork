@@ -20,7 +20,7 @@ export const authorsHandler: ServerHandler<
     });
 
   const { page, pageSize, order, dir, official } = ctx.data;
-  const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC" } as Partial<
+  const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
     Record<keyof Author, "ASC" | "DESC">
   >;
   const criteria = official === undefined ? {} : { isOfficial: official };

@@ -20,7 +20,7 @@ export const albumsHandler: ServerHandler<
     });
 
   const { page, pageSize, order, dir, artistId } = ctx.data;
-  const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC" } as Partial<
+  const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
     Record<keyof Album, "ASC" | "DESC">
   >;
   const criteria = artistId ? { artistId } : {};

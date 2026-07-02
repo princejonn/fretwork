@@ -37,7 +37,7 @@ export const setlistHandler: ServerHandler<
     proteus.repository(SetlistRole).find({}),
     proteus
       .repository(Setlist)
-      .find({ parentId: setlist.id }, { order: { displayOrder: "ASC" } }),
+      .find({ parentId: setlist.id }, { order: { displayOrder: "ASC", id: "ASC" } }),
   ]);
   const categoryKey = new Map(categories.map((c) => [c.id, c.key]));
   const roleKey = new Map(roles.map((r) => [r.id, r.key]));

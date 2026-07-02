@@ -26,7 +26,7 @@ export const recentChartsHandler: ServerHandler<
     .repository(Chart)
     .findPaginated(
       {},
-      { order: { modifiedAt: "DESC" }, relations: ["song"], page, pageSize },
+      { order: { modifiedAt: "DESC", id: "ASC" }, relations: ["song"], page, pageSize },
     );
 
   const chartIds = charts.map((chart) => chart.id);

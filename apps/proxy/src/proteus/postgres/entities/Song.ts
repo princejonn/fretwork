@@ -60,6 +60,13 @@ export class Song extends BaseEntity {
   @Field("string")
   year!: string | null;
 
+  /** Numeric year (4-digit only, else null). Indexed: sortable/filterable without
+   *  the lexicographic misorder a free-text `year` sort would give. */
+  @Nullable()
+  @Index()
+  @Field("integer")
+  yearNum!: number | null;
+
   @Nullable()
   @Field("string")
   albumArtMd5!: string | null;
@@ -83,6 +90,13 @@ export class Song extends BaseEntity {
   @Default(0)
   @Field("integer")
   chartCount!: number;
+
+  /** Newest chart's modifiedAt (MAX over the song's charts), denormalized so the
+   *  "recently updated" search sort is a plain indexed column. Refreshed post-load. */
+  @Nullable()
+  @Index()
+  @Field("timestamp")
+  lastModifiedAt!: Date | null;
 
   @OneToMany(() => SetlistSong, "song")
   setlistSongs!: SetlistSong[];

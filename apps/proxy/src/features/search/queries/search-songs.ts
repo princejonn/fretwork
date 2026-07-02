@@ -38,9 +38,14 @@ type LookupMaps = {
   setlistChildren: Map<string, SetlistNode[]>;
 };
 let lookupCache: LookupMaps | null = null;
+let lookupCacheAt = 0;
+// The seed lookups are static, but the setlist tree changes after a setlist
+// rebuild; TTL the whole map so a long-running server picks up ingest changes
+// (matches the source's ~1m read-cache horizon) instead of caching until restart.
+const LOOKUP_TTL_MS = 60_000;
 
 const loadLookups = async (source: IProteusSession): Promise<LookupMaps> => {
-  if (lookupCache) return lookupCache;
+  if (lookupCache && Date.now() - lookupCacheAt < LOOKUP_TTL_MS) return lookupCache;
   const [variants, drumTypes, instruments, difficulties, setlistRoles, setlists] =
     await Promise.all([
       source.repository(Variant).find({}),
@@ -72,6 +77,7 @@ const loadLookups = async (source: IProteusSession): Promise<LookupMaps> => {
     setlistNodes,
     setlistChildren,
   };
+  lookupCacheAt = Date.now();
   return lookupCache;
 };
 
@@ -180,25 +186,25 @@ export const searchSongs = async (
   const songIds = songs.map((s) => s.id);
 
   // Charts for the page. When a chart filter is active, load only the matching
-  // charts (same predicate, t0 alias) so charts[] + chartCount reflect matches.
-  let chartQb = source.queryBuilder(Chart).where({ songId: { $in: songIds } });
+  // charts (same predicate, t0 alias) so charts[] + chartCount reflect matches —
+  // that needs the raw fragment, so qb. Otherwise it's a plain $in → repository
+  // (cached). The junction/name loads below are all plain $in → repository too.
   const chartMatchFilter = buildChartFragment(req, chartKeys, "t0");
-  if (chartMatchFilter) chartQb = chartQb.whereRaw(frag(chartMatchFilter));
-  const charts = await chartQb.getMany();
+  const charts = chartMatchFilter
+    ? await source
+        .queryBuilder(Chart)
+        .where({ songId: { $in: songIds } })
+        .whereRaw(frag(chartMatchFilter))
+        .getMany()
+    : await source.repository(Chart).find({ songId: { $in: songIds } });
   const chartIds = charts.map((c) => c.id);
 
   const [chartAuthors, chartInstruments] = await Promise.all([
     chartIds.length
-      ? source
-          .queryBuilder(ChartAuthor)
-          .where({ chartId: { $in: chartIds } })
-          .getMany()
+      ? source.repository(ChartAuthor).find({ chartId: { $in: chartIds } })
       : [],
     chartIds.length
-      ? source
-          .queryBuilder(ChartInstrument)
-          .where({ chartId: { $in: chartIds } })
-          .getMany()
+      ? source.repository(ChartInstrument).find({ chartId: { $in: chartIds } })
       : [],
   ]);
 
@@ -208,24 +214,9 @@ export const searchSongs = async (
   const authorIds = uniq<string>(chartAuthors.map((cc) => cc.authorId));
 
   const [albums, genres, authors] = await Promise.all([
-    albumIds.length
-      ? source
-          .queryBuilder(Album)
-          .where({ id: { $in: albumIds } })
-          .getMany()
-      : [],
-    genreIds.length
-      ? source
-          .queryBuilder(Genre)
-          .where({ id: { $in: genreIds } })
-          .getMany()
-      : [],
-    authorIds.length
-      ? source
-          .queryBuilder(Author)
-          .where({ id: { $in: authorIds } })
-          .getMany()
-      : [],
+    albumIds.length ? source.repository(Album).find({ id: { $in: albumIds } }) : [],
+    genreIds.length ? source.repository(Genre).find({ id: { $in: genreIds } }) : [],
+    authorIds.length ? source.repository(Author).find({ id: { $in: authorIds } }) : [],
   ]);
   const albumName = new Map(albums.map((a) => [a.id, a.name]));
   const genreName = new Map(genres.map((g) => [g.id, g.name]));

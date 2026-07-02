@@ -39,7 +39,7 @@ describe("genreArtistsHandler", () => {
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       { genreId: "gnr_1" },
-      { order: { songCount: "DESC" }, page: 1, pageSize: 50 },
+      { order: { songCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
     );
     expect(repo.find).toHaveBeenCalledWith({ id: { $in: ["art_1"] } });
     // songCount is the genre-scoped 85 (from the junction), not the global 999
@@ -59,7 +59,7 @@ describe("genreArtistsHandler", () => {
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       { genreId: "gnr_1" },
-      { order: { songCount: "ASC" }, page: 2, pageSize: 10 },
+      { order: { songCount: "ASC", id: "ASC" }, page: 2, pageSize: 10 },
     );
     expect(repo.find).not.toHaveBeenCalled();
   });

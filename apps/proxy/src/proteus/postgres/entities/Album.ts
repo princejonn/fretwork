@@ -51,6 +51,8 @@ export class Album extends BaseEntity {
   songs!: Song[];
 
   // Denormalized, refreshed post-load (see ingest/refresh-counts).
+  // Indexed: the default sort for the albums browse list.
+  @Index()
   @Default(0)
   @Field("integer")
   songCount!: number;

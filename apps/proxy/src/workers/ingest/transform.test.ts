@@ -59,7 +59,6 @@ describe("toChartInput", () => {
     expect(chart.flags.hasIssues).toBe(true); // folder + metadata issues present
     expect(chart.flags.modchart).toBe(false);
     expect(chart.modifiedAt).toEqual(new Date("2023-03-07T22:40:09.000Z"));
-    expect(chart.raw).toBe(guitarCover);
   });
 
   it("maps every charted instrument to its diff_* rating and derives drum type", () => {

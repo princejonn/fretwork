@@ -38,7 +38,7 @@ describe("artistGenresHandler", () => {
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       { artistId: "art_1" },
-      { order: { songCount: "DESC" }, page: 1, pageSize: 50 },
+      { order: { songCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
     );
     expect(repo.find).toHaveBeenCalledWith({ id: { $in: ["gnr_1"] } });
     // songCount is the artist-scoped 12 (junction); chartCount is the genre global 40

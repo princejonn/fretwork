@@ -27,16 +27,26 @@ export const configHandler: ServerHandler = async (ctx) => {
       code: "proteus_not_configured",
     });
 
-  const instruments = byDisplayOrder(await proteus.repository(Instrument).find({}));
-  const difficulties = byDisplayOrder(await proteus.repository(Difficulty).find({}));
-  const drumTypes = byDisplayOrder(await proteus.repository(DrumType).find({}));
-  const variants = byDisplayOrder(await proteus.repository(Variant).find({}));
-  const setlistRoles = byDisplayOrder(await proteus.repository(SetlistRole).find({}));
-  const setlistCategories = byDisplayOrder(
-    await proteus.repository(SetlistCategory).find({}),
-  );
-  const flags = byDisplayOrder(await proteus.repository(FilterFlag).find({}));
-  const sortOptions = byDisplayOrder(await proteus.repository(SortOption).find({}));
+  // One cold read per lookup table — fan them out rather than serializing.
+  const [
+    instruments,
+    difficulties,
+    drumTypes,
+    variants,
+    setlistRoles,
+    setlistCategories,
+    flags,
+    sortOptions,
+  ] = await Promise.all([
+    proteus.repository(Instrument).find({}).then(byDisplayOrder),
+    proteus.repository(Difficulty).find({}).then(byDisplayOrder),
+    proteus.repository(DrumType).find({}).then(byDisplayOrder),
+    proteus.repository(Variant).find({}).then(byDisplayOrder),
+    proteus.repository(SetlistRole).find({}).then(byDisplayOrder),
+    proteus.repository(SetlistCategory).find({}).then(byDisplayOrder),
+    proteus.repository(FilterFlag).find({}).then(byDisplayOrder),
+    proteus.repository(SortOption).find({}).then(byDisplayOrder),
+  ]);
 
   const body: ConfigResponse = {
     instruments: instruments.map(({ key, label, displayOrder, family, iconUrl }) => ({

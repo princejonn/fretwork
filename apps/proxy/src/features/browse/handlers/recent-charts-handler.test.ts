@@ -64,7 +64,12 @@ describe("recentChartsHandler", () => {
     // relation-loaded query, newest first
     expect(chartRepo.findPaginated).toHaveBeenCalledWith(
       {},
-      { order: { modifiedAt: "DESC" }, relations: ["song"], page: 1, pageSize: 50 },
+      {
+        order: { modifiedAt: "DESC", id: "ASC" },
+        relations: ["song"],
+        page: 1,
+        pageSize: 50,
+      },
     );
     expect(result.body.data).toEqual([
       {

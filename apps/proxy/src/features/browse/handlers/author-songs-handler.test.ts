@@ -74,8 +74,8 @@ describe("authorSongsHandler", () => {
       expect.objectContaining({ params: ["aut_1"] }),
     );
     expect(qb.whereRaw.mock.calls[0][0].sql).toMatch(/ChartAuthor.*ca\.author_id = \$1/s);
-    // default order name ASC
-    expect(qb.orderBy).toHaveBeenCalledWith({ name: "ASC" });
+    // default order name ASC, with the id tiebreaker
+    expect(qb.orderBy).toHaveBeenCalledWith({ name: "ASC", id: "ASC" });
     expect(result.body).toEqual({
       total: 1,
       page: 1,
@@ -100,6 +100,6 @@ describe("authorSongsHandler", () => {
   it("orders by chartCount desc when asked", async () => {
     const { ctx, qb } = makeCtx({ data: { order: "chartCount", dir: "desc" } });
     await authorSongsHandler(ctx);
-    expect(qb.orderBy).toHaveBeenCalledWith({ chartCount: "DESC" });
+    expect(qb.orderBy).toHaveBeenCalledWith({ chartCount: "DESC", id: "ASC" });
   });
 });

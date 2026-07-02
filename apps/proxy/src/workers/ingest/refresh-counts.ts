@@ -25,6 +25,9 @@ const REFRESH_STATEMENTS: readonly string[] = [
   `UPDATE "Song" t SET chart_count = c.n
      FROM (SELECT song_id, COUNT(*) n FROM "Chart" GROUP BY song_id) c
      WHERE c.song_id = t.id`,
+  `UPDATE "Song" t SET last_modified_at = c.m
+     FROM (SELECT song_id, MAX(modified_at) m FROM "Chart" GROUP BY song_id) c
+     WHERE c.song_id = t.id`,
   `UPDATE "Author" t SET chart_count = c.n
      FROM (SELECT author_id, COUNT(*) n FROM "ChartAuthor" GROUP BY author_id) c
      WHERE c.author_id = t.id`,
