@@ -32,6 +32,15 @@ export const config = configuration(
     redis: z.object({
       url: z.string(),
     }),
+    // The catalog ingest worker (enchor → Postgres). OFF by default so dev/test
+    // never hit enchor; enable in the live service (WORKER__ENABLED=true). Its first
+    // run on boot backfills the whole catalog, then it self-updates every `interval`.
+    worker: z
+      .object({
+        enabled: z.boolean().default(false),
+        interval: z.string().default("15m"),
+      })
+      .prefault({}),
   },
   { scope: import.meta.url },
 );

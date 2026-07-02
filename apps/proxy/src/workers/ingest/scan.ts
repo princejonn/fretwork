@@ -1,5 +1,6 @@
 import type { Conduit } from "@lindorm/conduit";
 import { enchorSearchResponseSchema } from "./enchor/enchor-schema.js";
+import type { EnchorRow } from "./transform.js";
 
 /** Hard cap enforced by enchor: "Getting more than 250 results at a time is not supported". */
 export const ENCHOR_MAX_PER_PAGE = 250;
@@ -11,6 +12,12 @@ export type ScanPage = {
   found: number;
   /** Deduped chart ids in this page. */
   uniqueChartIds: number[];
+  /**
+   * The page's full rows (verbatim from enchor, incl. boundary duplicates). The
+   * schema only validates `chartId` for paging, but the raw body carries every
+   * field — so a live loader can transform + upsert without a disk round-trip.
+   */
+  rows: EnchorRow[];
   /** Rows returned including enchor's boundary-duplicate rows. */
   rawCount: number;
   /** Highest chart id in the page = the next cursor. */
@@ -32,7 +39,7 @@ export type ScanOptions = {
   startAfter?: number;
   /** Extra filters merged into every request body, e.g. `{ modifiedAfter }` for the delta. */
   baseBody?: Record<string, unknown>;
-  /** Called after each page is fetched (and captured) — use it to advance a checkpoint. */
+  /** Called after each page is fetched (and captured) — the ingest worker loads its `rows`. */
   onPage?: (page: ScanPage) => void | Promise<void>;
 };
 
@@ -61,6 +68,8 @@ export const scanByCursor = async (options: ScanOptions): Promise<ScanResult> =>
 
     const response = await options.client.post("/search/advanced", { body });
     const { found: pageFound, data } = enchorSearchResponseSchema.parse(response.data);
+    // The schema strips to `chartId`; the raw body keeps every field (same order).
+    const rows = (response.data as { data?: EnchorRow[] }).data ?? [];
 
     const uniqueChartIds = dedupeChartIds(data);
     if (uniqueChartIds.length === 0) break;
@@ -75,6 +84,7 @@ export const scanByCursor = async (options: ScanOptions): Promise<ScanResult> =>
       cursor: requestCursor,
       found: pageFound,
       uniqueChartIds,
+      rows,
       rawCount: data.length,
       maxChartId,
     });

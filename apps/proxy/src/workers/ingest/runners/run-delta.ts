@@ -1,26 +1,20 @@
 import { Logger } from "@lindorm/logger";
-import { createEnchorClient } from "../enchor/enchor-client.js";
-import { ingestConfig } from "../ingest-config.js";
-import { createDeltaWorker } from "../workers.js";
+import { source } from "../../../proteus/postgres/source.js";
+import { buildIngestWorker } from "../workers.js";
 
-// One-off raw-capture delta: `npm run -w @fretwork/proxy scan:delta`.
-// (In the live service the same worker runs on its interval instead.)
-const { ingest } = ingestConfig;
+// Manually run ONE ingest cycle — the same worker pylon runs on its interval. With
+// an empty checkpoint the first run backfills the whole catalog; later runs pull the
+// `modifiedAfter` delta. Normally you just start the server (WORKER__ENABLED=true)
+// and let it run; this is for one-off/local triggering. Needs a synced DB:
+//   POSTGRES__SYNCHRONIZE=true npx tsx src/workers/ingest/runners/run-delta.ts
 const logger = new Logger({ level: "info", readable: true });
 
-const client = createEnchorClient({
-  baseUrl: ingest.baseUrl,
-  rawDir: ingest.rawDir,
-  offline: ingest.offline,
-  logger,
-});
+await source.connect();
+await source.setup();
 
-const worker = createDeltaWorker({
-  client,
-  logger,
-  checkpointFile: ingest.checkpointFile,
-  perPage: ingest.perPage,
-});
-
+const worker = buildIngestWorker({ source, logger, interval: "15m" });
 await worker.trigger();
 await worker.destroy();
+
+await source.disconnect();
+process.exit(0);
