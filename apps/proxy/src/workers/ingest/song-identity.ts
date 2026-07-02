@@ -1,5 +1,3 @@
-import type { ChartInput } from "./transform.js";
-
 export type SongIdentity = {
   songKey: string;
   name: string;
@@ -8,6 +6,26 @@ export type SongIdentity = {
   year: string | null;
   genre: string | null;
   albumArtMd5: string | null;
+};
+
+/**
+ * The subset of a chart the identity resolver reads. Both a fresh {@link ChartInput}
+ * and an existing DB chart (reconstructed) satisfy it, so a delta can re-resolve a
+ * song from its FULL chart set (changed + existing) rather than the changed few.
+ */
+export type IdentityInput = {
+  songKey: string;
+  name: string | null;
+  artist: string | null;
+  album: string | null;
+  year: string | null;
+  genre: string | null;
+  albumArtMd5: string | null;
+  variant: string;
+  flags: { hasIssues: boolean };
+  instruments: ReadonlyArray<unknown>;
+  modifiedAt: Date;
+  enchorChartId: number;
 };
 
 type StringField = "name" | "artist" | "album" | "year" | "genre" | "albumArtMd5";
@@ -29,7 +47,7 @@ const byScoreDesc = (a: number[], b: number[]): number => {
  * (mode) → quality (no issues, more instruments) → recency → lexicographic, then
  * lowest enchor id.
  */
-const pickField = (charts: ChartInput[], field: StringField): string | null => {
+const pickField = (charts: IdentityInput[], field: StringField): string | null => {
   const candidates = charts.filter((chart) => isNonEmpty(chart[field]));
   if (candidates.length === 0) return null;
 
@@ -39,7 +57,7 @@ const pickField = (charts: ChartInput[], field: StringField): string | null => {
     frequency.set(key, (frequency.get(key) ?? 0) + 1);
   }
 
-  const score = (chart: ChartInput): number[] => [
+  const score = (chart: IdentityInput): number[] => [
     field === "name" && chart.variant === "studio" ? 1 : 0,
     frequency.get(chart[field]!.toLowerCase()) ?? 0,
     chart.flags.hasIssues ? 0 : 1,
@@ -62,7 +80,7 @@ const pickField = (charts: ChartInput[], field: StringField): string | null => {
  * independently and deterministically, so re-ingest never flaps. `charts` must
  * all share one songKey (a song group).
  */
-export const resolveSongIdentity = (charts: ChartInput[]): SongIdentity => {
+export const resolveSongIdentity = (charts: IdentityInput[]): SongIdentity => {
   if (charts.length === 0) {
     throw new Error("resolveSongIdentity: cannot resolve a song with no charts");
   }

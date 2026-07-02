@@ -21,7 +21,7 @@ import {
   Variant,
 } from "../../proteus/postgres/entities/index.js";
 import { parseYear } from "./parse-year.js";
-import { resolveSongIdentity } from "./song-identity.js";
+import { type IdentityInput, resolveSongIdentity } from "./song-identity.js";
 import type { ChartInput } from "./transform.js";
 
 export type LoadResult = {
@@ -31,6 +31,17 @@ export type LoadResult = {
   albums: number;
   genres: number;
   authors: number;
+};
+
+export type LoadOptions = {
+  /**
+   * Re-resolve each song's canonical identity from its FULL chart set — the input
+   * charts PLUS the song's existing charts already in the DB. Needed for delta
+   * loads: the input may carry only a few of a song's charts, and identity must not
+   * flip based on that partial set. Off for a from-empty full load (the input is
+   * already the complete set per song), which avoids a needless existing-charts read.
+   */
+  reResolveFromExisting?: boolean;
 };
 
 /** Load a lookup table into a `key → id` map (seeded lookups are small + fixed). */
@@ -63,6 +74,7 @@ const groupBySongKey = (charts: ChartInput[]): Map<string, ChartInput[]> => {
 export const loadCharts = async (
   source: IProteusSource,
   charts: ChartInput[],
+  opts: LoadOptions = {},
 ): Promise<LoadResult> => {
   const songRepo = source.repository(Song);
   const chartRepo = source.repository(Chart);
@@ -78,6 +90,7 @@ export const loadCharts = async (
   const drumTypes = await keyToId(source, DrumType);
   const instruments = await keyToId(source, Instrument);
   const difficulties = await keyToId(source, Difficulty);
+  const variantKeyById = new Map([...variants].map(([key, id]) => [id, key]));
 
   // Grown dimensions, cached in memory and find-or-created on a miss. We cache the
   // entities (not ids) because proteus derives FK columns from the relation object.
@@ -155,10 +168,58 @@ export const loadCharts = async (
     return author;
   };
 
+  /**
+   * Reconstruct a song's EXISTING charts (already in the DB) as identity inputs, so
+   * a delta can re-resolve from the full set. Cheap per song: one Song lookup, one
+   * charts read (with genre), one instrument-count read.
+   */
+  const existingIdentityInputs = async (songKey: string): Promise<IdentityInput[]> => {
+    const existingSong = await songRepo.findOne({ songKey });
+    if (!existingSong) return [];
+    const existingCharts = await chartRepo.find(
+      { songId: existingSong.id },
+      { relations: ["genre"] },
+    );
+    if (existingCharts.length === 0) return [];
+    const links = await chartInstrumentRepo.find({
+      chartId: { $in: existingCharts.map((chart) => chart.id) },
+    });
+    const instrumentCount = new Map<string, number>();
+    for (const link of links)
+      instrumentCount.set(link.chartId, (instrumentCount.get(link.chartId) ?? 0) + 1);
+
+    return existingCharts.map((chart) => ({
+      songKey,
+      name: chart.name,
+      artist: chart.artist,
+      album: chart.album,
+      year: chart.year,
+      genre: chart.genre?.name ?? null,
+      albumArtMd5: chart.albumArtMd5,
+      variant: variantKeyById.get(chart.variantId) ?? chart.variantId,
+      flags: { hasIssues: chart.hasIssues },
+      instruments: new Array<unknown>(instrumentCount.get(chart.id) ?? 0),
+      modifiedAt: chart.modifiedAt,
+      enchorChartId: chart.enchorChartId,
+    }));
+  };
+
   const groups = groupBySongKey(charts);
 
   for (const group of groups.values()) {
-    const identity = resolveSongIdentity(group);
+    // Delta loads re-resolve identity from the input charts + the song's existing
+    // charts (the input can be a partial set); a delta chart supersedes its existing
+    // twin (same enchorChartId). A full load skips this — the input IS the full set.
+    let identityInputs: IdentityInput[] = group;
+    if (opts.reResolveFromExisting) {
+      const deltaIds = new Set(group.map((chart) => chart.enchorChartId));
+      const existing = await existingIdentityInputs(group[0].songKey);
+      identityInputs = [
+        ...group,
+        ...existing.filter((e) => !deltaIds.has(e.enchorChartId)),
+      ];
+    }
+    const identity = resolveSongIdentity(identityInputs);
     const artist = await resolveArtist(identity.artist);
     const album = await resolveAlbum(
       artist,
