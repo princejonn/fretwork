@@ -15,22 +15,13 @@ export const pylon = new Pylon({
   port: config.server.port,
   routes: join(import.meta.dirname, "..", "routes"),
   proteus: proteusSource,
-  // Shared ephemeral (redis) source: backs session, rate limit, and the response
-  // cache (useCache). Each feature resolves its source as <feature>.keyValue ?? keyValue.
+  // Shared ephemeral (redis) source: backs rate limit and the response cache
+  // (useCache). Each feature resolves its source as <feature>.keyValue ?? keyValue.
   keyValue: keyValueSource,
   cache: { enabled: true },
-  kryptos: { enabled: true },
-  session: {
-    enabled: true,
-    name: "sid",
-    encrypted: true,
-    httpOnly: true,
-    sameSite: "lax",
-    secure: false, // TODO: flip to true in production (behind HTTPS)
-    expiry: "7d",
-  },
-  // Auth is our own multi-provider OAuth flow (src/features/auth + src/routes/auth),
-  // not pylon's built-in single-provider OIDC router — so no `auth` block here.
+  // v1 ships as PUBLIC endpoints — no users/auth/sessions. Encrypted cookies and
+  // pylon sessions are OFF (kryptos disabled); the user feature returns later as a
+  // resource server on the dedicated OIDC IdP (see .tmp/docs users-and-auth-asbuilt).
   rateLimit: {
     enabled: true,
     strategy: "fixed",

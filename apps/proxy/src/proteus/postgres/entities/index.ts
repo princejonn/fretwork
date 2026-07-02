@@ -27,10 +27,3 @@ export * from "./GenreAlbum.js";
 
 export * from "./Setlist.js";
 export * from "./SetlistSong.js";
-
-export * from "./ScanCheckpoint.js";
-
-export * from "./User.js";
-export * from "./UserIdentity.js";
-export * from "./Session.js";
-export * from "./UserSubscription.js";

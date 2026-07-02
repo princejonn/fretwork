@@ -1,7 +1,6 @@
 import { Amphora } from "@lindorm/amphora";
 import { logger } from "../logger/index.js";
-import { config } from "./config.js";
 
+// Pylon requires a key vault, but v1 is a public service with no encrypted
+// cookies/sessions (kryptos disabled), so it holds no KEK.
 export const amphora = new Amphora({ logger });
-
-amphora.env(config.pylon.kek);
