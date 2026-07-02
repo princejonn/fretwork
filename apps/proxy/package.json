@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && mkdir -p dist/proteus/redis/entities dist/proteus/postgres/migrations dist/workers/ingest/setlist/data && cp src/workers/ingest/setlist/data/*.json dist/workers/ingest/setlist/data/",
     "start": "node dist/index.js",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",

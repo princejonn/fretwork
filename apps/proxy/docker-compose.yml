@@ -16,3 +16,23 @@ services:
     restart: unless-stopped
     ports:
       - "56379:6379"
+
+  # The proxy itself — opt-in (`docker compose --profile app up`) so plain
+  # `docker compose up` still just brings up the pg/redis deps for local `npm run dev`.
+  # Talks to the pg/redis SERVICES (internal ports), NODE_ENV=production loads
+  # config/production.yml. Override anything via env, or mount a config/local.yml overlay.
+  proxy:
+    profiles: ["app"]
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      NODE_ENV: production
+      POSTGRES__URL: postgresql://postgres:postgres@postgres:5432/app
+      REDIS__URL: redis://redis:6379
+    ports:
+      - "53000:53000"

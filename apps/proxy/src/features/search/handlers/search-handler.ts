@@ -20,5 +20,16 @@ export const searchHandler: ServerHandler<
     });
 
   const body = await searchSongs(proteus, ctx.data);
+
+  // Path + status are already logged; add the *why* — the query shape and what it
+  // matched — so an unexpected result set is diagnosable without replaying it.
+  ctx.logger.debug("search resolved", {
+    query: ctx.data.query ?? null,
+    sort: ctx.data.sort ?? "relevance",
+    page: ctx.data.page,
+    total: body.total,
+    returned: body.data.length,
+  });
+
   return { body };
 };

@@ -3,3 +3,9 @@
 # this file for non-sensitive knobs (timeouts, pool sizes, feature flags).
 logger:
   level: info
+
+# The catalog ingest worker runs in the live service — its first run backfills the
+# whole catalog, then it self-updates every interval. Flip off per-deploy with
+# WORKER__ENABLED=false if ever needed.
+worker:
+  enabled: true

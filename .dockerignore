@@ -1,0 +1,27 @@
+# Rebuilt inside the image
+**/node_modules
+**/dist
+.turbo
+**/.turbo
+
+# VCS + editor + local
+.git
+.gitignore
+*.log
+**/coverage
+.vitest
+
+# Secrets — never bake into the image (config comes from env / mounted local.yml)
+**/.env
+**/.env.*
+
+# Gitignored scratch docs
+**/.tmp
+
+# Ephemeral ingest artifacts (raw captures + the local checkpoint) — NOT baked; the
+# worker's checkpoint is derived from Postgres, and captures are dev-only.
+apps/proxy/data
+
+# Docker
+Dockerfile
+.dockerignore
