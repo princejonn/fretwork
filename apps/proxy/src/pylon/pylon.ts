@@ -42,16 +42,21 @@ export const pylon = new Pylon({
   // resource server on the dedicated OIDC IdP (see .tmp/docs users-and-auth-asbuilt).
   rateLimit: {
     enabled: true,
-    strategy: "sliding", // rolling window — no 2x burst at the window boundary
+    // token-bucket, NOT sliding: sliding's timestamps[] round-trips through the redis
+    // keyValue source as strings, and its strategy calls .getTime() on them → throws
+    // (every non-skipped request 500s). token-bucket is scalar-only (redis-safe, like
+    // fixed) and still avoids fixed's 2x burst at the window boundary.
+    strategy: "token-bucket",
+    // capacity 300, refills 300 per 1m ⇒ burst up to 300 then ~5 req/s sustained per IP:
+    // headroom for the interactive client (search-as-you-type, pagination, detail views,
+    // download-link fetches) while still bounding abuse.
     window: "1m",
-    // ~5 req/s per IP: headroom for the interactive client (search-as-you-type,
-    // pagination, detail views, download-link fetches) while still bounding abuse.
     max: 300,
     skip: (ctx) => ctx.path === "/health", // never let liveness probes eat the budget
     // Keys per client IP (ctx.request.ip). pylon trusts X-Forwarded-For (proxy:true
-    // default), correct behind a trusted LB. Deploy topology is undecided; if the proxy
-    // is ever exposed directly, set `proxy: false` so a spoofed X-Forwarded-For can't
-    // forge the rate-limit key.
+    // default), correct behind Caddy (our one trusted proxy hop). If ever exposed
+    // without a trusted proxy in front, set `proxy: false` so a spoofed X-Forwarded-For
+    // can't forge the rate-limit key.
   },
   setup: async () => {
     await proteusSource.connect();
