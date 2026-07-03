@@ -35,4 +35,6 @@ services:
       POSTGRES__URL: postgresql://postgres:postgres@postgres:5432/app
       REDIS__URL: redis://redis:6379
     ports:
-      - "53000:53000"
+      # Container listens on the production 3000; host port shifted like pg/redis
+      # so it can run alongside the lindorm-monorepo.
+      - "53000:3000"

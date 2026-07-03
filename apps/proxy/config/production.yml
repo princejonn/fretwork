@@ -1,6 +1,11 @@
 # Overrides applied when NODE_ENV=production.
 # Most prod-specific values belong in secrets / env vars, not here — reserve
 # this file for non-sensitive knobs (timeouts, pool sizes, feature flags).
+server:
+  # Production runs on the conventional 3000; dev is shifted to 53000 to coexist
+  # with the lindorm-monorepo (see default.yml). Override with SERVER__PORT.
+  port: 3000
+
 logger:
   level: info
 

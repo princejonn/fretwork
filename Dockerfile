@@ -38,5 +38,14 @@ COPY --from=builder /app/apps/proxy/config ./apps/proxy/config
 # loads the baked default.yml + production.yml. Override with env vars (POSTGRES__URL,
 # REDIS__URL, WORKER__ENABLED, LOGGER__LEVEL, …) or a mounted config/local.yml overlay.
 WORKDIR /app/apps/proxy
-EXPOSE 53000
+EXPOSE 3000
+
+# Liveness only — is the process alive and the HTTP server accepting connections?
+# /health is a pure 204 (no DB, no backfill), so this is purely a "restart if wedged"
+# signal. Startup: ping every 1s for up to 2min (start-interval/start-period) so it
+# flips healthy within a second of listening, and gives up only if boot truly hangs.
+# Steady state: a long interval with generous retries so a transient blip won't restart.
+HEALTHCHECK --start-period=120s --start-interval=1s --interval=60s --timeout=2s --retries=5 \
+  CMD node -e "const p=process.env.SERVER__PORT||3000;fetch('http://127.0.0.1:'+p+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
 CMD ["node", "dist/index.js"]

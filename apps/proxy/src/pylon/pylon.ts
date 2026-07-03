@@ -32,15 +32,26 @@ export const pylon = new Pylon({
         }),
       ]
     : [],
+  // /health is the container's LIVENESS probe (restart signal), not readiness: a DB
+  // blip must not restart the app — restarting can't fix Postgres, it only thrashes.
+  // null disables pylon's default DB-ping callback so /health is a pure 204 while the
+  // process is alive. The one-time "catalog populated" signal lives in the worker logs.
+  callbacks: { health: null },
   // v1 ships as PUBLIC endpoints — no users/auth/sessions. Encrypted cookies and
   // pylon sessions are OFF (kryptos disabled); the user feature returns later as a
   // resource server on the dedicated OIDC IdP (see .tmp/docs users-and-auth-asbuilt).
   rateLimit: {
     enabled: true,
-    strategy: "fixed",
+    strategy: "sliding", // rolling window — no 2x burst at the window boundary
     window: "1m",
-    max: 60,
-    // TODO: tune strategy/window/max for your traffic
+    // ~5 req/s per IP: headroom for the interactive client (search-as-you-type,
+    // pagination, detail views, download-link fetches) while still bounding abuse.
+    max: 300,
+    skip: (ctx) => ctx.path === "/health", // never let liveness probes eat the budget
+    // Keys per client IP (ctx.request.ip). pylon trusts X-Forwarded-For (proxy:true
+    // default), correct behind a trusted LB. Deploy topology is undecided; if the proxy
+    // is ever exposed directly, set `proxy: false` so a spoofed X-Forwarded-For can't
+    // forge the rate-limit key.
   },
   setup: async () => {
     await proteusSource.connect();

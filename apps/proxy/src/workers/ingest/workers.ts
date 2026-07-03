@@ -100,6 +100,12 @@ export const createIngestWorker = (deps: IngestWorkerDeps): LindormWorker =>
 
       const seen = new Set<number>(); // dedupe enchor's boundary dups + the two passes
       let loaded = 0;
+      // The first backfill runs for many minutes; without this the run is silent
+      // between "starting" and "complete". Log progress against enchor's reported
+      // total every few thousand charts so the fill is legible in logs — there's no
+      // readiness endpoint (a once-ever signal), this IS the "catalog is filling" one.
+      const PROGRESS_EVERY = 5000;
+      let nextProgress = PROGRESS_EVERY;
       const loadPage = async (page: ScanPage): Promise<void> => {
         const inputs: ChartInput[] = [];
         for (const row of page.rows) {
@@ -111,6 +117,15 @@ export const createIngestWorker = (deps: IngestWorkerDeps): LindormWorker =>
         if (inputs.length) {
           await loadCharts(deps.source, inputs, { reResolveFromExisting: true });
           loaded += inputs.length;
+          if (loaded >= nextProgress) {
+            ctx.logger.info("ingest progress", {
+              mode: modifiedAfter ? "update" : "backfill",
+              loaded,
+              found: page.found,
+              lastChartId: page.maxChartId,
+            });
+            nextProgress += PROGRESS_EVERY;
+          }
         }
       };
 
