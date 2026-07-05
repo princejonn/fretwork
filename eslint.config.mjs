@@ -17,6 +17,8 @@ export default defineConfig(
       "**/*.integration.*",
       "**/*.test.ts",
       "**/*.test.tsx",
+      "**/.storybook/**",
+      "**/vitest.setup.ts",
       "eslint.config.mjs",
     ],
   },

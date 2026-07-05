@@ -4,11 +4,17 @@ const workspaceScopes = [
   // packages/*
   "contract",
   "core",
+  "ui",
+  "api-client",
+  "i18n",
+  "platform",
   // apps/* (added as they're created)
   "proxy",
+  "web",
   "desktop",
   // meta scopes
   "ci",
+  "client", // umbrella for cross-package client changes
   "deps",
   "release",
   "repo",
