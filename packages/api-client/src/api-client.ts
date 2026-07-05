@@ -1,5 +1,6 @@
 import {
   Conduit,
+  conduitChangeRequestBodyMiddleware,
   conduitChangeRequestQueryMiddleware,
   conduitChangeResponseDataMiddleware,
   type IConduit,
@@ -13,10 +14,10 @@ export interface ApiClientOptions {
 }
 
 /**
- * The proxy API client: a conduit whose middleware bridges the wire ↔ contract casing, so callers
- * get camelCase (contract-shaped) data and send camelCase query params — no hand-mapping anywhere.
- * The wire is snake_case; `changeResponseData("camel")` + `changeRequestQuery("snake")` are the only
- * translation, and they live here (not in components). Uses axios's fetch adapter (browser-safe).
+ * The proxy API client: a conduit whose shipped case middleware bridges the wire ↔ contract casing,
+ * so callers send camelCase (query + body) and get camelCase (contract-shaped) data — no hand-mapping
+ * anywhere. The wire is snake_case; outgoing query + body are snake-cased and incoming data is
+ * camel-cased entirely by conduit's own middleware. Uses axios's fetch adapter (browser-safe).
  */
 export const createApiClient = ({ baseUrl }: ApiClientOptions): ApiClient =>
   new Conduit({
@@ -26,6 +27,7 @@ export const createApiClient = ({ baseUrl }: ApiClientOptions): ApiClient =>
     retryOptions: { maxAttempts: 2, strategy: "exponential" },
     middleware: [
       conduitChangeRequestQueryMiddleware("snake"),
+      conduitChangeRequestBodyMiddleware("snake"),
       conduitChangeResponseDataMiddleware("camel"),
     ],
   });
