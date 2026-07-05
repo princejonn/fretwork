@@ -144,6 +144,14 @@ already committed.)
   its misses re-query after `ttlDays` (~90d). The proxy computes `embedUrl` from the stored link
   (`utils/embed-url.ts`); Deezer/Apple embed, the rest are link-only. Verify live via
   `workers/enrich/runners/run-enrich.ts`.
+- **Raw-capture (DB-loss rebuild):** each provider client is a factory
+  (`createDeezer/Apple/OdesliClient({rawDir, offline})`, mirroring `createEnchorClient`) that attaches
+  the ingest file-capture middleware, writing every response to the shared host-namespaced
+  `enrichment.rawDir` (default `data/raw`, same tree as enchor/festival). So a DB loss rebuilds from
+  disk instead of re-hammering the providers. Clients stay config-free (built in `workers/enrich/
+workers.ts` from config) so the pure `odesli-client` test imports without pylon secrets. Only
+  responses fetched AFTER this landed (2026-07-05) are on disk; anything enriched earlier re-fetches
+  (and captures) on a rebuild.
 
 ## Gotchas / workarounds (bite in builds/tests, hidden in dev because tsx runs `src`)
 
