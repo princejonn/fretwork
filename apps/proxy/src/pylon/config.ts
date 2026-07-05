@@ -32,6 +32,16 @@ export const config = configuration(
     redis: z.object({
       url: z.string(),
     }),
+    // Cross-origin access for browser clients. OFF by default (prod is served same-origin behind
+    // Caddy, so no CORS needed); dev turns it on so the web app on :5173 can call the proxy on
+    // :53000. `allowOrigins` is "*" or a comma-separated allowlist — set real origins per-deploy via
+    // CORS__ALLOW_ORIGINS. v1 is public + cookieless, so credentials stay off.
+    cors: z
+      .object({
+        enabled: z.boolean().default(false),
+        allowOrigins: z.string().default("*"),
+      })
+      .prefault({}),
     // The catalog ingest worker (enchor → Postgres). OFF by default so dev/test
     // never hit enchor; enable in the live service (WORKER__ENABLED=true). Its first
     // run on boot backfills the whole catalog, then it self-updates every `interval`.

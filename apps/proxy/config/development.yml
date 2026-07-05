@@ -15,6 +15,11 @@ postgres:
 redis:
   url: redis://localhost:56379
 
+# Let the Vite dev app (:5173) reach the proxy cross-origin. allowOrigins defaults to "*" (dev only);
+# production sets a real allowlist via CORS__ALLOW_ORIGINS when the client isn't same-origin.
+cors:
+  enabled: true
+
 # OIDC client — dev placeholders so the config schema validates locally. The
 # secret lives in .env; real values come from your secret store in deployment.
 auth:

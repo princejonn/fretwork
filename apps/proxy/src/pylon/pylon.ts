@@ -1,4 +1,4 @@
-import { Pylon } from "@lindorm/pylon";
+import { Pylon, type CorsOptions } from "@lindorm/pylon";
 import { join } from "path";
 import { logger } from "../logger/index.js";
 import { amphora } from "./amphora.js";
@@ -8,9 +8,28 @@ import { source as keyValueSource } from "../proteus/redis/source.js";
 import { buildEnrichWorkers } from "../workers/enrich/workers.js";
 import { buildIngestWorker } from "../workers/ingest/workers.js";
 
+// Config-driven CORS: disabled → no headers (prod is same-origin behind Caddy); enabled → allow the
+// configured origins for the public read surface (GET + the POST /search). v1 is cookieless, so no
+// credentials. `allowOrigins` is "*" or a comma-separated allowlist.
+const cors: CorsOptions | undefined = config.cors.enabled
+  ? {
+      allowOrigins:
+        config.cors.allowOrigins === "*"
+          ? "*"
+          : config.cors.allowOrigins
+              .split(",")
+              .map((origin) => origin.trim())
+              .filter(Boolean),
+      allowMethods: ["GET", "POST"],
+      allowHeaders: ["content-type"],
+      maxAge: "1h",
+    }
+  : undefined;
+
 export const pylon = new Pylon({
   logger,
   amphora,
+  cors,
   name: config.npm.package.name,
   version: config.npm.package.version,
   environment: config.nodeEnv,
