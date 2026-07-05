@@ -23,6 +23,13 @@ export const configSortOptionSchema = configLookupSchema.extend({
   defaultDirection: z.string(),
 });
 
+/** Issue codes carry NO label — the client translates each via i18n (`issue.<code>`). Just the
+ *  code + its group (folder/metadata/note), so the client can build + group the issue filter. */
+export const configIssueCodeSchema = z.object({
+  code: z.string(),
+  group: z.string(),
+});
+
 /** `GET /config` — one bootstrap payload driving the whole filter/preference UI. */
 export const configResponseSchema = z.object({
   instruments: z.array(configInstrumentSchema),
@@ -33,6 +40,7 @@ export const configResponseSchema = z.object({
   setlistCategories: z.array(configLookupSchema),
   flags: z.array(configFlagSchema),
   sortOptions: z.array(configSortOptionSchema),
+  issueCodes: z.array(configIssueCodeSchema),
 });
 
 export type ConfigResponse = z.infer<typeof configResponseSchema>;

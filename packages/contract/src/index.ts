@@ -7,6 +7,7 @@
 // single source of truth for both the proxy (validation) and the client (types).
 
 export * from "./flags.js";
+export * from "./issues.js";
 export * from "./pagination.js";
 export * from "./search-request.js";
 export * from "./search-response.js";

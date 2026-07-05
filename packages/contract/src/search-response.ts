@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { chartFlagsSchema } from "./flags.js";
+import { chartIssueSchema } from "./issues.js";
 import { paginatedSchema, type Paginated } from "./pagination.js";
 
 /** A charted instrument with its difficulty rating (0–6, null = unknown). */
@@ -30,6 +31,11 @@ export const songChartSchema = z.object({
   avgNps: z.number().nullable(),
   maxNps: z.number().nullable(),
   flags: chartFlagsSchema,
+  /** Total chart problems (sum across codes). Always present (cheap badge/sort/clean filter). */
+  issueCount: z.number().int(),
+  /** Aggregated problem breakdown (one entry per code). Populated on song detail; `[]` in search
+   *  results to keep the page tight — filter/sort on `issueCount` there instead. */
+  issues: z.array(chartIssueSchema).default([]),
   modifiedAt: z.iso.datetime(),
   versions: z.array(z.unknown()).default([]), // older re-uploads, latest-first
 });

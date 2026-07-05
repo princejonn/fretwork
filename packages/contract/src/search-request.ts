@@ -91,6 +91,12 @@ export const searchRequestSchema = z.object({
 
   flags: flagFilterSchema.optional(),
 
+  // Chart problems (the `ChartIssue` relation). `issues` filters by specific code(s) — `any` = has
+  // one of them, `all` = has every one. `hasIssues` is the coarse tri-state: true = any problem,
+  // false = clean charts only (Chart.issueCount = 0), null/omitted ignores.
+  issues: enumFilterSchema.optional(),
+  hasIssues: z.boolean().nullish(),
+
   md5: z.array(z.string().min(1)).optional(),
   chartHash: z.array(z.string().min(1)).optional(),
   // chart pack/source name — fuzzy text like album/genre (Chart.source, stored at ingest)

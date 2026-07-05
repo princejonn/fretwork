@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-/** The 11 boolean chart flags (camelCase). `/config/flags` supplies their labels/grouping. */
+/** The 10 boolean chart flags (camelCase). `/config/flags` supplies their labels/grouping.
+ *  Chart problems are NOT a flag — they're the `ChartIssue` relation (see `issues.ts`). */
 export const FLAG_KEYS = [
   "hasSoloSections",
   "hasForcedNotes",
@@ -10,7 +11,6 @@ export const FLAG_KEYS = [
   "hasVocals",
   "hasFlexLanes",
   "has2xKick",
-  "hasIssues",
   "hasVideoBackground",
   "modchart",
 ] as const;
@@ -27,7 +27,6 @@ export const flagFilterSchema = z.object({
   hasVocals: z.boolean().nullish(),
   hasFlexLanes: z.boolean().nullish(),
   has2xKick: z.boolean().nullish(),
-  hasIssues: z.boolean().nullish(),
   hasVideoBackground: z.boolean().nullish(),
   modchart: z.boolean().nullish(),
 });
@@ -44,7 +43,6 @@ export const chartFlagsSchema = z.object({
   hasVocals: z.boolean(),
   hasFlexLanes: z.boolean(),
   has2xKick: z.boolean(),
-  hasIssues: z.boolean(),
   hasVideoBackground: z.boolean(),
   modchart: z.boolean(),
 });
