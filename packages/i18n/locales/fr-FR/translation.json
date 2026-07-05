@@ -1,0 +1,40 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "search": "Recherche",
+    "genres": "Genres",
+    "artists": "Artistes",
+    "albums": "Albums",
+    "setlists": "Setlists"
+  },
+  "search": {
+    "filter": "Filtrer…"
+  },
+  "browse": {
+    "title": "Parcourir",
+    "genres": "Genres",
+    "songs": "Chansons",
+    "popularArtists": "Artistes populaires",
+    "empty": "Rien pour le moment.",
+    "error": "Impossible de charger.",
+    "noMatches": "Aucun résultat.",
+    "filterGenres": "Filtrer les genres",
+    "filterArtists": "Filtrer les artistes",
+    "filterAlbums": "Filtrer les albums",
+    "filterSetlists": "Filtrer les setlists",
+    "songCount_one": "{{count, number}} chanson",
+    "songCount_other": "{{count, number}} chansons"
+  },
+  "sort": {
+    "by": "Trier par",
+    "asc": "Croissant",
+    "desc": "Décroissant",
+    "name": "Nom",
+    "popularity": "Popularité",
+    "songCount": "Chansons",
+    "chartCount": "Partitions",
+    "albumCount": "Albums",
+    "year": "Année",
+    "displayOrder": "Sélection"
+  }
+}

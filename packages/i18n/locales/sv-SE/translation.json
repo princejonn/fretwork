@@ -1,0 +1,40 @@
+{
+  "nav": {
+    "home": "Hem",
+    "search": "Sök",
+    "genres": "Genrer",
+    "artists": "Artister",
+    "albums": "Album",
+    "setlists": "Låtlistor"
+  },
+  "search": {
+    "filter": "Filtrera…"
+  },
+  "browse": {
+    "title": "Utforska",
+    "genres": "Genrer",
+    "songs": "Låtar",
+    "popularArtists": "Populära artister",
+    "empty": "Inget här ännu.",
+    "error": "Kunde inte läsa in det.",
+    "noMatches": "Inga träffar.",
+    "filterGenres": "Filtrera genrer",
+    "filterArtists": "Filtrera artister",
+    "filterAlbums": "Filtrera album",
+    "filterSetlists": "Filtrera låtlistor",
+    "songCount_one": "{{count, number}} låt",
+    "songCount_other": "{{count, number}} låtar"
+  },
+  "sort": {
+    "by": "Sortera efter",
+    "asc": "Stigande",
+    "desc": "Fallande",
+    "name": "Namn",
+    "popularity": "Popularitet",
+    "songCount": "Låtar",
+    "chartCount": "Noter",
+    "albumCount": "Album",
+    "year": "År",
+    "displayOrder": "Kuraterad"
+  }
+}

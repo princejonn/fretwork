@@ -1,0 +1,40 @@
+{
+  "nav": {
+    "home": "Home",
+    "search": "Search",
+    "genres": "Genres",
+    "artists": "Artists",
+    "albums": "Albums",
+    "setlists": "Setlists"
+  },
+  "search": {
+    "filter": "Filter…"
+  },
+  "browse": {
+    "title": "Browse",
+    "genres": "Genres",
+    "songs": "Songs",
+    "popularArtists": "Popular artists",
+    "empty": "Nothing here yet.",
+    "error": "Couldn’t load this.",
+    "noMatches": "No matches.",
+    "filterGenres": "Filter genres",
+    "filterArtists": "Filter artists",
+    "filterAlbums": "Filter albums",
+    "filterSetlists": "Filter setlists",
+    "songCount_one": "{{count, number}} song",
+    "songCount_other": "{{count, number}} songs"
+  },
+  "sort": {
+    "by": "Sort by",
+    "asc": "Ascending",
+    "desc": "Descending",
+    "name": "Name",
+    "popularity": "Popularity",
+    "songCount": "Songs",
+    "chartCount": "Charts",
+    "albumCount": "Albums",
+    "year": "Year",
+    "displayOrder": "Curated"
+  }
+}

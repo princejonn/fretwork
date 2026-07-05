@@ -1,0 +1,40 @@
+{
+  "nav": {
+    "home": "Startseite",
+    "search": "Suche",
+    "genres": "Genres",
+    "artists": "Künstler",
+    "albums": "Alben",
+    "setlists": "Setlists"
+  },
+  "search": {
+    "filter": "Filtern…"
+  },
+  "browse": {
+    "title": "Entdecken",
+    "genres": "Genres",
+    "songs": "Songs",
+    "popularArtists": "Beliebte Künstler",
+    "empty": "Noch nichts hier.",
+    "error": "Konnte nicht geladen werden.",
+    "noMatches": "Keine Treffer.",
+    "filterGenres": "Genres filtern",
+    "filterArtists": "Künstler filtern",
+    "filterAlbums": "Alben filtern",
+    "filterSetlists": "Setlists filtern",
+    "songCount_one": "{{count, number}} Song",
+    "songCount_other": "{{count, number}} Songs"
+  },
+  "sort": {
+    "by": "Sortieren nach",
+    "asc": "Aufsteigend",
+    "desc": "Absteigend",
+    "name": "Name",
+    "popularity": "Beliebtheit",
+    "songCount": "Songs",
+    "chartCount": "Charts",
+    "albumCount": "Alben",
+    "year": "Jahr",
+    "displayOrder": "Kuratiert"
+  }
+}

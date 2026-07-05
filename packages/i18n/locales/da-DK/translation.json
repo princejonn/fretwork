@@ -1,0 +1,40 @@
+{
+  "nav": {
+    "home": "Hjem",
+    "search": "Søg",
+    "genres": "Genrer",
+    "artists": "Kunstnere",
+    "albums": "Album",
+    "setlists": "Sætlister"
+  },
+  "search": {
+    "filter": "Filtrér…"
+  },
+  "browse": {
+    "title": "Gennemse",
+    "genres": "Genrer",
+    "songs": "Sange",
+    "popularArtists": "Populære kunstnere",
+    "empty": "Ingenting her endnu.",
+    "error": "Kunne ikke indlæse dette.",
+    "noMatches": "Ingen resultater.",
+    "filterGenres": "Filtrér genrer",
+    "filterArtists": "Filtrér kunstnere",
+    "filterAlbums": "Filtrér album",
+    "filterSetlists": "Filtrér sætlister",
+    "songCount_one": "{{count, number}} sang",
+    "songCount_other": "{{count, number}} sange"
+  },
+  "sort": {
+    "by": "Sortér efter",
+    "asc": "Stigende",
+    "desc": "Faldende",
+    "name": "Navn",
+    "popularity": "Popularitet",
+    "songCount": "Sange",
+    "chartCount": "Noder",
+    "albumCount": "Album",
+    "year": "År",
+    "displayOrder": "Kurateret"
+  }
+}
