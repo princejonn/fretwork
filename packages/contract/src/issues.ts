@@ -5,27 +5,48 @@ export const ISSUE_GROUPS = ["folder", "metadata", "note"] as const;
 export type IssueGroup = (typeof ISSUE_GROUPS)[number];
 
 /**
- * Canonical chart-issue codes, grouped. Harvested from enchor's `folderIssues` / `metadataIssues` /
- * `notesData.chartIssues` arrays. The client translates each code via i18n (`issue.<code>`) — the
- * proxy stores/serves codes only, never labels. This is the DOCUMENTED set, not a hard gate: ingest
- * stores an unseen code too (and logs it) so nothing is lost; add stragglers here + in client i18n.
+ * Canonical chart-issue codes, grouped. The full vocabulary observed across the enchor catalog
+ * (`folderIssues` / `metadataIssues` / `notesData.chartIssues`), ordered by prevalence — which
+ * doubles as the client's filter display order. The client translates each code via i18n
+ * (`issue.<code>`); the proxy stores/serves codes only, never labels. This is the DOCUMENTED set,
+ * not a hard gate: ingest stores an unseen code too (nothing lost), it just won't appear in this
+ * filter list / have an i18n key until added here.
  */
 export const ISSUE_CODES: Record<IssueGroup, readonly string[]> = {
-  folder: ["albumArtSize", "invalidIni", "multipleIniFiles", "badVideo", "noAlbumArt"],
-  metadata: ["missingValue", "extraValue"],
+  folder: [
+    "albumArtSize",
+    "badVideo",
+    "noAlbumArt",
+    "badIniLine",
+    "invalidIni",
+    "multipleIniFiles",
+    "invalidAudio",
+    "multipleChart",
+    "multipleAudio",
+    "multipleAlbumArt",
+    "badAlbumArt",
+    "multipleVideo",
+    "invalidChart",
+  ],
+  metadata: ["missingValue", "extraValue", "invalidValue"],
   note: [
     "badSustainGap",
-    "emptyStarPower",
     "difficultyForbiddenNote",
     "babySustain",
-    "noSections",
     "badEndEvent",
-    "misalignedTimeSignature",
+    "noDrumActivationLanes",
     "smallLeadingSilence",
-    "difficultyNotReduced",
     "noStarPower",
-    "emptySoloSection",
+    "emptyStarPower",
+    "misalignedTimeSignature",
     "brokenNote",
+    "invalidChord",
+    "difficultyNotReduced",
+    "noSections",
+    "isDefaultBPM",
+    "emptySoloSection",
+    "noExpert",
+    "emptyFlexLane",
   ],
 } as const;
 
