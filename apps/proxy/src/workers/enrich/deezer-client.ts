@@ -1,13 +1,5 @@
 import { Conduit } from "@lindorm/conduit";
-
-/** Deezer public API — keyless. Artist images (`picture_xl`, stable + CORS-open) and track
- *  matches (link + id; previews are signed/expiring so we don't store them — the embed handles
- *  playback). */
-const client = new Conduit({
-  baseURL: "https://api.deezer.com",
-  timeout: 15_000,
-  retryOptions: { maxAttempts: 3, strategy: "exponential" },
-});
+import { createFileCaptureMiddleware } from "../ingest/conduit-file-capture-middleware.js";
 
 export type DeezerArtist = { id: number; name: string; picture_xl: string; link: string };
 export type DeezerTrack = {
@@ -17,22 +9,48 @@ export type DeezerTrack = {
   artist: { name: string };
 };
 
+export type DeezerClient = {
+  searchArtist(name: string): Promise<DeezerArtist | null>;
+  searchTrack(artist: string, title: string): Promise<DeezerTrack[]>;
+};
+
+export type EnrichClientOptions = {
+  /** Root dir for raw-capture JSON (host-namespaced by the file-capture middleware). */
+  rawDir: string;
+  /** When true, replay from disk only — a cache miss throws instead of a live call. */
+  offline?: boolean;
+};
+
 /** Deezer advanced-query terms are quote-delimited; strip quotes from the values. */
 const clean = (s: string): string => s.replace(/"/g, " ").trim();
 
-export const searchDeezerArtist = async (name: string): Promise<DeezerArtist | null> => {
-  const res = await client.get<{ data: DeezerArtist[] }>("/search/artist", {
-    query: { q: name, limit: 1 },
+/** Deezer public API — keyless. Artist images (`picture_xl`, stable + CORS-open) and track
+ *  matches (link + id; previews are signed/expiring so we don't store them — the embed handles
+ *  playback). Every request is captured to / replayed from disk so a DB loss rebuilds from local
+ *  files rather than re-hitting Deezer. */
+export const createDeezerClient = ({
+  rawDir,
+  offline,
+}: EnrichClientOptions): DeezerClient => {
+  const client = new Conduit({
+    baseURL: "https://api.deezer.com",
+    timeout: 15_000,
+    retryOptions: { maxAttempts: 3, strategy: "exponential" },
+    middleware: [createFileCaptureMiddleware({ dir: rawDir, offline })],
   });
-  return res.data.data?.[0] ?? null;
-};
 
-export const searchDeezerTrack = async (
-  artist: string,
-  title: string,
-): Promise<DeezerTrack[]> => {
-  const res = await client.get<{ data: DeezerTrack[] }>("/search", {
-    query: { q: `artist:"${clean(artist)}" track:"${clean(title)}"`, limit: 5 },
-  });
-  return res.data.data ?? [];
+  return {
+    async searchArtist(name) {
+      const res = await client.get<{ data: DeezerArtist[] }>("/search/artist", {
+        query: { q: name, limit: 1 },
+      });
+      return res.data.data?.[0] ?? null;
+    },
+    async searchTrack(artist, title) {
+      const res = await client.get<{ data: DeezerTrack[] }>("/search", {
+        query: { q: `artist:"${clean(artist)}" track:"${clean(title)}"`, limit: 5 },
+      });
+      return res.data.data ?? [];
+    },
+  };
 };

@@ -84,6 +84,11 @@ export const config = configuration(
           .prefault({}),
         batchSize: z.number().default(100),
         ttlDays: z.number().default(30),
+        // Raw-capture dir for provider responses (host-namespaced, same tree as ingest's
+        // `data/raw`), so a DB loss rebuilds from disk instead of re-hitting Deezer/Apple/Odesli.
+        // `offline` replays from disk only — a miss throws instead of a live call.
+        rawDir: z.string().default("data/raw"),
+        offline: z.boolean().default(false),
       })
       .prefault({}),
   },

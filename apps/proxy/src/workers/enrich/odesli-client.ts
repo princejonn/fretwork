@@ -1,13 +1,6 @@
 import { Conduit } from "@lindorm/conduit";
-
-/** Odesli / song.link — keyless aggregator. One lookup from a seed URL (a matched Apple or Deezer
- *  link we already hold) returns the same track across many services. We harvest only the long-tail
- *  providers we have NO direct client for; Deezer/Apple/iTunes stay owned by their own workers. */
-const client = new Conduit({
-  baseURL: "https://api.song.link",
-  timeout: 15_000,
-  retryOptions: { maxAttempts: 3, strategy: "exponential" },
-});
+import { createFileCaptureMiddleware } from "../ingest/conduit-file-capture-middleware.js";
+import type { EnrichClientOptions } from "./deezer-client.js";
 
 /** Odesli platform keys → SongLink.provider (names are 1:1). Coverage is best-effort: any subset of
  *  these may be present on a given track, seed-dependent. */
@@ -28,7 +21,7 @@ export type OdesliResponse = {
 export type OdesliLink = { provider: string; url: string; externalId: string | null };
 
 /** Extract our whitelisted providers from an Odesli response, resolving each platform's native id
- *  via `entitiesByUniqueId`. Pure — the unit under test; `lookupOdesli` is the thin IO wrapper. */
+ *  via `entitiesByUniqueId`. Pure — the unit under test; `createOdesliClient().lookup` wraps IO. */
 export const parseOdesliLinks = (data: OdesliResponse): OdesliLink[] => {
   const links = data.linksByPlatform ?? {};
   const entities = data.entitiesByUniqueId ?? {};
@@ -44,9 +37,32 @@ export const parseOdesliLinks = (data: OdesliResponse): OdesliLink[] => {
   return out;
 };
 
-export const lookupOdesli = async (seedUrl: string): Promise<OdesliLink[]> => {
-  const res = await client.get<OdesliResponse>("/v1-alpha.1/links", {
-    query: { url: seedUrl, userCountry: "US" },
+export type OdesliClient = {
+  lookup(seedUrl: string): Promise<OdesliLink[]>;
+};
+
+/** Odesli / song.link — keyless aggregator. One lookup from a seed URL (a matched Apple or Deezer
+ *  link we already hold) returns the same track across many services. We harvest only the long-tail
+ *  providers we have NO direct client for; Deezer/Apple/iTunes stay owned by their own workers.
+ *  Captured to / replayed from disk so a DB loss rebuilds from local files rather than re-hitting
+ *  Odesli (whose 6s spacing makes a re-crawl especially slow). */
+export const createOdesliClient = ({
+  rawDir,
+  offline,
+}: EnrichClientOptions): OdesliClient => {
+  const client = new Conduit({
+    baseURL: "https://api.song.link",
+    timeout: 15_000,
+    retryOptions: { maxAttempts: 3, strategy: "exponential" },
+    middleware: [createFileCaptureMiddleware({ dir: rawDir, offline })],
   });
-  return parseOdesliLinks(res.data);
+
+  return {
+    async lookup(seedUrl) {
+      const res = await client.get<OdesliResponse>("/v1-alpha.1/links", {
+        query: { url: seedUrl, userCountry: "US" },
+      });
+      return parseOdesliLinks(res.data);
+    },
+  };
 };

@@ -5,10 +5,19 @@ import { LindormWorker } from "@lindorm/worker";
 import type { PoolClient } from "pg";
 import { config } from "../../pylon/config.js";
 import { SongLink } from "../../proteus/postgres/entities/index.js";
-import { searchAppleSong } from "./apple-client.js";
-import { searchDeezerArtist, searchDeezerTrack } from "./deezer-client.js";
+import { createAppleClient } from "./apple-client.js";
+import { createDeezerClient } from "./deezer-client.js";
 import { isSongMatch } from "./match.js";
-import { lookupOdesli } from "./odesli-client.js";
+import { createOdesliClient } from "./odesli-client.js";
+
+// One capture-enabled client per provider. Every response is written to (and replayed from)
+// `enrichment.rawDir`, host-namespaced, so losing the DB rebuilds enrichment from local files
+// instead of re-hammering Deezer/Apple/Odesli. Built once from config; enrichment is gated
+// separately, so these stay idle when disabled.
+const { rawDir, offline } = config.enrichment;
+const deezerClient = createDeezerClient({ rawDir, offline });
+const appleClient = createAppleClient({ rawDir, offline });
+const odesliClient = createOdesliClient({ rawDir, offline });
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
@@ -114,7 +123,7 @@ export const enrichDeezerArtists = async (
     );
     for (const artist of rows) {
       try {
-        const hit = await searchDeezerArtist(artist.name);
+        const hit = await deezerClient.searchArtist(artist.name);
         // success (match or confirmed no-match) → stamp enrichedAt so we don't re-attempt.
         await client.query(
           `UPDATE "Artist" SET artist_image_url = $1, enriched_at = now(),
@@ -151,11 +160,12 @@ export const enrichDeezerSongs = async (
   let done = 0;
   for (const song of songs) {
     try {
-      const hit = (await searchDeezerTrack(song.artist_credit, song.name)).find((c) =>
-        isSongMatch(
-          { artist: song.artist_credit, name: song.name },
-          { artist: c.artist.name, title: c.title },
-        ),
+      const hit = (await deezerClient.searchTrack(song.artist_credit, song.name)).find(
+        (c) =>
+          isSongMatch(
+            { artist: song.artist_credit, name: song.name },
+            { artist: c.artist.name, title: c.title },
+          ),
       );
       await writeSongLink(source, {
         songId: song.id,
@@ -198,11 +208,12 @@ export const enrichAppleSongs = async (
   let done = 0;
   for (const song of songs) {
     try {
-      const hit = (await searchAppleSong(song.artist_credit, song.name)).find((c) =>
-        isSongMatch(
-          { artist: song.artist_credit, name: song.name },
-          { artist: c.artistName, title: c.trackName },
-        ),
+      const hit = (await appleClient.searchSong(song.artist_credit, song.name)).find(
+        (c) =>
+          isSongMatch(
+            { artist: song.artist_credit, name: song.name },
+            { artist: c.artistName, title: c.trackName },
+          ),
       );
       await writeSongLink(source, {
         songId: song.id,
@@ -296,7 +307,7 @@ export const enrichOdesliSongs = async (
   let links = 0;
   for (const song of songs) {
     try {
-      for (const link of await lookupOdesli(song.seed_url)) {
+      for (const link of await odesliClient.lookup(song.seed_url)) {
         await writeSongLink(source, {
           songId: song.id,
           provider: link.provider,
