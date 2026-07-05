@@ -37,7 +37,18 @@
     "chartCount": "Noter",
     "albumCount": "Album",
     "year": "År",
-    "displayOrder": "Kuraterad"
+    "displayOrder": "Kuraterad",
+    "relevance": "Relevans",
+    "artist": "Artist",
+    "modifiedTime": "Senast uppdaterad"
+  },
+  "filter": {
+    "instruments": "Instrument",
+    "difficulties": "Svårighetsgrad",
+    "flags": "Egenskaper",
+    "issues": "Problem",
+    "cleanOnly": "Endast felfria charts",
+    "clear": "Rensa filter"
   },
   "song": {
     "charts": "Noter",

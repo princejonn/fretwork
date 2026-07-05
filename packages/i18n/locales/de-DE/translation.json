@@ -37,7 +37,18 @@
     "chartCount": "Charts",
     "albumCount": "Alben",
     "year": "Jahr",
-    "displayOrder": "Kuratiert"
+    "displayOrder": "Kuratiert",
+    "relevance": "Relevanz",
+    "artist": "Künstler",
+    "modifiedTime": "Zuletzt aktualisiert"
+  },
+  "filter": {
+    "instruments": "Instrumente",
+    "difficulties": "Schwierigkeit",
+    "flags": "Merkmale",
+    "issues": "Probleme",
+    "cleanOnly": "Nur fehlerfreie Charts",
+    "clear": "Filter zurücksetzen"
   },
   "song": {
     "charts": "Charts",

@@ -37,7 +37,18 @@
     "chartCount": "Nuotit",
     "albumCount": "Albumit",
     "year": "Vuosi",
-    "displayOrder": "Kuratoitu"
+    "displayOrder": "Kuratoitu",
+    "relevance": "Osuvuus",
+    "artist": "Artisti",
+    "modifiedTime": "Viimeksi päivitetty"
+  },
+  "filter": {
+    "instruments": "Soittimet",
+    "difficulties": "Vaikeustaso",
+    "flags": "Ominaisuudet",
+    "issues": "Ongelmat",
+    "cleanOnly": "Vain virheettömät chartit",
+    "clear": "Tyhjennä suodattimet"
   },
   "song": {
     "charts": "Nuotit",

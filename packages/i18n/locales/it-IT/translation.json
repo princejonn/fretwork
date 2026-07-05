@@ -37,7 +37,18 @@
     "chartCount": "Spartiti",
     "albumCount": "Album",
     "year": "Anno",
-    "displayOrder": "Curato"
+    "displayOrder": "Curato",
+    "relevance": "Rilevanza",
+    "artist": "Artista",
+    "modifiedTime": "Aggiornati di recente"
+  },
+  "filter": {
+    "instruments": "Strumenti",
+    "difficulties": "Difficoltà",
+    "flags": "Caratteristiche",
+    "issues": "Problemi",
+    "cleanOnly": "Solo chart senza problemi",
+    "clear": "Cancella filtri"
   },
   "song": {
     "charts": "Spartiti",

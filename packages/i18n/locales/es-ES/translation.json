@@ -37,7 +37,18 @@
     "chartCount": "Partituras",
     "albumCount": "Álbumes",
     "year": "Año",
-    "displayOrder": "Seleccionado"
+    "displayOrder": "Seleccionado",
+    "relevance": "Relevancia",
+    "artist": "Artista",
+    "modifiedTime": "Actualizado recientemente"
+  },
+  "filter": {
+    "instruments": "Instrumentos",
+    "difficulties": "Dificultad",
+    "flags": "Características",
+    "issues": "Problemas",
+    "cleanOnly": "Solo charts sin problemas",
+    "clear": "Borrar filtros"
   },
   "song": {
     "charts": "Partituras",

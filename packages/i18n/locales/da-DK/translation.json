@@ -37,7 +37,18 @@
     "chartCount": "Noder",
     "albumCount": "Album",
     "year": "År",
-    "displayOrder": "Kurateret"
+    "displayOrder": "Kurateret",
+    "relevance": "Relevans",
+    "artist": "Kunstner",
+    "modifiedTime": "Senest opdateret"
+  },
+  "filter": {
+    "instruments": "Instrumenter",
+    "difficulties": "Sværhedsgrad",
+    "flags": "Egenskaber",
+    "issues": "Problemer",
+    "cleanOnly": "Kun fejlfrie charts",
+    "clear": "Ryd filtre"
   },
   "song": {
     "charts": "Noder",

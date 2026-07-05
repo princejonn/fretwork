@@ -37,7 +37,18 @@
     "chartCount": "Noter",
     "albumCount": "Album",
     "year": "År",
-    "displayOrder": "Kuratert"
+    "displayOrder": "Kuratert",
+    "relevance": "Relevans",
+    "artist": "Artist",
+    "modifiedTime": "Sist oppdatert"
+  },
+  "filter": {
+    "instruments": "Instrumenter",
+    "difficulties": "Vanskelighetsgrad",
+    "flags": "Egenskaper",
+    "issues": "Problemer",
+    "cleanOnly": "Kun feilfrie charts",
+    "clear": "Tøm filtre"
   },
   "song": {
     "charts": "Noter",

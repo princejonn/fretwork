@@ -37,7 +37,18 @@
     "chartCount": "Noten",
     "albumCount": "Albums",
     "year": "Jaar",
-    "displayOrder": "Samengesteld"
+    "displayOrder": "Samengesteld",
+    "relevance": "Relevantie",
+    "artist": "Artiest",
+    "modifiedTime": "Onlangs bijgewerkt"
+  },
+  "filter": {
+    "instruments": "Instrumenten",
+    "difficulties": "Moeilijkheid",
+    "flags": "Kenmerken",
+    "issues": "Problemen",
+    "cleanOnly": "Alleen foutloze charts",
+    "clear": "Filters wissen"
   },
   "song": {
     "charts": "Noten",
