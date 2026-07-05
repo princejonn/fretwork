@@ -5,6 +5,7 @@ export { theme, logoFontFamily } from "./theme/theme";
 export { AppShell, type AppShellProps, type NavItem } from "./components/AppShell";
 export { BrowsePage, type BrowsePageProps } from "./components/BrowsePage";
 export { BrowseRow, type BrowseRowProps } from "./components/BrowseRow";
+export { DetailHeader, type DetailHeaderProps } from "./components/DetailHeader";
 export { MediaCard, type MediaCardProps } from "./components/MediaCard";
 export { SearchField, type SearchFieldProps } from "./components/SearchField";
 export {

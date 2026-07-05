@@ -9,10 +9,14 @@ import type { ReactNode } from "react";
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "./config";
 import { useNavItems } from "./nav";
+import { AlbumDetailPage } from "./routes/AlbumDetailPage";
 import { AlbumsPage } from "./routes/AlbumsPage";
+import { ArtistDetailPage } from "./routes/ArtistDetailPage";
 import { ArtistsPage } from "./routes/ArtistsPage";
+import { GenreDetailPage } from "./routes/GenreDetailPage";
 import { GenresPage } from "./routes/GenresPage";
 import { HomePage } from "./routes/HomePage";
+import { SetlistDetailPage } from "./routes/SetlistDetailPage";
 import { SetlistsPage } from "./routes/SetlistsPage";
 
 // Base = the proxy host; endpoints carry their own version. Config-driven CORS on the proxy lets the
@@ -61,6 +65,22 @@ export const App = () => (
               <Route
                 path="/setlists"
                 element={<SetlistsPage />}
+              />
+              <Route
+                path="/genres/:genreId"
+                element={<GenreDetailPage />}
+              />
+              <Route
+                path="/artists/:artistId"
+                element={<ArtistDetailPage />}
+              />
+              <Route
+                path="/albums/:albumId"
+                element={<AlbumDetailPage />}
+              />
+              <Route
+                path="/setlists/:setlistId"
+                element={<SetlistDetailPage />}
               />
             </Routes>
           </Shell>

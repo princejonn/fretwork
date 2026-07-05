@@ -1,10 +1,12 @@
 import { useBrowseSetlists } from "@fretwork/api-client";
 import { BrowsePage, MediaCard, SortControl } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { useBrowseControls } from "../useBrowseControls";
 
 export const SetlistsPage = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   // Setlists default to their curated order (displayOrder, ascending).
   const { value, setValue, search, order, dir, setSort } = useBrowseControls(
     "displayOrder",
@@ -43,6 +45,7 @@ export const SetlistsPage = () => {
           title={setlist.name}
           subtitle={t("browse.songCount", { count: setlist.songCount })}
           imageUrl={null}
+          onClick={() => navigate(`/setlists/${setlist.id}`)}
         />
       ))}
     </BrowsePage>

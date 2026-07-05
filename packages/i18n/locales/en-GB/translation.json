@@ -13,6 +13,7 @@
   "browse": {
     "title": "Browse",
     "genres": "Genres",
+    "songs": "Songs",
     "popularArtists": "Popular artists",
     "empty": "Nothing here yet.",
     "error": "Couldn’t load this.",

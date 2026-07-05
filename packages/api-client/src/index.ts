@@ -9,3 +9,12 @@ export { useBrowseGenres } from "./hooks/use-browse-genres";
 export { useBrowseArtists } from "./hooks/use-browse-artists";
 export { useBrowseAlbums } from "./hooks/use-browse-albums";
 export { useBrowseSetlists } from "./hooks/use-browse-setlists";
+export {
+  useGenre,
+  useGenreArtists,
+  useGenreAlbums,
+  useGenreSongs,
+} from "./hooks/use-genre";
+export { useArtist, useArtistAlbums, useArtistGenres } from "./hooks/use-artist";
+export { useAlbum } from "./hooks/use-album";
+export { useSetlist, useSetlistSongs } from "./hooks/use-setlist";

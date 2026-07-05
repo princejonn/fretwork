@@ -13,6 +13,7 @@
   "browse": {
     "title": "Utforsk",
     "genres": "Sjangere",
+    "songs": "Sanger",
     "popularArtists": "Populære artister",
     "empty": "Ingenting her ennå.",
     "error": "Kunne ikke laste dette.",

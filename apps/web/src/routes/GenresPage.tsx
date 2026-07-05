@@ -1,10 +1,12 @@
 import { useBrowseGenres } from "@fretwork/api-client";
 import { BrowsePage, MediaCard, SortControl } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { useBrowseControls } from "../useBrowseControls";
 
 export const GenresPage = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { value, setValue, search, order, dir, setSort } = useBrowseControls("songCount");
   const genres = useBrowseGenres({ search, order, dir });
 
@@ -39,6 +41,7 @@ export const GenresPage = () => {
           title={genre.name}
           subtitle={t("browse.songCount", { count: genre.songCount })}
           imageUrl={genre.artUrl}
+          onClick={() => navigate(`/genres/${genre.id}`)}
         />
       ))}
     </BrowsePage>

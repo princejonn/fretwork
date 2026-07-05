@@ -1,10 +1,12 @@
 import { useBrowseArtists } from "@fretwork/api-client";
 import { BrowsePage, MediaCard, SortControl } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { useBrowseControls } from "../useBrowseControls";
 
 export const ArtistsPage = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { value, setValue, search, order, dir, setSort } = useBrowseControls("songCount");
   const artists = useBrowseArtists({ search, order, dir });
 
@@ -39,6 +41,7 @@ export const ArtistsPage = () => {
           title={artist.name}
           subtitle={t("browse.songCount", { count: artist.songCount })}
           imageUrl={artist.imageUrl ?? artist.artUrl}
+          onClick={() => navigate(`/artists/${artist.id}`)}
         />
       ))}
     </BrowsePage>

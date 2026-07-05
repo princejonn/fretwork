@@ -1,10 +1,12 @@
 import { useBrowseAlbums } from "@fretwork/api-client";
 import { BrowsePage, MediaCard, SortControl } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { useBrowseControls } from "../useBrowseControls";
 
 export const AlbumsPage = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { value, setValue, search, order, dir, setSort } = useBrowseControls("songCount");
   const albums = useBrowseAlbums({ search, order, dir });
 
@@ -39,6 +41,7 @@ export const AlbumsPage = () => {
           title={album.name}
           subtitle={t("browse.songCount", { count: album.songCount })}
           imageUrl={album.artUrl}
+          onClick={() => navigate(`/albums/${album.id}`)}
         />
       ))}
     </BrowsePage>
