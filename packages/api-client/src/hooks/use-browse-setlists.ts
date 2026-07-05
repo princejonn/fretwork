@@ -10,7 +10,13 @@ export const useBrowseSetlists = (
 ): UseQueryResult<SetlistsResponse> => {
   const client = useApiClient();
   return useQuery({
-    queryKey: ["browse", "setlists", params.search ?? null],
+    queryKey: [
+      "browse",
+      "setlists",
+      params.search ?? null,
+      params.order ?? null,
+      params.dir ?? null,
+    ],
     queryFn: async () =>
       (await client.get<SetlistsResponse>("/v1/setlists", browseQuery(params))).data,
   });

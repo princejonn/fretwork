@@ -23,5 +23,17 @@
     "filterSetlists": "Filter setlists",
     "songCount_one": "{{count, number}} song",
     "songCount_other": "{{count, number}} songs"
+  },
+  "sort": {
+    "by": "Sort by",
+    "asc": "Ascending",
+    "desc": "Descending",
+    "name": "Name",
+    "popularity": "Popularity",
+    "songCount": "Songs",
+    "chartCount": "Charts",
+    "albumCount": "Albums",
+    "year": "Year",
+    "displayOrder": "Curated"
   }
 }

@@ -1,12 +1,19 @@
 import { useBrowseGenres } from "@fretwork/api-client";
-import { BrowsePage, MediaCard } from "@fretwork/ui";
+import { BrowsePage, MediaCard, SortControl } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
-import { useSearchFilter } from "../useSearchFilter";
+import { useBrowseControls } from "../useBrowseControls";
 
 export const GenresPage = () => {
   const { t } = useTranslation();
-  const { value, setValue, search } = useSearchFilter();
-  const genres = useBrowseGenres({ search });
+  const { value, setValue, search, order, dir, setSort } = useBrowseControls("songCount");
+  const genres = useBrowseGenres({ search, order, dir });
+
+  const sortOptions = [
+    { value: "popularity", label: t("sort.popularity") },
+    { value: "songCount", label: t("sort.songCount") },
+    { value: "chartCount", label: t("sort.chartCount") },
+    { value: "name", label: t("sort.name") },
+  ];
 
   return (
     <BrowsePage
@@ -14,6 +21,14 @@ export const GenresPage = () => {
       search={value}
       onSearchChange={setValue}
       searchPlaceholder={t("browse.filterGenres")}
+      sort={
+        <SortControl
+          options={sortOptions}
+          value={order}
+          dir={dir}
+          onChange={setSort}
+        />
+      }
       loading={genres.isPending}
       error={genres.isError}
       emptyText={search ? t("browse.noMatches") : undefined}

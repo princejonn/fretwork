@@ -10,7 +10,13 @@ export const useBrowseAlbums = (
 ): UseQueryResult<AlbumsResponse> => {
   const client = useApiClient();
   return useQuery({
-    queryKey: ["browse", "albums", params.search ?? null],
+    queryKey: [
+      "browse",
+      "albums",
+      params.search ?? null,
+      params.order ?? null,
+      params.dir ?? null,
+    ],
     queryFn: async () =>
       (await client.get<AlbumsResponse>("/v1/albums", browseQuery(params))).data,
   });

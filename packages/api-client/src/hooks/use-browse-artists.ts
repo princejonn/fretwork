@@ -10,7 +10,13 @@ export const useBrowseArtists = (
 ): UseQueryResult<ArtistsResponse> => {
   const client = useApiClient();
   return useQuery({
-    queryKey: ["browse", "artists", params.search ?? null],
+    queryKey: [
+      "browse",
+      "artists",
+      params.search ?? null,
+      params.order ?? null,
+      params.dir ?? null,
+    ],
     queryFn: async () =>
       (await client.get<ArtistsResponse>("/v1/artists", browseQuery(params))).data,
   });

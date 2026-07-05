@@ -7,3 +7,8 @@ export { BrowsePage, type BrowsePageProps } from "./components/BrowsePage";
 export { BrowseRow, type BrowseRowProps } from "./components/BrowseRow";
 export { MediaCard, type MediaCardProps } from "./components/MediaCard";
 export { SearchField, type SearchFieldProps } from "./components/SearchField";
+export {
+  SortControl,
+  type SortControlProps,
+  type SortOption,
+} from "./components/SortControl";

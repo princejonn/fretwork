@@ -1,4 +1,4 @@
-import { Box, Typography } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 import type { ReactNode } from "react";
 import { BrowseRow } from "./BrowseRow";
 import { SearchField } from "./SearchField";
@@ -8,6 +8,8 @@ export interface BrowsePageProps {
   search: string;
   onSearchChange: (value: string) => void;
   searchPlaceholder?: string;
+  /** Optional sort control (e.g. a SortControl) shown beside the filter. */
+  sort?: ReactNode;
   loading?: boolean;
   error?: boolean;
   emptyText?: string;
@@ -23,6 +25,7 @@ export const BrowsePage = ({
   search,
   onSearchChange,
   searchPlaceholder,
+  sort,
   loading,
   error,
   emptyText,
@@ -35,13 +38,18 @@ export const BrowsePage = ({
     >
       {title}
     </Typography>
-    <Box sx={{ mb: 4 }}>
+    <Stack
+      direction={{ xs: "column", sm: "row" }}
+      spacing={2}
+      sx={{ mb: 4, alignItems: { sm: "center" } }}
+    >
       <SearchField
         value={search}
         onChange={onSearchChange}
         placeholder={searchPlaceholder}
       />
-    </Box>
+      {sort}
+    </Stack>
     <BrowseRow
       loading={loading}
       error={error}

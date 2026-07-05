@@ -1,12 +1,19 @@
 import { useBrowseArtists } from "@fretwork/api-client";
-import { BrowsePage, MediaCard } from "@fretwork/ui";
+import { BrowsePage, MediaCard, SortControl } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
-import { useSearchFilter } from "../useSearchFilter";
+import { useBrowseControls } from "../useBrowseControls";
 
 export const ArtistsPage = () => {
   const { t } = useTranslation();
-  const { value, setValue, search } = useSearchFilter();
-  const artists = useBrowseArtists({ search });
+  const { value, setValue, search, order, dir, setSort } = useBrowseControls("songCount");
+  const artists = useBrowseArtists({ search, order, dir });
+
+  const sortOptions = [
+    { value: "popularity", label: t("sort.popularity") },
+    { value: "songCount", label: t("sort.songCount") },
+    { value: "albumCount", label: t("sort.albumCount") },
+    { value: "name", label: t("sort.name") },
+  ];
 
   return (
     <BrowsePage
@@ -14,6 +21,14 @@ export const ArtistsPage = () => {
       search={value}
       onSearchChange={setValue}
       searchPlaceholder={t("browse.filterArtists")}
+      sort={
+        <SortControl
+          options={sortOptions}
+          value={order}
+          dir={dir}
+          onChange={setSort}
+        />
+      }
       loading={artists.isPending}
       error={artists.isError}
       emptyText={search ? t("browse.noMatches") : undefined}

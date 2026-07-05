@@ -10,7 +10,13 @@ export const useBrowseGenres = (
 ): UseQueryResult<GenresResponse> => {
   const client = useApiClient();
   return useQuery({
-    queryKey: ["browse", "genres", params.search ?? null],
+    queryKey: [
+      "browse",
+      "genres",
+      params.search ?? null,
+      params.order ?? null,
+      params.dir ?? null,
+    ],
     queryFn: async () =>
       (await client.get<GenresResponse>("/v1/genres", browseQuery(params))).data,
   });

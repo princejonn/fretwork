@@ -23,5 +23,17 @@
     "filterSetlists": "Filtrer spillelister",
     "songCount_one": "{{count, number}} sang",
     "songCount_other": "{{count, number}} sanger"
+  },
+  "sort": {
+    "by": "Sorter etter",
+    "asc": "Stigende",
+    "desc": "Synkende",
+    "name": "Navn",
+    "popularity": "Popularitet",
+    "songCount": "Sanger",
+    "chartCount": "Noter",
+    "albumCount": "Album",
+    "year": "År",
+    "displayOrder": "Kuratert"
   }
 }

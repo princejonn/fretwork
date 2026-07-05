@@ -1,12 +1,23 @@
 import { useBrowseSetlists } from "@fretwork/api-client";
-import { BrowsePage, MediaCard } from "@fretwork/ui";
+import { BrowsePage, MediaCard, SortControl } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
-import { useSearchFilter } from "../useSearchFilter";
+import { useBrowseControls } from "../useBrowseControls";
 
 export const SetlistsPage = () => {
   const { t } = useTranslation();
-  const { value, setValue, search } = useSearchFilter();
-  const setlists = useBrowseSetlists({ search });
+  // Setlists default to their curated order (displayOrder, ascending).
+  const { value, setValue, search, order, dir, setSort } = useBrowseControls(
+    "displayOrder",
+    "asc",
+  );
+  const setlists = useBrowseSetlists({ search, order, dir });
+
+  const sortOptions = [
+    { value: "displayOrder", label: t("sort.displayOrder") },
+    { value: "popularity", label: t("sort.popularity") },
+    { value: "songCount", label: t("sort.songCount") },
+    { value: "name", label: t("sort.name") },
+  ];
 
   return (
     <BrowsePage
@@ -14,6 +25,14 @@ export const SetlistsPage = () => {
       search={value}
       onSearchChange={setValue}
       searchPlaceholder={t("browse.filterSetlists")}
+      sort={
+        <SortControl
+          options={sortOptions}
+          value={order}
+          dir={dir}
+          onChange={setSort}
+        />
+      }
       loading={setlists.isPending}
       error={setlists.isError}
       emptyText={search ? t("browse.noMatches") : undefined}
