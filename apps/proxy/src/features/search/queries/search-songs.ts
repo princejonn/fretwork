@@ -1,4 +1,10 @@
-import type { Paginated, SearchRequest, SearchSong, SongChart } from "@fretwork/contract";
+import type {
+  Paginated,
+  SearchRequest,
+  SearchSong,
+  SongChart,
+  SongLinkDto,
+} from "@fretwork/contract";
 import type { IProteusSession } from "@lindorm/proteus";
 import { groupBy, uniq } from "@lindorm/utils";
 import {
@@ -14,8 +20,12 @@ import {
   Setlist,
   SetlistRole,
   Song,
+  SongLink,
   Variant,
 } from "../../../proteus/postgres/entities/index.js";
+import { embedUrl } from "../../../utils/embed-url.js";
+import { artUrl, downloadUrl } from "../../../utils/media-url.js";
+import { DISPLAY_PROVIDERS } from "../../../utils/providers.js";
 import { buildChartFragment, songExistsFragment } from "./chart-fragment.js";
 import { buildRelatedTextFragment } from "./related-text-fragment.js";
 import { resolveSongOrder } from "./request-support.js";
@@ -97,9 +107,8 @@ const toSongChart = (
 ): SongChart => ({
   id: chart.id,
   enchorChartId: chart.enchorChartId,
-  md5: chart.md5,
+  downloadUrl: downloadUrl(chart.md5, chart.hasVideoBackground),
   chartHash: chart.chartHash,
-  albumArtMd5: chart.albumArtMd5,
   icon: chart.icon,
   authors,
   official,
@@ -213,15 +222,37 @@ export const searchSongs = async (
   const genreIds = uniq<string>(songs.map((s) => s.genreId).filter(nonNull));
   const authorIds = uniq<string>(chartAuthors.map((cc) => cc.authorId));
 
-  const [albums, genres, authors] = await Promise.all([
+  const [albums, genres, authors, songLinks] = await Promise.all([
     albumIds.length ? source.repository(Album).find({ id: { $in: albumIds } }) : [],
     genreIds.length ? source.repository(Genre).find({ id: { $in: genreIds } }) : [],
     authorIds.length ? source.repository(Author).find({ id: { $in: authorIds } }) : [],
+    songIds.length
+      ? source.repository(SongLink).find({
+          songId: { $in: songIds },
+          status: "matched",
+          provider: { $in: [...DISPLAY_PROVIDERS] },
+        })
+      : [],
   ]);
   const albumName = new Map(albums.map((a) => [a.id, a.name]));
   const genreName = new Map(genres.map((g) => [g.id, g.name]));
   const authorName = new Map(authors.map((c) => [c.id, c.name]));
   const authorOfficial = new Map(authors.map((c) => [c.id, c.isOfficial]));
+
+  // Matched external-service links per song (direct: Deezer/Apple/iTunes; via Odesli: Tidal/
+  // Spotify/YouTube/Napster/SoundCloud), with computed embeds where a provider offers one.
+  const linksBySong = new Map<string, SongLinkDto[]>();
+  for (const link of songLinks) {
+    if (!link.url) continue;
+    const arr = linksBySong.get(link.songId) ?? [];
+    arr.push({
+      provider: link.provider,
+      url: link.url,
+      embedUrl: embedUrl(link),
+      previewUrl: link.previewUrl,
+    });
+    linksBySong.set(link.songId, arr);
+  }
 
   // author names per chart, in credited order; + charts with any official studio
   const authorsByChart = new Map<string, string[]>();
@@ -263,11 +294,12 @@ export const searchSongs = async (
       album: song.albumId ? (albumName.get(song.albumId) ?? null) : null,
       year: song.year,
       genre: song.genreId ? (genreName.get(song.genreId) ?? null) : null,
-      albumArtMd5: song.albumArtMd5,
+      artUrl: artUrl(song.albumArtMd5),
       chartCount: songCharts.length, // = matching; equals totalCharts until filters land
       totalCharts: song.chartCount,
       setlists: [],
       charts: songCharts,
+      links: linksBySong.get(song.id) ?? [],
     };
   });
 

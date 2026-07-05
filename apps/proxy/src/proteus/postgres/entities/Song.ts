@@ -17,6 +17,7 @@ import { BaseEntity } from "./BaseEntity.js";
 import { Chart } from "./Chart.js";
 import { Genre } from "./Genre.js";
 import { SetlistSong } from "./SetlistSong.js";
+import { SongLink } from "./SongLink.js";
 
 @Entity()
 export class Song extends BaseEntity {
@@ -100,4 +101,7 @@ export class Song extends BaseEntity {
 
   @OneToMany(() => SetlistSong, "song")
   setlistSongs!: SetlistSong[];
+
+  @OneToMany(() => SongLink, "song")
+  links!: SongLink[];
 }

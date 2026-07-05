@@ -18,6 +18,7 @@ export * from "./Author.js";
 export * from "./Artist.js";
 export * from "./Album.js";
 export * from "./Song.js";
+export * from "./SongLink.js";
 export * from "./Chart.js";
 export * from "./ChartAuthor.js";
 export * from "./ChartInstrument.js";

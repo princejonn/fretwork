@@ -1,0 +1,409 @@
+import type { ReadableTime } from "@lindorm/date";
+import type { ILogger } from "@lindorm/logger";
+import type { IProteusSource } from "@lindorm/proteus";
+import { LindormWorker } from "@lindorm/worker";
+import type { PoolClient } from "pg";
+import { config } from "../../pylon/config.js";
+import { SongLink } from "../../proteus/postgres/entities/index.js";
+import { searchAppleSong } from "./apple-client.js";
+import { searchDeezerArtist, searchDeezerTrack } from "./deezer-client.js";
+import { isSongMatch } from "./match.js";
+import { lookupOdesli } from "./odesli-client.js";
+
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+// Per-request spacing (proactive throttle under each provider's burst limit): Deezer is generous
+// (~50/5s), Apple is the tight one (~20/min undocumented) so it's paced far slower.
+const SPACING = { deezer: 200, apple: 3_500, odesli: 6_000 } as const;
+const ATTEMPT_CAP = 5; // stop retrying an `error` row after this many tries
+
+/** A rate-limit response (403/429) is the signal to pause the batch, whatever the exact limit is. */
+const isRateLimited = (error: unknown): boolean => {
+  const e = error as {
+    status?: number;
+    statusCode?: number;
+    response?: { status?: number };
+  };
+  const status = e?.status ?? e?.statusCode ?? e?.response?.status;
+  return status === 403 || status === 429;
+};
+
+type SongRow = {
+  id: string;
+  artist_credit: string;
+  name: string;
+  prior_attempts: number;
+};
+
+/** Songs needing enrichment for `provider`: no link yet, or an `error` under the retry cap.
+ *  `matched`/`no_match` are terminal (links are stable, so we never re-enrich). Popular first. */
+const readSongBatch = async (
+  source: IProteusSource,
+  provider: string,
+  limit: number,
+): Promise<SongRow[]> => {
+  const client = await source.client<PoolClient>();
+  try {
+    const { rows } = await client.query<SongRow>(
+      `SELECT s.id, s.artist_credit, s.name, COALESCE(l.attempts, 0) AS prior_attempts
+         FROM "Song" s
+         LEFT JOIN "SongLink" l ON l.song_id = s.id AND l.provider = $1
+        WHERE s.chart_count > 0
+          AND (l.id IS NULL OR (l.status = 'error' AND l.attempts < $2))
+        ORDER BY s.chart_count DESC
+        LIMIT $3`,
+      [provider, ATTEMPT_CAP, limit],
+    );
+    return rows;
+  } finally {
+    client.release();
+  }
+};
+
+/** Upsert one SongLink (conflict on song+provider), bumping attempts + stamping enrichedAt. */
+const writeSongLink = async (
+  source: IProteusSource,
+  link: {
+    songId: string;
+    provider: string;
+    url: string | null;
+    externalId: string | null;
+    previewUrl: string | null;
+    status: "matched" | "no_match" | "error";
+    priorAttempts: number;
+  },
+): Promise<void> => {
+  const repo = source.repository(SongLink);
+  await repo.upsert(
+    repo.create({
+      songId: link.songId,
+      provider: link.provider,
+      url: link.url,
+      externalId: link.externalId,
+      previewUrl: link.previewUrl,
+      status: link.status,
+      attempts: link.priorAttempts + 1,
+      enrichedAt: new Date(),
+    }),
+    { conflictOn: ["songId", "provider"] },
+  );
+};
+
+/** Deezer artist images (single-provider, so state lives on the Artist row). */
+export const enrichDeezerArtists = async (
+  source: IProteusSource,
+  logger: ILogger,
+  batchSize: number,
+): Promise<number> => {
+  const client = await source.client<PoolClient>();
+  let done = 0;
+  try {
+    const { rows } = await client.query<{ id: string; name: string }>(
+      `SELECT id, name FROM "Artist"
+        WHERE enriched_at IS NULL AND enrich_attempts < $1
+        ORDER BY song_count DESC LIMIT $2`,
+      [ATTEMPT_CAP, batchSize],
+    );
+    for (const artist of rows) {
+      try {
+        const hit = await searchDeezerArtist(artist.name);
+        // success (match or confirmed no-match) → stamp enrichedAt so we don't re-attempt.
+        await client.query(
+          `UPDATE "Artist" SET artist_image_url = $1, enriched_at = now(),
+                  enrich_attempts = enrich_attempts + 1 WHERE id = $2`,
+          [hit?.picture_xl ?? null, artist.id],
+        );
+        done++;
+      } catch (error) {
+        // error → leave enrichedAt null (retry next cycle) but count the attempt.
+        await client.query(
+          `UPDATE "Artist" SET enrich_attempts = enrich_attempts + 1 WHERE id = $1`,
+          [artist.id],
+        );
+        if (isRateLimited(error)) {
+          logger.warn("deezer artist search rate-limited; pausing batch");
+          break;
+        }
+      }
+      await sleep(SPACING.deezer);
+    }
+  } finally {
+    client.release();
+  }
+  return done;
+};
+
+/** Deezer per-song link (link + track id; the embed handles playback, so no stored preview). */
+export const enrichDeezerSongs = async (
+  source: IProteusSource,
+  logger: ILogger,
+  batchSize: number,
+): Promise<number> => {
+  const songs = await readSongBatch(source, "deezer", batchSize);
+  let done = 0;
+  for (const song of songs) {
+    try {
+      const hit = (await searchDeezerTrack(song.artist_credit, song.name)).find((c) =>
+        isSongMatch(
+          { artist: song.artist_credit, name: song.name },
+          { artist: c.artist.name, title: c.title },
+        ),
+      );
+      await writeSongLink(source, {
+        songId: song.id,
+        provider: "deezer",
+        url: hit?.link ?? null,
+        externalId: hit ? String(hit.id) : null,
+        previewUrl: null,
+        status: hit ? "matched" : "no_match",
+        priorAttempts: song.prior_attempts,
+      });
+      done++;
+    } catch (error) {
+      await writeSongLink(source, {
+        songId: song.id,
+        provider: "deezer",
+        url: null,
+        externalId: null,
+        previewUrl: null,
+        status: "error",
+        priorAttempts: song.prior_attempts,
+      });
+      if (isRateLimited(error)) {
+        logger.warn("deezer track search rate-limited; pausing batch");
+        break;
+      }
+    }
+    await sleep(SPACING.deezer);
+  }
+  return done;
+};
+
+/** Apple per-song: appleMusic link (+ preview) always on match, plus a conditional iTunes Store
+ *  link when the track is purchasable (`trackPrice >= 0`). Cursor tracks `appleMusic`. */
+export const enrichAppleSongs = async (
+  source: IProteusSource,
+  logger: ILogger,
+  batchSize: number,
+): Promise<number> => {
+  const songs = await readSongBatch(source, "appleMusic", batchSize);
+  let done = 0;
+  for (const song of songs) {
+    try {
+      const hit = (await searchAppleSong(song.artist_credit, song.name)).find((c) =>
+        isSongMatch(
+          { artist: song.artist_credit, name: song.name },
+          { artist: c.artistName, title: c.trackName },
+        ),
+      );
+      await writeSongLink(source, {
+        songId: song.id,
+        provider: "appleMusic",
+        url: hit?.trackViewUrl ?? null,
+        externalId: hit ? String(hit.trackId) : null,
+        previewUrl: hit?.previewUrl ?? null,
+        status: hit ? "matched" : "no_match",
+        priorAttempts: song.prior_attempts,
+      });
+      if (hit && hit.trackPrice != null && hit.trackPrice >= 0) {
+        await writeSongLink(source, {
+          songId: song.id,
+          provider: "itunes",
+          url: hit.trackViewUrl,
+          externalId: String(hit.trackId),
+          previewUrl: null,
+          status: "matched",
+          priorAttempts: 0,
+        });
+      }
+      done++;
+    } catch (error) {
+      await writeSongLink(source, {
+        songId: song.id,
+        provider: "appleMusic",
+        url: null,
+        externalId: null,
+        previewUrl: null,
+        status: "error",
+        priorAttempts: song.prior_attempts,
+      });
+      if (isRateLimited(error)) {
+        logger.warn("apple search rate-limited; pausing batch");
+        break;
+      }
+    }
+    await sleep(SPACING.apple);
+  }
+  return done;
+};
+
+type OdesliRow = { id: string; seed_url: string; prior_attempts: number };
+
+/** Songs due for an Odesli pass: a matched Apple/Deezer link exists to SEED from, and either no
+ *  `odesli` sentinel yet, an `error` sentinel under the cap, or a `matched` sentinel gone stale
+ *  (older than `ttlDays` — Odesli coverage grows over time, so we re-query months later). Apple is
+ *  the preferred seed (best-connected in Odesli's graph), Deezer the fallback. Popular first. */
+const readOdesliBatch = async (
+  source: IProteusSource,
+  ttlDays: number,
+  limit: number,
+): Promise<OdesliRow[]> => {
+  const client = await source.client<PoolClient>();
+  try {
+    const { rows } = await client.query<OdesliRow>(
+      `SELECT s.id, COALESCE(am.url, dz.url) AS seed_url, COALESCE(o.attempts, 0) AS prior_attempts
+         FROM "Song" s
+         LEFT JOIN "SongLink" o  ON o.song_id = s.id AND o.provider = 'odesli'
+         LEFT JOIN "SongLink" am ON am.song_id = s.id AND am.provider = 'appleMusic' AND am.status = 'matched'
+         LEFT JOIN "SongLink" dz ON dz.song_id = s.id AND dz.provider = 'deezer'     AND dz.status = 'matched'
+        WHERE s.chart_count > 0
+          AND (am.url IS NOT NULL OR dz.url IS NOT NULL)
+          AND (o.id IS NULL
+               OR (o.status = 'error'   AND o.attempts < $1)
+               OR (o.status = 'matched' AND o.enriched_at < now() - ($2 * interval '1 day')))
+        ORDER BY s.chart_count DESC
+        LIMIT $3`,
+      [ATTEMPT_CAP, ttlDays, limit],
+    );
+    return rows;
+  } finally {
+    client.release();
+  }
+};
+
+/** Odesli fan-out: one lookup per song seeds the long-tail providers (Tidal/Spotify/YouTube/
+ *  Napster/SoundCloud) we have no direct client for — link-only (no embed/preview). The `odesli`
+ *  sentinel row is the per-song cursor; found provider rows are terminal until the sentinel restales
+ *  and we re-query. A miss just leaves fewer rows — never throws the batch. */
+export const enrichOdesliSongs = async (
+  source: IProteusSource,
+  logger: ILogger,
+  batchSize: number,
+  ttlDays: number,
+): Promise<{ songs: number; links: number }> => {
+  const songs = await readOdesliBatch(source, ttlDays, batchSize);
+  let done = 0;
+  let links = 0;
+  for (const song of songs) {
+    try {
+      for (const link of await lookupOdesli(song.seed_url)) {
+        await writeSongLink(source, {
+          songId: song.id,
+          provider: link.provider,
+          url: link.url,
+          externalId: link.externalId,
+          previewUrl: null,
+          status: "matched",
+          priorAttempts: 0,
+        });
+        links++;
+      }
+      // Success (even with 0 found) stamps the sentinel so we only re-query after `ttlDays`.
+      await writeSongLink(source, {
+        songId: song.id,
+        provider: "odesli",
+        url: null,
+        externalId: null,
+        previewUrl: null,
+        status: "matched",
+        priorAttempts: song.prior_attempts,
+      });
+      done++;
+    } catch (error) {
+      await writeSongLink(source, {
+        songId: song.id,
+        provider: "odesli",
+        url: null,
+        externalId: null,
+        previewUrl: null,
+        status: "error",
+        priorAttempts: song.prior_attempts,
+      });
+      if (isRateLimited(error)) {
+        logger.warn("odesli lookup rate-limited; pausing batch");
+        break;
+      }
+    }
+    await sleep(SPACING.odesli);
+  }
+  return { songs: done, links };
+};
+
+const createDeezerWorker = (
+  source: IProteusSource,
+  logger: ILogger,
+  interval: string,
+  batchSize: number,
+): LindormWorker =>
+  new LindormWorker({
+    alias: "enrich-deezer",
+    logger,
+    interval: interval as ReadableTime | number,
+    jitter: "30s",
+    callbackTimeout: "1h",
+    callback: async (ctx) => {
+      const artists = await enrichDeezerArtists(source, ctx.logger, batchSize);
+      const songs = await enrichDeezerSongs(source, ctx.logger, batchSize);
+      ctx.logger.info("deezer enrichment cycle", { artists, songs });
+    },
+  });
+
+const createAppleWorker = (
+  source: IProteusSource,
+  logger: ILogger,
+  interval: string,
+  batchSize: number,
+): LindormWorker =>
+  new LindormWorker({
+    alias: "enrich-apple",
+    logger,
+    interval: interval as ReadableTime | number,
+    jitter: "30s",
+    callbackTimeout: "1h",
+    callback: async (ctx) => {
+      const songs = await enrichAppleSongs(source, ctx.logger, batchSize);
+      ctx.logger.info("apple enrichment cycle", { songs });
+    },
+  });
+
+const createOdesliWorker = (
+  source: IProteusSource,
+  logger: ILogger,
+  interval: string,
+  batchSize: number,
+  ttlDays: number,
+): LindormWorker =>
+  new LindormWorker({
+    alias: "enrich-odesli",
+    logger,
+    interval: interval as ReadableTime | number,
+    jitter: "30s",
+    callbackTimeout: "1h",
+    callback: async (ctx) => {
+      const { songs, links } = await enrichOdesliSongs(
+        source,
+        ctx.logger,
+        batchSize,
+        ttlDays,
+      );
+      ctx.logger.info("odesli enrichment cycle", { songs, links });
+    },
+  });
+
+/** The enabled enrichment workers, for `pylon.workers`. Each is gated by config + self-throttles. */
+export const buildEnrichWorkers = (
+  source: IProteusSource,
+  logger: ILogger,
+): LindormWorker[] => {
+  const { deezer, apple, odesli, batchSize } = config.enrichment;
+  const workers: LindormWorker[] = [];
+  if (deezer.enabled)
+    workers.push(createDeezerWorker(source, logger, deezer.interval, batchSize));
+  if (apple.enabled)
+    workers.push(createAppleWorker(source, logger, apple.interval, batchSize));
+  if (odesli.enabled)
+    workers.push(
+      createOdesliWorker(source, logger, odesli.interval, batchSize, odesli.ttlDays),
+    );
+  return workers;
+};

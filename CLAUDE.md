@@ -24,6 +24,8 @@ A caching proxy over `api.enchor.us` for Clone Hero chart search/download — th
 - TypeScript ESM, zod 4, Node ≥24, vitest. ORM: `@lindorm/proteus`; HTTP framework:
   `@lindorm/pylon` (Koa). `@lindorm/*` are registry-installed at `^` (not `file:` links).
 - Prefer `@lindorm/is` over `typeof`, `@lindorm/utils` over hand-rolling; one util per file.
+- Tests: use the `@lindorm/<pkg>/mocks/vitest` factories (`createMockLogger`, `createMockProteusSession`,
+  …) — every `@lindorm` package ships mocks; don't hand-roll them.
 - Contract schemas are camelCase; snake_case wire is handled by pylon/conduit middleware.
 - Route features under `src/features/*` (group by kind: `handlers/`, `query/`); workers under
   `src/workers/*`; cross-feature utils in `src/utils/*`.
@@ -53,6 +55,18 @@ already committed.)
 - That model was built then removed (2026-07-02) and deferred to a dedicated OIDC IdP, where
   the proxy becomes a resource server. As-built design: `.tmp/docs/users-and-auth-asbuilt-DEFERRED.md`.
 
+## Client (planned)
+
+- A React + Electron client is planned in this monorepo — `apps/web`, `apps/desktop`, and
+  `packages/ui` + `api-client` + `platform`. Apple Music/Spotify feel: standard left sidebar,
+  browse-first + image-rich (album art), NOT Bridge-like.
+- Stack: Vite, React Router + use-query-params, TanStack Query, MUI + Emotion, `@lindorm/conduit`
+  - `@lindorm/errors`, Storybook. `ui`/`api-client` stay platform-agnostic; platform capabilities
+    are injected via `packages/platform`.
+- v1 is public: browse/search/download + (desktop) local library scan/management — **no auth
+  needed**. Phase 2 (OIDC IdP) _enhances_ with login + subscriptions + cross-device sync; it does
+  NOT gate the local features. Full plan: `.tmp/docs/client-plan.md`.
+
 ## Deploy
 
 - Target: **Podman + Caddy** (reverse proxy, TLS) on a **Hetzner** box, DNS via **Gandi**.
@@ -70,10 +84,10 @@ already committed.)
   backfill). A DB blip must NOT restart the container (restarting can't fix Postgres). Dockerfile
   HEALTHCHECK pings every 1s through a 2-min start budget, then 60s interval / 5 retries. On
   Podman, use `--health-on-failure=restart` (or a Quadlet unit) to actually restart on unhealthy.
-- Rate limit: **token-bucket**, 300/1m per IP, skip `/health`. Keys per `ctx.request.ip`; pylon
+- Rate limit: **sliding** window, 300/1m per IP, skip `/health`. Keys per `ctx.request.ip`; pylon
   `proxy:true` trusts Caddy's `X-Forwarded-For`. Have Caddy overwrite XFF
   (`header_up X-Forwarded-For {remote_host}`) and publish the container to loopback only, so the
-  key can't be spoofed. (NOT `sliding` — see gotchas.)
+  key can't be spoofed.
 - Logging/metrics: pylon/proteus already do request/response + DB logging. Only add
   `.info()/.debug()` in handlers for the WHY. pylon's audit log is for POST/PUT entity changes
   (future admin endpoints), NOT general/automation logging.
@@ -90,25 +104,41 @@ already committed.)
   (`ingest progress {loaded, found, lastChartId}` every 5k), not an endpoint (a once-ever
   "populated" signal doesn't warrant one).
 
+## Enrichment workers
+
+- External music-service links + artist images, as extra `LindormWorker`s in `pylon.workers`
+  (gated per-provider by `ENRICHMENT__*__ENABLED`, all OFF by default; keyless, free). Each walks a
+  batch of popular-first songs/artists per interval and self-throttles under the provider's burst
+  limit (Deezer ~200ms, Apple ~3.5s — the pacer, Odesli ~6s).
+- **Providers**: Deezer (artist `picture_xl` + track link) and Apple (`appleMusic` + conditional
+  `itunes` store + stable preview) have **direct clients**. **Odesli/song.link** fills long-tail
+  providers we have no client for (`tidal, spotify, youtube, napster, soundcloud`), seeded off a
+  matched Apple/Deezer link — best-effort, link-only (no embed). Spotify was dropped as a direct
+  provider (Web API needs Premium); YouTube dropped (quota).
+- **`SongLink`** (one row per `(song, provider)`) is the store + per-worker cursor: `matched`/
+  `no_match`/`error` rows mean "already tried". Odesli's per-song cursor is a sentinel
+  `provider='odesli'` row (url null), filtered from the API by `utils/providers.ts` DISPLAY_PROVIDERS;
+  its misses re-query after `ttlDays` (~90d). The proxy computes `embedUrl` from the stored link
+  (`utils/embed-url.ts`); Deezer/Apple embed, the rest are link-only. Verify live via
+  `workers/enrich/runners/run-enrich.ts`.
+
 ## Gotchas / workarounds (bite in builds/tests, hidden in dev because tsx runs `src`)
 
-- pylon route scanner `import()`s EVERY file in `dist/routes/` → a sibling `.js.map` crashes it
-  (`ERR_UNKNOWN_FILE_EXTENSION`). Workaround: `tsconfig.build.json` `inlineSourceMap` (no separate
-  `.map`). Also `EntityScanner` ENOENTs on a scanned dir tsc never emits (a `.gitkeep`-only
-  folder) → build does `mkdir -p dist/proteus/{redis/entities,postgres/migrations}`.
-- pylon `sliding` rate-limit strategy 500s on the redis keyValue source: `RateLimitSliding.timestamps`
-  (`Field("array",{arrayType:"timestamp"})`) round-trips as strings and the strategy calls
-  `.getTime()` on them. Use `token-bucket` (scalar-only, redis-safe); `fixed` also works.
 - vitest externalizes registry-installed `@lindorm` copies as native ESM → route-scan tests break;
-  fix with `test.server.deps.inline: [/@lindorm\/(pylon|scanner)/]` in the vitest config.
-- tsc doesn't copy JSON assets; the proxy `build` `cp`s setlist data into dist and `rm -rf dist`
-  first (stale `.map`/`.d.ts` otherwise linger and break the scanner).
-- The user is fixing several of these scanner/source issues upstream in the lindorm monorepo —
-  the workarounds revert cleanly once those land.
+  fix with `test.server.deps.inline: [/@lindorm\/(pylon|scanner)/]` in the vitest config. Only bites the
+  REGISTRY install — harmless under the current `file:` symlinks; re-check when back on the registry.
+- tsc doesn't copy JSON assets; the proxy `build` `cp`s setlist data into dist and `rm -rf dist` first.
+- Fixed upstream 2026-07-03, workarounds removed: pylon route scanner importing `.js.map`, `EntityScanner`
+  ENOENT on empty scan dirs, and the `sliding` rate-limit `timestamps[]` deserialization. History in
+  `.tmp/docs/lindorm-ecosystem-findings.md`.
 
 ## Pointers
 
+- **Worklog** (chronological work + decisions; read it after a compact to catch up):
+  `.tmp/docs/worklog.md` — update at each milestone, newest-first.
 - `@lindorm` ecosystem friction log: `.tmp/docs/lindorm-ecosystem-findings.md` (gitignored) —
   append new friction there.
 - `.tmp/docs/` is gitignored scratch (docs moved out of a tracked `docs/`).
-- Roadmap: search gaps → cache search/browse → setlist/DLC ingestion → users (deferred to the IdP).
+- Roadmap: ~~catalog enrichment~~ (DONE — Deezer + Apple + Odesli links + artist images;
+  `.tmp/docs/enrichment-plan.md`) → **client** (web-first — `.tmp/docs/client-plan.md`) → cache
+  search/browse → setlist/DLC ingestion → users (OIDC IdP).
