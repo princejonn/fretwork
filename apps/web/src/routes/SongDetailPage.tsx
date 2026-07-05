@@ -1,5 +1,5 @@
 import { useSong } from "@fretwork/api-client";
-import { DetailHeader } from "@fretwork/ui";
+import { Breadcrumbs, DetailHeader } from "@fretwork/ui";
 import DownloadIcon from "@mui/icons-material/Download";
 import {
   Box,
@@ -14,11 +14,12 @@ import {
   Typography,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { browserDownloadService } from "../platform/browser-download-service";
 
 export const SongDetailPage = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const songKey = useParams().songKey ?? "";
   const song = useSong(songKey);
   const s = song.data;
@@ -27,6 +28,11 @@ export const SongDetailPage = () => {
 
   return (
     <Box sx={{ maxWidth: 1000, mx: "auto" }}>
+      <Breadcrumbs
+        items={[{ label: t("nav.home"), path: "/" }, { label: s?.name ?? "" }]}
+        onNavigate={navigate}
+      />
+
       <DetailHeader
         loading={song.isPending}
         title={s?.name}

@@ -3,6 +3,7 @@
 export { AppTheme } from "./theme/AppTheme";
 export { theme, logoFontFamily } from "./theme/theme";
 export { AppShell, type AppShellProps, type NavItem } from "./components/AppShell";
+export { Breadcrumbs, type BreadcrumbsProps, type Crumb } from "./components/Breadcrumbs";
 export { BrowsePage, type BrowsePageProps } from "./components/BrowsePage";
 export { BrowseRow, type BrowseRowProps } from "./components/BrowseRow";
 export { DetailHeader, type DetailHeaderProps } from "./components/DetailHeader";

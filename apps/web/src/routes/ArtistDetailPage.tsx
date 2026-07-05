@@ -1,5 +1,5 @@
 import { useArtist, useArtistAlbums, useArtistGenres } from "@fretwork/api-client";
-import { BrowseRow, DetailHeader, MediaCard } from "@fretwork/ui";
+import { Breadcrumbs, BrowseRow, DetailHeader, MediaCard } from "@fretwork/ui";
 import { Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
@@ -14,6 +14,15 @@ export const ArtistDetailPage = () => {
 
   return (
     <Box sx={{ maxWidth: 1400, mx: "auto" }}>
+      <Breadcrumbs
+        items={[
+          { label: t("nav.home"), path: "/" },
+          { label: t("nav.artists"), path: "/artists" },
+          { label: artist.data?.name ?? "" },
+        ]}
+        onNavigate={navigate}
+      />
+
       <DetailHeader
         loading={artist.isPending}
         title={artist.data?.name}
