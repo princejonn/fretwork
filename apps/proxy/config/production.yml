@@ -14,3 +14,16 @@ logger:
 # WORKER__ENABLED=false if ever needed.
 worker:
   enabled: true
+
+# Catalog enrichment workers run in the live service by default (keyless, free,
+# self-throttling). Deezer + Apple walk the catalog for links/images; Odesli fills
+# the long-tail providers off the links they produce. Schema default is OFF so dev/
+# test never hit external APIs — this turns them on only for prod. Flip any off
+# per-deploy with e.g. ENRICHMENT__ODESLI__ENABLED=false.
+enrichment:
+  deezer:
+    enabled: true
+  apple:
+    enabled: true
+  odesli:
+    enabled: true

@@ -107,9 +107,10 @@ already committed.)
 ## Enrichment workers
 
 - External music-service links + artist images, as extra `LindormWorker`s in `pylon.workers`
-  (gated per-provider by `ENRICHMENT__*__ENABLED`, all OFF by default; keyless, free). Each walks a
-  batch of popular-first songs/artists per interval and self-throttles under the provider's burst
-  limit (Deezer ~200ms, Apple ~3.5s — the pacer, Odesli ~6s).
+  (gated per-provider by `ENRICHMENT__*__ENABLED`; keyless, free). OFF in the schema so dev/test never
+  hit external APIs, ON in `production.yml` (all three). Each walks a batch of popular-first songs/
+  artists per interval and self-throttles under the provider's burst limit (Deezer ~200ms, Apple
+  ~3.5s — the pacer, Odesli ~6s).
 - **Providers**: Deezer (artist `picture_xl` + track link) and Apple (`appleMusic` + conditional
   `itunes` store + stable preview) have **direct clients**. **Odesli/song.link** fills long-tail
   providers we have no client for (`tidal, spotify, youtube, napster, soundcloud`), seeded off a
