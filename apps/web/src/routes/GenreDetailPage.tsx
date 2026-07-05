@@ -70,6 +70,7 @@ export const GenreDetailPage = () => {
             title={song.name}
             subtitle={song.artist}
             imageUrl={song.artUrl}
+            onClick={() => navigate(`/songs/${encodeURIComponent(song.songKey)}`)}
           />
         ))}
       </BrowseRow>

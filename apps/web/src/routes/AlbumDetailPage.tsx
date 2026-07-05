@@ -2,10 +2,11 @@ import { useAlbum, useAlbumSongs } from "@fretwork/api-client";
 import { BrowseRow, DetailHeader, MediaCard } from "@fretwork/ui";
 import { Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 export const AlbumDetailPage = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const id = useParams().albumId ?? "";
   const album = useAlbum(id);
   const songs = useAlbumSongs(id);
@@ -36,6 +37,7 @@ export const AlbumDetailPage = () => {
             title={song.name}
             subtitle={song.artist}
             imageUrl={song.artUrl}
+            onClick={() => navigate(`/songs/${encodeURIComponent(song.songKey)}`)}
           />
         ))}
       </BrowseRow>

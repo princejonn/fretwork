@@ -18,6 +18,7 @@ import { GenresPage } from "./routes/GenresPage";
 import { HomePage } from "./routes/HomePage";
 import { SetlistDetailPage } from "./routes/SetlistDetailPage";
 import { SetlistsPage } from "./routes/SetlistsPage";
+import { SongDetailPage } from "./routes/SongDetailPage";
 
 // Base = the proxy host; endpoints carry their own version. Config-driven CORS on the proxy lets the
 // browser call it cross-origin (dev) or from the deployed origin (prod).
@@ -81,6 +82,10 @@ export const App = () => (
               <Route
                 path="/setlists/:setlistId"
                 element={<SetlistDetailPage />}
+              />
+              <Route
+                path="/songs/:songKey"
+                element={<SongDetailPage />}
               />
             </Routes>
           </Shell>
