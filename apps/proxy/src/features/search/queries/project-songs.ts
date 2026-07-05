@@ -7,6 +7,7 @@ import {
   Chart,
   ChartAuthor,
   ChartInstrument,
+  ChartIssue,
   Difficulty,
   DrumType,
   Genre,
@@ -93,6 +94,7 @@ const toSongChart = (
   authors: string[],
   official: boolean,
   instruments: SongChart["instruments"],
+  issues: SongChart["issues"],
   lk: LookupMaps,
 ): SongChart => ({
   id: chart.id,
@@ -120,10 +122,11 @@ const toSongChart = (
     hasVocals: chart.hasVocals,
     hasFlexLanes: chart.hasFlexLanes,
     has2xKick: chart.has2xKick,
-    hasIssues: chart.hasIssues,
     hasVideoBackground: chart.hasVideoBackground,
     modchart: chart.modchart,
   },
+  issueCount: chart.issueCount,
+  issues,
   modifiedAt: chart.modifiedAt.toISOString(),
   versions: [],
 });
@@ -140,6 +143,7 @@ export const projectSongs = async (
   songs: Song[],
   lk: LookupMaps,
   chartMatchFilter: SqlFrag | null,
+  includeIssues = false,
 ): Promise<SearchSong[]> => {
   if (songs.length === 0) return [];
   const songIds = songs.map((s) => s.id);
@@ -153,12 +157,16 @@ export const projectSongs = async (
     : await source.repository(Chart).find({ songId: { $in: songIds } });
   const chartIds = charts.map((c) => c.id);
 
-  const [chartAuthors, chartInstruments] = await Promise.all([
+  const [chartAuthors, chartInstruments, chartIssues] = await Promise.all([
     chartIds.length
       ? source.repository(ChartAuthor).find({ chartId: { $in: chartIds } })
       : [],
     chartIds.length
       ? source.repository(ChartInstrument).find({ chartId: { $in: chartIds } })
+      : [],
+    // Issues ride only on song detail — search returns `[]` (charts carry `issueCount` for a badge).
+    includeIssues && chartIds.length
+      ? source.repository(ChartIssue).find({ chartId: { $in: chartIds } })
       : [],
   ]);
 
@@ -220,6 +228,18 @@ export const projectSongs = async (
     instrumentsByChart.set(ci.chartId, arr);
   }
 
+  const issuesByChart = new Map<string, SongChart["issues"]>();
+  for (const ci of chartIssues) {
+    const arr = issuesByChart.get(ci.chartId) ?? [];
+    arr.push({
+      code: ci.code,
+      group: ci.group as SongChart["issues"][number]["group"],
+      count: ci.count,
+      sample: ci.sample,
+    });
+    issuesByChart.set(ci.chartId, arr);
+  }
+
   const chartsBySong = groupBy(charts, (c) => c.songId);
 
   return songs.map((song): SearchSong => {
@@ -229,6 +249,7 @@ export const projectSongs = async (
         authorsByChart.get(chart.id) ?? [],
         officialCharts.has(chart.id),
         instrumentsByChart.get(chart.id) ?? [],
+        issuesByChart.get(chart.id) ?? [],
         lk,
       ),
     );

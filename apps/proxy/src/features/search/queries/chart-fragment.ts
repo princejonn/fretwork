@@ -12,7 +12,6 @@ const FLAG_COLUMNS: Record<string, string> = {
   hasVocals: "has_vocals",
   hasFlexLanes: "has_flex_lanes",
   has2xKick: "has2x_kick",
-  hasIssues: "has_issues",
   hasVideoBackground: "has_video_background",
   modchart: "modchart",
 };
@@ -82,6 +81,25 @@ export const buildChartFragment = (
       if (isBoolean(flags[key])) parts.push(`${alias}.${col} = ${ph(flags[key])}`);
     }
   }
+
+  // Chart problems (ChartIssue relation). Codes are stored verbatim, so no key->id resolve; `all`
+  // requires every code, `any` requires one of them. `hasIssues` is the coarse clean/dirty check
+  // against the denormalized issue_count column (no subquery needed).
+  if (req.issues) {
+    const codes = req.issues.values;
+    if (req.issues.mode === "all") {
+      for (const code of codes)
+        parts.push(
+          `EXISTS (SELECT 1 FROM "ChartIssue" cis WHERE cis.chart_id = ${alias}.id AND cis.code = ${ph(code)})`,
+        );
+    } else {
+      parts.push(
+        `EXISTS (SELECT 1 FROM "ChartIssue" cis WHERE cis.chart_id = ${alias}.id AND cis.code IN (${inList(codes)}))`,
+      );
+    }
+  }
+  if (isBoolean(req.hasIssues))
+    parts.push(`${alias}.issue_count ${req.hasIssues ? ">" : "="} 0`);
 
   if (req.drumType?.length) {
     const ids = resolve(req.drumType, keys.drumType);

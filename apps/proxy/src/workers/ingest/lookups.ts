@@ -100,5 +100,4 @@ export const FILTER_FLAGS: Array<{
     appliesTo: "any",
   },
   { key: "modchart", label: "Modchart", group: "quality", appliesTo: "any" },
-  { key: "hasIssues", label: "Has Issues", group: "quality", appliesTo: "any" },
 ];

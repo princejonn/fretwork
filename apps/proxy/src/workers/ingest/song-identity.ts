@@ -22,7 +22,7 @@ export type IdentityInput = {
   genre: string | null;
   albumArtMd5: string | null;
   variant: string;
-  flags: { hasIssues: boolean };
+  issueCount: number;
   instruments: ReadonlyArray<unknown>;
   modifiedAt: Date;
   enchorChartId: number;
@@ -60,7 +60,7 @@ const pickField = (charts: IdentityInput[], field: StringField): string | null =
   const score = (chart: IdentityInput): number[] => [
     field === "name" && chart.variant === "studio" ? 1 : 0,
     frequency.get(chart[field]!.toLowerCase()) ?? 0,
-    chart.flags.hasIssues ? 0 : 1,
+    -chart.issueCount, // fewer problems wins (0 issues beats any)
     chart.instruments.length,
     chart.modifiedAt.getTime(),
   ];

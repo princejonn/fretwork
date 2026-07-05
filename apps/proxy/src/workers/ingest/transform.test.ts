@@ -25,9 +25,33 @@ const guitarCover: EnchorRow = {
     effectiveLength: 179436.429,
     hasForcedNotes: true,
     hasOpenNotes: true,
+    chartIssues: [
+      {
+        noteIssue: "badSustainGap",
+        instrument: "guitar",
+        difficulty: "expert",
+        description: "[00:12.34]: The gap after this sustain is too small.",
+      },
+      {
+        noteIssue: "badSustainGap",
+        instrument: "guitar",
+        difficulty: "expert",
+        description: "[01:37.66]: The gap after this sustain is too small.",
+      },
+      {
+        noteIssue: "babySustain",
+        instrument: "guitar",
+        difficulty: "expert",
+        description: "[02:00.00]: The sustain on this note is too short.",
+      },
+    ],
   },
-  folderIssues: [{ folderIssue: "albumArtSize" }],
-  metadataIssues: [{ metadataIssue: "missingValue" }],
+  folderIssues: [
+    { folderIssue: "albumArtSize", description: "Album art is larger than 512x512." },
+  ],
+  metadataIssues: [
+    { metadataIssue: "missingValue", description: "Metadata is missing diff_bass." },
+  ],
 };
 
 describe("toChartInput", () => {
@@ -56,9 +80,45 @@ describe("toChartInput", () => {
     expect(chart.avgNps).toBeCloseTo(2.54, 2); // 455 / 179.436s
     expect(chart.icon).toBeNull(); // "" → null
     expect(chart.flags.hasForcedNotes).toBe(true);
-    expect(chart.flags.hasIssues).toBe(true); // folder + metadata issues present
     expect(chart.flags.modchart).toBe(false);
+    // 1 folder + 1 metadata + 2 badSustainGap + 1 babySustain occurrences
+    expect(chart.issueCount).toBe(5);
     expect(chart.modifiedAt).toEqual(new Date("2023-03-07T22:40:09.000Z"));
+  });
+
+  it("aggregates issues by code — counts occurrences, keeps one stripped sample", () => {
+    const chart = toChartInput(guitarCover);
+    if (!chart) throw new Error("expected a chart");
+
+    // 4 distinct codes across the three arrays (badSustainGap seen twice → one entry, count 2).
+    expect(chart.issues).toHaveLength(4);
+
+    const gap = chart.issues.find((i) => i.code === "badSustainGap");
+    expect(gap).toEqual({
+      code: "badSustainGap",
+      group: "note",
+      count: 2,
+      sample: "The gap after this sustain is too small.", // [mm:ss] timestamp stripped
+    });
+
+    expect(chart.issues.find((i) => i.code === "albumArtSize")).toEqual({
+      code: "albumArtSize",
+      group: "folder",
+      count: 1,
+      sample: "Album art is larger than 512x512.",
+    });
+    expect(chart.issues.find((i) => i.code === "missingValue")?.group).toBe("metadata");
+  });
+
+  it("has no issues when the row's issue arrays are empty/absent", () => {
+    const clean = toChartInput({
+      ...guitarCover,
+      folderIssues: [],
+      metadataIssues: [],
+      notesData: { ...guitarCover.notesData, chartIssues: [] },
+    });
+    expect(clean?.issueCount).toBe(0);
+    expect(clean?.issues).toEqual([]);
   });
 
   it("maps every charted instrument to its diff_* rating and derives drum type", () => {

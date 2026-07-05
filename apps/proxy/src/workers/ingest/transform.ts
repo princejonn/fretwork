@@ -25,6 +25,17 @@ type NoteCount = { instrument: string; difficulty: string; count: number };
 type MaxNpsEntry = { instrument: string; difficulty: string; nps: number };
 type TrackHashEntry = { instrument: string; difficulty: string; hash: string };
 
+/** enchor's issue-array element shapes (a code + human description; note issues add instrument/
+ *  difficulty + a `[mm:ss]:` timestamp on the description). We keep the code + count + one sample. */
+type FolderIssue = { folderIssue?: string; description?: string };
+type MetadataIssue = { metadataIssue?: string; description?: string };
+type NoteIssue = {
+  noteIssue?: string;
+  instrument?: string;
+  difficulty?: string;
+  description?: string;
+};
+
 type NotesData = {
   instruments?: string[];
   noteCounts?: NoteCount[];
@@ -39,7 +50,7 @@ type NotesData = {
   hasVocals?: boolean;
   hasFlexLanes?: boolean;
   has2xKick?: boolean;
-  chartIssues?: unknown[];
+  chartIssues?: NoteIssue[];
 };
 
 /**
@@ -76,8 +87,8 @@ export type EnchorRow = {
   five_lane_drums?: boolean;
   pro_drums?: boolean;
   notesData?: NotesData;
-  folderIssues?: unknown[];
-  metadataIssues?: unknown[];
+  folderIssues?: FolderIssue[];
+  metadataIssues?: MetadataIssue[];
   [key: string]: unknown; // diff_* fields read dynamically
 };
 
@@ -101,9 +112,16 @@ export type ChartFlags = {
   hasVocals: boolean;
   hasFlexLanes: boolean;
   has2xKick: boolean;
-  hasIssues: boolean;
   hasVideoBackground: boolean;
   modchart: boolean;
+};
+
+/** One aggregated chart problem: enchor code + its group + occurrence count + a sample detail. */
+export type ChartIssueInput = {
+  code: string;
+  group: string;
+  count: number;
+  sample: string | null;
 };
 
 /** Enriched, normalized chart ready to load (lookups still by key/name; the loader resolves ids). */
@@ -131,6 +149,9 @@ export type ChartInput = {
   avgNps: number | null;
   maxNps: number | null;
   flags: ChartFlags;
+  /** Aggregated problems (one per code); `issueCount` = sum of their counts. */
+  issues: ChartIssueInput[];
+  issueCount: number;
   modifiedAt: Date;
 };
 
@@ -138,7 +159,36 @@ export type ChartInput = {
 const nonNegative = (value: unknown): number | null =>
   typeof value === "number" && value >= 0 ? value : null;
 
-const count = (value: unknown): number => (Array.isArray(value) ? value.length : 0);
+/** Leading `[mm:ss.xx]: ` timestamp on note-issue descriptions — stripped so the sample reads as a
+ *  generic problem statement (the specific timestamp is noise once we're only keeping one sample). */
+const NOTE_TIMESTAMP = /^\[\d{1,2}:\d{2}(?:\.\d+)?\]:\s*/;
+
+/**
+ * Fold a row's three issue arrays (folder/metadata/note) into one entry per code — count occurrences,
+ * keep the first description as a sample. Collapses the note-issue firehose (17k `badSustainGap` → a
+ * single count) while preserving the specific folder/metadata problems. Order-stable (first-seen).
+ */
+export const aggregateIssues = (row: EnchorRow): ChartIssueInput[] => {
+  const byCode = new Map<string, ChartIssueInput>();
+  const add = (group: string, code: unknown, description: unknown): void => {
+    if (typeof code !== "string" || code.length === 0) return;
+    const existing = byCode.get(code);
+    if (existing) {
+      existing.count += 1;
+      return;
+    }
+    const desc = typeof description === "string" ? description : null;
+    const sample =
+      (group === "note" && desc ? desc.replace(NOTE_TIMESTAMP, "") : desc) || null;
+    byCode.set(code, { code, group, count: 1, sample });
+  };
+  for (const x of row.folderIssues ?? []) add("folder", x?.folderIssue, x?.description);
+  for (const x of row.metadataIssues ?? [])
+    add("metadata", x?.metadataIssue, x?.description);
+  for (const x of row.notesData?.chartIssues ?? [])
+    add("note", x?.noteIssue, x?.description);
+  return [...byCode.values()];
+};
 
 /**
  * Map one captured enchor row to a normalized {@link ChartInput}, computing the
@@ -198,6 +248,9 @@ export const toChartInput = (row: EnchorRow): ChartInput | null => {
 
   const yearNum = parseYear(row.year);
 
+  const issues = aggregateIssues(row);
+  const issueCount = issues.reduce((sum, issue) => sum + issue.count, 0);
+
   return {
     enchorChartId: row.chartId,
     md5: row.md5,
@@ -232,12 +285,11 @@ export const toChartInput = (row: EnchorRow): ChartInput | null => {
       hasVocals: Boolean(notes.hasVocals),
       hasFlexLanes: Boolean(notes.hasFlexLanes),
       has2xKick: Boolean(notes.has2xKick),
-      hasIssues:
-        count(row.folderIssues) + count(row.metadataIssues) + count(notes.chartIssues) >
-        0,
       hasVideoBackground: Boolean(row.hasVideoBackground),
       modchart: Boolean(row.modchart),
     },
+    issues,
+    issueCount,
     modifiedAt: new Date(row.modifiedTime),
   };
 };

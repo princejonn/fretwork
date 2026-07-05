@@ -12,6 +12,7 @@ import {
   ChartAuthor,
   ChartDifficulty,
   ChartInstrument,
+  ChartIssue,
   Author,
   Difficulty,
   DrumType,
@@ -87,6 +88,7 @@ export const loadCharts = async (
   const chartAuthorRepo = source.repository(ChartAuthor);
   const chartInstrumentRepo = source.repository(ChartInstrument);
   const chartDifficultyRepo = source.repository(ChartDifficulty);
+  const chartIssueRepo = source.repository(ChartIssue);
 
   const variants = await keyToId(source, Variant);
   const drumTypes = await keyToId(source, DrumType);
@@ -199,7 +201,7 @@ export const loadCharts = async (
       genre: chart.genre?.name ?? null,
       albumArtMd5: chart.albumArtMd5,
       variant: variantKeyById.get(chart.variantId) ?? chart.variantId,
-      flags: { hasIssues: chart.hasIssues },
+      issueCount: chart.issueCount,
       instruments: new Array<unknown>(instrumentCount.get(chart.id) ?? 0),
       modifiedAt: chart.modifiedAt,
       enchorChartId: chart.enchorChartId,
@@ -272,6 +274,7 @@ export const loadCharts = async (
           avgNps: chart.avgNps,
           maxNps: chart.maxNps,
           ...chart.flags,
+          issueCount: chart.issueCount,
           modifiedAt: chart.modifiedAt,
         }),
         { conflictOn: ["enchorChartId"] },
@@ -308,6 +311,23 @@ export const loadCharts = async (
             maxNps: tier.maxNps,
             trackHash: tier.trackHash,
           },
+        );
+      }
+
+      // Full-replace the chart's issues (counts/codes shift on re-scan, and a fixed problem must
+      // drop its old row — findOneOrSave can't express that, so delete-then-insert).
+      await chartIssueRepo.delete({ chartId: saved.id });
+      if (chart.issues.length > 0) {
+        await chartIssueRepo.save(
+          chart.issues.map((issue) =>
+            chartIssueRepo.create({
+              chartId: saved.id,
+              code: issue.code,
+              group: issue.group,
+              count: issue.count,
+              sample: issue.sample,
+            }),
+          ),
         );
       }
     }

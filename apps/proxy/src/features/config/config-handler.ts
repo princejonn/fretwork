@@ -1,4 +1,4 @@
-import type { ConfigResponse } from "@fretwork/contract";
+import { type ConfigResponse, ISSUE_CODE_CONFIG } from "@fretwork/contract";
 import { InternalServerError } from "@lindorm/errors";
 import {
   Difficulty,
@@ -94,6 +94,8 @@ export const configHandler: ServerHandler = async (ctx) => {
       displayOrder,
       defaultDirection,
     })),
+    // Issue codes are a static constant (not a seeded table) — no label; the client i18n-translates.
+    issueCodes: ISSUE_CODE_CONFIG.map(({ code, group }) => ({ code, group })),
   };
 
   return { body };

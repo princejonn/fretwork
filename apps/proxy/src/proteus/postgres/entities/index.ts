@@ -23,6 +23,7 @@ export * from "./Chart.js";
 export * from "./ChartAuthor.js";
 export * from "./ChartInstrument.js";
 export * from "./ChartDifficulty.js";
+export * from "./ChartIssue.js";
 export * from "./GenreArtist.js";
 export * from "./GenreAlbum.js";
 

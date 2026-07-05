@@ -12,6 +12,7 @@ export const songByKey = async (
   const song = await source.repository(Song).findOne({ songKey });
   if (!song) return null;
   const lk = await loadLookups(source);
-  const [detail] = await projectSongs(source, [song], lk, null);
+  // detail view → include the full per-chart issue breakdown (search omits it for tightness)
+  const [detail] = await projectSongs(source, [song], lk, null, true);
   return detail ?? null;
 };

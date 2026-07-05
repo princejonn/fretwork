@@ -34,10 +34,11 @@ const chart = (over: Partial<ChartInput>): ChartInput => ({
     hasVocals: false,
     hasFlexLanes: false,
     has2xKick: false,
-    hasIssues: false,
     hasVideoBackground: false,
     modchart: false,
   },
+  issues: [],
+  issueCount: 0,
   modifiedAt: new Date("2020-01-01T00:00:00.000Z"),
   ...over,
 });
@@ -59,6 +60,15 @@ describe("resolveSongIdentity", () => {
       chart({ enchorChartId: 3, album: "MoP" }),
     ]);
     expect(song.album).toBe("Master of Puppets");
+  });
+
+  it("prefers the cleaner chart (fewer issues) when frequency ties", () => {
+    // Same album string on two charts → mode ties; the one with fewer issues wins the field.
+    const song = resolveSongIdentity([
+      chart({ enchorChartId: 1, album: "A", year: "1990", issueCount: 40 }),
+      chart({ enchorChartId: 2, album: "A", year: "1991", issueCount: 0 }),
+    ]);
+    expect(song.year).toBe("1991"); // year carried by the clean chart
   });
 
   it("breaks ties by recency, then lexicographically, then lowest id", () => {

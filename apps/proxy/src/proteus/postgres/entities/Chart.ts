@@ -154,15 +154,20 @@ export class Chart extends BaseEntity {
 
   @Default(false)
   @Field("boolean")
-  hasIssues!: boolean;
-
-  @Default(false)
-  @Field("boolean")
   hasVideoBackground!: boolean;
 
   @Default(false)
   @Field("boolean")
   modchart!: boolean;
+
+  /** Total chart problems (sum of `ChartIssue.count` across codes) — the denormalized aggregate of
+   *  the `ChartIssue` relation. Replaces the old `hasIssues` boolean: drives identity ranking
+   *  (fewer wins), the "clean charts only" filter (`= 0`), and a cheap badge without loading the
+   *  list. Indexed for that filter/sort. Written atomically with the ChartIssue rows at ingest. */
+  @Index()
+  @Default(0)
+  @Field("integer")
+  issueCount!: number;
 
   @Index()
   @Field("timestamp")
