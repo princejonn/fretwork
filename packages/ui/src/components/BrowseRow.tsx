@@ -1,0 +1,82 @@
+import { Alert, Box, Skeleton, Typography } from "@mui/material";
+import { Children, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+
+export interface BrowseRowProps {
+  /** Optional row heading. Omit on a page that supplies its own title (e.g. BrowsePage). */
+  title?: string;
+  loading?: boolean;
+  error?: boolean;
+  /** Skeleton tiles shown while loading. */
+  skeletonCount?: number;
+  /** Overrides the translated default (`browse.empty`). */
+  emptyText?: string;
+  /** Overrides the translated default (`browse.error`). */
+  errorText?: string;
+  /** The tiles (e.g. MediaCards), when loaded. */
+  children?: ReactNode;
+}
+
+const Grid = ({ children }: { children: ReactNode }) => (
+  <Box
+    sx={{
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
+      gap: 2,
+    }}
+  >
+    {children}
+  </Box>
+);
+
+/**
+ * A titled row/grid of browse tiles with built-in loading / error / empty presentation. A page or
+ * container feeds it the query status + the cards; it owns how each state looks. Presentational — no
+ * data access, so all four states are Storybook stories.
+ */
+export const BrowseRow = ({
+  title,
+  loading = false,
+  error = false,
+  skeletonCount = 8,
+  emptyText,
+  errorText,
+  children,
+}: BrowseRowProps) => {
+  const { t } = useTranslation();
+  const isEmpty = !loading && !error && Children.count(children) === 0;
+
+  return (
+    <Box sx={{ mb: 5 }}>
+      {title ? (
+        <Typography
+          variant="h5"
+          sx={{ mb: 2, fontWeight: 700 }}
+        >
+          {title}
+        </Typography>
+      ) : null}
+
+      {loading ? (
+        <Grid>
+          {Array.from({ length: skeletonCount }, (_, i) => (
+            <Box key={i}>
+              <Skeleton
+                variant="rounded"
+                sx={{ aspectRatio: "1 / 1", mb: 1 }}
+              />
+              <Skeleton width="80%" />
+              <Skeleton width="50%" />
+            </Box>
+          ))}
+        </Grid>
+      ) : error ? (
+        <Alert severity="error">{errorText ?? t("browse.error")}</Alert>
+      ) : isEmpty ? (
+        <Typography color="text.secondary">{emptyText ?? t("browse.empty")}</Typography>
+      ) : (
+        <Grid>{children}</Grid>
+      )}
+    </Box>
+  );
+};

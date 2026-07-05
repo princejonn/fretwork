@@ -1,0 +1,27 @@
+{
+  "nav": {
+    "home": "Home",
+    "search": "Search",
+    "genres": "Genres",
+    "artists": "Artists",
+    "albums": "Albums",
+    "setlists": "Setlists"
+  },
+  "search": {
+    "filter": "Filter…"
+  },
+  "browse": {
+    "title": "Browse",
+    "genres": "Genres",
+    "popularArtists": "Popular artists",
+    "empty": "Nothing here yet.",
+    "error": "Couldn’t load this.",
+    "noMatches": "No matches.",
+    "filterGenres": "Filter genres",
+    "filterArtists": "Filter artists",
+    "filterAlbums": "Filter albums",
+    "filterSetlists": "Filter setlists",
+    "songCount_one": "{{count, number}} song",
+    "songCount_other": "{{count, number}} songs"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@fretwork/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared i18next setup + translation resources for the Fretwork clients (web + desktop + Storybook).",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint src",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "i18next": "^26.3.0",
+    "i18next-browser-languagedetector": "^8.2.0",
+    "i18next-http-backend": "^4.0.0",
+    "react-i18next": "^17.0.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}

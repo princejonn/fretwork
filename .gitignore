@@ -4,6 +4,10 @@ node_modules/
 # build output
 dist/
 *.tsbuildinfo
+storybook-static/
+
+# synced from @fretwork/i18n (see apps/web predev/prebuild)
+apps/web/public/locales/
 
 # turbo
 .turbo/

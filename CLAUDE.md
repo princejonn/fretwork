@@ -67,6 +67,28 @@ already committed.)
   needed**. Phase 2 (OIDC IdP) _enhances_ with login + subscriptions + cross-device sync; it does
   NOT gate the local features. Full plan: `.tmp/docs/client-plan.md`.
 
+## Client component architecture (presentational / container / page)
+
+- **Co-locate stories + tests.** A component's `*.stories.tsx` and `*.test.tsx` live in the SAME dir
+  as the component — never a separate `__tests__`/`stories` folder (the `.storybook/` config dir aside).
+- **Dumb (presentational) → `packages/ui`.** Props in, callbacks out. Internal _UI_ state is fine
+  (drawer open, hover, a controlled input). **No `api-client` hooks, no `platform`, no IO/fetch.**
+  `useTranslation` (i18n) IS allowed — it's presentational, not IO. Components default their own
+  chrome text to `t("…")` (overridable by props); the app inits `@fretwork/i18n` once.
+  Loading/empty/error are **props/variants** (so every visual state has a Storybook story). Each gets
+  a Storybook story + RTL test. `MediaCard`, `AppShell`, `BrowseRow` follow this.
+- **Container (connected) → per-app `apps/web/src/containers/` for now.** The only place `api-client`
+  hooks + injected `platform` run: fetch/mutate → **bind DTO fields to a dumb component's props** →
+  render it. Named with the **`Container` suffix**. Kept app-agnostic (routing/platform injected) so
+  it lifts into a shared package when desktop lands. Tested with msw; no Storybook.
+  - Binding a contract DTO to props (`genre.name → title`, `artUrl → imageUrl`) is presentational,
+    **not** the forbidden client-side "massaging" (cross-call joins, recomputing fields, casing
+    hacks). Containers bind; they don't transform. See the dumb-client rule (proxy owns all shaping).
+- **Pages → `apps/web/src/routes/`.** Compose components + layout. **A page MAY call hooks / act as a
+  container itself** — as long as that wiring lives in exactly one place. The moment the same wiring
+  is needed elsewhere, extract it into a `*Container`. (So a one-off page fetching directly is fine;
+  duplicated fetch/bind logic is a container.)
+
 ## Deploy
 
 - Target: **Podman + Caddy** (reverse proxy, TLS) on a **Hetzner** box, DNS via **Gandi**.

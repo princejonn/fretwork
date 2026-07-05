@@ -1,0 +1,7 @@
+// @fretwork/platform — capability interfaces the apps implement and inject at their root,
+// keeping @fretwork/ui and @fretwork/api-client free of any web/electron API. v1 needs only
+// DownloadService (public); the rest light up on desktop + phase-2 auth.
+export type { DownloadService } from "./download-service";
+export type { FileSystemService } from "./file-system-service";
+export type { AuthService } from "./auth-service";
+export type { LibraryScanner } from "./library-scanner";

@@ -1,0 +1,9 @@
+// @fretwork/ui — the Fretwork design system on MUI. Theme + fonts, the responsive AppShell, and
+// art-forward browse cards. Shared by web + desktop; router-agnostic (nav is injected).
+export { AppTheme } from "./theme/AppTheme";
+export { theme, logoFontFamily } from "./theme/theme";
+export { AppShell, type AppShellProps, type NavItem } from "./components/AppShell";
+export { BrowsePage, type BrowsePageProps } from "./components/BrowsePage";
+export { BrowseRow, type BrowseRowProps } from "./components/BrowseRow";
+export { MediaCard, type MediaCardProps } from "./components/MediaCard";
+export { SearchField, type SearchFieldProps } from "./components/SearchField";
