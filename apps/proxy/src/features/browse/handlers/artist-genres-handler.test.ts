@@ -43,7 +43,7 @@ describe("artistGenresHandler", () => {
     expect(repo.find).toHaveBeenCalledWith({ id: { $in: ["gnr_1"] } });
     // songCount is the artist-scoped 12 (junction); chartCount is the genre global 40
     expect(result.body.data).toEqual([
-      { id: "gnr_1", name: "Thrash Metal", songCount: 12, chartCount: 40 },
+      { id: "gnr_1", name: "Thrash Metal", artUrl: null, songCount: 12, chartCount: 40 },
     ]);
     expect(genresResponseSchema.safeParse(result.body).success).toBe(true);
   });

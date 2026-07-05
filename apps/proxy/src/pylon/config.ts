@@ -41,6 +41,41 @@ export const config = configuration(
         interval: z.string().default("15m"),
       })
       .prefault({}),
+    // enchor's file CDN base — the proxy builds all media URLs (art `<md5>.jpg`, downloads
+    // `<md5>.sng`) from this so clients never hard-code it; swap to a CDN here.
+    media: z
+      .object({ baseUrl: z.string().default("https://files.enchor.us") })
+      .prefault({}),
+    // Catalog enrichment workers (Deezer + Apple; keyless). OFF by default; each walks a batch of
+    // songs/artists per interval, staying under the provider's rate limit.
+    enrichment: z
+      .object({
+        deezer: z
+          .object({
+            enabled: z.boolean().default(false),
+            interval: z.string().default("30m"),
+          })
+          .prefault({}),
+        apple: z
+          .object({
+            enabled: z.boolean().default(false),
+            interval: z.string().default("30m"),
+          })
+          .prefault({}),
+        // Odesli/song.link aggregator — fills long-tail links (Tidal/Spotify/YouTube/Napster/
+        // SoundCloud) we have no direct client for, seeded off a matched Apple/Deezer link. Best-
+        // effort (coverage varies): a miss isn't terminal — `ttlDays` re-queries months later.
+        odesli: z
+          .object({
+            enabled: z.boolean().default(false),
+            interval: z.string().default("1h"),
+            ttlDays: z.number().default(90),
+          })
+          .prefault({}),
+        batchSize: z.number().default(100),
+        ttlDays: z.number().default(30),
+      })
+      .prefault({}),
   },
   { scope: import.meta.url },
 );

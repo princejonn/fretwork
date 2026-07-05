@@ -2,6 +2,7 @@ import type { BrowseArtist } from "@fretwork/contract";
 import { InternalServerError, NotFoundError } from "@lindorm/errors";
 import { Artist } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
+import { artUrl } from "../../../utils/media-url.js";
 import { artistRequestSchema } from "../schemas/artist-request.js";
 
 /** `GET /v1/artists/:artistId` — a single artist by id; 404 when unknown. */
@@ -28,6 +29,8 @@ export const artistHandler: ServerHandler<
     body: {
       id: artist.id,
       name: artist.name,
+      artUrl: artUrl(artist.albumArtMd5),
+      imageUrl: artist.artistImageUrl,
       songCount: artist.songCount,
       albumCount: artist.albumCount,
     },

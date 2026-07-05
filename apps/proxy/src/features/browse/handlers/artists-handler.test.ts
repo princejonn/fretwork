@@ -29,7 +29,14 @@ describe("artistsHandler", () => {
     // extra entity fields (version) must be dropped by the projection
     repo.findPaginated.mockResolvedValue(
       page([
-        { id: "art_1", name: "Metallica", songCount: 192, albumCount: 34, version: 3 },
+        {
+          id: "art_1",
+          name: "Metallica",
+          artistImageUrl: null,
+          songCount: 192,
+          albumCount: 34,
+          version: 3,
+        },
       ]) as never,
     );
 
@@ -41,7 +48,14 @@ describe("artistsHandler", () => {
       { order: { songCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
     );
     expect(result.body.data).toEqual([
-      { id: "art_1", name: "Metallica", songCount: 192, albumCount: 34 },
+      {
+        id: "art_1",
+        name: "Metallica",
+        artUrl: null,
+        imageUrl: null,
+        songCount: 192,
+        albumCount: 34,
+      },
     ]);
     expect(artistsResponseSchema.safeParse(result.body).success).toBe(true);
   });

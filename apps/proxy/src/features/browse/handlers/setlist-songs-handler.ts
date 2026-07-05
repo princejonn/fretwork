@@ -8,6 +8,7 @@ import {
   SetlistSong,
 } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
+import { artUrl } from "../../../utils/media-url.js";
 import { setlistSongsRequestSchema } from "../schemas/setlist-songs-request.js";
 
 /**
@@ -80,7 +81,7 @@ export const setlistSongsHandler: ServerHandler<
           songKey: song?.songKey ?? null,
           album: song?.albumId ? (albumName.get(song.albumId) ?? null) : null,
           year: song?.year ?? null,
-          albumArtMd5: song?.albumArtMd5 ?? null,
+          artUrl: artUrl(song?.albumArtMd5),
           chartCount: song?.chartCount ?? 0,
           role: roleOf.get(member.setlistId) ?? null,
         };

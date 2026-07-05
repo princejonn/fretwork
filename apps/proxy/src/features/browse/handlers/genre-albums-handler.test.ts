@@ -56,7 +56,7 @@ describe("genreAlbumsHandler", () => {
         name: "CD-R",
         artistId: "art_9",
         year: "2009",
-        albumArtMd5: "abc",
+        artUrl: "https://files.enchor.us/abc.jpg",
         songCount: 18,
       },
     ]);

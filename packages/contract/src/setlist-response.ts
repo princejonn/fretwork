@@ -51,7 +51,7 @@ export const setlistSongSchema = z.object({
   songKey: z.string().nullable(),
   album: z.string().nullable(),
   year: z.string().nullable(),
-  albumArtMd5: z.string().nullable(),
+  artUrl: z.string().nullable(),
   chartCount: z.number(),
   role: z.string().nullable(),
 });

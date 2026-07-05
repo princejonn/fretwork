@@ -3,6 +3,7 @@ import { InternalServerError } from "@lindorm/errors";
 import { artistsRequestSchema } from "../schemas/artists-request.js";
 import { Artist } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
+import { artUrl } from "../../../utils/media-url.js";
 
 /**
  * `GET /v1/artists` — the artist browse list, ordered by a denormalized count
@@ -34,6 +35,8 @@ export const artistsHandler: ServerHandler<
       data: data.map((artist) => ({
         id: artist.id,
         name: artist.name,
+        artUrl: artUrl(artist.albumArtMd5),
+        imageUrl: artist.artistImageUrl,
         songCount: artist.songCount,
         albumCount: artist.albumCount,
       })),

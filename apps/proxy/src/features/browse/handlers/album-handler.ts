@@ -3,6 +3,7 @@ import { InternalServerError, NotFoundError } from "@lindorm/errors";
 import { albumRequestSchema } from "../schemas/album-request.js";
 import { Album } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
+import { artUrl } from "../../../utils/media-url.js";
 
 /** `GET /v1/albums/:albumId` — a single album by id; 404 when unknown. */
 export const albumHandler: ServerHandler<typeof albumRequestSchema, BrowseAlbum> = async (
@@ -29,7 +30,7 @@ export const albumHandler: ServerHandler<typeof albumRequestSchema, BrowseAlbum>
       name: album.name,
       artistId: album.artistId,
       year: album.year,
-      albumArtMd5: album.albumArtMd5,
+      artUrl: artUrl(album.albumArtMd5),
       songCount: album.songCount,
     },
   };

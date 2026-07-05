@@ -19,6 +19,7 @@ describe("artistHandler", () => {
     repo.findOne.mockResolvedValue({
       id: "art_1",
       name: "Metallica",
+      artistImageUrl: null,
       songCount: 192,
       albumCount: 34,
       version: 1,
@@ -31,6 +32,8 @@ describe("artistHandler", () => {
     expect(result.body).toEqual({
       id: "art_1",
       name: "Metallica",
+      artUrl: null,
+      imageUrl: null,
       songCount: 192,
       albumCount: 34,
     });

@@ -4,6 +4,7 @@ import {
   Field,
   Generated,
   Index,
+  Nullable,
   OneToMany,
   PrimaryKeyField,
   Unique,
@@ -45,4 +46,9 @@ export class Genre extends BaseEntity {
   @Default(0)
   @Field("integer")
   songCount!: number;
+
+  /** Representative art (latest-by-year album's md5 among its songs), denormalized for cards. */
+  @Nullable()
+  @Field("string")
+  albumArtMd5!: string | null;
 }

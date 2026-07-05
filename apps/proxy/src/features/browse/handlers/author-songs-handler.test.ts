@@ -89,7 +89,7 @@ describe("authorSongsHandler", () => {
           artist: "Metallica",
           album: "...And Justice for All",
           year: "1988",
-          albumArtMd5: "md5a",
+          artUrl: "https://files.enchor.us/md5a.jpg",
           chartCount: 12,
         },
       ],

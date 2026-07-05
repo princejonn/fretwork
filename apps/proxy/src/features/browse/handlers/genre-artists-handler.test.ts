@@ -31,7 +31,14 @@ describe("genreArtistsHandler", () => {
       page([{ genreId: "gnr_1", artistId: "art_1", songCount: 85, version: 2 }]) as never,
     );
     repo.find.mockResolvedValue([
-      { id: "art_1", name: "GaMetal", songCount: 999, albumCount: 7, version: 4 },
+      {
+        id: "art_1",
+        name: "GaMetal",
+        artistImageUrl: null,
+        songCount: 999,
+        albumCount: 7,
+        version: 4,
+      },
     ] as never);
 
     const result = await genreArtistsHandler(makeCtx({ genreId: "gnr_1" }, repo));
@@ -44,7 +51,14 @@ describe("genreArtistsHandler", () => {
     expect(repo.find).toHaveBeenCalledWith({ id: { $in: ["art_1"] } });
     // songCount is the genre-scoped 85 (from the junction), not the global 999
     expect(result.body.data).toEqual([
-      { id: "art_1", name: "GaMetal", songCount: 85, albumCount: 7 },
+      {
+        id: "art_1",
+        name: "GaMetal",
+        artUrl: null,
+        imageUrl: null,
+        songCount: 85,
+        albumCount: 7,
+      },
     ]);
     expect(artistsResponseSchema.safeParse(result.body).success).toBe(true);
   });

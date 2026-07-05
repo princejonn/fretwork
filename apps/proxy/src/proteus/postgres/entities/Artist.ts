@@ -4,6 +4,7 @@ import {
   Field,
   Generated,
   Index,
+  Nullable,
   OneToMany,
   PrimaryKeyField,
   Unique,
@@ -46,4 +47,23 @@ export class Artist extends BaseEntity {
   @Default(0)
   @Field("integer")
   albumCount!: number;
+
+  /** Representative art (latest-by-year album's md5), denormalized post-load for cards. */
+  @Nullable()
+  @Field("string")
+  albumArtMd5!: string | null;
+
+  /** Real artist photo from the enrichment worker (Deezer `picture_xl`); null if no match. */
+  @Nullable()
+  @Field("string")
+  artistImageUrl!: string | null;
+
+  /** Enrichment cursor (single-provider, so entity-level): last attempt + attempt count. */
+  @Nullable()
+  @Field("timestamp")
+  enrichedAt!: Date | null;
+
+  @Default(0)
+  @Field("integer")
+  enrichAttempts!: number;
 }

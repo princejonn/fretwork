@@ -44,7 +44,7 @@ describe("genreSongsHandler", () => {
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
-      { genreId: "gnr_1" },
+      { genreId: "gnr_1", chartCount: { $gt: 0 } },
       {
         order: { chartCount: "DESC", id: "ASC" },
         relations: ["album"],
@@ -59,7 +59,7 @@ describe("genreSongsHandler", () => {
         artist: "Metallica",
         album: "Master of Puppets",
         year: "1986",
-        albumArtMd5: "art",
+        artUrl: "https://files.enchor.us/art.jpg",
         chartCount: 3,
       },
     ]);
@@ -78,7 +78,7 @@ describe("genreSongsHandler", () => {
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
-      { genreId: "gnr_1" },
+      { genreId: "gnr_1", chartCount: { $gt: 0 } },
       { order: { name: "ASC", id: "ASC" }, relations: ["album"], page: 1, pageSize: 50 },
     );
     expect(result.body.data[0]?.album).toBeNull();

@@ -8,15 +8,14 @@ export const chartInstrumentSchema = z.object({
   rating: z.number().nullable(),
 });
 
-/** One downloadable chart. Binaries go direct to enchor's CDN — the client
- *  builds the URLs from `md5` (download), `albumArtMd5` (art), `chartHash`
- *  (permalink); `flags.hasVideoBackground` decides the `_novideo` variant. */
+/** One downloadable chart. Binaries go direct to enchor's CDN; the proxy builds
+ *  `downloadUrl` (already the `_novideo` variant when the chart has a video background).
+ *  `chartHash` is the enchor permalink key; song-level `artUrl` carries the art. */
 export const songChartSchema = z.object({
   id: z.string(), // our lindorm id (cht_…)
   enchorChartId: z.number(), // for /report
-  md5: z.string(),
+  downloadUrl: z.string(),
   chartHash: z.string(),
-  albumArtMd5: z.string().nullable(),
   icon: z.string().nullable(),
   authors: z.array(z.string()),
   /** True when any author is an official studio (Harmonix/Neversoft/…) — a disc chart. */
@@ -43,6 +42,17 @@ export const songSetlistSchema = z.object({
   role: z.string(),
 });
 
+/** An external music-service link for a song (Deezer / Apple Music / iTunes Store), from the
+ *  enrichment workers. `embedUrl` is the iframe player (null for the iTunes Store link); `previewUrl`
+ *  is a 30s clip when the provider offers a stable one. Only matched links are returned. */
+export const songLinkSchema = z.object({
+  provider: z.string(),
+  url: z.string(),
+  embedUrl: z.string().nullable(),
+  previewUrl: z.string().nullable(),
+});
+export type SongLinkDto = z.infer<typeof songLinkSchema>;
+
 /** One result: a song with its matching charts nested. */
 export const searchSongSchema = z.object({
   songKey: z.string(),
@@ -51,11 +61,12 @@ export const searchSongSchema = z.object({
   album: z.string().nullable(),
   year: z.string().nullable(),
   genre: z.string().nullable(),
-  albumArtMd5: z.string().nullable(),
+  artUrl: z.string().nullable(),
   chartCount: z.number(), // charts matching the active filter (= charts.length)
   totalCharts: z.number(), // all charts of this song
   setlists: z.array(songSetlistSchema),
   charts: z.array(songChartSchema),
+  links: z.array(songLinkSchema),
 });
 
 export type SearchSong = z.infer<typeof searchSongSchema>;

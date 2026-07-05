@@ -2,6 +2,7 @@ import type { BrowseSong, SongsResponse } from "@fretwork/contract";
 import { InternalServerError } from "@lindorm/errors";
 import { Song } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
+import { artUrl } from "../../../utils/media-url.js";
 import { genreSongsRequestSchema } from "../schemas/genre-songs-request.js";
 
 /**
@@ -24,9 +25,10 @@ export const genreSongsHandler: ServerHandler<
     Record<keyof Song, "ASC" | "DESC">
   >;
 
-  const { data: songs, ...pagination } = await proteus
-    .repository(Song)
-    .findPaginated({ genreId }, { order: orderBy, relations: ["album"], page, pageSize });
+  const { data: songs, ...pagination } = await proteus.repository(Song).findPaginated(
+    { genreId, chartCount: { $gt: 0 } }, // exclude orphan (0-chart) songs
+    { order: orderBy, relations: ["album"], page, pageSize },
+  );
 
   return {
     body: {
@@ -37,7 +39,7 @@ export const genreSongsHandler: ServerHandler<
         artist: song.artistCredit,
         album: song.album?.name ?? null,
         year: song.year,
-        albumArtMd5: song.albumArtMd5,
+        artUrl: artUrl(song.albumArtMd5),
         chartCount: song.chartCount,
       })),
     },

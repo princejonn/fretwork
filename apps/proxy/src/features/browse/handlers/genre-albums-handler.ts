@@ -3,6 +3,7 @@ import { InternalServerError } from "@lindorm/errors";
 import { genreAlbumsRequestSchema } from "../schemas/genre-albums-request.js";
 import { Album, GenreAlbum } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
+import { artUrl } from "../../../utils/media-url.js";
 
 /**
  * `GET /v1/genres/:genreId/albums` — albums with a song in this genre, ordered
@@ -42,7 +43,7 @@ export const genreAlbumsHandler: ServerHandler<
           name: album?.name ?? "",
           artistId: album?.artistId ?? "",
           year: album?.year ?? null,
-          albumArtMd5: album?.albumArtMd5 ?? null,
+          artUrl: artUrl(album?.albumArtMd5),
           songCount: link.songCount, // genre-scoped
         };
       }),

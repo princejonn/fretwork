@@ -39,7 +39,7 @@ describe("genresHandler", () => {
       { order: { songCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
     );
     expect(result.body.data).toEqual([
-      { id: "gnr_1", name: "Metal", songCount: 4366, chartCount: 6143 },
+      { id: "gnr_1", name: "Metal", artUrl: null, songCount: 4366, chartCount: 6143 },
     ]);
     expect(genresResponseSchema.safeParse(result.body).success).toBe(true);
   });

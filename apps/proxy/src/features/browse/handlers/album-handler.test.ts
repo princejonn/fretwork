@@ -35,7 +35,7 @@ describe("albumHandler", () => {
       name: "Master Of Puppets",
       artistId: "art_1",
       year: "1986",
-      albumArtMd5: "db9197",
+      artUrl: "https://files.enchor.us/db9197.jpg",
       songCount: 13,
     });
     expect(browseAlbumSchema.safeParse(result.body).success).toBe(true);

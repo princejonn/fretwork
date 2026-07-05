@@ -53,7 +53,7 @@ describe("albumsHandler", () => {
         name: "Master Of Puppets",
         artistId: "art_1",
         year: "1986",
-        albumArtMd5: "db9197",
+        artUrl: "https://files.enchor.us/db9197.jpg",
         songCount: 13,
       },
     ]);
@@ -90,7 +90,7 @@ describe("albumsHandler", () => {
     const result = await albumsHandler(makeCtx({}, repo));
     if (!result?.body) throw new Error("handler returned no body");
 
-    expect(result.body.data[0]).toMatchObject({ year: null, albumArtMd5: null });
+    expect(result.body.data[0]).toMatchObject({ year: null, artUrl: null });
     expect(albumsResponseSchema.safeParse(result.body).success).toBe(true);
   });
 

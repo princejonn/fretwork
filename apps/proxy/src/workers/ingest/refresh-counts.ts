@@ -31,6 +31,18 @@ const REFRESH_STATEMENTS: readonly string[] = [
   `UPDATE "Author" t SET chart_count = c.n
      FROM (SELECT author_id, COUNT(*) n FROM "ChartAuthor" GROUP BY author_id) c
      WHERE c.author_id = t.id`,
+  // Representative art for artist/genre cards = the latest-by-year album's art.
+  `UPDATE "Artist" t SET album_art_md5 = c.md5
+     FROM (SELECT DISTINCT ON (artist_id) artist_id, album_art_md5 md5 FROM "Album"
+             WHERE album_art_md5 IS NOT NULL
+             ORDER BY artist_id, year DESC NULLS LAST, id DESC) c
+     WHERE c.artist_id = t.id`,
+  `UPDATE "Genre" t SET album_art_md5 = c.md5
+     FROM (SELECT DISTINCT ON (s.genre_id) s.genre_id, a.album_art_md5 md5
+             FROM "Song" s JOIN "Album" a ON a.id = s.album_id
+             WHERE s.genre_id IS NOT NULL AND a.album_art_md5 IS NOT NULL
+             ORDER BY s.genre_id, a.year DESC NULLS LAST, a.id DESC) c
+     WHERE c.genre_id = t.id`,
 ];
 
 const INSERT_CHUNK = 1000;

@@ -9,6 +9,8 @@ import { paginatedSchema, type Paginated } from "./pagination.js";
 export const browseArtistSchema = z.object({
   id: z.string(),
   name: z.string(),
+  artUrl: z.string().nullable(),
+  imageUrl: z.string().nullable(),
   songCount: z.number(),
   albumCount: z.number(),
 });
@@ -22,7 +24,7 @@ export const browseAlbumSchema = z.object({
   name: z.string(),
   artistId: z.string(),
   year: z.string().nullable(),
-  albumArtMd5: z.string().nullable(),
+  artUrl: z.string().nullable(),
   songCount: z.number(),
 });
 export type BrowseAlbum = z.infer<typeof browseAlbumSchema>;
@@ -33,6 +35,7 @@ export type AlbumsResponse = Paginated<BrowseAlbum>;
 export const browseGenreSchema = z.object({
   id: z.string(),
   name: z.string(),
+  artUrl: z.string().nullable(),
   songCount: z.number(),
   chartCount: z.number(),
 });
@@ -59,7 +62,7 @@ export const browseSongSchema = z.object({
   artist: z.string(),
   album: z.string().nullable(),
   year: z.string().nullable(),
-  albumArtMd5: z.string().nullable(),
+  artUrl: z.string().nullable(),
   chartCount: z.number(),
 });
 export type BrowseSong = z.infer<typeof browseSongSchema>;

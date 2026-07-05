@@ -3,6 +3,7 @@ import { InternalServerError } from "@lindorm/errors";
 import { albumsRequestSchema } from "../schemas/albums-request.js";
 import { Album } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
+import { artUrl } from "../../../utils/media-url.js";
 
 /**
  * The album browse list, ordered by songCount (default), year, or name. Serves
@@ -37,7 +38,7 @@ export const albumsHandler: ServerHandler<
         name: album.name,
         artistId: album.artistId,
         year: album.year,
-        albumArtMd5: album.albumArtMd5,
+        artUrl: artUrl(album.albumArtMd5),
         songCount: album.songCount,
       })),
     },

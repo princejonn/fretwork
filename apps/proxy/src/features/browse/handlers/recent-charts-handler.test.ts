@@ -74,13 +74,13 @@ describe("recentChartsHandler", () => {
     expect(result.body.data).toEqual([
       {
         chartId: "cht_1",
-        md5: "abc",
+        downloadUrl: "https://files.enchor.us/abc.sng",
         source: "Rock Band 3",
         modifiedAt: "2026-06-30T10:00:00.000Z",
         songKey: "queen|bohemianrhapsody",
         name: "Bohemian Rhapsody",
         artist: "Queen",
-        albumArtMd5: "artChart", // chart override wins
+        artUrl: "https://files.enchor.us/artChart.jpg", // chart override wins
         authors: ["Harmonix", "SomeCharter"], // position order
         official: true, // Harmonix is official
       },

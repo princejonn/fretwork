@@ -61,6 +61,7 @@ describe("browse routes", () => {
     expect(res.body.data[0]).toEqual({
       id: "gnr_1",
       name: "Metal",
+      art_url: null,
       song_count: 4366,
       chart_count: 6143,
     });
@@ -73,6 +74,7 @@ describe("browse routes", () => {
     expect(res.body.data[0]).toEqual({
       id: "art_1",
       name: "Metallica",
+      art_url: null,
       song_count: 192,
       album_count: 34,
     });
@@ -91,7 +93,7 @@ describe("browse routes", () => {
       id: "alb_1",
       artist_id: "art_1",
       year: "1986",
-      album_art_md5: "db9197",
+      art_url: "https://files.enchor.us/db9197.jpg",
       song_count: 13,
     });
   });
@@ -103,7 +105,7 @@ describe("browse routes", () => {
       name: "Dookie",
       artist_id: "art_2",
       year: "1994",
-      album_art_md5: "aaa111",
+      art_url: "https://files.enchor.us/aaa111.jpg",
       song_count: 15,
     });
   });
@@ -118,6 +120,7 @@ describe("browse routes", () => {
     expect(res.body).toEqual({
       id: "art_1",
       name: "Metallica",
+      art_url: null,
       song_count: 192,
       album_count: 34,
     });
@@ -133,6 +136,7 @@ describe("browse routes", () => {
     expect(res.body).toEqual({
       id: "gnr_1",
       name: "Metal",
+      art_url: null,
       song_count: 4366,
       chart_count: 6143,
     });

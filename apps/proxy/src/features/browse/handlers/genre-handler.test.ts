@@ -31,6 +31,7 @@ describe("genreHandler", () => {
     expect(result.body).toEqual({
       id: "gnr_1",
       name: "Metal",
+      artUrl: null,
       songCount: 4366,
       chartCount: 6143,
     });

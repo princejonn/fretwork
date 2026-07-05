@@ -3,6 +3,7 @@ import { InternalServerError } from "@lindorm/errors";
 import { artistGenresRequestSchema } from "../schemas/artist-genres-request.js";
 import { Genre, GenreArtist } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
+import { artUrl } from "../../../utils/media-url.js";
 
 /**
  * `GET /v1/artists/:artistId/genres` — genres this artist has songs in, ordered
@@ -40,6 +41,7 @@ export const artistGenresHandler: ServerHandler<
         return {
           id: link.genreId,
           name: genre?.name ?? "",
+          artUrl: artUrl(genre?.albumArtMd5),
           songCount: link.songCount, // artist-scoped
           chartCount: genre?.chartCount ?? 0, // global
         };
