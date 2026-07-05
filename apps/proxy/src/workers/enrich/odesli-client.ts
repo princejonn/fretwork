@@ -1,0 +1,52 @@
+import { Conduit } from "@lindorm/conduit";
+
+/** Odesli / song.link — keyless aggregator. One lookup from a seed URL (a matched Apple or Deezer
+ *  link we already hold) returns the same track across many services. We harvest only the long-tail
+ *  providers we have NO direct client for; Deezer/Apple/iTunes stay owned by their own workers. */
+const client = new Conduit({
+  baseURL: "https://api.song.link",
+  timeout: 15_000,
+  retryOptions: { maxAttempts: 3, strategy: "exponential" },
+});
+
+/** Odesli platform keys → SongLink.provider (names are 1:1). Coverage is best-effort: any subset of
+ *  these may be present on a given track, seed-dependent. */
+export const ODESLI_PROVIDERS = [
+  "tidal",
+  "spotify",
+  "youtube",
+  "napster",
+  "soundcloud",
+] as const;
+
+type PlatformLink = { url?: string; entityUniqueId?: string };
+export type OdesliResponse = {
+  linksByPlatform?: Record<string, PlatformLink | undefined>;
+  entitiesByUniqueId?: Record<string, { id?: string } | undefined>;
+};
+
+export type OdesliLink = { provider: string; url: string; externalId: string | null };
+
+/** Extract our whitelisted providers from an Odesli response, resolving each platform's native id
+ *  via `entitiesByUniqueId`. Pure — the unit under test; `lookupOdesli` is the thin IO wrapper. */
+export const parseOdesliLinks = (data: OdesliResponse): OdesliLink[] => {
+  const links = data.linksByPlatform ?? {};
+  const entities = data.entitiesByUniqueId ?? {};
+  const out: OdesliLink[] = [];
+  for (const provider of ODESLI_PROVIDERS) {
+    const hit = links[provider];
+    if (!hit?.url) continue;
+    const externalId = hit.entityUniqueId
+      ? (entities[hit.entityUniqueId]?.id ?? null)
+      : null;
+    out.push({ provider, url: hit.url, externalId });
+  }
+  return out;
+};
+
+export const lookupOdesli = async (seedUrl: string): Promise<OdesliLink[]> => {
+  const res = await client.get<OdesliResponse>("/v1-alpha.1/links", {
+    query: { url: seedUrl, userCountry: "US" },
+  });
+  return parseOdesliLinks(res.data);
+};
