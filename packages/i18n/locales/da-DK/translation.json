@@ -36,5 +36,10 @@
     "albumCount": "Album",
     "year": "År",
     "displayOrder": "Kurateret"
+  },
+  "song": {
+    "charts": "Noder",
+    "download": "Download",
+    "listen": "Lyt"
   }
 }

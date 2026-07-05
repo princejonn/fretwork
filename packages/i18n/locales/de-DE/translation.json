@@ -36,5 +36,10 @@
     "albumCount": "Alben",
     "year": "Jahr",
     "displayOrder": "Kuratiert"
+  },
+  "song": {
+    "charts": "Charts",
+    "download": "Herunterladen",
+    "listen": "Anhören"
   }
 }

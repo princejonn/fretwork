@@ -36,5 +36,10 @@
     "albumCount": "Albums",
     "year": "Jaar",
     "displayOrder": "Samengesteld"
+  },
+  "song": {
+    "charts": "Noten",
+    "download": "Downloaden",
+    "listen": "Beluisteren"
   }
 }

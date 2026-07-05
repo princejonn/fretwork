@@ -36,5 +36,10 @@
     "albumCount": "Albums",
     "year": "Année",
     "displayOrder": "Sélection"
+  },
+  "song": {
+    "charts": "Partitions",
+    "download": "Télécharger",
+    "listen": "Écouter"
   }
 }

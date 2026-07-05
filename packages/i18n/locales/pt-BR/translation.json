@@ -36,5 +36,10 @@
     "albumCount": "Álbuns",
     "year": "Ano",
     "displayOrder": "Curado"
+  },
+  "song": {
+    "charts": "Partituras",
+    "download": "Baixar",
+    "listen": "Ouvir"
   }
 }

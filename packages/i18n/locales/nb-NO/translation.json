@@ -36,5 +36,10 @@
     "albumCount": "Album",
     "year": "År",
     "displayOrder": "Kuratert"
+  },
+  "song": {
+    "charts": "Noter",
+    "download": "Last ned",
+    "listen": "Lytt"
   }
 }

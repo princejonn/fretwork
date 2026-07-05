@@ -36,5 +36,10 @@
     "albumCount": "Album",
     "year": "Anno",
     "displayOrder": "Curato"
+  },
+  "song": {
+    "charts": "Spartiti",
+    "download": "Scarica",
+    "listen": "Ascolta"
   }
 }

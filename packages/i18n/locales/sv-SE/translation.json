@@ -36,5 +36,10 @@
     "albumCount": "Album",
     "year": "År",
     "displayOrder": "Kuraterad"
+  },
+  "song": {
+    "charts": "Noter",
+    "download": "Ladda ner",
+    "listen": "Lyssna"
   }
 }

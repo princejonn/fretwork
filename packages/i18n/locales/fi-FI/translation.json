@@ -36,5 +36,10 @@
     "albumCount": "Albumit",
     "year": "Vuosi",
     "displayOrder": "Kuratoitu"
+  },
+  "song": {
+    "charts": "Nuotit",
+    "download": "Lataa",
+    "listen": "Kuuntele"
   }
 }
