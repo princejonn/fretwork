@@ -125,6 +125,15 @@ already committed.)
 - First backfill is long and runs in the background — progress is in logs
   (`ingest progress {loaded, found, lastChartId}` every 5k), not an endpoint (a once-ever
   "populated" signal doesn't warrant one).
+- **Chart issues** (Bridge-style problem list): enchor's `folderIssues`/`metadataIssues`/
+  `notesData.chartIssues` are aggregated **by code** into the `ChartIssue` relation (chart × code →
+  `count` + `sample`) — one row per code collapses the note firehose (17k `badSustainGap` → count 17000) while keeping the specific folder/metadata problems. `Chart.issueCount` (denormalized total)
+  replaced the old `hasIssues` boolean: drives identity ranking (fewer wins), the clean-charts filter
+  (`issue_count = 0`), and a cheap badge. Codes are stored verbatim + served label-less via `/config`
+  (`issueCodes`); the client i18n-translates each (`issue.<code>`). Canonical set = the contract
+  `ISSUE_CODES` constant (harvested from ~640 charts). Search filters by code (`issues` EXISTS) or
+  coarse `hasIssues`; the per-chart list rides song detail only (search returns `[]` + `issueCount`).
+  Backfill = `scan:load` (reprocess captures) — delta ingest won't re-touch existing charts.
 
 ## Enrichment workers
 
