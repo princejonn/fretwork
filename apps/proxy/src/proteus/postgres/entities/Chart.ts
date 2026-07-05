@@ -168,6 +168,14 @@ export class Chart extends BaseEntity {
   @Field("timestamp")
   modifiedAt!: Date;
 
+  /** Popularity: +1 when a user subscribes to this chart, −1 on unsubscribe (charts are the actual
+   *  subscription unit; rolls up to song/album/artist/genre/setlist). Wired with the user feature;
+   *  indexed for sort; 0 until then. */
+  @Index()
+  @Default(0)
+  @Field("integer")
+  popularity!: number;
+
   @OneToMany(() => ChartAuthor, "chart")
   authorLinks!: ChartAuthor[];
 

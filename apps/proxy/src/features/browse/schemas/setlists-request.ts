@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { dir, page, pageSize, search } from "./list-params.js";
 
-export const SETLIST_ORDER_FIELDS = ["displayOrder", "songCount", "name"] as const;
+export const SETLIST_ORDER_FIELDS = [
+  "displayOrder",
+  "songCount",
+  "popularity",
+  "name",
+] as const;
 export type SetlistOrderField = (typeof SETLIST_ORDER_FIELDS)[number];
 
 /**

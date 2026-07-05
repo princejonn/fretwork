@@ -56,4 +56,11 @@ export class Album extends BaseEntity {
   @Default(0)
   @Field("integer")
   songCount!: number;
+
+  /** Popularity: rolled up from song subscriptions on this album (wired with the user feature).
+   *  Indexed for sort; 0 until then. */
+  @Index()
+  @Default(0)
+  @Field("integer")
+  popularity!: number;
 }

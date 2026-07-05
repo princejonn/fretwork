@@ -92,6 +92,13 @@ export class Song extends BaseEntity {
   @Field("integer")
   chartCount!: number;
 
+  /** Popularity: +1 when a user subscribes to this song, −1 on unsubscribe (wired with the user
+   *  feature). Indexed for sort/prioritisation; 0 for everyone until then. */
+  @Index()
+  @Default(0)
+  @Field("integer")
+  popularity!: number;
+
   /** Newest chart's modifiedAt (MAX over the song's charts), denormalized so the
    *  "recently updated" search sort is a plain indexed column. Refreshed post-load. */
   @Nullable()

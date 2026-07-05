@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { dir, page, pageSize, search } from "./list-params.js";
 
-export const ALBUM_ORDER_FIELDS = ["songCount", "year", "name"] as const;
+export const ALBUM_ORDER_FIELDS = ["songCount", "year", "popularity", "name"] as const;
 export type AlbumOrderField = (typeof ALBUM_ORDER_FIELDS)[number];
 
 // Album list query — one shape for the global list and for an artist's albums.

@@ -47,6 +47,13 @@ export class Genre extends BaseEntity {
   @Field("integer")
   songCount!: number;
 
+  /** Popularity: rolled up from song subscriptions in this genre (wired with the user feature).
+   *  Indexed for sort; 0 until then. */
+  @Index()
+  @Default(0)
+  @Field("integer")
+  popularity!: number;
+
   /** Representative art (latest-by-year album's md5 among its songs), denormalized for cards. */
   @Nullable()
   @Field("string")

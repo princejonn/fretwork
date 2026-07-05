@@ -11,6 +11,7 @@ const SONG_SORT_COLUMNS: Record<string, string> = {
   artist: "artistCredit",
   year: "yearNum",
   modifiedTime: "lastModifiedAt",
+  popularity: "popularity",
 };
 
 /**

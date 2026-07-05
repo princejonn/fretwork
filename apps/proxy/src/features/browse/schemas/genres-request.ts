@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { dir, page, pageSize, search } from "./list-params.js";
 
-export const GENRE_ORDER_FIELDS = ["songCount", "chartCount", "name"] as const;
+export const GENRE_ORDER_FIELDS = [
+  "songCount",
+  "chartCount",
+  "popularity",
+  "name",
+] as const;
 export type GenreOrderField = (typeof GENRE_ORDER_FIELDS)[number];
 
 export const genresRequestSchema = z.object({

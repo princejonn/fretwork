@@ -81,6 +81,13 @@ export class Setlist extends BaseEntity {
   @Field("integer")
   childCount!: number;
 
+  /** Popularity: rolled up from subscriptions to the songs/charts in this setlist (wired with the
+   *  user feature). Indexed for sort; 0 until then. */
+  @Index()
+  @Default(0)
+  @Field("integer")
+  popularity!: number;
+
   @Nullable()
   @Field("text")
   description!: string | null;

@@ -48,6 +48,13 @@ export class Artist extends BaseEntity {
   @Field("integer")
   albumCount!: number;
 
+  /** Popularity: +1 per song subscription by this artist, −1 on unsubscribe (wired with the user
+   *  feature). Indexed for sort/prioritisation; 0 until then. */
+  @Index()
+  @Default(0)
+  @Field("integer")
+  popularity!: number;
+
   /** Representative art (latest-by-year album's md5), denormalized post-load for cards. */
   @Nullable()
   @Field("string")
