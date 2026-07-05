@@ -3,12 +3,18 @@ import { flagFilterSchema } from "./flags.js";
 
 /**
  * Fields a search can be ordered by; null/omitted = relevance (chart count).
- * Song-level sorts only: `name`, `artist`, `year` (numeric), and `modifiedTime`
- * (the song's newest chart). Per-chart values (length/avgNps/maxNps) and
- * related-name sorts (album/genre/author) are intentionally omitted — they're
- * ill-defined when the result unit is a song.
+ * Song-level sorts only: `name`, `artist`, `year` (numeric), `modifiedTime`
+ * (the song's newest chart), and `popularity` (subscription count). Per-chart
+ * values (length/avgNps/maxNps) and related-name sorts (album/genre/author) are
+ * intentionally omitted — they're ill-defined when the result unit is a song.
  */
-export const SORT_FIELDS = ["name", "artist", "year", "modifiedTime"] as const;
+export const SORT_FIELDS = [
+  "name",
+  "artist",
+  "year",
+  "modifiedTime",
+  "popularity",
+] as const;
 
 export type SortField = (typeof SORT_FIELDS)[number];
 
