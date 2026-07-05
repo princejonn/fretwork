@@ -1,5 +1,5 @@
-import { useAlbum } from "@fretwork/api-client";
-import { DetailHeader } from "@fretwork/ui";
+import { useAlbum, useAlbumSongs } from "@fretwork/api-client";
+import { BrowseRow, DetailHeader, MediaCard } from "@fretwork/ui";
 import { Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
@@ -8,6 +8,7 @@ export const AlbumDetailPage = () => {
   const { t } = useTranslation();
   const id = useParams().albumId ?? "";
   const album = useAlbum(id);
+  const songs = useAlbumSongs(id);
 
   const subtitle =
     album.data &&
@@ -23,7 +24,21 @@ export const AlbumDetailPage = () => {
         subtitle={subtitle || undefined}
         imageUrl={album.data?.artUrl}
       />
-      {/* No album tracklist endpoint yet — header only for now. */}
+
+      <BrowseRow
+        title={t("browse.songs")}
+        loading={songs.isPending}
+        error={songs.isError}
+      >
+        {songs.data?.data.map((song) => (
+          <MediaCard
+            key={song.songKey}
+            title={song.name}
+            subtitle={song.artist}
+            imageUrl={song.artUrl}
+          />
+        ))}
+      </BrowseRow>
     </Box>
   );
 };

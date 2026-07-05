@@ -16,5 +16,5 @@ export {
   useGenreSongs,
 } from "./hooks/use-genre";
 export { useArtist, useArtistAlbums, useArtistGenres } from "./hooks/use-artist";
-export { useAlbum } from "./hooks/use-album";
+export { useAlbum, useAlbumSongs } from "./hooks/use-album";
 export { useSetlist, useSetlistSongs } from "./hooks/use-setlist";
