@@ -5,7 +5,9 @@ const config: StorybookConfig = {
   addons: [
     "@storybook/addon-a11y", // accessibility (axe) panel per story
     "@storybook/addon-links", // link between stories
+    "@storybook/addon-themes", // light/dark theme toggle in the toolbar
     "@chromatic-com/storybook", // visual regression (Chromatic)
+    "storybook-addon-pseudo-states", // preview :hover/:focus/:disabled
   ],
   framework: { name: "@storybook/react-vite", options: {} },
   // Serve the shared translations at /locales so the i18next http backend can fetch them in stories.

@@ -34,6 +34,7 @@
     "@fretwork/i18n": "*",
     "@storybook/addon-a11y": "^10.4.0",
     "@storybook/addon-links": "^10.4.0",
+    "@storybook/addon-themes": "^10.4.0",
     "@storybook/react-vite": "^10.4.0",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.9.0",
@@ -46,6 +47,7 @@
     "react-dom": "^19.2.0",
     "react-i18next": "^17.0.0",
     "storybook": "^10.4.0",
+    "storybook-addon-pseudo-states": "^10.4.0",
     "vite": "^8.1.0"
   }
 }
