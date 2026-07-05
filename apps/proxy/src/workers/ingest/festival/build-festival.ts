@@ -39,7 +39,8 @@ export type FestivalBuildResult = {
  * clean-slates every setlist, so these are recreated each build (idempotent).
  */
 export const buildFestival = async (
-  source: IProteusSource,
+  // A transaction context or a source; the caller wraps this + buildSetlists in one tx.
+  source: Pick<IProteusSource, "repository" | "client">,
   { rawDir, sparkUrl, mirrorUrl }: FestivalBuildOptions,
 ): Promise<FestivalBuildResult> => {
   const catalog: SparkTrack[] = [];
@@ -59,84 +60,75 @@ export const buildFestival = async (
   const setlistRepo = source.repository(Setlist);
   const client = await source.client<PoolClient>();
 
-  try {
-    const leaf = (slug: string, name: string, role: string, displayOrder: number) =>
-      setlistRepo.findOneOrSave(
-        { slug },
-        {
-          slug,
-          name,
-          categoryId: categories.get("festival")!,
-          parent: null,
-          roleId: roleIds.get(role)!,
-          sourceName: null,
-          displayOrder,
-          description: null,
-          artUrl: null,
-        },
-      );
-
-    const official = await leaf(
-      "fortnite-festival",
-      "Fortnite Festival",
-      "official",
-      1000,
-    );
-    const daily = await leaf(
-      "fortnite-festival-daily",
-      "Fortnite Festival — Free Today",
-      "daily",
-      1001,
+  const leaf = (slug: string, name: string, role: string, displayOrder: number) =>
+    setlistRepo.findOneOrSave(
+      { slug },
+      {
+        slug,
+        name,
+        categoryId: categories.get("festival")!,
+        parent: null,
+        roleId: roleIds.get(role)!,
+        sourceName: null,
+        displayOrder,
+        description: null,
+        artUrl: null,
+      },
     );
 
-    const index = await buildCatalogIndex(client);
-    type Row = { setlistId: string; songId: string; artist: string; name: string };
-    const rows: Row[] = [];
-    const seen = new Set<string>(); // dedupe within a leaf
+  const official = await leaf("fortnite-festival", "Fortnite Festival", "official", 1000);
+  const daily = await leaf(
+    "fortnite-festival-daily",
+    "Fortnite Festival — Free Today",
+    "daily",
+    1001,
+  );
 
-    // Keep only Festival tracks that overlap our catalog. Returns true on a match.
-    const add = (leafId: string, artist: string, title: string): boolean => {
-      const songId = matchSong(index, artist, title);
-      if (!songId) return false;
-      const dedupe = `${songId}|${leafId}`;
-      if (seen.has(dedupe)) return false;
-      seen.add(dedupe);
-      rows.push({ setlistId: leafId, songId, artist, name: title });
-      return true;
-    };
+  const index = await buildCatalogIndex(client);
+  type Row = { setlistId: string; songId: string; artist: string; name: string };
+  const rows: Row[] = [];
+  const seen = new Set<string>(); // dedupe within a leaf
 
-    let catalogMatched = 0;
-    for (const t of catalog) if (add(official.id, t.artist, t.title)) catalogMatched++;
-    let dailyMatched = 0;
-    for (const t of rotation.tracks) if (add(daily.id, t.artist, t.title)) dailyMatched++;
+  // Keep only Festival tracks that overlap our catalog. Returns true on a match.
+  const add = (leafId: string, artist: string, title: string): boolean => {
+    const songId = matchSong(index, artist, title);
+    if (!songId) return false;
+    const dedupe = `${songId}|${leafId}`;
+    if (seen.has(dedupe)) return false;
+    seen.add(dedupe);
+    rows.push({ setlistId: leafId, songId, artist, name: title });
+    return true;
+  };
 
-    const CHUNK = 2000;
-    for (let i = 0; i < rows.length; i += CHUNK) {
-      const slice = rows.slice(i, i + CHUNK);
-      await client.query(
-        `INSERT INTO "SetlistSong" (id, setlist_id, artist, name, song_id, version, created_at, updated_at)
+  let catalogMatched = 0;
+  for (const t of catalog) if (add(official.id, t.artist, t.title)) catalogMatched++;
+  let dailyMatched = 0;
+  for (const t of rotation.tracks) if (add(daily.id, t.artist, t.title)) dailyMatched++;
+
+  const CHUNK = 2000;
+  for (let i = 0; i < rows.length; i += CHUNK) {
+    const slice = rows.slice(i, i + CHUNK);
+    await client.query(
+      `INSERT INTO "SetlistSong" (id, setlist_id, artist, name, song_id, version, created_at, updated_at)
          SELECT 'sls_' || substr(replace(gen_random_uuid()::text,'-',''), 1, 24), u.setlist_id, u.artist, u.name, u.song_id, 1, now(), now()
            FROM unnest($1::text[], $2::text[], $3::text[], $4::text[]) AS u(setlist_id, artist, name, song_id)`,
-        [
-          slice.map((r) => r.setlistId),
-          slice.map((r) => r.artist),
-          slice.map((r) => r.name),
-          slice.map((r) => r.songId),
-        ],
-      );
-    }
-
-    await refreshSetlistCounts(client);
-
-    return {
-      catalog: catalog.length,
-      catalogMatched,
-      epicOriginals: catalog.filter((t) => t.isEpicOriginal).length,
-      daily: rotation.tracks.length,
-      dailyMatched,
-      dailyDate: rotation.date,
-    };
-  } finally {
-    client.release();
+      [
+        slice.map((r) => r.setlistId),
+        slice.map((r) => r.artist),
+        slice.map((r) => r.name),
+        slice.map((r) => r.songId),
+      ],
+    );
   }
+
+  await refreshSetlistCounts(client);
+
+  return {
+    catalog: catalog.length,
+    catalogMatched,
+    epicOriginals: catalog.filter((t) => t.isEpicOriginal).length,
+    daily: rotation.tracks.length,
+    dailyMatched,
+    dailyDate: rotation.date,
+  };
 };

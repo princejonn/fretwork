@@ -115,7 +115,11 @@ export const createIngestWorker = (deps: IngestWorkerDeps): LindormWorker =>
           if (input) inputs.push(input);
         }
         if (inputs.length) {
-          await loadCharts(deps.source, inputs, { reResolveFromExisting: true });
+          // Atomic per page: a mid-page crash rolls back, so MAX(enchor_chart_id) stays a
+          // gap-free resume cursor (charts commit grouped by song, not in chartId order).
+          await deps.source.transaction((tx) =>
+            loadCharts(tx, inputs, { reResolveFromExisting: true }),
+          );
           loaded += inputs.length;
           if (loaded >= nextProgress) {
             ctx.logger.info("ingest progress", {
@@ -160,8 +164,13 @@ export const createIngestWorker = (deps: IngestWorkerDeps): LindormWorker =>
           });
           await festivalClient.get(deps.festival.sparkUrl);
           await festivalClient.get(deps.festival.mirrorUrl);
-          await buildSetlists(deps.source);
-          await buildFestival(deps.source, { rawDir: deps.rawDir, ...deps.festival });
+          // One transaction: buildSetlists clean-slates ALL setlists (festival included),
+          // so if the rebuild or buildFestival throws, roll back to the prior setlists
+          // instead of serving a wiped layer. The feed fetches above stay outside the tx.
+          await deps.source.transaction(async (tx) => {
+            await buildSetlists(tx);
+            await buildFestival(tx, { rawDir: deps.rawDir, ...deps.festival });
+          });
         } catch (error) {
           ctx.logger.warn("setlist/festival rebuild skipped this cycle", { error });
         }

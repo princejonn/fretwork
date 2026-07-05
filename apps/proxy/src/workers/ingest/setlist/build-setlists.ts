@@ -45,7 +45,11 @@ export type BuildResult = {
  * `official`; everything else we have for a game is `store`; enchor only tells us
  * the game (source → game via source-map.json) and the special-list kind.
  */
-export const buildSetlists = async (source: IProteusSource): Promise<BuildResult> => {
+export const buildSetlists = async (
+  // A transaction context or a source (both expose repository + client). Callers wrap
+  // this in `source.transaction(...)` so the clean-slate + rebuild is atomic.
+  source: Pick<IProteusSource, "repository" | "client">,
+): Promise<BuildResult> => {
   const games = readData<Game[]>("games.json");
   const sourceMap = readData<SourceMapping[]>("source-map.json");
   const tracklists = readData<Tracklist[]>("tracklists.json");
@@ -70,179 +74,176 @@ export const buildSetlists = async (source: IProteusSource): Promise<BuildResult
   const setlistRepo = source.repository(Setlist);
   const client = await source.client<PoolClient>();
 
-  try {
-    // Clean slate so re-runs are idempotent and never accumulate stale setlists.
-    // (Charts/songs are untouched — only the derived setlist layer is rebuilt.)
-    await client.query(`DELETE FROM "SetlistSong"`);
-    await client.query(`DELETE FROM "Setlist" WHERE parent_id IS NOT NULL`);
-    await client.query(`DELETE FROM "Setlist"`);
+  // Clean slate so re-runs are idempotent and never accumulate stale setlists.
+  // (Charts/songs are untouched — only the derived setlist layer is rebuilt.) The caller's
+  // transaction makes a mid-rebuild failure roll back instead of leaving setlists wiped.
+  await client.query(`DELETE FROM "SetlistSong"`);
+  await client.query(`DELETE FROM "Setlist" WHERE parent_id IS NOT NULL`);
+  await client.query(`DELETE FROM "Setlist"`);
 
-    // Which song-roles each game needs as children (games only; community is a leaf).
-    const childRoles = new Map<string, Set<string>>();
-    for (const sm of sourceMap) {
-      const game = gameByName.get(sm.game);
-      if (!game || game.category !== "game") continue;
-      const set = childRoles.get(sm.game) ?? new Set<string>();
-      if (wikiByGame.has(sm.game)) set.add("official");
-      set.add(storeKind(sm.role, wikiByGame.has(sm.game)));
-      childRoles.set(sm.game, set);
-    }
+  // Which song-roles each game needs as children (games only; community is a leaf).
+  const childRoles = new Map<string, Set<string>>();
+  for (const sm of sourceMap) {
+    const game = gameByName.get(sm.game);
+    if (!game || game.category !== "game") continue;
+    const set = childRoles.get(sm.game) ?? new Set<string>();
+    if (wikiByGame.has(sm.game)) set.add("official");
+    set.add(storeKind(sm.role, wikiByGame.has(sm.game)));
+    childRoles.set(sm.game, set);
+  }
 
-    // ── Seed the tree ──────────────────────────────────────────────────────
-    // setlist id by (gameName, role|"") — "" = the parent / community leaf.
-    const idByKey = new Map<string, string>();
-    let order = 0;
-    for (const game of games) {
-      if (game.category === "custom") {
-        const leaf = await setlistRepo.findOneOrSave(
-          { slug: game.slug },
-          {
-            slug: game.slug,
-            name: game.name,
-            categoryId: categories.get("custom")!,
-            parent: null,
-            roleId: roleIds.get("track")!,
-            sourceName: game.name,
-            displayOrder: order++,
-            description: null,
-            artUrl: null,
-          },
-        );
-        idByKey.set(`${game.name}|track`, leaf.id);
-        continue;
-      }
-      const parent = await setlistRepo.findOneOrSave(
+  // ── Seed the tree ──────────────────────────────────────────────────────
+  // setlist id by (gameName, role|"") — "" = the parent / community leaf.
+  const idByKey = new Map<string, string>();
+  let order = 0;
+  for (const game of games) {
+    if (game.category === "custom") {
+      const leaf = await setlistRepo.findOneOrSave(
         { slug: game.slug },
         {
           slug: game.slug,
           name: game.name,
-          categoryId: categories.get("game")!,
+          categoryId: categories.get("custom")!,
           parent: null,
-          roleId: null,
+          roleId: roleIds.get("track")!,
+          sourceName: game.name,
+          displayOrder: order++,
+          description: null,
+          artUrl: null,
+        },
+      );
+      idByKey.set(`${game.name}|track`, leaf.id);
+      continue;
+    }
+    const parent = await setlistRepo.findOneOrSave(
+      { slug: game.slug },
+      {
+        slug: game.slug,
+        name: game.name,
+        categoryId: categories.get("game")!,
+        parent: null,
+        roleId: null,
+        sourceName: null,
+        displayOrder: order++,
+        description: null,
+        artUrl: null,
+      },
+    );
+    idByKey.set(`${game.name}|`, parent.id);
+    for (const role of childRoles.get(game.name) ?? []) {
+      const child = await setlistRepo.findOneOrSave(
+        { slug: childSlug(game.slug, role) },
+        {
+          slug: childSlug(game.slug, role),
+          name: `${game.name} — ${role}`,
+          categoryId: categories.get("game")!,
+          parent,
+          roleId: roleIds.get(role)!,
           sourceName: null,
           displayOrder: order++,
           description: null,
           artUrl: null,
         },
       );
-      idByKey.set(`${game.name}|`, parent.id);
-      for (const role of childRoles.get(game.name) ?? []) {
-        const child = await setlistRepo.findOneOrSave(
-          { slug: childSlug(game.slug, role) },
-          {
-            slug: childSlug(game.slug, role),
-            name: `${game.name} — ${role}`,
-            categoryId: categories.get("game")!,
-            parent,
-            roleId: roleIds.get(role)!,
-            sourceName: null,
-            displayOrder: order++,
-            description: null,
-            artUrl: null,
-          },
-        );
-        idByKey.set(`${game.name}|${role}`, child.id);
-      }
+      idByKey.set(`${game.name}|${role}`, child.id);
     }
+  }
 
-    // ── Memberships (SetlistSong): one row per (song, child setlist) ────────
-    // every catalog song's (source, song) facts
-    const { rows: facts } = await client.query<{
-      song_id: string;
-      song_key: string;
-      artist: string;
-      name: string;
-      source: string;
-    }>(
-      `SELECT DISTINCT s.id song_id, s.song_key, s.artist_credit artist, s.name, c.source
+  // ── Memberships (SetlistSong): one row per (song, child setlist) ────────
+  // every catalog song's (source, song) facts
+  const { rows: facts } = await client.query<{
+    song_id: string;
+    song_key: string;
+    artist: string;
+    name: string;
+    source: string;
+  }>(
+    `SELECT DISTINCT s.id song_id, s.song_key, s.artist_credit artist, s.name, c.source
          FROM "Chart" c JOIN "Song" s ON s.id = c.song_id
         WHERE c.source IS NOT NULL`,
-    );
+  );
 
-    type Row = { setlistId: string; songId: string | null; artist: string; name: string };
-    const rows: Row[] = [];
-    const seen = new Set<string>(); // `${songId}|${setlistId}` dedupe
-    const matchedWiki = new Set<string>(); // `${game}|${songKey}` we resolved
+  type Row = { setlistId: string; songId: string | null; artist: string; name: string };
+  const rows: Row[] = [];
+  const seen = new Set<string>(); // `${songId}|${setlistId}` dedupe
+  const matchedWiki = new Set<string>(); // `${game}|${songKey}` we resolved
 
-    for (const f of facts) {
-      const sm = roleBySource.get(f.source);
-      if (!sm) continue;
-      const game = gameByName.get(sm.game);
-      if (!game) continue;
-      let role: string;
-      if (game.category === "custom") role = "track";
-      else if (wikiByGame.get(sm.game)?.has(f.song_key)) {
-        role = "official";
-        matchedWiki.add(`${sm.game}|${f.song_key}`);
-      } else role = storeKind(sm.role, wikiByGame.has(sm.game));
-      const setlistId = idByKey.get(`${sm.game}|${role}`);
-      if (!setlistId) continue;
-      const dedupe = `${f.song_id}|${setlistId}`;
-      if (seen.has(dedupe)) continue;
-      seen.add(dedupe);
-      rows.push({ setlistId, songId: f.song_id, artist: f.artist, name: f.name });
-    }
+  for (const f of facts) {
+    const sm = roleBySource.get(f.source);
+    if (!sm) continue;
+    const game = gameByName.get(sm.game);
+    if (!game) continue;
+    let role: string;
+    if (game.category === "custom") role = "track";
+    else if (wikiByGame.get(sm.game)?.has(f.song_key)) {
+      role = "official";
+      matchedWiki.add(`${sm.game}|${f.song_key}`);
+    } else role = storeKind(sm.role, wikiByGame.has(sm.game));
+    const setlistId = idByKey.get(`${sm.game}|${role}`);
+    if (!setlistId) continue;
+    const dedupe = `${f.song_id}|${setlistId}`;
+    if (seen.has(dedupe)) continue;
+    seen.add(dedupe);
+    rows.push({ setlistId, songId: f.song_id, artist: f.artist, name: f.name });
+  }
 
-    // A wiki song we don't have from the game's own source may still exist under
-    // another (a community rip of a disc song). Match those against the whole
-    // catalog too — for a tracklist, "do we have this disc song" is what matters,
-    // not the rip's source.
-    const index = await buildCatalogIndex(client);
+  // A wiki song we don't have from the game's own source may still exist under
+  // another (a community rip of a disc song). Match those against the whole
+  // catalog too — for a tracklist, "do we have this disc song" is what matters,
+  // not the rip's source.
+  const index = await buildCatalogIndex(client);
 
-    let missing = 0;
-    let recovered = 0;
-    for (const [game, wiki] of wikiByGame) {
-      const child = idByKey.get(`${game}|official`);
-      if (!child) continue;
-      for (const [key, song] of wiki) {
-        if (matchedWiki.has(`${game}|${key}`)) continue;
-        const songId = matchSong(index, song.artist, song.name);
-        if (songId && !seen.has(`${songId}|${child}`)) {
-          seen.add(`${songId}|${child}`);
-          rows.push({ setlistId: child, songId, artist: song.artist, name: song.name });
-          recovered++;
-        } else if (!songId) {
-          rows.push({
-            setlistId: child,
-            songId: null,
-            artist: song.artist,
-            name: song.name,
-          });
-          missing++;
-        }
+  let missing = 0;
+  let recovered = 0;
+  for (const [game, wiki] of wikiByGame) {
+    const child = idByKey.get(`${game}|official`);
+    if (!child) continue;
+    for (const [key, song] of wiki) {
+      if (matchedWiki.has(`${game}|${key}`)) continue;
+      const songId = matchSong(index, song.artist, song.name);
+      if (songId && !seen.has(`${songId}|${child}`)) {
+        seen.add(`${songId}|${child}`);
+        rows.push({ setlistId: child, songId, artist: song.artist, name: song.name });
+        recovered++;
+      } else if (!songId) {
+        rows.push({
+          setlistId: child,
+          songId: null,
+          artist: song.artist,
+          name: song.name,
+        });
+        missing++;
       }
     }
+  }
 
-    // bulk insert
-    const CHUNK = 2000;
-    let inserted = 0;
-    for (let i = 0; i < rows.length; i += CHUNK) {
-      const slice = rows.slice(i, i + CHUNK);
-      await client.query(
-        `INSERT INTO "SetlistSong" (id, setlist_id, artist, name, song_id, version, created_at, updated_at)
+  // bulk insert
+  const CHUNK = 2000;
+  let inserted = 0;
+  for (let i = 0; i < rows.length; i += CHUNK) {
+    const slice = rows.slice(i, i + CHUNK);
+    await client.query(
+      `INSERT INTO "SetlistSong" (id, setlist_id, artist, name, song_id, version, created_at, updated_at)
          SELECT 'sls_' || substr(replace(gen_random_uuid()::text,'-',''), 1, 24), u.setlist_id, u.artist, u.name, u.song_id, 1, now(), now()
            FROM unnest($1::text[], $2::text[], $3::text[], $4::text[]) AS u(setlist_id, artist, name, song_id)`,
-        [
-          slice.map((r) => r.setlistId),
-          slice.map((r) => r.artist),
-          slice.map((r) => r.name),
-          slice.map((r) => r.songId),
-        ],
-      );
-      inserted += slice.length;
-    }
-
-    // Denormalize counts (refreshed each build) so /v1/setlists stays cached reads.
-    await refreshSetlistCounts(client);
-
-    return {
-      setlists: idByKey.size,
-      setlistSongs: inserted,
-      matched: rows.filter((r) => r.songId).length,
-      missing,
-      recovered,
-    };
-  } finally {
-    client.release();
+      [
+        slice.map((r) => r.setlistId),
+        slice.map((r) => r.artist),
+        slice.map((r) => r.name),
+        slice.map((r) => r.songId),
+      ],
+    );
+    inserted += slice.length;
   }
+
+  // Denormalize counts (refreshed each build) so /v1/setlists stays cached reads.
+  await refreshSetlistCounts(client);
+
+  return {
+    setlists: idByKey.size,
+    setlistSongs: inserted,
+    matched: rows.filter((r) => r.songId).length,
+    missing,
+    recovered,
+  };
 };

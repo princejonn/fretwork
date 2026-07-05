@@ -46,7 +46,7 @@ export type LoadOptions = {
 
 /** Load a lookup table into a `key → id` map (seeded lookups are small + fixed). */
 const keyToId = async (
-  source: IProteusSource,
+  source: Pick<IProteusSource, "repository">,
   entity: typeof Variant | typeof DrumType | typeof Instrument | typeof Difficulty,
 ): Promise<Map<string, string>> => {
   const rows = await source.repository(entity).find({});
@@ -72,7 +72,9 @@ const groupBySongKey = (charts: ChartInput[]): Map<string, ChartInput[]> => {
  * because proteus derives the FK from the relation on the owning row.
  */
 export const loadCharts = async (
-  source: IProteusSource,
+  // Accepts a full source OR a transaction context (both expose `repository`), so the
+  // worker can run each page inside `source.transaction(...)` for atomic commits.
+  source: Pick<IProteusSource, "repository">,
   charts: ChartInput[],
   opts: LoadOptions = {},
 ): Promise<LoadResult> => {

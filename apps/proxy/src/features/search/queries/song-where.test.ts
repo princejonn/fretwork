@@ -4,9 +4,12 @@ import { buildSongWhere } from "./song-where.js";
 
 const req = (over: Record<string, unknown>) => searchRequestSchema.parse(over);
 
+// Every result starts with this: orphan songs (0 charts) are always excluded.
+const notOrphan = { chartCount: { $gt: 0 } };
+
 describe("buildSongWhere", () => {
-  it("is empty when nothing constrains the songs", () => {
-    expect(buildSongWhere(req({}))).toEqual({});
+  it("excludes orphan songs even when nothing else constrains", () => {
+    expect(buildSongWhere(req({}))).toEqual({ $and: [notOrphan] });
   });
 
   it("maps an exact name filter to a column equality", () => {
@@ -15,13 +18,13 @@ describe("buildSongWhere", () => {
         req({ text: { name: [{ value: "Master of Puppets", match: "exact" }] } }),
       ),
     ).toEqual({
-      $and: [{ name: "Master of Puppets" }],
+      $and: [notOrphan, { name: "Master of Puppets" }],
     });
   });
 
   it("maps a fuzzy artist filter to an ILIKE substring on artistCredit", () => {
     expect(buildSongWhere(req({ text: { artist: [{ value: "metallica" }] } }))).toEqual({
-      $and: [{ artistCredit: { $ilike: "%metallica%" } }],
+      $and: [notOrphan, { artistCredit: { $ilike: "%metallica%" } }],
     });
   });
 
@@ -31,7 +34,7 @@ describe("buildSongWhere", () => {
         req({ text: { name: [{ value: "live", match: "fuzzy", negate: true }] } }),
       ),
     ).toEqual({
-      $and: [{ $not: { name: { $ilike: "%live%" } } }],
+      $and: [notOrphan, { $not: { name: { $ilike: "%live%" } } }],
     });
   });
 
@@ -42,13 +45,14 @@ describe("buildSongWhere", () => {
       }),
     );
     expect(where).toEqual({
-      $and: [{ name: { $ilike: "%puppets%" } }, { year: "1986" }],
+      $and: [notOrphan, { name: { $ilike: "%puppets%" } }, { year: "1986" }],
     });
   });
 
   it("maps the free-text query to an ILIKE OR across name + artistCredit", () => {
     expect(buildSongWhere(req({ query: "dragonforce" }))).toEqual({
       $and: [
+        notOrphan,
         {
           $or: [
             { name: { $ilike: "%dragonforce%" } },

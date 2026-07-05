@@ -33,7 +33,8 @@ const textCondition = (column: string, filter: TextFilter): WherePredicate => {
  * separately (EXISTS) by the caller.
  */
 export const buildSongWhere = (req: SearchRequest): WherePredicate => {
-  const and: WherePredicate[] = [];
+  // Always exclude orphan songs (0 charts — left by upstream chart moves/deletions).
+  const and: WherePredicate[] = [{ chartCount: { $gt: 0 } }];
 
   for (const [key, column] of Object.entries(SONG_TEXT_COLUMNS)) {
     const filters = req.text?.[key as keyof NonNullable<SearchRequest["text"]>];

@@ -63,6 +63,11 @@ export const scanByCursor = async (options: ScanOptions): Promise<ScanResult> =>
   let found = 0;
 
   for (;;) {
+    // enchor requires chartIdAfter > 0, so the first request (cursor 0) uses 1. Verified
+    // 2026-07-03 against api.enchor.us: with a cursor, results page ASCENDING and
+    // chartIdAfter is INCLUSIVE (returns id >= cursor), and the lowest chart id is ~328337
+    // — so chartIdAfter=1 captures the whole catalog, nothing is missed. Inclusive means
+    // each resume re-returns the boundary chart; the `seen` set / dedupe drops it.
     const requestCursor = Math.max(1, cursor);
     const body = { ...options.baseBody, chartIdAfter: requestCursor, per_page: perPage };
 
@@ -75,6 +80,10 @@ export const scanByCursor = async (options: ScanOptions): Promise<ScanResult> =>
     if (uniqueChartIds.length === 0) break;
 
     const maxChartId = Math.max(...uniqueChartIds);
+    // The cursor must strictly advance. If enchor ever returns a full page whose max id
+    // doesn't move past the request cursor, stop instead of looping forever — the next
+    // run resumes from the DB cursor.
+    if (maxChartId <= requestCursor) break;
     pages += 1;
     uniqueCharts += uniqueChartIds.length;
     found = pageFound;

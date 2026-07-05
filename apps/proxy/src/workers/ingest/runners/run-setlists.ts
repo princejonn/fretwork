@@ -15,17 +15,19 @@ await source.connect();
 await source.setup(); // sync the Setlist/SetlistSong schema changes
 await seedLookups(source); // ensure the new SetlistRole values exist
 const startedAt = Date.now();
-const result = await buildSetlists(source);
+const { ingest, festival } = ingestConfig;
+// One transaction so the clean-slate + rebuild + festival is atomic (mirrors the worker).
+const { result, festivalResult } = await source.transaction(async (tx) => ({
+  result: await buildSetlists(tx),
+  festivalResult: await buildFestival(tx, {
+    rawDir: ingest.rawDir,
+    sparkUrl: festival.sparkUrl,
+    mirrorUrl: festival.mirrorUrl,
+  }),
+}));
 logger.info("setlists built", {
   ...result,
   seconds: Math.round((Date.now() - startedAt) / 1000),
-});
-
-const { ingest, festival } = ingestConfig;
-const festivalResult = await buildFestival(source, {
-  rawDir: ingest.rawDir,
-  sparkUrl: festival.sparkUrl,
-  mirrorUrl: festival.mirrorUrl,
 });
 logger.info("festival setlists built", festivalResult);
 

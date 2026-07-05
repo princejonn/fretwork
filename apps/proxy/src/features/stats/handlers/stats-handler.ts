@@ -25,7 +25,7 @@ export const statsHandler: ServerHandler<
 
   const [songs, charts, authors, officialAuthors, artists, albums, genres, setlists] =
     await Promise.all([
-      proteus.repository(Song).count({}),
+      proteus.repository(Song).count({ chartCount: { $gt: 0 } }), // exclude orphan songs
       proteus.repository(Chart).count({}),
       proteus.repository(Author).count({}),
       proteus.repository(Author).count({ isOfficial: true }),
