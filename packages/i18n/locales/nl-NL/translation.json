@@ -50,6 +50,37 @@
     "cleanOnly": "Alleen foutloze charts",
     "clear": "Filters wissen"
   },
+  "instrument": {
+    "guitar": "Gitaar",
+    "rhythm": "Ritme",
+    "bass": "Bas",
+    "guitarcoop": "Gitaar co-op",
+    "keys": "Keyboard",
+    "drums": "Drums",
+    "vocals": "Zang",
+    "guitarghl": "Gitaar (GHL)",
+    "rhythmghl": "Ritme (GHL)",
+    "bassghl": "Bas (GHL)",
+    "guitarcoopghl": "Gitaar co-op (GHL)"
+  },
+  "difficulty": {
+    "easy": "Makkelijk",
+    "medium": "Gemiddeld",
+    "hard": "Moeilijk",
+    "expert": "Expert"
+  },
+  "flag": {
+    "hasSoloSections": "Solosecties",
+    "hasForcedNotes": "Geforceerde noten",
+    "hasOpenNotes": "Open noten",
+    "hasTapNotes": "Tap-noten",
+    "hasFlexLanes": "Flex-banen",
+    "has2xKick": "2x kick",
+    "hasLyrics": "Songtekst",
+    "hasVocals": "Zang",
+    "hasVideoBackground": "Video-achtergrond",
+    "modchart": "Modchart"
+  },
   "song": {
     "charts": "Noten",
     "download": "Downloaden",

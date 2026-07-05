@@ -50,6 +50,37 @@
     "cleanOnly": "Clean charts only",
     "clear": "Clear filters"
   },
+  "instrument": {
+    "guitar": "Guitar",
+    "rhythm": "Rhythm",
+    "bass": "Bass",
+    "guitarcoop": "Guitar Co-op",
+    "keys": "Keys",
+    "drums": "Drums",
+    "vocals": "Vocals",
+    "guitarghl": "Guitar (GHL)",
+    "rhythmghl": "Rhythm (GHL)",
+    "bassghl": "Bass (GHL)",
+    "guitarcoopghl": "Guitar Co-op (GHL)"
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "expert": "Expert"
+  },
+  "flag": {
+    "hasSoloSections": "Solo Sections",
+    "hasForcedNotes": "Forced Notes",
+    "hasOpenNotes": "Open Notes",
+    "hasTapNotes": "Tap Notes",
+    "hasFlexLanes": "Flex Lanes",
+    "has2xKick": "2x Kick",
+    "hasLyrics": "Lyrics",
+    "hasVocals": "Vocals",
+    "hasVideoBackground": "Video Background",
+    "modchart": "Modchart"
+  },
   "song": {
     "charts": "Charts",
     "download": "Download",

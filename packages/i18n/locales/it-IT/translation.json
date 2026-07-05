@@ -50,6 +50,37 @@
     "cleanOnly": "Solo chart senza problemi",
     "clear": "Cancella filtri"
   },
+  "instrument": {
+    "guitar": "Chitarra",
+    "rhythm": "Ritmo",
+    "bass": "Basso",
+    "guitarcoop": "Chitarra co-op",
+    "keys": "Tastiera",
+    "drums": "Batteria",
+    "vocals": "Voce",
+    "guitarghl": "Chitarra (GHL)",
+    "rhythmghl": "Ritmo (GHL)",
+    "bassghl": "Basso (GHL)",
+    "guitarcoopghl": "Chitarra co-op (GHL)"
+  },
+  "difficulty": {
+    "easy": "Facile",
+    "medium": "Medio",
+    "hard": "Difficile",
+    "expert": "Esperto"
+  },
+  "flag": {
+    "hasSoloSections": "Sezioni assolo",
+    "hasForcedNotes": "Note forzate",
+    "hasOpenNotes": "Note aperte",
+    "hasTapNotes": "Note tap",
+    "hasFlexLanes": "Corsie flex",
+    "has2xKick": "2x kick",
+    "hasLyrics": "Testo",
+    "hasVocals": "Voce",
+    "hasVideoBackground": "Sfondo video",
+    "modchart": "Modchart"
+  },
   "song": {
     "charts": "Spartiti",
     "download": "Scarica",

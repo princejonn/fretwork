@@ -50,6 +50,37 @@
     "cleanOnly": "Vain virheettömät chartit",
     "clear": "Tyhjennä suodattimet"
   },
+  "instrument": {
+    "guitar": "Kitara",
+    "rhythm": "Komppi",
+    "bass": "Basso",
+    "guitarcoop": "Kitara co-op",
+    "keys": "Koskettimet",
+    "drums": "Rummut",
+    "vocals": "Laulu",
+    "guitarghl": "Kitara (GHL)",
+    "rhythmghl": "Komppi (GHL)",
+    "bassghl": "Basso (GHL)",
+    "guitarcoopghl": "Kitara co-op (GHL)"
+  },
+  "difficulty": {
+    "easy": "Helppo",
+    "medium": "Keskitaso",
+    "hard": "Vaikea",
+    "expert": "Ekspertti"
+  },
+  "flag": {
+    "hasSoloSections": "Solo-osiot",
+    "hasForcedNotes": "Pakotetut nuotit",
+    "hasOpenNotes": "Avoimet nuotit",
+    "hasTapNotes": "Tap-nuotit",
+    "hasFlexLanes": "Flex-kaistat",
+    "has2xKick": "2x kick",
+    "hasLyrics": "Sanoitus",
+    "hasVocals": "Laulu",
+    "hasVideoBackground": "Videotausta",
+    "modchart": "Modchart"
+  },
   "song": {
     "charts": "Nuotit",
     "download": "Lataa",

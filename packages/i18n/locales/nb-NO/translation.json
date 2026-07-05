@@ -50,6 +50,37 @@
     "cleanOnly": "Kun feilfrie charts",
     "clear": "Tøm filtre"
   },
+  "instrument": {
+    "guitar": "Gitar",
+    "rhythm": "Rytme",
+    "bass": "Bass",
+    "guitarcoop": "Gitar co-op",
+    "keys": "Keyboard",
+    "drums": "Trommer",
+    "vocals": "Vokal",
+    "guitarghl": "Gitar (GHL)",
+    "rhythmghl": "Rytme (GHL)",
+    "bassghl": "Bass (GHL)",
+    "guitarcoopghl": "Gitar co-op (GHL)"
+  },
+  "difficulty": {
+    "easy": "Lett",
+    "medium": "Middels",
+    "hard": "Vanskelig",
+    "expert": "Ekspert"
+  },
+  "flag": {
+    "hasSoloSections": "Soloseksjoner",
+    "hasForcedNotes": "Tvungne noter",
+    "hasOpenNotes": "Åpne noter",
+    "hasTapNotes": "Tap-noter",
+    "hasFlexLanes": "Flex-felt",
+    "has2xKick": "2x kick",
+    "hasLyrics": "Sangtekst",
+    "hasVocals": "Vokal",
+    "hasVideoBackground": "Videobakgrunn",
+    "modchart": "Modchart"
+  },
   "song": {
     "charts": "Noter",
     "download": "Last ned",

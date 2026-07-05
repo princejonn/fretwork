@@ -50,6 +50,37 @@
     "cleanOnly": "Endast felfria charts",
     "clear": "Rensa filter"
   },
+  "instrument": {
+    "guitar": "Gitarr",
+    "rhythm": "Rytm",
+    "bass": "Bas",
+    "guitarcoop": "Gitarr co-op",
+    "keys": "Keyboard",
+    "drums": "Trummor",
+    "vocals": "Sång",
+    "guitarghl": "Gitarr (GHL)",
+    "rhythmghl": "Rytm (GHL)",
+    "bassghl": "Bas (GHL)",
+    "guitarcoopghl": "Gitarr co-op (GHL)"
+  },
+  "difficulty": {
+    "easy": "Lätt",
+    "medium": "Medel",
+    "hard": "Svår",
+    "expert": "Expert"
+  },
+  "flag": {
+    "hasSoloSections": "Solosektioner",
+    "hasForcedNotes": "Tvingade noter",
+    "hasOpenNotes": "Öppna noter",
+    "hasTapNotes": "Tap-noter",
+    "hasFlexLanes": "Flex-banor",
+    "has2xKick": "2x kick",
+    "hasLyrics": "Sångtext",
+    "hasVocals": "Sång",
+    "hasVideoBackground": "Videobakgrund",
+    "modchart": "Modchart"
+  },
   "song": {
     "charts": "Noter",
     "download": "Ladda ner",
