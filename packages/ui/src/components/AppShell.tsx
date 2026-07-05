@@ -26,6 +26,8 @@ export interface AppShellProps {
   navItems: NavItem[];
   activePath?: string;
   onNavigate?: (path: string) => void;
+  /** Pinned to the bottom of the sidebar (e.g. a language switcher). */
+  sidebarFooter?: ReactNode;
   children: ReactNode;
 }
 
@@ -49,6 +51,7 @@ export const AppShell = ({
   navItems,
   activePath,
   onNavigate,
+  sidebarFooter,
   children,
 }: AppShellProps) => {
   const theme = useTheme();
@@ -56,9 +59,9 @@ export const AppShell = ({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const nav = (
-    <Box>
+    <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
       <Wordmark />
-      <List>
+      <List sx={{ flexGrow: 1 }}>
         {navItems.map((item) => (
           <ListItemButton
             key={item.path}
@@ -73,6 +76,7 @@ export const AppShell = ({
           </ListItemButton>
         ))}
       </List>
+      {sidebarFooter ? <Box sx={{ p: 1 }}>{sidebarFooter}</Box> : null}
     </Box>
   );
 

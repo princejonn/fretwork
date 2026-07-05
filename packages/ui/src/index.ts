@@ -6,6 +6,11 @@ export { AppShell, type AppShellProps, type NavItem } from "./components/AppShel
 export { BrowsePage, type BrowsePageProps } from "./components/BrowsePage";
 export { BrowseRow, type BrowseRowProps } from "./components/BrowseRow";
 export { DetailHeader, type DetailHeaderProps } from "./components/DetailHeader";
+export {
+  LanguageSwitcher,
+  type LanguageSwitcherProps,
+  type LanguageOption,
+} from "./components/LanguageSwitcher";
 export { MediaCard, type MediaCardProps } from "./components/MediaCard";
 export { SearchField, type SearchFieldProps } from "./components/SearchField";
 export {

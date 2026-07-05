@@ -21,7 +21,8 @@
     "@fontsource/arimo": "^5.2.0",
     "@fontsource/protest-strike": "^5.2.0",
     "@mui/icons-material": "^9.2.0",
-    "@mui/material": "^9.2.0"
+    "@mui/material": "^9.2.0",
+    "flag-icons": "^7.5.0"
   },
   "peerDependencies": {
     "react": "^19.0.0",

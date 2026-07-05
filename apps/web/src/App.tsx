@@ -8,6 +8,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "./config";
+import { LanguageSwitcherContainer } from "./containers/LanguageSwitcherContainer";
 import { useNavItems } from "./nav";
 import { AlbumDetailPage } from "./routes/AlbumDetailPage";
 import { AlbumsPage } from "./routes/AlbumsPage";
@@ -34,6 +35,7 @@ const Shell = ({ children }: { children: ReactNode }) => {
       navItems={navItems}
       activePath={pathname}
       onNavigate={(path) => navigate(path)}
+      sidebarFooter={<LanguageSwitcherContainer />}
     >
       {children}
     </AppShell>
