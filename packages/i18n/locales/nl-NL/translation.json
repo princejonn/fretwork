@@ -1,0 +1,40 @@
+{
+  "nav": {
+    "home": "Home",
+    "search": "Zoeken",
+    "genres": "Genres",
+    "artists": "Artiesten",
+    "albums": "Albums",
+    "setlists": "Setlists"
+  },
+  "search": {
+    "filter": "Filteren…"
+  },
+  "browse": {
+    "title": "Bladeren",
+    "genres": "Genres",
+    "songs": "Nummers",
+    "popularArtists": "Populaire artiesten",
+    "empty": "Nog niets hier.",
+    "error": "Kon dit niet laden.",
+    "noMatches": "Geen resultaten.",
+    "filterGenres": "Genres filteren",
+    "filterArtists": "Artiesten filteren",
+    "filterAlbums": "Albums filteren",
+    "filterSetlists": "Setlists filteren",
+    "songCount_one": "{{count, number}} nummer",
+    "songCount_other": "{{count, number}} nummers"
+  },
+  "sort": {
+    "by": "Sorteren op",
+    "asc": "Oplopend",
+    "desc": "Aflopend",
+    "name": "Naam",
+    "popularity": "Populariteit",
+    "songCount": "Nummers",
+    "chartCount": "Noten",
+    "albumCount": "Albums",
+    "year": "Jaar",
+    "displayOrder": "Samengesteld"
+  }
+}

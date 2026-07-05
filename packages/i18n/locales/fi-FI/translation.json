@@ -1,0 +1,40 @@
+{
+  "nav": {
+    "home": "Etusivu",
+    "search": "Haku",
+    "genres": "Genret",
+    "artists": "Artistit",
+    "albums": "Albumit",
+    "setlists": "Settilistat"
+  },
+  "search": {
+    "filter": "Suodata…"
+  },
+  "browse": {
+    "title": "Selaa",
+    "genres": "Genret",
+    "songs": "Kappaleet",
+    "popularArtists": "Suositut artistit",
+    "empty": "Täällä ei ole vielä mitään.",
+    "error": "Lataus epäonnistui.",
+    "noMatches": "Ei tuloksia.",
+    "filterGenres": "Suodata genrejä",
+    "filterArtists": "Suodata artisteja",
+    "filterAlbums": "Suodata albumeita",
+    "filterSetlists": "Suodata settilistoja",
+    "songCount_one": "{{count, number}} kappale",
+    "songCount_other": "{{count, number}} kappaletta"
+  },
+  "sort": {
+    "by": "Järjestä",
+    "asc": "Nouseva",
+    "desc": "Laskeva",
+    "name": "Nimi",
+    "popularity": "Suosio",
+    "songCount": "Kappaleet",
+    "chartCount": "Nuotit",
+    "albumCount": "Albumit",
+    "year": "Vuosi",
+    "displayOrder": "Kuratoitu"
+  }
+}

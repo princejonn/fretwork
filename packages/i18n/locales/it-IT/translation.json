@@ -1,0 +1,40 @@
+{
+  "nav": {
+    "home": "Home",
+    "search": "Cerca",
+    "genres": "Generi",
+    "artists": "Artisti",
+    "albums": "Album",
+    "setlists": "Setlist"
+  },
+  "search": {
+    "filter": "Filtra…"
+  },
+  "browse": {
+    "title": "Esplora",
+    "genres": "Generi",
+    "songs": "Brani",
+    "popularArtists": "Artisti popolari",
+    "empty": "Ancora niente qui.",
+    "error": "Impossibile caricare.",
+    "noMatches": "Nessun risultato.",
+    "filterGenres": "Filtra generi",
+    "filterArtists": "Filtra artisti",
+    "filterAlbums": "Filtra album",
+    "filterSetlists": "Filtra setlist",
+    "songCount_one": "{{count, number}} brano",
+    "songCount_other": "{{count, number}} brani"
+  },
+  "sort": {
+    "by": "Ordina per",
+    "asc": "Crescente",
+    "desc": "Decrescente",
+    "name": "Nome",
+    "popularity": "Popolarità",
+    "songCount": "Brani",
+    "chartCount": "Spartiti",
+    "albumCount": "Album",
+    "year": "Anno",
+    "displayOrder": "Curato"
+  }
+}
