@@ -25,8 +25,9 @@ import { useSearchControls } from "../useSearchControls";
 // /config. Text/numeric/setlist facets can layer on later — these cover the core find-charts flow.
 export const SearchPage = () => {
   const { t } = useTranslation();
-  // Dynamic i18n keys (per issue code / sort field) — the typed t() only accepts literal keys.
-  const tk = t as unknown as (key: string) => string;
+  // Dynamic i18n keys (per issue code / config key) — the typed t() only accepts literal keys.
+  // Second arg is the fallback (the proxy's English label) used when a key isn't translated yet.
+  const tk = t as unknown as (key: string, fallback?: string) => string;
   const navigate = useNavigate();
   const config = useConfig();
   const c = config.data;
@@ -34,8 +35,13 @@ export const SearchPage = () => {
   const s = useSearchControls();
   const results = useSearch(s.request, s.active);
 
-  const opts = (rows?: Array<{ key: string; label: string }>): FilterOption[] =>
-    (rows ?? []).map((r) => ({ value: r.key, label: r.label }));
+  // Translate each config key under its namespace (instrument/difficulty/flag), falling back to the
+  // proxy's English label if a translation is missing.
+  const vocab = (
+    ns: string,
+    rows?: Array<{ key: string; label: string }>,
+  ): FilterOption[] =>
+    (rows ?? []).map((r) => ({ value: r.key, label: tk(`${ns}.${r.key}`, r.label) }));
 
   const sortOptions: FilterOption[] = [
     { value: "relevance", label: t("sort.relevance") },
@@ -76,19 +82,19 @@ export const SearchPage = () => {
         />
         <FilterSelect
           label={t("filter.instruments")}
-          options={opts(c?.instruments)}
+          options={vocab("instrument", c?.instruments)}
           value={s.instruments}
           onChange={(v) => s.setList("instruments", v)}
         />
         <FilterSelect
           label={t("filter.difficulties")}
-          options={opts(c?.difficulties)}
+          options={vocab("difficulty", c?.difficulties)}
           value={s.difficulties}
           onChange={(v) => s.setList("difficulties", v)}
         />
         <FilterSelect
           label={t("filter.flags")}
-          options={opts(c?.flags)}
+          options={vocab("flag", c?.flags)}
           value={s.flags}
           onChange={(v) => s.setList("flags", v)}
         />
