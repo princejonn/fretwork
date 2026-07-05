@@ -4,11 +4,7 @@
     "noEmit": false,
     "declaration": false,
     "declarationMap": false,
-    // Inline (not separate .map files): pylon's route scanner imports every file in
-    // dist/routes/, and a sibling .js.map crashes it with ERR_UNKNOWN_FILE_EXTENSION.
-    // Inlining keeps prod stack traces mapped while leaving routes/ as .js-only.
-    "sourceMap": false,
-    "inlineSourceMap": true,
+    "sourceMap": true,
     "removeComments": true
   },
   "exclude": [
