@@ -8,7 +8,9 @@
     "setlists": "Låtlistor"
   },
   "search": {
-    "filter": "Filtrera…"
+    "filter": "Filtrera…",
+    "placeholder": "Sök låtar…",
+    "prompt": "Sök efter en låt, artist eller album."
   },
   "browse": {
     "title": "Utforska",

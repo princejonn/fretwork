@@ -8,7 +8,9 @@
     "setlists": "Spillelister"
   },
   "search": {
-    "filter": "Filtrer…"
+    "filter": "Filtrer…",
+    "placeholder": "Søk etter sanger…",
+    "prompt": "Søk etter en sang, artist eller album."
   },
   "browse": {
     "title": "Utforsk",

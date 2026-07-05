@@ -8,7 +8,9 @@
     "setlists": "Sætlister"
   },
   "search": {
-    "filter": "Filtrér…"
+    "filter": "Filtrér…",
+    "placeholder": "Søg efter sange…",
+    "prompt": "Søg efter en sang, kunstner eller album."
   },
   "browse": {
     "title": "Gennemse",

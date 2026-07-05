@@ -8,7 +8,9 @@
     "setlists": "Setlists"
   },
   "search": {
-    "filter": "Filteren…"
+    "filter": "Filteren…",
+    "placeholder": "Zoek nummers…",
+    "prompt": "Zoek een nummer, artiest of album."
   },
   "browse": {
     "title": "Bladeren",

@@ -8,7 +8,9 @@
     "setlists": "Settilistat"
   },
   "search": {
-    "filter": "Suodata…"
+    "filter": "Suodata…",
+    "placeholder": "Hae kappaleita…",
+    "prompt": "Hae kappaletta, artistia tai albumia."
   },
   "browse": {
     "title": "Selaa",

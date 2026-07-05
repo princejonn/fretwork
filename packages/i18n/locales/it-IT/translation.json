@@ -8,7 +8,9 @@
     "setlists": "Setlist"
   },
   "search": {
-    "filter": "Filtra…"
+    "filter": "Filtra…",
+    "placeholder": "Cerca brani…",
+    "prompt": "Cerca un brano, un artista o un album."
   },
   "browse": {
     "title": "Esplora",
