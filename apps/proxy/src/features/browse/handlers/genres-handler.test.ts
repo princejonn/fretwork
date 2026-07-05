@@ -56,6 +56,30 @@ describe("genresHandler", () => {
     );
   });
 
+  it("filters by name (case-insensitive contains) when search is given", async () => {
+    const repo = createMockRepository();
+    repo.findPaginated.mockResolvedValue(page([]) as never);
+
+    await genresHandler(makeCtx({ search: "met" }, repo));
+
+    expect(repo.findPaginated).toHaveBeenCalledWith(
+      { name: { $ilike: "%met%" } },
+      { order: { songCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
+    );
+  });
+
+  it("escapes LIKE wildcards in the search so they match literally", async () => {
+    const repo = createMockRepository();
+    repo.findPaginated.mockResolvedValue(page([]) as never);
+
+    await genresHandler(makeCtx({ search: "50%_off" }, repo));
+
+    expect(repo.findPaginated).toHaveBeenCalledWith(
+      { name: { $ilike: "%50\\%\\_off%" } },
+      { order: { songCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
+    );
+  });
+
   it("throws when no proteus source is configured", async () => {
     const ctx = { data: genresRequestSchema.parse({}), proteus: undefined } as never;
     await expect(genresHandler(ctx)).rejects.toThrow(/proteus/i);

@@ -6,13 +6,14 @@ import {
   SetlistRole,
 } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
+import { escapeLike } from "../escape-like.js";
 import { setlistsRequestSchema } from "../schemas/setlists-request.js";
 
 /**
  * `GET /v1/setlists` — the top-level setlist browse list (parents + standalone
  * leaves; children are excluded — they hang off the detail endpoint). A direct
  * paginated repository read (cached), ordered by displayOrder/songCount/name.
- * categoryId/roleId FKs are resolved to their wire keys via the cached lookups.
+ * Optional `search` filters by name. categoryId/roleId FKs resolve to wire keys.
  */
 export const setlistsHandler: ServerHandler<
   typeof setlistsRequestSchema,
@@ -24,10 +25,14 @@ export const setlistsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { page, pageSize, dir, order } = ctx.data;
+  const { page, pageSize, dir, order, search } = ctx.data;
   const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
     Record<keyof Setlist, "ASC" | "DESC">
   >;
+  const criteria = {
+    parentId: null,
+    ...(search ? { name: { $ilike: `%${escapeLike(search)}%` } } : {}),
+  };
 
   const [categories, roles] = await Promise.all([
     proteus.repository(SetlistCategory).find({}),
@@ -38,7 +43,7 @@ export const setlistsHandler: ServerHandler<
 
   const { data, ...pagination } = await proteus
     .repository(Setlist)
-    .findPaginated({ parentId: null }, { order: orderBy, page, pageSize });
+    .findPaginated(criteria, { order: orderBy, page, pageSize });
 
   return {
     body: {

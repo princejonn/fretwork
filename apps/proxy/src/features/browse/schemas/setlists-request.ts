@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { dir, page, pageSize } from "./list-params.js";
+import { dir, page, pageSize, search } from "./list-params.js";
 
 export const SETLIST_ORDER_FIELDS = ["displayOrder", "songCount", "name"] as const;
 export type SetlistOrderField = (typeof SETLIST_ORDER_FIELDS)[number];
@@ -13,6 +13,7 @@ export const setlistsRequestSchema = z.object({
   page,
   pageSize,
   dir: dir.default("asc"),
+  search,
   order: z.enum(SETLIST_ORDER_FIELDS).default("displayOrder"),
 });
 export type SetlistsRequest = z.infer<typeof setlistsRequestSchema>;

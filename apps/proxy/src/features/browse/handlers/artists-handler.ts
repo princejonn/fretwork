@@ -1,5 +1,6 @@
 import type { ArtistsResponse } from "@fretwork/contract";
 import { InternalServerError } from "@lindorm/errors";
+import { escapeLike } from "../escape-like.js";
 import { artistsRequestSchema } from "../schemas/artists-request.js";
 import { Artist } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
@@ -7,8 +8,8 @@ import { artUrl } from "../../../utils/media-url.js";
 
 /**
  * `GET /v1/artists` — the artist browse list, ordered by a denormalized count
- * (default songCount) or name. Projects to lightweight DTOs; pagination metadata
- * passes through from proteus's findPaginated.
+ * (default songCount) or name. Optional `search` filters by name (case-insensitive
+ * contains). Projects to lightweight DTOs; pagination metadata passes through.
  */
 export const artistsHandler: ServerHandler<
   typeof artistsRequestSchema,
@@ -20,14 +21,15 @@ export const artistsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { page, pageSize, order, dir } = ctx.data;
+  const { page, pageSize, order, dir, search } = ctx.data;
   const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
     Record<keyof Artist, "ASC" | "DESC">
   >;
+  const criteria = search ? { name: { $ilike: `%${escapeLike(search)}%` } } : {};
 
   const { data, ...pagination } = await proteus
     .repository(Artist)
-    .findPaginated({}, { order: orderBy, page, pageSize });
+    .findPaginated(criteria, { order: orderBy, page, pageSize });
 
   return {
     body: {
