@@ -3,9 +3,12 @@ import eslint from "@eslint/js";
 import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended";
 import { defineConfig } from "eslint/config";
 import globals from "globals";
+import storybook from "eslint-plugin-storybook";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
+  // Story lint rules (component story format best-practices) for *.stories.*
+  ...storybook.configs["flat/recommended"],
   {
     ignores: [
       "**/dist/**",

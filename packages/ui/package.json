@@ -30,7 +30,10 @@
     "react-i18next": "^17.0.0"
   },
   "devDependencies": {
+    "@chromatic-com/storybook": "^5.2.0",
     "@fretwork/i18n": "*",
+    "@storybook/addon-a11y": "^10.4.0",
+    "@storybook/addon-links": "^10.4.0",
     "@storybook/react-vite": "^10.4.0",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.9.0",
