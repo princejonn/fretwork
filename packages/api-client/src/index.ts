@@ -20,3 +20,4 @@ export { useAlbum, useAlbumSongs } from "./hooks/use-album";
 export { useSetlist, useSetlistSongs } from "./hooks/use-setlist";
 export { useSong } from "./hooks/use-song";
 export { useSearch } from "./hooks/use-search";
+export { useConfig } from "./hooks/use-config";

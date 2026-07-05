@@ -8,6 +8,11 @@ export { BrowsePage, type BrowsePageProps } from "./components/BrowsePage";
 export { BrowseRow, type BrowseRowProps } from "./components/BrowseRow";
 export { DetailHeader, type DetailHeaderProps } from "./components/DetailHeader";
 export {
+  FilterSelect,
+  type FilterSelectProps,
+  type FilterOption,
+} from "./components/FilterSelect";
+export {
   LanguageSwitcher,
   type LanguageSwitcherProps,
   type LanguageOption,

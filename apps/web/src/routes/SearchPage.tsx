@@ -1,23 +1,50 @@
-import { useSearch } from "@fretwork/api-client";
-import { BrowseRow, MediaCard, SearchField } from "@fretwork/ui";
-import { Box, Typography } from "@mui/material";
-import { useMemo } from "react";
+import { useConfig, useSearch } from "@fretwork/api-client";
+import { SORT_FIELDS } from "@fretwork/contract";
+import {
+  BrowseRow,
+  FilterSelect,
+  MediaCard,
+  SearchField,
+  SortControl,
+  type FilterOption,
+} from "@fretwork/ui";
+import {
+  Box,
+  Button,
+  Checkbox,
+  FormControlLabel,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { useBrowseControls } from "../useBrowseControls";
+import { useSearchControls } from "../useSearchControls";
 
-// The dedicated (advanced) search — a free-text query over the song catalog, results into song
-// detail. Facets (instruments/difficulty/flags/sort) layer on next; the query is the core.
+// The advanced search: a free-text query + facets (sort, instruments, difficulty, features, issues)
+// over the whole catalog, into song detail. State is URL-backed (shareable); the vocab comes from
+// /config. Text/numeric/setlist facets can layer on later — these cover the core find-charts flow.
 export const SearchPage = () => {
   const { t } = useTranslation();
+  // Dynamic i18n keys (per issue code / sort field) — the typed t() only accepts literal keys.
+  const tk = t as unknown as (key: string) => string;
   const navigate = useNavigate();
-  const { value, setValue, search } = useBrowseControls("relevance");
+  const config = useConfig();
+  const c = config.data;
 
-  const request = useMemo(
-    () => ({ query: search || undefined, page: 1, pageSize: 50 }),
-    [search],
-  );
-  const results = useSearch(request, Boolean(search));
+  const s = useSearchControls();
+  const results = useSearch(s.request, s.active);
+
+  const opts = (rows?: Array<{ key: string; label: string }>): FilterOption[] =>
+    (rows ?? []).map((r) => ({ value: r.key, label: r.label }));
+
+  const sortOptions: FilterOption[] = [
+    { value: "relevance", label: t("sort.relevance") },
+    ...SORT_FIELDS.map((f) => ({ value: f, label: tk(`sort.${f}`) })),
+  ];
+  const issueOptions: FilterOption[] = (c?.issueCodes ?? []).map((i) => ({
+    value: i.code,
+    label: tk(`issue.${i.code}`),
+  }));
 
   return (
     <Box sx={{ maxWidth: 1400, mx: "auto" }}>
@@ -27,15 +54,71 @@ export const SearchPage = () => {
       >
         {t("nav.search")}
       </Typography>
-      <Box sx={{ mb: 4 }}>
+
+      <Box sx={{ mb: 2 }}>
         <SearchField
-          value={value}
-          onChange={setValue}
+          value={s.value}
+          onChange={s.setValue}
           placeholder={t("search.placeholder")}
         />
       </Box>
 
-      {!search ? (
+      <Stack
+        direction="row"
+        spacing={1}
+        sx={{ mb: 4, flexWrap: "wrap", gap: 1, alignItems: "center" }}
+      >
+        <SortControl
+          options={sortOptions}
+          value={s.sort}
+          dir={s.dir}
+          onChange={s.setSort}
+        />
+        <FilterSelect
+          label={t("filter.instruments")}
+          options={opts(c?.instruments)}
+          value={s.instruments}
+          onChange={(v) => s.setList("instruments", v)}
+        />
+        <FilterSelect
+          label={t("filter.difficulties")}
+          options={opts(c?.difficulties)}
+          value={s.difficulties}
+          onChange={(v) => s.setList("difficulties", v)}
+        />
+        <FilterSelect
+          label={t("filter.flags")}
+          options={opts(c?.flags)}
+          value={s.flags}
+          onChange={(v) => s.setList("flags", v)}
+        />
+        <FilterSelect
+          label={t("filter.issues")}
+          options={issueOptions}
+          value={s.issues}
+          onChange={(v) => s.setList("issues", v)}
+          minWidth={180}
+        />
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={s.cleanOnly}
+              onChange={(e) => s.setCleanOnly(e.target.checked)}
+            />
+          }
+          label={t("filter.cleanOnly")}
+        />
+        {s.active && (
+          <Button
+            size="small"
+            onClick={s.clear}
+          >
+            {t("filter.clear")}
+          </Button>
+        )}
+      </Stack>
+
+      {!s.active ? (
         <Typography color="text.secondary">{t("search.prompt")}</Typography>
       ) : (
         <BrowseRow
