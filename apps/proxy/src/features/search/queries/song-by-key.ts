@@ -1,0 +1,17 @@
+import type { SearchSong } from "@fretwork/contract";
+import type { IProteusSession } from "@lindorm/proteus";
+import { Song } from "../../../proteus/postgres/entities/index.js";
+import { loadLookups, projectSongs } from "./project-songs.js";
+
+/** One song by its `songKey`, projected to the full SearchSong shape (charts + download URLs + links).
+ *  null when the key is unknown. Reuses the shared search projection (no chart filter → all charts). */
+export const songByKey = async (
+  source: IProteusSession,
+  songKey: string,
+): Promise<SearchSong | null> => {
+  const song = await source.repository(Song).findOne({ songKey });
+  if (!song) return null;
+  const lk = await loadLookups(source);
+  const [detail] = await projectSongs(source, [song], lk, null);
+  return detail ?? null;
+};
