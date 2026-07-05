@@ -36,7 +36,8 @@ type SongRow = {
 };
 
 /** Songs needing enrichment for `provider`: no link yet, or an `error` under the retry cap.
- *  `matched`/`no_match` are terminal (links are stable, so we never re-enrich). Popular first. */
+ *  `matched`/`no_match` are terminal (links are stable, so we never re-enrich). Setlist songs first
+ *  (the curated/official catalog we care about most), then most-charted. */
 const readSongBatch = async (
   source: IProteusSource,
   provider: string,
@@ -50,7 +51,9 @@ const readSongBatch = async (
          LEFT JOIN "SongLink" l ON l.song_id = s.id AND l.provider = $1
         WHERE s.chart_count > 0
           AND (l.id IS NULL OR (l.status = 'error' AND l.attempts < $2))
-        ORDER BY s.chart_count DESC
+        ORDER BY (EXISTS (SELECT 1 FROM "SetlistSong" ss WHERE ss.song_id = s.id)) DESC,
+                 s.popularity DESC,
+                 s.chart_count DESC
         LIMIT $3`,
       [provider, ATTEMPT_CAP, limit],
     );
@@ -99,9 +102,14 @@ export const enrichDeezerArtists = async (
   let done = 0;
   try {
     const { rows } = await client.query<{ id: string; name: string }>(
-      `SELECT id, name FROM "Artist"
-        WHERE enriched_at IS NULL AND enrich_attempts < $1
-        ORDER BY song_count DESC LIMIT $2`,
+      `SELECT a.id, a.name FROM "Artist" a
+        WHERE a.enriched_at IS NULL AND a.enrich_attempts < $1
+        ORDER BY (EXISTS (SELECT 1 FROM "Song" so
+                            JOIN "SetlistSong" ss ON ss.song_id = so.id
+                           WHERE so.artist_id = a.id)) DESC,
+                 a.popularity DESC,
+                 a.song_count DESC
+        LIMIT $2`,
       [ATTEMPT_CAP, batchSize],
     );
     for (const artist of rows) {
@@ -261,7 +269,9 @@ const readOdesliBatch = async (
           AND (o.id IS NULL
                OR (o.status = 'error'   AND o.attempts < $1)
                OR (o.status = 'matched' AND o.enriched_at < now() - ($2 * interval '1 day')))
-        ORDER BY s.chart_count DESC
+        ORDER BY (EXISTS (SELECT 1 FROM "SetlistSong" ss WHERE ss.song_id = s.id)) DESC,
+                 s.popularity DESC,
+                 s.chart_count DESC
         LIMIT $3`,
       [ATTEMPT_CAP, ttlDays, limit],
     );
