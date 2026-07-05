@@ -17,6 +17,7 @@ import { ArtistsPage } from "./routes/ArtistsPage";
 import { GenreDetailPage } from "./routes/GenreDetailPage";
 import { GenresPage } from "./routes/GenresPage";
 import { HomePage } from "./routes/HomePage";
+import { SearchPage } from "./routes/SearchPage";
 import { SetlistDetailPage } from "./routes/SetlistDetailPage";
 import { SetlistsPage } from "./routes/SetlistsPage";
 import { SongDetailPage } from "./routes/SongDetailPage";
@@ -52,6 +53,10 @@ export const App = () => (
               <Route
                 path="/"
                 element={<HomePage />}
+              />
+              <Route
+                path="/search"
+                element={<SearchPage />}
               />
               <Route
                 path="/genres"
