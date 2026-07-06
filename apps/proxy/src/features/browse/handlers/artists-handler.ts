@@ -1,6 +1,6 @@
 import type { ArtistsResponse } from "@fretwork/contract";
 import { InternalServerError } from "@lindorm/errors";
-import { escapeLike } from "../escape-like.js";
+import { nameFilter } from "../name-filter.js";
 import { artistsRequestSchema } from "../schemas/artists-request.js";
 import { Artist } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
@@ -25,7 +25,7 @@ export const artistsHandler: ServerHandler<
   const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
     Record<keyof Artist, "ASC" | "DESC">
   >;
-  const criteria = search ? { name: { $ilike: `%${escapeLike(search)}%` } } : {};
+  const criteria = search ? nameFilter(search) : {};
 
   const { data, ...pagination } = await proteus
     .repository(Artist)

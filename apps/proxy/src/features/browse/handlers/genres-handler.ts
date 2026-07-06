@@ -1,6 +1,6 @@
 import type { GenresResponse } from "@fretwork/contract";
 import { InternalServerError } from "@lindorm/errors";
-import { escapeLike } from "../escape-like.js";
+import { nameFilter } from "../name-filter.js";
 import { genresRequestSchema } from "../schemas/genres-request.js";
 import { Genre } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
@@ -24,7 +24,7 @@ export const genresHandler: ServerHandler<
   const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
     Record<keyof Genre, "ASC" | "DESC">
   >;
-  const criteria = search ? { name: { $ilike: `%${escapeLike(search)}%` } } : {};
+  const criteria = search ? nameFilter(search) : {};
 
   const { data, ...pagination } = await proteus
     .repository(Genre)

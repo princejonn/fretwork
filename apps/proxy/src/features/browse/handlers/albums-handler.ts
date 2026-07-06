@@ -1,6 +1,6 @@
 import type { AlbumsResponse } from "@fretwork/contract";
 import { InternalServerError } from "@lindorm/errors";
-import { escapeLike } from "../escape-like.js";
+import { nameFilter } from "../name-filter.js";
 import { albumsRequestSchema } from "../schemas/albums-request.js";
 import { Album } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
@@ -27,7 +27,7 @@ export const albumsHandler: ServerHandler<
   >;
   const criteria = {
     ...(artistId ? { artistId } : {}),
-    ...(search ? { name: { $ilike: `%${escapeLike(search)}%` } } : {}),
+    ...(search ? nameFilter(search) : {}),
   };
 
   const { data, ...pagination } = await proteus

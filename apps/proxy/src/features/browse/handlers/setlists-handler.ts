@@ -6,7 +6,7 @@ import {
   SetlistRole,
 } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
-import { escapeLike } from "../escape-like.js";
+import { nameFilter } from "../name-filter.js";
 import { setlistsRequestSchema } from "../schemas/setlists-request.js";
 
 /**
@@ -31,7 +31,7 @@ export const setlistsHandler: ServerHandler<
   >;
   const criteria = {
     parentId: null,
-    ...(search ? { name: { $ilike: `%${escapeLike(search)}%` } } : {}),
+    ...(search ? nameFilter(search) : {}),
   };
 
   const [categories, roles] = await Promise.all([
