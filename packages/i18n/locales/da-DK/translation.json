@@ -5,7 +5,8 @@
     "genres": "Genrer",
     "artists": "Kunstnere",
     "albums": "Album",
-    "setlists": "Sætlister"
+    "setlists": "Sætlister",
+    "festival": "Festival"
   },
   "search": {
     "filter": "Filtrér…",
@@ -132,5 +133,14 @@
   "letter": {
     "jump": "Hop til bogstav",
     "all": "Alle"
+  },
+  "festival": {
+    "freeToday": "Gratis i dag"
+  },
+  "series": {
+    "guitarHero": "Guitar Hero",
+    "rockBand": "Rock Band",
+    "other": "Andre spil",
+    "community": "Fællesskab"
   }
 }

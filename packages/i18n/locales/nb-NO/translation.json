@@ -5,7 +5,8 @@
     "genres": "Sjangere",
     "artists": "Artister",
     "albums": "Album",
-    "setlists": "Spillelister"
+    "setlists": "Spillelister",
+    "festival": "Festival"
   },
   "search": {
     "filter": "Filtrer…",
@@ -132,5 +133,14 @@
   "letter": {
     "jump": "Hopp til bokstav",
     "all": "Alle"
+  },
+  "festival": {
+    "freeToday": "Gratis i dag"
+  },
+  "series": {
+    "guitarHero": "Guitar Hero",
+    "rockBand": "Rock Band",
+    "other": "Andre spill",
+    "community": "Fellesskap"
   }
 }

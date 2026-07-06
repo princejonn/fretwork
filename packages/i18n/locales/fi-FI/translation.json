@@ -5,7 +5,8 @@
     "genres": "Genret",
     "artists": "Artistit",
     "albums": "Albumit",
-    "setlists": "Settilistat"
+    "setlists": "Settilistat",
+    "festival": "Festivaali"
   },
   "search": {
     "filter": "Suodata…",
@@ -132,5 +133,14 @@
   "letter": {
     "jump": "Siirry kirjaimeen",
     "all": "Kaikki"
+  },
+  "festival": {
+    "freeToday": "Ilmainen tänään"
+  },
+  "series": {
+    "guitarHero": "Guitar Hero",
+    "rockBand": "Rock Band",
+    "other": "Muut pelit",
+    "community": "Yhteisö"
   }
 }

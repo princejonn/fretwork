@@ -5,7 +5,8 @@
     "genres": "Genrer",
     "artists": "Artister",
     "albums": "Album",
-    "setlists": "Låtlistor"
+    "setlists": "Låtlistor",
+    "festival": "Festival"
   },
   "search": {
     "filter": "Filtrera…",
@@ -132,5 +133,14 @@
   "letter": {
     "jump": "Hoppa till bokstav",
     "all": "Alla"
+  },
+  "festival": {
+    "freeToday": "Gratis idag"
+  },
+  "series": {
+    "guitarHero": "Guitar Hero",
+    "rockBand": "Rock Band",
+    "other": "Andra spel",
+    "community": "Community"
   }
 }

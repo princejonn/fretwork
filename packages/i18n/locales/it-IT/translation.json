@@ -5,7 +5,8 @@
     "genres": "Generi",
     "artists": "Artisti",
     "albums": "Album",
-    "setlists": "Setlist"
+    "setlists": "Setlist",
+    "festival": "Festival"
   },
   "search": {
     "filter": "Filtra…",
@@ -132,5 +133,14 @@
   "letter": {
     "jump": "Vai alla lettera",
     "all": "Tutte"
+  },
+  "festival": {
+    "freeToday": "Gratis oggi"
+  },
+  "series": {
+    "guitarHero": "Guitar Hero",
+    "rockBand": "Rock Band",
+    "other": "Altri giochi",
+    "community": "Community"
   }
 }
