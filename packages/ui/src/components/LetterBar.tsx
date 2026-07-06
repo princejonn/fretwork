@@ -59,7 +59,7 @@ export const LetterBar = ({ value, onChange }: LetterBarProps) => {
       aria-label={t("letter.jump")}
       sx={{
         position: "fixed",
-        right: 2,
+        right: 14,
         top: "50%",
         transform: "translateY(-50%)",
         zIndex: (theme) => theme.zIndex.fab,
@@ -75,15 +75,15 @@ export const LetterBar = ({ value, onChange }: LetterBarProps) => {
             aria-pressed={active}
             onClick={() => onChange(active ? null : letter)}
             sx={{
-              width: 22,
-              height: 18,
+              width: 28,
+              height: 22,
               borderRadius: 1,
-              fontSize: 11,
+              fontSize: 15,
               lineHeight: 1,
               fontWeight: active ? 700 : 500,
               color: active ? "primary.main" : "text.secondary",
               transition: "color 120ms, transform 120ms",
-              "&:hover": { color: "primary.main", transform: "scale(1.35)" },
+              "&:hover": { color: "primary.main", transform: "scale(1.4)" },
             }}
           >
             {letter}
