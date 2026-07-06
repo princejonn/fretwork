@@ -31,7 +31,8 @@
     "filterAlbums": "Albums filteren",
     "filterSetlists": "Setlists filteren",
     "songCount_one": "{{count, number}} nummer",
-    "songCount_other": "{{count, number}} nummers"
+    "songCount_other": "{{count, number}} nummers",
+    "seeAllSongs": "Alle nummers bekijken"
   },
   "sort": {
     "by": "Sorteren op",
@@ -154,7 +155,8 @@
     "all": "Alle"
   },
   "festival": {
-    "freeToday": "Vandaag gratis"
+    "todaysPicks": "Selectie van vandaag",
+    "allSongs": "Alle nummers"
   },
   "series": {
     "guitarHero": "Guitar Hero",

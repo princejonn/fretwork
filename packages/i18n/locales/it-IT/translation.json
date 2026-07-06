@@ -31,7 +31,8 @@
     "filterAlbums": "Filtra album",
     "filterSetlists": "Filtra setlist",
     "songCount_one": "{{count, number}} brano",
-    "songCount_other": "{{count, number}} brani"
+    "songCount_other": "{{count, number}} brani",
+    "seeAllSongs": "Vedi tutte le canzoni"
   },
   "sort": {
     "by": "Ordina per",
@@ -154,7 +155,8 @@
     "all": "Tutte"
   },
   "festival": {
-    "freeToday": "Gratis oggi"
+    "todaysPicks": "Scelte di oggi",
+    "allSongs": "Tutte le canzoni"
   },
   "series": {
     "guitarHero": "Guitar Hero",

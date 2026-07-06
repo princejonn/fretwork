@@ -31,7 +31,8 @@
     "filterAlbums": "Suodata albumeita",
     "filterSetlists": "Suodata settilistoja",
     "songCount_one": "{{count, number}} kappale",
-    "songCount_other": "{{count, number}} kappaletta"
+    "songCount_other": "{{count, number}} kappaletta",
+    "seeAllSongs": "Näytä kaikki kappaleet"
   },
   "sort": {
     "by": "Järjestä",
@@ -154,7 +155,8 @@
     "all": "Kaikki"
   },
   "festival": {
-    "freeToday": "Ilmainen tänään"
+    "todaysPicks": "Päivän valinnat",
+    "allSongs": "Kaikki kappaleet"
   },
   "series": {
     "guitarHero": "Guitar Hero",

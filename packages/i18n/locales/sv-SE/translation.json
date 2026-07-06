@@ -31,7 +31,8 @@
     "filterAlbums": "Filtrera album",
     "filterSetlists": "Filtrera låtlistor",
     "songCount_one": "{{count, number}} låt",
-    "songCount_other": "{{count, number}} låtar"
+    "songCount_other": "{{count, number}} låtar",
+    "seeAllSongs": "Visa alla låtar"
   },
   "sort": {
     "by": "Sortera efter",
@@ -154,7 +155,8 @@
     "all": "Alla"
   },
   "festival": {
-    "freeToday": "Gratis idag"
+    "todaysPicks": "Dagens val",
+    "allSongs": "Alla låtar"
   },
   "series": {
     "guitarHero": "Guitar Hero",
