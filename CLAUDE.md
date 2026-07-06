@@ -88,6 +88,14 @@ already committed.)
   container itself** — as long as that wiring lives in exactly one place. The moment the same wiring
   is needed elsewhere, extract it into a `*Container`. (So a one-off page fetching directly is fine;
   duplicated fetch/bind logic is a container.)
+- **Pagination is page-based, NOT infinite.** Infinite scroll accumulates every loaded card in the
+  DOM → lag on the image-heavy 19k-artist lists. So: numeric `PaginationBar` (only the current page's
+  tiles are ever mounted). `page`/`pageSize` are URL-backed (`?page`/`?size`), shareable, reset to
+  page 1 on any query/sort/facet change; `keepPreviousData` holds the page while the next loads. The
+  **client owns pageSize** (25-step options to the server's 250 cap, default 100) — `useBrowseControls`
+  / `useSearchControls` are the URL-state hooks. Planned A–Z bar = a **prefix filter**
+  (`lower(name) LIKE 'x%'`), mutually exclusive with text search, reusing the numeric pagination over
+  the subset — NOT a letter→page jump (that mapping is the iffy part we're avoiding).
 
 ## Deploy
 
