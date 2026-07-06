@@ -23,6 +23,9 @@ export const browseSetlistSchema = z.object({
   slug: z.string(),
   name: z.string(),
   category: z.string(),
+  // Franchise section for the browse page (guitarHero/rockBand/other/community; null when none,
+  // e.g. festival). Client renders section headers from it, in the order the API returns them.
+  series: z.string().nullable(),
   role: z.string().nullable(),
   songCount: z.number(),
   childCount: z.number(),
