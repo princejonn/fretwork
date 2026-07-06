@@ -11,14 +11,31 @@ describe("searchRequestSchema", () => {
 
   it("defaults match/dir/mode within nested filters", () => {
     const parsed = searchRequestSchema.parse({
-      sort: { field: "modifiedTime" },
+      sort: [{ field: "modifiedTime" }],
       text: { author: [{ value: "Harmonix" }] },
       instruments: { values: ["guitar", "drums"] },
       modified: { after: "2026-06-01T00:00:00Z" },
     });
-    expect(parsed.sort?.dir).toBe("asc");
+    expect(parsed.sort[0]?.dir).toBe("asc");
     expect(parsed.text?.author?.[0]).toMatchObject({ match: "fuzzy", negate: false });
     expect(parsed.instruments?.mode).toBe("any");
+  });
+
+  it("takes an ordered multi-sort, as array or as a field:dir string", () => {
+    const asArray = searchRequestSchema.parse({
+      sort: [
+        { field: "popularity", dir: "desc" },
+        { field: "name", dir: "asc" },
+      ],
+    });
+    expect(asArray.sort).toEqual([
+      { field: "popularity", dir: "desc" },
+      { field: "name", dir: "asc" },
+    ]);
+    // The string form (browse-style) is accepted too and parses to the same shape.
+    expect(searchRequestSchema.parse({ sort: "popularity:desc,name:asc" }).sort).toEqual(
+      asArray.sort,
+    );
   });
 
   it("accepts a fully-specified request", () => {
@@ -34,11 +51,14 @@ describe("searchRequestSchema", () => {
     expect(result.success).toBe(true);
   });
 
-  it("rejects pageSize over 250 and an unknown sort field", () => {
-    expect(searchRequestSchema.safeParse({ pageSize: 251 }).success).toBe(false);
-    expect(searchRequestSchema.safeParse({ sort: { field: "intensity" } }).success).toBe(
-      false,
-    );
+  it("rejects pageSize over 256", () => {
+    expect(searchRequestSchema.safeParse({ pageSize: 257 }).success).toBe(false);
+    expect(searchRequestSchema.safeParse({ pageSize: 256 }).success).toBe(true);
+  });
+
+  it("silently drops an unknown sort field rather than 400-ing the request", () => {
+    const parsed = searchRequestSchema.parse({ sort: [{ field: "intensity" }] });
+    expect(parsed.sort).toEqual([]); // dropped → relevance default (resolved server-side)
   });
 
   it("rejects a non-ISO modified date", () => {

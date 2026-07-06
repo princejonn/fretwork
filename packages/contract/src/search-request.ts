@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { flagFilterSchema } from "./flags.js";
+import { makeSortSchema } from "./sort.js";
 
 /**
  * Fields a search can be ordered by; null/omitted = relevance (chart count).
@@ -18,10 +19,10 @@ export const SORT_FIELDS = [
 
 export type SortField = (typeof SORT_FIELDS)[number];
 
-export const sortSchema = z.object({
-  field: z.enum(SORT_FIELDS),
-  dir: z.enum(["asc", "desc"]).default("asc"),
-});
+/** The search sort: an ordered list of `{field,dir}` (first = most primary). Empty = relevance
+ *  (chart count), resolved server-side. Accepts the `field:dir,…` string too, for symmetry with the
+ *  browse endpoints. */
+export const searchSortSchema = makeSortSchema(SORT_FIELDS, []);
 
 /** One text predicate: substring (fuzzy) or whole-field (exact); negate = exclude. */
 export const textFilterSchema = z.object({
@@ -61,8 +62,8 @@ export const setlistFilterSchema = z.object({
  */
 export const searchRequestSchema = z.object({
   page: z.number().int().min(1).default(1),
-  pageSize: z.number().int().min(1).max(250).default(25),
-  sort: sortSchema.nullish(),
+  pageSize: z.number().int().min(1).max(256).default(25),
+  sort: searchSortSchema,
 
   query: z.string().min(1).optional(),
 

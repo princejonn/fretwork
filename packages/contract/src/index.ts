@@ -9,6 +9,7 @@
 export * from "./flags.js";
 export * from "./issues.js";
 export * from "./pagination.js";
+export * from "./sort.js";
 export * from "./search-request.js";
 export * from "./search-response.js";
 export * from "./browse-response.js";
