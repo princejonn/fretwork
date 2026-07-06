@@ -35,6 +35,8 @@ export {
 export { LetterBar, type LetterBarProps } from "./components/LetterBar";
 export { MediaCard, type MediaCardProps } from "./components/MediaCard";
 export { PaginationBar, type PaginationBarProps } from "./components/PaginationBar";
+export { RangeField, type RangeFieldProps } from "./components/RangeField";
+export { TextFilterField, type TextFilterFieldProps } from "./components/TextFilterField";
 export { SearchField, type SearchFieldProps } from "./components/SearchField";
 export {
   SortButtons,

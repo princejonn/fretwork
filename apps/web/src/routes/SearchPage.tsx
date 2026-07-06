@@ -1,26 +1,39 @@
-import { useConfig, useSearch } from "@fretwork/api-client";
+import { useBrowseSetlists, useConfig, useSearch } from "@fretwork/api-client";
 import { SORT_FIELDS } from "@fretwork/contract";
 import {
   BrowseRow,
   FilterSelect,
   MediaCard,
   PaginationBar,
+  RangeField,
   SearchField,
   SortButtons,
+  TextFilterField,
   type FilterOption,
 } from "@fretwork/ui";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {
   Box,
   Button,
   Checkbox,
+  Collapse,
   FormControlLabel,
   Stack,
   Typography,
 } from "@mui/material";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { PAGE_SIZE_OPTIONS } from "../useBrowseControls";
-import { useSearchControls } from "../useSearchControls";
+import { useSearchControls, type RangeKey, type TextFacet } from "../useSearchControls";
+
+const TEXT_FACETS: readonly TextFacet[] = ["artist", "album", "genre", "author"];
+const RANGE_FACETS: ReadonlyArray<{ key: RangeKey; step?: number }> = [
+  { key: "length", step: 10 },
+  { key: "year" },
+  { key: "nps" },
+  { key: "maxNps" },
+];
 
 // The advanced search: a free-text query + facets (sort, instruments, difficulty, features, issues)
 // over the whole catalog, into song detail. State is URL-backed (shareable); the vocab comes from
@@ -36,6 +49,22 @@ export const SearchPage = () => {
 
   const s = useSearchControls();
   const results = useSearch(s.request, s.active);
+  const setlists = useBrowseSetlists({ pageSize: 256 });
+  const setlistOptions: FilterOption[] = (setlists.data?.data ?? []).map((sl) => ({
+    value: sl.id,
+    label: sl.name,
+  }));
+
+  // Open the advanced panel on load if any of its facets are already active (shared URL).
+  const moreActive =
+    TEXT_FACETS.some((f) => s.text[f]) ||
+    RANGE_FACETS.some(
+      ({ key }) => s.ranges[key].min != null || s.ranges[key].max != null,
+    ) ||
+    s.setlistIds.length > 0 ||
+    s.drumTypes.length > 0 ||
+    Boolean(s.source);
+  const [more, setMore] = useState(moreActive);
 
   // Translate each config key under its namespace (instrument/difficulty/flag), falling back to the
   // proxy's English label if a translation is missing.
@@ -122,6 +151,66 @@ export const SearchPage = () => {
           </Button>
         )}
       </Stack>
+
+      <Box sx={{ mb: 4 }}>
+        <Button
+          size="small"
+          onClick={() => setMore((open) => !open)}
+          startIcon={
+            <ExpandMoreIcon
+              sx={{ transform: more ? "rotate(180deg)" : "none", transition: "0.2s" }}
+            />
+          }
+        >
+          {t("filter.more")}
+        </Button>
+        <Collapse in={more}>
+          <Stack
+            direction="row"
+            sx={{ mt: 2, flexWrap: "wrap", gap: 2, alignItems: "flex-start" }}
+          >
+            {TEXT_FACETS.map((facet) => (
+              <TextFilterField
+                key={facet}
+                label={tk(`filter.${facet}`)}
+                value={s.text[facet]}
+                onCommit={(value) => s.setText(facet, value)}
+                minWidth={150}
+              />
+            ))}
+            <TextFilterField
+              label={t("filter.source")}
+              value={s.source}
+              onCommit={s.setSource}
+              minWidth={150}
+            />
+            {RANGE_FACETS.map(({ key, step }) => (
+              <RangeField
+                key={key}
+                label={tk(`filter.${key}`)}
+                min={s.ranges[key].min}
+                max={s.ranges[key].max}
+                onChange={(min, max) => s.setRange(key, min, max)}
+                step={step}
+              />
+            ))}
+            <FilterSelect
+              label={t("filter.drumType")}
+              options={vocab("drumType", c?.drumTypes)}
+              value={s.drumTypes}
+              onChange={s.setDrumTypes}
+              minWidth={150}
+            />
+            <FilterSelect
+              label={t("filter.setlist")}
+              options={setlistOptions}
+              value={s.setlistIds}
+              onChange={s.setSetlists}
+              minWidth={180}
+            />
+          </Stack>
+        </Collapse>
+      </Box>
 
       {!s.active ? (
         <Typography color="text.secondary">{t("search.prompt")}</Typography>

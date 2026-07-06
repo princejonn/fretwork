@@ -29,6 +29,22 @@ export interface SearchControls {
   setList: (key: FacetKey, values: string[]) => void;
   setCleanOnly: (on: boolean) => void;
 
+  /** Free-text facets (fuzzy "contains"); "" = off. */
+  text: Record<TextFacet, string>;
+  setText: (facet: TextFacet, value: string) => void;
+  /** Numeric ranges (null end = open). */
+  ranges: Record<RangeKey, Range>;
+  setRange: (key: RangeKey, min: number | null, max: number | null) => void;
+  /** Setlist membership (song is in any of these setlists). */
+  setlistIds: string[];
+  setSetlists: (ids: string[]) => void;
+  /** Drum-type keys (4-lane / pro / 5-lane) → req.drumType. */
+  drumTypes: string[];
+  setDrumTypes: (values: string[]) => void;
+  /** Chart pack / source name (fuzzy contains) → req.source. */
+  source: string;
+  setSource: (value: string) => void;
+
   /** 1-based page, URL-backed. Resets to 1 whenever the query or any facet changes. */
   page: number;
   setPage: (page: number) => void;
@@ -51,10 +67,46 @@ const FACET_PARAM: Record<FacetKey, string> = {
   issues: "issues",
 };
 
+export type TextFacet = "artist" | "album" | "genre" | "author";
+const TEXT_FACETS: readonly TextFacet[] = ["artist", "album", "genre", "author"];
+
+export type RangeKey = "length" | "year" | "nps" | "maxNps";
+export interface Range {
+  min: number | null;
+  max: number | null;
+}
+// `length`→lengthSec (seconds), `year`→year, `nps`→avgNps, `maxNps`→maxNps on the request.
+const RANGE_PARAM: Record<RangeKey, string> = {
+  length: "len",
+  year: "yr",
+  nps: "nps",
+  maxNps: "xnps",
+};
+
 const csv = (params: URLSearchParams, key: string): string[] => {
   const raw = params.get(key);
   return raw ? raw.split(",").filter(Boolean) : [];
 };
+
+// A range is stored as "min-max" (either end may be blank). Values are non-negative, so "-" is safe.
+const readRange = (params: URLSearchParams, key: string): Range => {
+  const raw = params.get(key);
+  if (!raw) return { min: null, max: null };
+  const [lo, hi] = raw.split("-");
+  const num = (part?: string) => (part ? Number(part) : null);
+  return { min: num(lo), max: num(hi) };
+};
+
+const writeRange = (min: number | null, max: number | null): string =>
+  min == null && max == null ? "" : `${min ?? ""}-${max ?? ""}`;
+
+const asRange = (range: Range) =>
+  range.min == null && range.max == null
+    ? undefined
+    : { min: range.min ?? undefined, max: range.max ?? undefined };
+
+const asText = (value: string) =>
+  value ? [{ value, match: "fuzzy" as const, negate: false }] : undefined;
 
 /**
  * URL-backed advanced-search controls: a debounced `?q=` plus `?sort=field:dir,…`, the facet lists
@@ -96,6 +148,18 @@ export const useSearchControls = (delay = 300): SearchControls => {
   const flags = csv(params, FACET_PARAM.flags);
   const issues = csv(params, FACET_PARAM.issues);
   const cleanOnly = params.get("clean") === "1";
+  const text = Object.fromEntries(
+    TEXT_FACETS.map((facet) => [facet, params.get(facet) ?? ""]),
+  ) as Record<TextFacet, string>;
+  const ranges = Object.fromEntries(
+    (Object.keys(RANGE_PARAM) as RangeKey[]).map((key) => [
+      key,
+      readRange(params, RANGE_PARAM[key]),
+    ]),
+  ) as Record<RangeKey, Range>;
+  const setlistIds = csv(params, "setlist");
+  const drumTypes = csv(params, "drum");
+  const source = params.get("src") ?? "";
   const page = Math.max(1, Number(params.get("page")) || 1);
   const pageSize = Number(params.get("size")) || DEFAULT_PAGE_SIZE;
 
@@ -164,17 +228,64 @@ export const useSearchControls = (delay = 300): SearchControls => {
     [patch],
   );
 
+  const setText = useCallback(
+    (facet: TextFacet, value: string) =>
+      patch((next) => (value ? next.set(facet, value) : next.delete(facet))),
+    [patch],
+  );
+
+  const setRange = useCallback(
+    (key: RangeKey, min: number | null, max: number | null) =>
+      patch((next) => {
+        const serialized = writeRange(min, max);
+        if (serialized) next.set(RANGE_PARAM[key], serialized);
+        else next.delete(RANGE_PARAM[key]);
+      }),
+    [patch],
+  );
+
+  const setSetlists = useCallback(
+    (ids: string[]) =>
+      patch((next) =>
+        ids.length ? next.set("setlist", ids.join(",")) : next.delete("setlist"),
+      ),
+    [patch],
+  );
+
+  const setDrumTypes = useCallback(
+    (values: string[]) =>
+      patch((next) =>
+        values.length ? next.set("drum", values.join(",")) : next.delete("drum"),
+      ),
+    [patch],
+  );
+
+  const setSource = useCallback(
+    (value: string) =>
+      patch((next) => (value ? next.set("src", value) : next.delete("src"))),
+    [patch],
+  );
+
   const clear = useCallback(() => {
     setValue("");
     setParams(new URLSearchParams(), { replace: true });
   }, [setParams]);
 
+  const hasText = TEXT_FACETS.some((facet) => text[facet]);
+  const hasRange = (Object.keys(ranges) as RangeKey[]).some(
+    (key) => ranges[key].min != null || ranges[key].max != null,
+  );
   const hasFacets =
     instruments.length > 0 ||
     difficulties.length > 0 ||
     flags.length > 0 ||
     issues.length > 0 ||
-    cleanOnly;
+    cleanOnly ||
+    hasText ||
+    hasRange ||
+    setlistIds.length > 0 ||
+    drumTypes.length > 0 ||
+    Boolean(source);
   const active = Boolean(search) || hasFacets;
 
   const request = useMemo<SearchRequest>(
@@ -190,8 +301,23 @@ export const useSearchControls = (delay = 300): SearchControls => {
       flags: flags.length ? Object.fromEntries(flags.map((f) => [f, true])) : undefined,
       issues: issues.length ? { values: issues, mode: "any" } : undefined,
       hasIssues: cleanOnly ? false : undefined,
+      text: hasText
+        ? {
+            artist: asText(text.artist),
+            album: asText(text.album),
+            genre: asText(text.genre),
+            author: asText(text.author),
+          }
+        : undefined,
+      lengthSec: asRange(ranges.length),
+      year: asRange(ranges.year),
+      avgNps: asRange(ranges.nps),
+      maxNps: asRange(ranges.maxNps),
+      setlists: setlistIds.length ? setlistIds.map((id) => ({ id })) : undefined,
+      drumType: drumTypes.length ? drumTypes : undefined,
+      source: asText(source),
     }),
-    // Facet arrays are re-derived from the URL each render; key on their joined form.
+    // Facet arrays are re-derived from the URL each render; key on their joined/serialized form.
     [
       search,
       sortParam,
@@ -200,6 +326,17 @@ export const useSearchControls = (delay = 300): SearchControls => {
       flags.join(","),
       issues.join(","),
       cleanOnly,
+      text.artist,
+      text.album,
+      text.genre,
+      text.author,
+      writeRange(ranges.length.min, ranges.length.max),
+      writeRange(ranges.year.min, ranges.year.max),
+      writeRange(ranges.nps.min, ranges.nps.max),
+      writeRange(ranges.maxNps.min, ranges.maxNps.max),
+      setlistIds.join(","),
+      drumTypes.join(","),
+      source,
       page,
       pageSize,
     ],
@@ -218,6 +355,16 @@ export const useSearchControls = (delay = 300): SearchControls => {
     cleanOnly,
     setList,
     setCleanOnly,
+    text,
+    setText,
+    ranges,
+    setRange,
+    setlistIds,
+    setSetlists,
+    drumTypes,
+    setDrumTypes,
+    source,
+    setSource,
     page,
     setPage,
     pageSize,
