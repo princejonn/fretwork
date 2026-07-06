@@ -128,5 +128,9 @@
   },
   "pagination": {
     "perPage": "Per sida"
+  },
+  "letter": {
+    "jump": "Hoppa till bokstav",
+    "all": "Alla"
   }
 }

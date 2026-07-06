@@ -128,5 +128,9 @@
   },
   "pagination": {
     "perPage": "Per page"
+  },
+  "letter": {
+    "jump": "Jump to letter",
+    "all": "All"
   }
 }

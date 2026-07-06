@@ -128,5 +128,9 @@
   },
   "pagination": {
     "perPage": "Pr. side"
+  },
+  "letter": {
+    "jump": "Hop til bogstav",
+    "all": "Alle"
   }
 }

@@ -128,5 +128,9 @@
   },
   "pagination": {
     "perPage": "Per sivu"
+  },
+  "letter": {
+    "jump": "Siirry kirjaimeen",
+    "all": "Kaikki"
   }
 }
