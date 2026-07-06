@@ -6,7 +6,7 @@ import {
   MediaCard,
   PaginationBar,
   SearchField,
-  SortControl,
+  SortButtons,
   type FilterOption,
 } from "@fretwork/ui";
 import {
@@ -45,10 +45,8 @@ export const SearchPage = () => {
   ): FilterOption[] =>
     (rows ?? []).map((r) => ({ value: r.key, label: tk(`${ns}.${r.key}`, r.label) }));
 
-  const sortOptions: FilterOption[] = [
-    { value: "relevance", label: t("sort.relevance") },
-    ...SORT_FIELDS.map((f) => ({ value: f, label: tk(`sort.${f}`) })),
-  ];
+  // No "relevance" pseudo-field: an empty sort IS relevance (resolved server-side).
+  const sortOptions = SORT_FIELDS.map((f) => ({ value: f, label: tk(`sort.${f}`) }));
   const issueOptions: FilterOption[] = (c?.issueCodes ?? []).map((i) => ({
     value: i.code,
     label: tk(`issue.${i.code}`),
@@ -76,11 +74,10 @@ export const SearchPage = () => {
         spacing={1}
         sx={{ mb: 4, flexWrap: "wrap", gap: 1, alignItems: "center" }}
       >
-        <SortControl
+        <SortButtons
           options={sortOptions}
           value={s.sort}
-          dir={s.dir}
-          onChange={s.setSort}
+          onCycle={s.cycleSort}
         />
         <FilterSelect
           label={t("filter.instruments")}

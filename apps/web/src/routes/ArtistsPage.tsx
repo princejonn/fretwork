@@ -4,7 +4,7 @@ import {
   LetterBar,
   MediaCard,
   PaginationBar,
-  SortControl,
+  SortButtons,
 } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -19,15 +19,15 @@ export const ArtistsPage = () => {
     setValue,
     search,
     setQuery,
-    order,
-    dir,
-    setSort,
+    sort,
+    sortParam,
+    cycleSort,
     page,
     setPage,
     pageSize,
     setPageSize,
-  } = useBrowseControls("songCount");
-  const artists = useBrowseArtists({ search, order, dir, page, pageSize });
+  } = useBrowseControls([{ field: "songCount", dir: "desc" }]);
+  const artists = useBrowseArtists({ search, sort: sortParam, page, pageSize });
 
   const sortOptions = [
     { value: "popularity", label: t("sort.popularity") },
@@ -43,11 +43,10 @@ export const ArtistsPage = () => {
       onSearchChange={setValue}
       searchPlaceholder={t("browse.filterArtists")}
       sort={
-        <SortControl
+        <SortButtons
           options={sortOptions}
-          value={order}
-          dir={dir}
-          onChange={setSort}
+          value={sort}
+          onCycle={cycleSort}
         />
       }
       letterBar={

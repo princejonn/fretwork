@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import {
+  cycleSortTerms,
+  parseSortString,
+  serializeSortTerms,
+  type SortTerm,
+} from "./sort";
 
-/** Per-page choices for the browse/search lists: 25-step bumps up to the server's 250 cap. The
- *  client owns page size (sent on every request); 100 is the default. */
-export const PAGE_SIZE_OPTIONS = [25, 50, 75, 100, 125, 150, 175, 200, 225, 250];
-export const DEFAULT_PAGE_SIZE = 100;
+/** Per-page choices for the browse/search lists: 24-step bumps up to the server's 256 cap. Every
+ *  option is divisible by 8 so it fills whole rows at 2 / 4 / 8 columns. The client owns page size
+ *  (sent on every request); 96 is the default. */
+export const PAGE_SIZE_OPTIONS = [24, 48, 72, 96, 120, 144, 168, 192, 216, 240, 256];
+export const DEFAULT_PAGE_SIZE = 96;
 
 export interface BrowseControls {
   /** Live filter input value (for the field). */
@@ -14,10 +21,12 @@ export interface BrowseControls {
   search: string;
   /** Commit a query immediately (no debounce) — for the A–Z letter bar. Resets to page 1. */
   setQuery: (query: string) => void;
-  /** Sort field + direction, URL-backed. */
-  order: string;
-  dir: "asc" | "desc";
-  setSort: (order: string, dir: "asc" | "desc") => void;
+  /** Ordered multi-sort (first = most primary), URL-backed as `?sort=field:dir,…`. */
+  sort: SortTerm[];
+  /** The serialized `field:dir,…` string to hand to the browse hook. */
+  sortParam: string;
+  /** Cycle one field off → asc → desc → off, promoting it to most-primary. Resets to page 1. */
+  cycleSort: (field: string) => void;
   /** 1-based page, URL-backed. Resets to 1 whenever the query or sort changes. */
   page: number;
   setPage: (page: number) => void;
@@ -32,8 +41,7 @@ export interface BrowseControls {
  * user picks a sort). Basic per-page browsing; advanced search is its own screen.
  */
 export const useBrowseControls = (
-  defaultOrder: string,
-  defaultDir: "asc" | "desc" = "desc",
+  defaultSort: SortTerm[],
   delay = 300,
 ): BrowseControls => {
   const [params, setParams] = useSearchParams();
@@ -62,8 +70,9 @@ export const useBrowseControls = (
     return () => clearTimeout(id);
   }, [value, delay, setParams]);
 
-  const order = params.get("sort") ?? defaultOrder;
-  const dir = (params.get("dir") as "asc" | "desc" | null) ?? defaultDir;
+  const sortRaw = params.get("sort");
+  const sort = sortRaw ? parseSortString(sortRaw) : defaultSort;
+  const sortParam = serializeSortTerms(sort);
   const page = Math.max(1, Number(params.get("page")) || 1);
   const pageSize = Number(params.get("size")) || DEFAULT_PAGE_SIZE;
 
@@ -83,17 +92,20 @@ export const useBrowseControls = (
     );
   };
 
-  const setSort = (nextOrder: string, nextDir: "asc" | "desc") =>
+  const cycleSort = (field: string) => {
+    const nextSort = cycleSortTerms(sort, field);
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
-        next.set("sort", nextOrder);
-        next.set("dir", nextDir);
+        // Empty → drop the param (server applies the endpoint's default sort).
+        if (nextSort.length) next.set("sort", serializeSortTerms(nextSort));
+        else next.delete("sort");
         next.delete("page"); // sort changed → back to page 1
         return next;
       },
       { replace: true },
     );
+  };
 
   const setPage = (nextPage: number) => {
     setParams(
@@ -125,9 +137,9 @@ export const useBrowseControls = (
     setValue,
     search,
     setQuery,
-    order,
-    dir,
-    setSort,
+    sort,
+    sortParam,
+    cycleSort,
     page,
     setPage,
     pageSize,

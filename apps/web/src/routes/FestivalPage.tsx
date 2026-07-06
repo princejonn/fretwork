@@ -10,7 +10,7 @@ import { useNavigate } from "react-router-dom";
 export const FestivalPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const setlists = useBrowseSetlists({ category: "festival", pageSize: 250 });
+  const setlists = useBrowseSetlists({ category: "festival", pageSize: 256 });
 
   const items = setlists.data?.data ?? [];
   const daily = items.filter((s) => s.role === "daily");

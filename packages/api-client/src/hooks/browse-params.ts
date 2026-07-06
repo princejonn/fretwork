@@ -1,10 +1,10 @@
-/** Shared params for the browse list hooks. `search` = simple name filter; `order`/`dir` = sort;
- *  `page` = 1-based page (omitted when 1 — the server default); `pageSize` = items per page;
- *  `category` = scope a list to one category (setlists: e.g. "festival"). */
+/** Shared params for the browse list hooks. `search` = simple name filter; `sort` = ordered sort as
+ *  the `field:dir,…` string (first term most primary); `page` = 1-based page (omitted when 1 — the
+ *  server default); `pageSize` = items per page; `category` = scope a list to one category (setlists:
+ *  e.g. "festival"). */
 export interface BrowseListParams {
   search?: string;
-  order?: string;
-  dir?: "asc" | "desc";
+  sort?: string;
   page?: number;
   pageSize?: number;
   category?: string;
@@ -13,16 +13,14 @@ export interface BrowseListParams {
 /** Conduit query for a browse list request — only includes the params that are set. */
 export const browseQuery = ({
   search,
-  order,
-  dir,
+  sort,
   page,
   pageSize,
   category,
 }: BrowseListParams) => {
   const query: Record<string, string | number> = {};
   if (search) query.search = search;
-  if (order) query.order = order;
-  if (dir) query.dir = dir;
+  if (sort) query.sort = sort;
   if (page && page > 1) query.page = page;
   if (pageSize) query.pageSize = pageSize;
   if (category) query.category = category;

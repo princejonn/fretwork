@@ -1,10 +1,13 @@
-import type { SearchRequest, SortField } from "@fretwork/contract";
+import type { SearchRequest } from "@fretwork/contract";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import {
+  cycleSortTerms,
+  parseSortString,
+  serializeSortTerms,
+  type SortTerm,
+} from "./sort";
 import { DEFAULT_PAGE_SIZE } from "./useBrowseControls";
-
-/** Sentinel sort meaning "no explicit sort" (backend relevance/default order). */
-const RELEVANCE = "relevance";
 
 export interface SearchControls {
   /** Live query input (for the field). */
@@ -13,9 +16,10 @@ export interface SearchControls {
   /** Debounced query (for the request). */
   search: string;
 
-  sort: string;
-  dir: "asc" | "desc";
-  setSort: (sort: string, dir: "asc" | "desc") => void;
+  /** Ordered multi-sort (first = most primary); empty = relevance. URL-backed as `?sort=field:dir,…`. */
+  sort: SortTerm[];
+  /** Cycle one field off → asc → desc → off, promoting it to most-primary. */
+  cycleSort: (field: string) => void;
 
   instruments: string[];
   difficulties: string[];
@@ -53,7 +57,7 @@ const csv = (params: URLSearchParams, key: string): string[] => {
 };
 
 /**
- * URL-backed advanced-search controls: a debounced `?q=` plus `?sort`/`?dir`, the facet lists
+ * URL-backed advanced-search controls: a debounced `?q=` plus `?sort=field:dir,…`, the facet lists
  * (`?inst`,`?diff`,`?flags`,`?issues`) and `?clean`. Shareable + back/forward-safe, and assembles
  * the contract `SearchRequest`. The page owns the vocab (from `/config`); this owns the state.
  */
@@ -84,8 +88,9 @@ export const useSearchControls = (delay = 300): SearchControls => {
     return () => clearTimeout(id);
   }, [value, delay, setParams]);
 
-  const sort = params.get("sort") ?? RELEVANCE;
-  const dir = (params.get("dir") as "asc" | "desc" | null) ?? "desc";
+  const sortRaw = params.get("sort");
+  const sort = useMemo(() => (sortRaw ? parseSortString(sortRaw) : []), [sortRaw]);
+  const sortParam = serializeSortTerms(sort);
   const instruments = csv(params, FACET_PARAM.instruments);
   const difficulties = csv(params, FACET_PARAM.difficulties);
   const flags = csv(params, FACET_PARAM.flags);
@@ -134,18 +139,14 @@ export const useSearchControls = (delay = 300): SearchControls => {
     [patch],
   );
 
-  const setSort = useCallback(
-    (nextSort: string, nextDir: "asc" | "desc") =>
+  const cycleSort = useCallback(
+    (field: string) =>
       patch((next) => {
-        if (nextSort === RELEVANCE) {
-          next.delete("sort");
-          next.delete("dir");
-        } else {
-          next.set("sort", nextSort);
-          next.set("dir", nextDir);
-        }
+        const nextSort = cycleSortTerms(sort, field);
+        if (nextSort.length) next.set("sort", serializeSortTerms(nextSort));
+        else next.delete("sort");
       }),
-    [patch],
+    [patch, sort],
   );
 
   const setList = useCallback(
@@ -181,7 +182,7 @@ export const useSearchControls = (delay = 300): SearchControls => {
       page,
       pageSize,
       query: search || undefined,
-      sort: sort !== RELEVANCE ? { field: sort as SortField, dir } : undefined,
+      sort, // empty = relevance (resolved server-side)
       instruments: instruments.length ? { values: instruments, mode: "any" } : undefined,
       difficulties: difficulties.length
         ? { values: difficulties, mode: "any" }
@@ -193,8 +194,7 @@ export const useSearchControls = (delay = 300): SearchControls => {
     // Facet arrays are re-derived from the URL each render; key on their joined form.
     [
       search,
-      sort,
-      dir,
+      sortParam,
       instruments.join(","),
       difficulties.join(","),
       flags.join(","),
@@ -210,8 +210,7 @@ export const useSearchControls = (delay = 300): SearchControls => {
     setValue,
     search,
     sort,
-    dir,
-    setSort,
+    cycleSort,
     instruments,
     difficulties,
     flags,

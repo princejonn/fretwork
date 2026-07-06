@@ -21,7 +21,7 @@ export const Interactive: Story = {
         page={page}
         onChange={setPage}
         pageSize={pageSize}
-        pageSizeOptions={[25, 50, 75, 100, 125, 150, 175, 200, 225, 250]}
+        pageSizeOptions={[24, 48, 72, 96, 120, 144, 168, 192, 216, 240, 256]}
         onPageSizeChange={setPageSize}
       />
     );
