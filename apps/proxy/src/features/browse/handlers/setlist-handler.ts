@@ -42,9 +42,18 @@ export const setlistHandler: ServerHandler<
   ]);
   const categoryKey = new Map(categories.map((c) => [c.id, c.key]));
   const roleKey = new Map(roles.map((r) => [r.id, r.key]));
+  const roleRank = new Map(roles.map((r) => [r.id, r.displayOrder]));
   const roleOf = (id: string | null): string | null =>
     id ? (roleKey.get(id) ?? null) : null;
   const category = categoryKey.get(setlist.categoryId) ?? "unknown";
+
+  // Children are the role sub-lists — order them by role rank (official → … → track), the section
+  // order the parent detail renders.
+  children.sort(
+    (a, b) =>
+      (a.roleId ? (roleRank.get(a.roleId) ?? 0) : 0) -
+      (b.roleId ? (roleRank.get(b.roleId) ?? 0) : 0),
+  );
 
   return {
     body: {
