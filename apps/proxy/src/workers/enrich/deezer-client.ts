@@ -1,6 +1,7 @@
-import { Conduit } from "@lindorm/conduit";
+import { Conduit, createConduitCacheMiddleware } from "@lindorm/conduit";
 import type { ILogger } from "@lindorm/logger";
-import { createFileCaptureMiddleware } from "../ingest/conduit-file-capture-middleware.js";
+import { createFileCacheDriver } from "@lindorm/pylon";
+import { isCacheHit } from "./cache-hit.js";
 
 export type DeezerArtist = { id: number; name: string; picture_xl: string; link: string };
 export type DeezerTrack = {
@@ -8,11 +9,14 @@ export type DeezerTrack = {
   title: string;
   link: string;
   artist: { name: string };
+  album: { cover_xl: string | null };
 };
 
 export type DeezerClient = {
   searchArtist(name: string): Promise<DeezerArtist | null>;
   searchTrack(artist: string, title: string): Promise<DeezerTrack[]>;
+  /** True when the last call was served from disk (a cache HIT) — the worker skips its throttle. */
+  fromCache(): boolean;
 };
 
 export type EnrichClientOptions = {
@@ -41,20 +45,32 @@ export const createDeezerClient = ({
     timeout: 15_000,
     logger,
     retryOptions: { maxAttempts: 3, strategy: "exponential" },
-    middleware: [createFileCaptureMiddleware({ dir: rawDir, offline })],
+    middleware: [
+      createConduitCacheMiddleware({
+        driver: createFileCacheDriver(rawDir),
+        offline,
+        methods: ["GET"],
+      }),
+    ],
   });
 
+  let lastHit = false;
   return {
+    fromCache: () => lastHit,
     async searchArtist(name) {
+      lastHit = false;
       const res = await client.get<{ data: DeezerArtist[] }>("/search/artist", {
         query: { q: name, limit: 1 },
       });
+      lastHit = isCacheHit(res);
       return res.data.data?.[0] ?? null;
     },
     async searchTrack(artist, title) {
+      lastHit = false;
       const res = await client.get<{ data: DeezerTrack[] }>("/search", {
         query: { q: `artist:"${clean(artist)}" track:"${clean(title)}"`, limit: 5 },
       });
+      lastHit = isCacheHit(res);
       return res.data.data ?? [];
     },
   };

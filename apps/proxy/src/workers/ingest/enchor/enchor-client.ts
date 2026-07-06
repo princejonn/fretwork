@@ -1,6 +1,10 @@
-import { Conduit, createConduitCircuitBreakerMiddleware } from "@lindorm/conduit";
+import {
+  Conduit,
+  createConduitCacheMiddleware,
+  createConduitCircuitBreakerMiddleware,
+} from "@lindorm/conduit";
 import type { ILogger } from "@lindorm/logger";
-import { createFileCaptureMiddleware } from "../conduit-file-capture-middleware.js";
+import { createFileCacheDriver } from "@lindorm/pylon";
 
 export type EnchorClientOptions = {
   /** Base URL for the enchor API, e.g. https://api.enchor.us */
@@ -32,8 +36,12 @@ export const createEnchorClient = ({
     timeout: 30_000,
     retryOptions: { maxAttempts: 5, strategy: "exponential" },
     middleware: [
-      // Capture first: a disk hit short-circuits before the breaker and network.
-      createFileCaptureMiddleware({ dir: rawDir, offline }),
+      // Cache first: a disk hit short-circuits before the breaker and network.
+      createConduitCacheMiddleware({
+        driver: createFileCacheDriver(rawDir),
+        offline,
+        methods: ["POST"],
+      }),
       createConduitCircuitBreakerMiddleware({ threshold: 5, window: 60_000 }, logger),
     ],
   });

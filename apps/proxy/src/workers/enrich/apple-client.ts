@@ -1,5 +1,6 @@
-import { Conduit } from "@lindorm/conduit";
-import { createFileCaptureMiddleware } from "../ingest/conduit-file-capture-middleware.js";
+import { Conduit, createConduitCacheMiddleware } from "@lindorm/conduit";
+import { createFileCacheDriver } from "@lindorm/pylon";
+import { isCacheHit } from "./cache-hit.js";
 import type { EnrichClientOptions } from "./deezer-client.js";
 
 export type AppleTrack = {
@@ -10,10 +11,13 @@ export type AppleTrack = {
   trackViewUrl: string;
   previewUrl: string | null;
   trackPrice: number | null;
+  artworkUrl100: string | null;
 };
 
 export type AppleClient = {
   searchSong(artist: string, title: string): Promise<AppleTrack[]>;
+  /** True when the last call was served from disk (a cache HIT) — the worker skips its throttle. */
+  fromCache(): boolean;
 };
 
 /** Apple iTunes Search API — keyless. One lookup yields the Apple Music link (`trackViewUrl`, also
@@ -30,14 +34,24 @@ export const createAppleClient = ({
     timeout: 15_000,
     logger,
     retryOptions: { maxAttempts: 3, strategy: "exponential" },
-    middleware: [createFileCaptureMiddleware({ dir: rawDir, offline })],
+    middleware: [
+      createConduitCacheMiddleware({
+        driver: createFileCacheDriver(rawDir),
+        offline,
+        methods: ["GET"],
+      }),
+    ],
   });
 
+  let lastHit = false;
   return {
+    fromCache: () => lastHit,
     async searchSong(artist, title) {
+      lastHit = false;
       const res = await client.get<{ results: AppleTrack[] }>("/search", {
         query: { term: `${artist} ${title}`, entity: "song", limit: 5, country: "US" },
       });
+      lastHit = isCacheHit(res);
       return res.data.results ?? [];
     },
   };

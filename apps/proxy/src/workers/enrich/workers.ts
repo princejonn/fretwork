@@ -29,6 +29,37 @@ const odesliClient = createOdesliClient({ rawDir, offline, logger });
 const SPACING = { deezer: 200, apple: 3_500, odesli: 10_000 } as const;
 const ATTEMPT_CAP = 5; // stop retrying an `error` row after this many tries
 
+// A provider album cover replaces the enchor default on the song's album (and its sibling songs),
+// or the song itself for an album-less single. `over` is the SQL predicate of what we may
+// overwrite — Deezer upgrades enchor; Apple upgrades enchor + Deezer (it outranks Deezer). We never
+// downgrade a same-or-higher provider cover.
+const OVER_ENCHOR = `art_url IS NULL OR art_url LIKE '${config.media.baseUrl}%'`;
+const OVER_ENCHOR_DEEZER = `${OVER_ENCHOR} OR art_url LIKE '%dzcdn.net%'`;
+
+const setCover = async (
+  client: PoolClient,
+  song: SongRow,
+  cover: string | null,
+  over: string,
+): Promise<void> => {
+  if (!cover) return;
+  if (song.album_id) {
+    await client.query(`UPDATE "Album" SET art_url = $1 WHERE id = $2 AND (${over})`, [
+      cover,
+      song.album_id,
+    ]);
+    await client.query(
+      `UPDATE "Song" SET art_url = $1 WHERE album_id = $2 AND (${over})`,
+      [cover, song.album_id],
+    );
+  } else {
+    await client.query(`UPDATE "Song" SET art_url = $1 WHERE id = $2 AND (${over})`, [
+      cover,
+      song.id,
+    ]);
+  }
+};
+
 // Odesli soft-throttles by IP (429 TOO_MANY_REQUESTS, no `Retry-After`) — once throttled it 429s the
 // first call of every cycle, so we cool down ACROSS cycles (see odesli-backoff). Odesli-only
 // (Deezer/Apple aren't throttled). Process-local state; the pure cooldown curve is `odesliCooldownMs`.
@@ -50,6 +81,7 @@ type SongRow = {
   id: string;
   artist_credit: string;
   name: string;
+  album_id: string | null;
   prior_attempts: number;
 };
 
@@ -64,7 +96,7 @@ const readSongBatch = async (
   const client = await source.client<PoolClient>();
   try {
     const { rows } = await client.query<SongRow>(
-      `SELECT s.id, s.artist_credit, s.name, COALESCE(l.attempts, 0) AS prior_attempts
+      `SELECT s.id, s.artist_credit, s.name, s.album_id, COALESCE(l.attempts, 0) AS prior_attempts
          FROM "Song" s
          LEFT JOIN "SongLink" l ON l.song_id = s.id AND l.provider = $1
         WHERE s.chart_count > 0
@@ -140,6 +172,7 @@ export const enrichDeezerArtists = async (
           [hit?.picture_xl ?? null, artist.id],
         );
         done++;
+        if (!deezerClient.fromCache()) await sleep(SPACING.deezer);
       } catch (error) {
         // error → leave enrichedAt null (retry next cycle) but count the attempt.
         await client.query(
@@ -151,7 +184,6 @@ export const enrichDeezerArtists = async (
           break;
         }
       }
-      await sleep(SPACING.deezer);
     }
   } finally {
     client.release();
@@ -166,6 +198,7 @@ export const enrichDeezerSongs = async (
   batchSize: number,
 ): Promise<number> => {
   const songs = await readSongBatch(source, "deezer", batchSize);
+  const client = await source.client<PoolClient>();
   let done = 0;
   for (const song of songs) {
     try {
@@ -185,7 +218,9 @@ export const enrichDeezerSongs = async (
         status: hit ? "matched" : "no_match",
         priorAttempts: song.prior_attempts,
       });
+      if (hit) await setCover(client, song, hit.album?.cover_xl ?? null, OVER_ENCHOR);
       done++;
+      if (!deezerClient.fromCache()) await sleep(SPACING.deezer);
     } catch (error) {
       await writeSongLink(source, {
         songId: song.id,
@@ -201,8 +236,8 @@ export const enrichDeezerSongs = async (
         break;
       }
     }
-    await sleep(SPACING.deezer);
   }
+  client.release();
   return done;
 };
 
@@ -214,6 +249,7 @@ export const enrichAppleSongs = async (
   batchSize: number,
 ): Promise<number> => {
   const songs = await readSongBatch(source, "appleMusic", batchSize);
+  const client = await source.client<PoolClient>();
   let done = 0;
   for (const song of songs) {
     try {
@@ -244,7 +280,15 @@ export const enrichAppleSongs = async (
           priorAttempts: 0,
         });
       }
+      if (hit)
+        await setCover(
+          client,
+          song,
+          hit.artworkUrl100?.replace("100x100", "600x600") ?? null,
+          OVER_ENCHOR_DEEZER,
+        );
       done++;
+      if (!appleClient.fromCache()) await sleep(SPACING.apple);
     } catch (error) {
       await writeSongLink(source, {
         songId: song.id,
@@ -260,8 +304,8 @@ export const enrichAppleSongs = async (
         break;
       }
     }
-    await sleep(SPACING.apple);
   }
+  client.release();
   return done;
 };
 
@@ -340,6 +384,7 @@ export const enrichOdesliSongs = async (
         priorAttempts: song.prior_attempts,
       });
       done++;
+      if (!odesliClient.fromCache()) await sleep(SPACING.odesli);
     } catch (error) {
       await writeSongLink(source, {
         songId: song.id,
@@ -356,7 +401,6 @@ export const enrichOdesliSongs = async (
         break;
       }
     }
-    await sleep(SPACING.odesli);
   }
   return { songs: done, links, rateLimited };
 };

@@ -1,5 +1,6 @@
-import { Conduit } from "@lindorm/conduit";
-import { createFileCaptureMiddleware } from "../ingest/conduit-file-capture-middleware.js";
+import { Conduit, createConduitCacheMiddleware } from "@lindorm/conduit";
+import { createFileCacheDriver } from "@lindorm/pylon";
+import { isCacheHit } from "./cache-hit.js";
 import type { EnrichClientOptions } from "./deezer-client.js";
 
 /** Odesli platform keys → SongLink.provider (names are 1:1). Coverage is best-effort: any subset of
@@ -39,6 +40,8 @@ export const parseOdesliLinks = (data: OdesliResponse): OdesliLink[] => {
 
 export type OdesliClient = {
   lookup(seedUrl: string): Promise<OdesliLink[]>;
+  /** True when the last call was served from disk (a cache HIT) — the worker skips its throttle. */
+  fromCache(): boolean;
 };
 
 /** Odesli / song.link — keyless aggregator. One lookup from a seed URL (a matched Apple or Deezer
@@ -56,14 +59,24 @@ export const createOdesliClient = ({
     timeout: 15_000,
     logger,
     retryOptions: { maxAttempts: 3, strategy: "exponential" },
-    middleware: [createFileCaptureMiddleware({ dir: rawDir, offline })],
+    middleware: [
+      createConduitCacheMiddleware({
+        driver: createFileCacheDriver(rawDir),
+        offline,
+        methods: ["GET"],
+      }),
+    ],
   });
 
+  let lastHit = false;
   return {
+    fromCache: () => lastHit,
     async lookup(seedUrl) {
+      lastHit = false;
       const res = await client.get<OdesliResponse>("/v1-alpha.1/links", {
         query: { url: seedUrl, userCountry: "US" },
       });
+      lastHit = isCacheHit(res);
       return parseOdesliLinks(res.data);
     },
   };

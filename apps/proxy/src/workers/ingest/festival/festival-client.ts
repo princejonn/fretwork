@@ -1,5 +1,5 @@
-import { Conduit } from "@lindorm/conduit";
-import { createFileCaptureMiddleware } from "../conduit-file-capture-middleware.js";
+import { Conduit, createConduitCacheMiddleware } from "@lindorm/conduit";
+import { createFileCacheDriver } from "@lindorm/pylon";
 
 export type FestivalClientOptions = {
   /** Root directory for raw-capture JSON (shared with enchor; namespaced by host). */
@@ -24,5 +24,11 @@ export const createFestivalClient = ({
   new Conduit({
     timeout: 30_000,
     retryOptions: { maxAttempts: 5, strategy: "exponential" },
-    middleware: [createFileCaptureMiddleware({ dir: rawDir, offline })],
+    middleware: [
+      createConduitCacheMiddleware({
+        driver: createFileCacheDriver(rawDir),
+        offline,
+        methods: ["GET"],
+      }),
+    ],
   });
