@@ -5,7 +5,6 @@ import { nameFilter } from "../name-filter.js";
 import { genresRequestSchema } from "../schemas/genres-request.js";
 import { Genre } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
-import { artUrl } from "../../../utils/media-url.js";
 
 /**
  * `GET /v1/genres` — the genre browse list, ordered by songCount (default),
@@ -35,7 +34,7 @@ export const genresHandler: ServerHandler<
       data: data.map((genre) => ({
         id: genre.id,
         name: genre.name,
-        artUrl: artUrl(genre.albumArtMd5),
+        artUrl: genre.artUrl ?? null,
         songCount: genre.songCount,
         chartCount: genre.chartCount,
       })),

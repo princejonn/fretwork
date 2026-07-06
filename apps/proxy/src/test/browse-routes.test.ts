@@ -26,7 +26,7 @@ describe("browse routes", () => {
           name: "Master Of Puppets",
           artistId: "art_1",
           year: "1986",
-          albumArtMd5: "db9197",
+          artUrl: "https://files.enchor.us/db9197.jpg",
           songCount: 13,
         },
         {
@@ -34,7 +34,7 @@ describe("browse routes", () => {
           name: "Dookie",
           artistId: "art_2",
           year: "1994",
-          albumArtMd5: "aaa111",
+          artUrl: "https://files.enchor.us/aaa111.jpg",
           songCount: 15,
         },
       ],
@@ -103,6 +103,7 @@ describe("browse routes", () => {
     expect(res.body).toEqual({
       id: "alb_2",
       name: "Dookie",
+      artist: "Green Day",
       artist_id: "art_2",
       year: "1994",
       art_url: "https://files.enchor.us/aaa111.jpg",

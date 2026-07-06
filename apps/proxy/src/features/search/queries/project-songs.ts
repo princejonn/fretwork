@@ -19,7 +19,6 @@ import {
 } from "../../../proteus/postgres/entities/index.js";
 import type { Song } from "../../../proteus/postgres/entities/index.js";
 import { embedUrl } from "../../../utils/embed-url.js";
-import { artUrl, downloadUrl } from "../../../utils/media-url.js";
 import { DISPLAY_PROVIDERS } from "../../../utils/providers.js";
 import type { SetlistNode } from "./setlist-fragment.js";
 import type { SqlFrag } from "./sql-fragment.js";
@@ -99,7 +98,7 @@ const toSongChart = (
 ): SongChart => ({
   id: chart.id,
   enchorChartId: chart.enchorChartId,
-  downloadUrl: downloadUrl(chart.md5, chart.hasVideoBackground),
+  downloadUrl: chart.downloadUrl,
   chartHash: chart.chartHash,
   icon: chart.icon,
   authors,
@@ -257,10 +256,13 @@ export const projectSongs = async (
       songKey: song.songKey,
       name: song.name,
       artist: song.artistCredit,
+      artistId: song.artistId,
       album: song.albumId ? (albumName.get(song.albumId) ?? null) : null,
+      albumId: song.albumId,
       year: song.year,
       genre: song.genreId ? (genreName.get(song.genreId) ?? null) : null,
-      artUrl: artUrl(song.albumArtMd5),
+      genreId: song.genreId,
+      artUrl: song.artUrl,
       chartCount: songCharts.length, // = matching; equals totalCharts until filters land
       totalCharts: song.chartCount,
       setlists: [],

@@ -5,7 +5,7 @@ export type SongIdentity = {
   album: string | null;
   year: string | null;
   genre: string | null;
-  albumArtMd5: string | null;
+  artUrl: string | null;
 };
 
 /**
@@ -20,7 +20,7 @@ export type IdentityInput = {
   album: string | null;
   year: string | null;
   genre: string | null;
-  albumArtMd5: string | null;
+  artUrl: string | null;
   variant: string;
   issueCount: number;
   instruments: ReadonlyArray<unknown>;
@@ -28,7 +28,7 @@ export type IdentityInput = {
   enchorChartId: number;
 };
 
-type StringField = "name" | "artist" | "album" | "year" | "genre" | "albumArtMd5";
+type StringField = "name" | "artist" | "album" | "year" | "genre" | "artUrl";
 
 const isNonEmpty = (value: string | null): value is string =>
   value != null && value.trim().length > 0;
@@ -92,6 +92,6 @@ export const resolveSongIdentity = (charts: IdentityInput[]): SongIdentity => {
     album: pickField(charts, "album"),
     year: pickField(charts, "year"),
     genre: pickField(charts, "genre"),
-    albumArtMd5: pickField(charts, "albumArtMd5"),
+    artUrl: pickField(charts, "artUrl"),
   };
 };

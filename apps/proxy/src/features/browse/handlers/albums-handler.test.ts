@@ -32,12 +32,16 @@ describe("albumsHandler", () => {
           name: "Master Of Puppets",
           artistId: "art_1",
           year: "1986",
-          albumArtMd5: "db9197",
+          artUrl: "https://files.enchor.us/db9197.jpg",
           songCount: 13,
           version: 2,
         },
       ]) as never,
     );
+    // The batched artist-name lookup (repo.find on the Artist repository).
+    repo.find.mockResolvedValue([
+      { id: "art_1", name: "Metallica", version: 1 },
+    ] as never);
 
     const result = await albumsHandler(makeCtx({}, repo));
     if (!result?.body) throw new Error("handler returned no body");
@@ -51,6 +55,7 @@ describe("albumsHandler", () => {
       {
         id: "alb_1",
         name: "Master Of Puppets",
+        artist: "Metallica",
         artistId: "art_1",
         year: "1986",
         artUrl: "https://files.enchor.us/db9197.jpg",
@@ -81,11 +86,12 @@ describe("albumsHandler", () => {
           name: "Singles Comp",
           artistId: "art_2",
           year: null,
-          albumArtMd5: null,
+          artUrl: null,
           songCount: 1,
         },
       ]) as never,
     );
+    repo.find.mockResolvedValue([] as never); // artist lookup (name unresolved → "")
 
     const result = await albumsHandler(makeCtx({}, repo));
     if (!result?.body) throw new Error("handler returned no body");

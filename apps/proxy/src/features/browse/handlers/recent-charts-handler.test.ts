@@ -34,17 +34,17 @@ describe("recentChartsHandler", () => {
       [
         {
           id: "cht_1",
-          md5: "abc",
+          downloadUrl: "https://files.enchor.us/abc.sng",
           source: "Rock Band 3",
           modifiedAt: new Date("2026-06-30T10:00:00.000Z"),
           name: null,
           artist: null,
-          albumArtMd5: "artChart",
+          artUrl: "https://files.enchor.us/artChart.jpg",
           song: {
             songKey: "queen|bohemianrhapsody",
             name: "Bohemian Rhapsody",
             artistCredit: "Queen",
-            albumArtMd5: "artSong",
+            artUrl: "https://files.enchor.us/artSong.jpg",
           },
         },
       ],

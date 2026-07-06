@@ -4,7 +4,6 @@ import { InternalServerError, NotFoundError } from "@lindorm/errors";
 import { uniq } from "@lindorm/utils";
 import { Album, Author, Song } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
-import { artUrl } from "../../../utils/media-url.js";
 import { authorSongsRequestSchema } from "../schemas/author-songs-request.js";
 
 /**
@@ -72,7 +71,7 @@ export const authorSongsHandler: ServerHandler<
         artist: song.artistCredit,
         album: song.albumId ? (albumName.get(song.albumId) ?? null) : null,
         year: song.year,
-        artUrl: artUrl(song.albumArtMd5),
+        artUrl: song.artUrl,
         chartCount: song.chartCount,
       })),
     },

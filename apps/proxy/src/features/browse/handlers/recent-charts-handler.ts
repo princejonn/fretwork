@@ -2,7 +2,6 @@ import type { RecentChart, RecentChartsResponse } from "@fretwork/contract";
 import { InternalServerError } from "@lindorm/errors";
 import { Chart, ChartAuthor } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
-import { artUrl, downloadUrl } from "../../../utils/media-url.js";
 import { recentChartsRequestSchema } from "../schemas/recent-charts-request.js";
 
 /**
@@ -61,13 +60,13 @@ export const recentChartsHandler: ServerHandler<
         const song = chart.song;
         return {
           chartId: chart.id,
-          downloadUrl: downloadUrl(chart.md5, chart.hasVideoBackground),
+          downloadUrl: chart.downloadUrl,
           source: chart.source,
           modifiedAt: chart.modifiedAt.toISOString(),
           songKey: song.songKey,
           name: chart.name ?? song.name,
           artist: chart.artist ?? song.artistCredit,
-          artUrl: artUrl(chart.albumArtMd5 ?? song.albumArtMd5),
+          artUrl: chart.artUrl ?? song.artUrl,
           authors: credits.map((credit) => credit.name).filter(Boolean),
           official: credits.some((credit) => credit.official),
         };

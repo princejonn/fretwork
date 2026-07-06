@@ -29,7 +29,7 @@ const song = (over: Record<string, unknown> = {}) => ({
   artistCredit: "Metallica",
   album: { id: "alb_1", name: "Master of Puppets" },
   year: "1986",
-  albumArtMd5: "art",
+  artUrl: "https://files.enchor.us/art.jpg",
   chartCount: 3,
   version: 2,
   ...over,

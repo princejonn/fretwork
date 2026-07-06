@@ -4,9 +4,9 @@ import type { ChartInput } from "./transform.js";
 
 const chart = (over: Partial<ChartInput>): ChartInput => ({
   enchorChartId: 1,
-  md5: "m",
+  downloadUrl: "https://files.enchor.us/m.sng",
   chartHash: "h",
-  albumArtMd5: null,
+  artUrl: null,
   icon: null,
   source: null,
   songKey: "metallica|masterofpuppets",

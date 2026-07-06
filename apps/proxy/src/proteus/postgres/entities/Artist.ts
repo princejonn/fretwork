@@ -55,14 +55,14 @@ export class Artist extends BaseEntity {
   @Field("integer")
   popularity!: number;
 
-  /** Representative art (latest-by-year album's md5), denormalized post-load for cards. */
+  /** Representative cover URL (latest-by-year album), denormalized post-load for cards. */
   @Nullable()
-  @Field("string")
-  albumArtMd5!: string | null;
+  @Field("url")
+  artUrl!: string | null;
 
   /** Real artist photo from the enrichment worker (Deezer `picture_xl`); null if no match. */
   @Nullable()
-  @Field("string")
+  @Field("url")
   artistImageUrl!: string | null;
 
   /** Enrichment cursor (single-provider, so entity-level): last attempt + attempt count. */

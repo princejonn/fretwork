@@ -54,8 +54,8 @@ export class Genre extends BaseEntity {
   @Field("integer")
   popularity!: number;
 
-  /** Representative art (latest-by-year album's md5 among its songs), denormalized for cards. */
+  /** Representative cover URL (latest-by-year album among its songs), denormalized for cards. */
   @Nullable()
-  @Field("string")
-  albumArtMd5!: string | null;
+  @Field("url")
+  artUrl!: string | null;
 }

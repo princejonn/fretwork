@@ -29,7 +29,7 @@ const song = (over: Record<string, unknown> = {}) => ({
   artistCredit: "Metallica",
   album: { id: "alb_1", name: "Master of Puppets" }, // loaded via relations: ["album"]
   year: "1986",
-  albumArtMd5: "art",
+  artUrl: "https://files.enchor.us/art.jpg",
   chartCount: 3,
   version: 2,
   ...over,
@@ -69,7 +69,7 @@ describe("genreSongsHandler", () => {
   it("maps order=name dir=asc and leaves album null when the song has none", async () => {
     const repo = createMockRepository();
     repo.findPaginated.mockResolvedValue(
-      page([song({ album: null, albumArtMd5: null })]) as never,
+      page([song({ album: null, artUrl: null })]) as never,
     );
 
     const result = await genreSongsHandler(

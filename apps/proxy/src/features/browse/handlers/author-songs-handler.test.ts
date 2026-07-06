@@ -57,7 +57,7 @@ describe("authorSongsHandler", () => {
             artistCredit: "Metallica",
             albumId: "alb_1",
             year: "1988",
-            albumArtMd5: "md5a",
+            artUrl: "https://files.enchor.us/md5a.jpg",
             chartCount: 12,
           },
         ],

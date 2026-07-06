@@ -32,15 +32,15 @@ const REFRESH_STATEMENTS: readonly string[] = [
      FROM (SELECT author_id, COUNT(*) n FROM "ChartAuthor" GROUP BY author_id) c
      WHERE c.author_id = t.id`,
   // Representative art for artist/genre cards = the latest-by-year album's art.
-  `UPDATE "Artist" t SET album_art_md5 = c.md5
-     FROM (SELECT DISTINCT ON (artist_id) artist_id, album_art_md5 md5 FROM "Album"
-             WHERE album_art_md5 IS NOT NULL
+  `UPDATE "Artist" t SET art_url = c.url
+     FROM (SELECT DISTINCT ON (artist_id) artist_id, art_url url FROM "Album"
+             WHERE art_url IS NOT NULL
              ORDER BY artist_id, year DESC NULLS LAST, id DESC) c
      WHERE c.artist_id = t.id`,
-  `UPDATE "Genre" t SET album_art_md5 = c.md5
-     FROM (SELECT DISTINCT ON (s.genre_id) s.genre_id, a.album_art_md5 md5
+  `UPDATE "Genre" t SET art_url = c.url
+     FROM (SELECT DISTINCT ON (s.genre_id) s.genre_id, a.art_url url
              FROM "Song" s JOIN "Album" a ON a.id = s.album_id
-             WHERE s.genre_id IS NOT NULL AND a.album_art_md5 IS NOT NULL
+             WHERE s.genre_id IS NOT NULL AND a.art_url IS NOT NULL
              ORDER BY s.genre_id, a.year DESC NULLS LAST, a.id DESC) c
      WHERE c.genre_id = t.id`,
 ];

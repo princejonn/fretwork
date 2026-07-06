@@ -40,8 +40,8 @@ export class Album extends BaseEntity {
 
   /** Representative art / year for album cards (derived from member songs). */
   @Nullable()
-  @Field("string")
-  albumArtMd5!: string | null;
+  @Field("url")
+  artUrl!: string | null;
 
   @Nullable()
   @Field("string")

@@ -119,7 +119,7 @@ export const loadCharts = async (
   const resolveAlbum = async (
     artist: Artist,
     albumName: string | null,
-    albumArtMd5: string | null,
+    artUrl: string | null,
     year: string | null,
   ): Promise<Album | null> => {
     if (isPlaceholderAlbum(albumName)) return null;
@@ -131,7 +131,7 @@ export const loadCharts = async (
     // First insert sets the representative art/year; later songs keep it.
     const album = await albumRepo.findOneOrSave(
       { artistId: artist.id, normalizedName },
-      { artist, name, normalizedName, albumArtMd5, year },
+      { artist, name, normalizedName, artUrl, year },
     );
     albumCache.set(cacheKey, album);
     return album;
@@ -199,7 +199,7 @@ export const loadCharts = async (
       album: chart.album,
       year: chart.year,
       genre: chart.genre?.name ?? null,
-      albumArtMd5: chart.albumArtMd5,
+      artUrl: chart.artUrl,
       variant: variantKeyById.get(chart.variantId) ?? chart.variantId,
       issueCount: chart.issueCount,
       instruments: new Array<unknown>(instrumentCount.get(chart.id) ?? 0),
@@ -228,7 +228,7 @@ export const loadCharts = async (
     const album = await resolveAlbum(
       artist,
       identity.album,
-      identity.albumArtMd5,
+      identity.artUrl,
       identity.year,
     );
     const songGenre = await resolveGenre(identity.genre);
@@ -243,7 +243,7 @@ export const loadCharts = async (
         genre: songGenre,
         year: identity.year,
         yearNum: parseYear(identity.year),
-        albumArtMd5: identity.albumArtMd5,
+        artUrl: identity.artUrl,
       }),
       { conflictOn: ["songKey"] },
     );
@@ -255,9 +255,9 @@ export const loadCharts = async (
       const saved = await chartRepo.upsert(
         chartRepo.create({
           enchorChartId: chart.enchorChartId,
-          md5: chart.md5,
+          downloadUrl: chart.downloadUrl,
           chartHash: chart.chartHash,
-          albumArtMd5: chart.albumArtMd5,
+          artUrl: chart.artUrl,
           icon: chart.icon,
           source: chart.source,
           song,

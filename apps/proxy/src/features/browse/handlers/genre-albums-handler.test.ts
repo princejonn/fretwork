@@ -29,17 +29,22 @@ describe("genreAlbumsHandler", () => {
     repo.findPaginated.mockResolvedValue(
       page([{ genreId: "gnr_1", albumId: "alb_1", songCount: 18, version: 1 }]) as never,
     );
-    repo.find.mockResolvedValue([
-      {
-        id: "alb_1",
-        name: "CD-R",
-        artistId: "art_9",
-        year: "2009",
-        albumArtMd5: "abc",
-        songCount: 500,
-        version: 2,
-      },
-    ] as never);
+    // find is called twice: first the albums (by id), then their artists (by id).
+    repo.find
+      .mockResolvedValueOnce([
+        {
+          id: "alb_1",
+          name: "CD-R",
+          artistId: "art_9",
+          year: "2009",
+          artUrl: "https://files.enchor.us/abc.jpg",
+          songCount: 500,
+          version: 2,
+        },
+      ] as never)
+      .mockResolvedValueOnce([
+        { id: "art_9", name: "Various Artists", version: 1 },
+      ] as never);
 
     const result = await genreAlbumsHandler(makeCtx({ genreId: "gnr_1" }, repo));
     if (!result?.body) throw new Error("handler returned no body");
@@ -54,6 +59,7 @@ describe("genreAlbumsHandler", () => {
       {
         id: "alb_1",
         name: "CD-R",
+        artist: "Various Artists",
         artistId: "art_9",
         year: "2009",
         artUrl: "https://files.enchor.us/abc.jpg",

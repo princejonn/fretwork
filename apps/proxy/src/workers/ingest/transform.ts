@@ -6,6 +6,7 @@ import {
   type VariantKey,
 } from "@fretwork/core";
 import { parseYear } from "./parse-year.js";
+import { artUrl, downloadUrl } from "../../utils/media-url.js";
 
 // enchor instrument key → its diff_* rating field on the row.
 const INSTRUMENT_DIFF_FIELD: Record<string, string> = {
@@ -127,9 +128,9 @@ export type ChartIssueInput = {
 /** Enriched, normalized chart ready to load (lookups still by key/name; the loader resolves ids). */
 export type ChartInput = {
   enchorChartId: number;
-  md5: string;
+  downloadUrl: string;
   chartHash: string;
-  albumArtMd5: string | null;
+  artUrl: string | null;
   icon: string | null;
   source: string | null;
   songKey: string;
@@ -253,9 +254,9 @@ export const toChartInput = (row: EnchorRow): ChartInput | null => {
 
   return {
     enchorChartId: row.chartId,
-    md5: row.md5,
+    downloadUrl: downloadUrl(row.md5, Boolean(row.hasVideoBackground)),
     chartHash: row.chartHash,
-    albumArtMd5: row.albumArtMd5 ?? null,
+    artUrl: artUrl(row.albumArtMd5 ?? null),
     icon: row.icon ? row.icon : null,
     source: row.packName?.trim() || null,
     songKey: key,

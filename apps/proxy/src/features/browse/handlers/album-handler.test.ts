@@ -16,15 +16,18 @@ const makeCtx = (albumId: string, repo: ReturnType<typeof createMockRepository>)
 describe("albumHandler", () => {
   it("looks up by id and projects the album DTO", async () => {
     const repo = createMockRepository();
-    repo.findOne.mockResolvedValue({
-      id: "alb_1",
-      name: "Master Of Puppets",
-      artistId: "art_1",
-      year: "1986",
-      albumArtMd5: "db9197",
-      songCount: 13,
-      version: 2,
-    } as never);
+    // First findOne = the album; second = its artist (same mock repo backs both entities).
+    repo.findOne
+      .mockResolvedValueOnce({
+        id: "alb_1",
+        name: "Master Of Puppets",
+        artistId: "art_1",
+        year: "1986",
+        artUrl: "https://files.enchor.us/db9197.jpg",
+        songCount: 13,
+        version: 2,
+      } as never)
+      .mockResolvedValueOnce({ id: "art_1", name: "Metallica", version: 1 } as never);
 
     const result = await albumHandler(makeCtx("alb_1", repo));
     if (!result?.body) throw new Error("handler returned no body");
@@ -33,6 +36,7 @@ describe("albumHandler", () => {
     expect(result.body).toEqual({
       id: "alb_1",
       name: "Master Of Puppets",
+      artist: "Metallica",
       artistId: "art_1",
       year: "1986",
       artUrl: "https://files.enchor.us/db9197.jpg",

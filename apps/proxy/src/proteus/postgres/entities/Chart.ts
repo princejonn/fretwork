@@ -29,16 +29,16 @@ export class Chart extends BaseEntity {
   enchorChartId!: number;
 
   @Unique()
-  @Field("string")
-  md5!: string;
+  @Field("url")
+  downloadUrl!: string;
 
   @Index()
   @Field("string")
   chartHash!: string;
 
   @Nullable()
-  @Field("string")
-  albumArtMd5!: string | null;
+  @Field("url")
+  artUrl!: string | null;
 
   @Nullable()
   @Field("string")

@@ -44,7 +44,7 @@ export class SongLink extends BaseEntity {
 
   /** The link — null on a no_match. */
   @Nullable()
-  @Field("string")
+  @Field("url")
   url!: string | null;
 
   /** Provider's track/entity id (for re-lookup, e.g. a fresh Deezer preview). */
@@ -55,7 +55,7 @@ export class SongLink extends BaseEntity {
   /** Storable preview clip (Apple m4a). Deezer previews are signed/expiring, so they're resolved
    *  fresh from `externalId` at read time, not stored here. */
   @Nullable()
-  @Field("string")
+  @Field("url")
   previewUrl!: string | null;
 
   /** "matched" | "no_match" | "error". */

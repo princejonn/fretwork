@@ -3,7 +3,6 @@ import { buildOrder } from "../build-order.js";
 import { InternalServerError } from "@lindorm/errors";
 import { Song } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
-import { artUrl } from "../../../utils/media-url.js";
 import { albumSongsRequestSchema } from "../schemas/album-songs-request.js";
 
 /**
@@ -39,7 +38,7 @@ export const albumSongsHandler: ServerHandler<
         artist: song.artistCredit,
         album: song.album?.name ?? null,
         year: song.year,
-        artUrl: artUrl(song.albumArtMd5),
+        artUrl: song.artUrl,
         chartCount: song.chartCount,
       })),
     },

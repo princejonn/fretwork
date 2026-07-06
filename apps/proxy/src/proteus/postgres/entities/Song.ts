@@ -69,8 +69,8 @@ export class Song extends BaseEntity {
   yearNum!: number | null;
 
   @Nullable()
-  @Field("string")
-  albumArtMd5!: string | null;
+  @Field("url")
+  artUrl!: string | null;
 
   /** Genre (the dimension); null when the song has no genre. */
   @ManyToOne(() => Genre, "songs")

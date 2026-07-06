@@ -1,11 +1,11 @@
 import type { AlbumsResponse } from "@fretwork/contract";
-import { buildOrder } from "../build-order.js";
 import { InternalServerError } from "@lindorm/errors";
+import { uniq } from "@lindorm/utils";
+import { buildOrder } from "../build-order.js";
 import { nameFilter } from "../name-filter.js";
 import { albumsRequestSchema } from "../schemas/albums-request.js";
-import { Album } from "../../../proteus/postgres/entities/index.js";
+import { Album, Artist } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
-import { artUrl } from "../../../utils/media-url.js";
 
 /**
  * The album browse list, ordered by songCount (default), year, or name. Serves
@@ -33,15 +33,23 @@ export const albumsHandler: ServerHandler<
     .repository(Album)
     .findPaginated(criteria, { order: orderBy, page, pageSize });
 
+  // Batch-load the artist names for this page (album cards + breadcrumb link).
+  const artistIds = uniq(data.map((album) => album.artistId));
+  const artists = artistIds.length
+    ? await proteus.repository(Artist).find({ id: { $in: artistIds } })
+    : [];
+  const artistName = new Map(artists.map((artist) => [artist.id, artist.name]));
+
   return {
     body: {
       ...pagination,
       data: data.map((album) => ({
         id: album.id,
         name: album.name,
+        artist: artistName.get(album.artistId) ?? "",
         artistId: album.artistId,
         year: album.year,
-        artUrl: artUrl(album.albumArtMd5),
+        artUrl: album.artUrl,
         songCount: album.songCount,
       })),
     },
