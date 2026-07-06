@@ -1,18 +1,7 @@
 import { useSong } from "@fretwork/api-client";
-import { Breadcrumbs, DetailHeader } from "@fretwork/ui";
+import { Breadcrumbs, DetailHeader, ListenSection } from "@fretwork/ui";
 import DownloadIcon from "@mui/icons-material/Download";
-import {
-  Box,
-  Button,
-  Chip,
-  Divider,
-  Link,
-  List,
-  ListItem,
-  ListItemText,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Box, Button, List, ListItem, ListItemText, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { browserDownloadService } from "../platform/browser-download-service";
@@ -79,34 +68,10 @@ export const SongDetailPage = () => {
             ))}
           </List>
 
-          {s.links.length > 0 && (
-            <>
-              <Divider sx={{ my: 3 }} />
-              <Typography
-                variant="h5"
-                sx={{ fontWeight: 700, mb: 2 }}
-              >
-                {t("song.listen")}
-              </Typography>
-              <Stack
-                direction="row"
-                spacing={1}
-                sx={{ flexWrap: "wrap", gap: 1 }}
-              >
-                {s.links.map((link) => (
-                  <Chip
-                    key={link.provider}
-                    label={link.provider}
-                    component={Link}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener"
-                    clickable
-                  />
-                ))}
-              </Stack>
-            </>
-          )}
+          <ListenSection
+            links={s.links}
+            songLabel={s.name}
+          />
         </>
       )}
     </Box>
