@@ -1,85 +1,63 @@
 import { useBrowseSetlists } from "@fretwork/api-client";
-import {
-  BrowsePage,
-  LetterBar,
-  MediaCard,
-  PaginationBar,
-  SortControl,
-} from "@fretwork/ui";
+import { BrowseRow, MediaCard } from "@fretwork/ui";
+import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { activeLetter } from "../letter";
-import { PAGE_SIZE_OPTIONS, useBrowseControls } from "../useBrowseControls";
+import { groupSections } from "../group-sections";
 
+// Portrait game-case cover ratio for the official games (community lists stay square — no covers).
+const COVER_ASPECT = "3 / 4";
+
+// The setlists catalog: franchise sections (Guitar Hero → Rock Band → Other → Community) the API
+// returns pre-sorted. Small + curated, so we pull the lot (250) with no paging / A–Z / sort.
 export const SetlistsPage = () => {
   const { t } = useTranslation();
+  const tk = t as unknown as (key: string) => string;
   const navigate = useNavigate();
-  // Setlists default to their curated order (displayOrder, ascending).
-  const {
-    value,
-    setValue,
-    search,
-    setQuery,
-    order,
-    dir,
-    setSort,
-    page,
-    setPage,
-    pageSize,
-    setPageSize,
-  } = useBrowseControls("displayOrder", "asc");
-  const setlists = useBrowseSetlists({ search, order, dir, page, pageSize });
+  const setlists = useBrowseSetlists({ pageSize: 250 });
 
-  const sortOptions = [
-    { value: "displayOrder", label: t("sort.displayOrder") },
-    { value: "popularity", label: t("sort.popularity") },
-    { value: "songCount", label: t("sort.songCount") },
-    { value: "name", label: t("sort.name") },
-  ];
+  const sections = groupSections(
+    setlists.data?.data ?? [],
+    (s) => s.series ?? "community",
+  );
 
   return (
-    <BrowsePage
-      title={t("nav.setlists")}
-      search={value}
-      onSearchChange={setValue}
-      searchPlaceholder={t("browse.filterSetlists")}
-      sort={
-        <SortControl
-          options={sortOptions}
-          value={order}
-          dir={dir}
-          onChange={setSort}
+    <Box sx={{ maxWidth: 1400, mx: "auto" }}>
+      <Typography
+        variant="h4"
+        sx={{ mb: 4, fontWeight: 700 }}
+      >
+        {t("nav.setlists")}
+      </Typography>
+
+      {setlists.isPending || setlists.isError || sections.length === 0 ? (
+        <BrowseRow
+          loading={setlists.isPending}
+          error={setlists.isError}
         />
-      }
-      letterBar={
-        <LetterBar
-          value={activeLetter(search)}
-          onChange={(letter) => setQuery(letter ? letter.toLowerCase() : "")}
-        />
-      }
-      loading={setlists.isPending}
-      error={setlists.isError}
-      emptyText={search ? t("browse.noMatches") : undefined}
-      footer={
-        <PaginationBar
-          page={page}
-          totalPages={setlists.data?.totalPages ?? 1}
-          onChange={setPage}
-          pageSize={pageSize}
-          pageSizeOptions={PAGE_SIZE_OPTIONS}
-          onPageSizeChange={setPageSize}
-        />
-      }
-    >
-      {setlists.data?.data.map((setlist) => (
-        <MediaCard
-          key={setlist.id}
-          title={setlist.name}
-          subtitle={t("browse.songCount", { count: setlist.songCount })}
-          imageUrl={null}
-          onClick={() => navigate(`/setlists/${setlist.id}`)}
-        />
-      ))}
-    </BrowsePage>
+      ) : (
+        sections.map((section) => (
+          <BrowseRow
+            key={section.key}
+            title={tk(`series.${section.key}`)}
+          >
+            {section.items.map((setlist) => {
+              const isCommunity = section.key === "community";
+              return (
+                <MediaCard
+                  key={setlist.id}
+                  title={setlist.name}
+                  subtitle={t("browse.songCount", { count: setlist.songCount })}
+                  imageUrl={setlist.artUrl}
+                  aspectRatio={isCommunity ? "1 / 1" : COVER_ASPECT}
+                  imageOnly={!isCommunity}
+                  onClick={() => navigate(`/setlists/${setlist.id}`)}
+                />
+              );
+            })}
+          </BrowseRow>
+        ))
+      )}
+    </Box>
   );
 };

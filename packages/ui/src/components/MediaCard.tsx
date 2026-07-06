@@ -13,13 +13,25 @@ export interface MediaCardProps {
   subtitle?: string | null;
   /** Proxy-built art URL (`artUrl`/`imageUrl`); null → a placeholder tile. */
   imageUrl?: string | null;
+  /** CSS aspect-ratio for the art (default square). Game setlists pass a portrait cover ratio. */
+  aspectRatio?: string;
+  /** Show just the cover, no caption — for game boxarts (the name is on the art). Falls back to the
+   *  caption when there's no image, so the tile is still identifiable. */
+  imageOnly?: boolean;
   onClick?: () => void;
 }
 
-/** An art-forward browse tile (artist / genre / album / song). Square art on top, title + optional
- *  subtitle below; a placeholder when the proxy has no art. The image URL always comes from the
- *  proxy — the card never builds it. */
-export const MediaCard = ({ title, subtitle, imageUrl, onClick }: MediaCardProps) => (
+/** An art-forward browse tile (artist / genre / album / song / game cover). Art on top (square by
+ *  default; `aspectRatio` overrides), title + optional subtitle below; a placeholder when the proxy
+ *  has no art. The image URL always comes from the proxy — the card never builds it. */
+export const MediaCard = ({
+  title,
+  subtitle,
+  imageUrl,
+  aspectRatio = "1 / 1",
+  imageOnly = false,
+  onClick,
+}: MediaCardProps) => (
   <Card
     elevation={0}
     sx={{ bgcolor: "background.paper", height: "100%" }}
@@ -33,12 +45,12 @@ export const MediaCard = ({ title, subtitle, imageUrl, onClick }: MediaCardProps
           component="img"
           image={imageUrl}
           alt={title}
-          sx={{ aspectRatio: "1 / 1" }}
+          sx={{ aspectRatio }}
         />
       ) : (
         <Box
           sx={{
-            aspectRatio: "1 / 1",
+            aspectRatio,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -49,25 +61,27 @@ export const MediaCard = ({ title, subtitle, imageUrl, onClick }: MediaCardProps
           <MusicNoteIcon sx={{ fontSize: 48 }} />
         </Box>
       )}
-      <CardContent sx={{ py: 1.5 }}>
-        <Typography
-          variant="subtitle1"
-          noWrap
-          title={title}
-          sx={{ fontWeight: 600 }}
-        >
-          {title}
-        </Typography>
-        {subtitle ? (
+      {imageOnly && imageUrl ? null : (
+        <CardContent sx={{ py: 1.5 }}>
           <Typography
-            variant="body2"
-            color="text.secondary"
+            variant="subtitle1"
             noWrap
+            title={title}
+            sx={{ fontWeight: 600 }}
           >
-            {subtitle}
+            {title}
           </Typography>
-        ) : null}
-      </CardContent>
+          {subtitle ? (
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              noWrap
+            >
+              {subtitle}
+            </Typography>
+          ) : null}
+        </CardContent>
+      )}
     </CardActionArea>
   </Card>
 );

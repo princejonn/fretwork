@@ -1,5 +1,6 @@
 import AlbumIcon from "@mui/icons-material/Album";
 import CategoryIcon from "@mui/icons-material/Category";
+import FestivalIcon from "@mui/icons-material/Festival";
 import HomeIcon from "@mui/icons-material/Home";
 import PersonIcon from "@mui/icons-material/Person";
 import QueueMusicIcon from "@mui/icons-material/QueueMusic";
@@ -18,5 +19,6 @@ export const useNavItems = (): NavItem[] => {
     { label: t("nav.artists"), path: "/artists", icon: <PersonIcon /> },
     { label: t("nav.albums"), path: "/albums", icon: <AlbumIcon /> },
     { label: t("nav.setlists"), path: "/setlists", icon: <QueueMusicIcon /> },
+    { label: t("nav.festival"), path: "/festival", icon: <FestivalIcon /> },
   ];
 };

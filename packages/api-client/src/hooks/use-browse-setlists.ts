@@ -18,6 +18,7 @@ export const useBrowseSetlists = (
       params.dir ?? null,
       params.page ?? null,
       params.pageSize ?? null,
+      params.category ?? null,
     ],
     queryFn: async () =>
       (await client.get<SetlistsResponse>("/v1/setlists", browseQuery(params))).data,
