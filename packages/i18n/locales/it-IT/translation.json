@@ -125,5 +125,8 @@
     "emptySoloSection": "Sezione assolo vuota",
     "noExpert": "Nessuna difficoltà Expert",
     "emptyFlexLane": "Corsia flex vuota"
+  },
+  "pagination": {
+    "perPage": "Per pagina"
   }
 }

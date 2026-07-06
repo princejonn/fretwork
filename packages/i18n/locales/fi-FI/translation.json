@@ -125,5 +125,8 @@
     "emptySoloSection": "Tyhjä soolo-osio",
     "noExpert": "Ei Expert-vaikeustasoa",
     "emptyFlexLane": "Tyhjä flex-kaista"
+  },
+  "pagination": {
+    "perPage": "Per sivu"
   }
 }

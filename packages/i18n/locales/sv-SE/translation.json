@@ -125,5 +125,8 @@
     "emptySoloSection": "Tom solosektion",
     "noExpert": "Ingen Expert-svårighetsgrad",
     "emptyFlexLane": "Tom flex-bana"
+  },
+  "pagination": {
+    "perPage": "Per sida"
   }
 }

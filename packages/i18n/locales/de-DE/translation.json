@@ -125,5 +125,8 @@
     "emptySoloSection": "Leerer Solo-Abschnitt",
     "noExpert": "Kein Expert-Schwierigkeitsgrad",
     "emptyFlexLane": "Leere Flex-Spur"
+  },
+  "pagination": {
+    "perPage": "Pro Seite"
   }
 }

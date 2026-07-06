@@ -125,5 +125,8 @@
     "emptySoloSection": "Lege solosectie",
     "noExpert": "Geen Expert-moeilijkheid",
     "emptyFlexLane": "Lege flex-baan"
+  },
+  "pagination": {
+    "perPage": "Per pagina"
   }
 }

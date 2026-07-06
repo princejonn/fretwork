@@ -125,5 +125,8 @@
     "emptySoloSection": "Seção de solo vazia",
     "noExpert": "Sem dificuldade Expert",
     "emptyFlexLane": "Faixa flex vazia"
+  },
+  "pagination": {
+    "perPage": "Por página"
   }
 }

@@ -125,5 +125,8 @@
     "emptySoloSection": "Empty solo section",
     "noExpert": "No Expert difficulty",
     "emptyFlexLane": "Empty flex lane"
+  },
+  "pagination": {
+    "perPage": "Per page"
   }
 }
