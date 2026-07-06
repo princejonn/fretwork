@@ -22,6 +22,7 @@ export type ArtistsResponse = Paginated<BrowseArtist>;
 export const browseAlbumSchema = z.object({
   id: z.string(),
   name: z.string(),
+  artist: z.string(), // the album's artist name (for cards + the album breadcrumb link)
   artistId: z.string(),
   year: z.string().nullable(),
   artUrl: z.string().nullable(),

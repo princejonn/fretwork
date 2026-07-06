@@ -64,9 +64,14 @@ export const searchSongSchema = z.object({
   songKey: z.string(),
   name: z.string(),
   artist: z.string(),
+  // Ids alongside the display names so the client can link a song to its artist / album / genre
+  // browse pages. album/genre are nullable (a song may have neither).
+  artistId: z.string(),
   album: z.string().nullable(),
+  albumId: z.string().nullable(),
   year: z.string().nullable(),
   genre: z.string().nullable(),
+  genreId: z.string().nullable(),
   artUrl: z.string().nullable(),
   chartCount: z.number(), // charts matching the active filter (= charts.length)
   totalCharts: z.number(), // all charts of this song
