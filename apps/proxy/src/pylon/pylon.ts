@@ -21,7 +21,9 @@ const cors: CorsOptions | undefined = config.cors.enabled
               .map((origin) => origin.trim())
               .filter(Boolean),
       allowMethods: ["GET", "POST"],
-      allowHeaders: ["content-type"],
+      // "*" — v1 is cookieless (no credentials), so any request header is safe to allow, and conduit
+      // sends `x-user-agent-*` client-telemetry headers that would otherwise fail the preflight.
+      allowHeaders: "*",
       maxAge: "1h",
     }
   : undefined;
