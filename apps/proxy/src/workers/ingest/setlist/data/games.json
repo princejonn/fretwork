@@ -22,12 +22,14 @@
   {
     "slug": "rock-band-2",
     "name": "Rock Band 2",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/0/01/Rock_Band_2_Game_Cover.JPG"
   },
   {
     "slug": "rock-band-3",
     "name": "Rock Band 3",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/3/3b/Rock_Band_3_Game_Cover.jpg"
   },
   {
     "slug": "guitar-hero-tv",
@@ -52,17 +54,20 @@
   {
     "slug": "rock-band-1",
     "name": "Rock Band 1",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/e/e0/Rock_band_cover.jpg"
   },
   {
     "slug": "guitar-hero-5",
     "name": "Guitar Hero 5",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/7/77/Guitar_Hero_5_Game_Cover.jpg"
   },
   {
     "slug": "guitar-hero-world-tour",
     "name": "Guitar Hero World Tour",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/4/4c/Guitar_Hero_World_Tour.jpg"
   },
   {
     "slug": "saturday-cups",
@@ -92,7 +97,8 @@
   {
     "slug": "guitar-hero-warriors-of-rock",
     "name": "Guitar Hero: Warriors of Rock",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/b/bb/Guitar_Hero_Warriors_of_Rock_Game_Cover.jpg"
   },
   {
     "slug": "sunrise",
@@ -102,7 +108,8 @@
   {
     "slug": "guitar-hero-iii",
     "name": "Guitar Hero III",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/9/93/Guitar-hero-iii-cover-image.jpg"
   },
   {
     "slug": "311-hero",
@@ -112,17 +119,20 @@
   {
     "slug": "guitar-hero-ii",
     "name": "Guitar Hero II",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/8/83/Guitar_Hero_II.jpg"
   },
   {
     "slug": "rock-band-4",
     "name": "Rock Band 4",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/e/e3/Rock_band_4_cover.png"
   },
   {
     "slug": "band-hero",
     "name": "Band Hero",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/b/b5/Band_Hero.jpg"
   },
   {
     "slug": "koreaboo-hero",
@@ -132,42 +142,50 @@
   {
     "slug": "guitar-hero-smash-hits",
     "name": "Guitar Hero: Smash Hits",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/d/dc/Guitar_hero_smash_hits.png"
   },
   {
     "slug": "guitar-hero-i",
     "name": "Guitar Hero I",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/2/2d/Guitarhero-cover.jpg"
   },
   {
     "slug": "guitar-hero-metallica",
     "name": "Guitar Hero: Metallica",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/1/1f/Guitar_Hero_Metallica.jpg"
   },
   {
     "slug": "green-day-rock-band",
     "name": "Green Day: Rock Band",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/f/f8/Green_Day_Rock_Band.jpg"
   },
   {
     "slug": "guitar-hero-van-halen",
     "name": "Guitar Hero: Van Halen",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/9/91/Guitar_Hero_Van_Halen.jpg"
   },
   {
     "slug": "guitar-hero-aerosmith",
     "name": "Guitar Hero: Aerosmith",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/d/dc/Guitar_hero_aerosmith_cover_neutral.jpg"
   },
   {
     "slug": "the-beatles-rock-band",
     "name": "The Beatles: Rock Band",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/0/0f/The_Beatles_Rock_Band_box_art.jpg"
   },
   {
     "slug": "lego-rock-band",
     "name": "Lego Rock Band",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/0/0a/Lego_Rock_Band.jpg"
   },
   {
     "slug": "guitar-hero-on-tour-modern-hits",
@@ -177,7 +195,8 @@
   {
     "slug": "guitar-hero-live",
     "name": "Guitar Hero Live",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/1/18/GHLiveboxart.png"
   },
   {
     "slug": "doll-s-charts",
@@ -197,17 +216,20 @@
   {
     "slug": "guitar-hero-on-tour",
     "name": "Guitar Hero On Tour",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/0/0a/Guitar_Hero_-_On_Tour_Coverart.png"
   },
   {
     "slug": "guitar-hero-encore-rocks-the-80s",
     "name": "Guitar Hero Encore: Rocks the 80s",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/a/a0/Gh-encore-rocks-the-80s-cover.jpg"
   },
   {
     "slug": "rock-band-blitz",
     "name": "Rock Band Blitz",
-    "category": "game"
+    "category": "game",
+    "cover": "https://upload.wikimedia.org/wikipedia/en/4/4c/Rock_band_blitz_logo.png"
   },
   {
     "slug": "rock-band-rivals",

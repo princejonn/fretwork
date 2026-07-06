@@ -11,7 +11,13 @@ import {
 import { buildCatalogIndex, matchSong } from "./match-catalog.js";
 import { refreshSetlistCounts } from "./refresh-setlist-counts.js";
 
-type Game = { slug: string; name: string; category: "game" | "custom" };
+type Game = {
+  slug: string;
+  name: string;
+  category: "game" | "custom";
+  /** Curated cover-art URL (games only; Wikipedia box art) → the parent's artUrl. */
+  cover?: string;
+};
 type SourceMapping = { source: string; game: string; role: string };
 type Tracklist = { source: string; songs: Array<{ artist: string; name: string }> };
 
@@ -126,9 +132,16 @@ export const buildSetlists = async (
         sourceName: null,
         displayOrder: order++,
         description: null,
-        artUrl: null,
+        artUrl: game.cover ?? null,
       },
     );
+    // findOneOrSave won't refresh an existing parent, so reconcile the curated cover in place.
+    if (parent.artUrl !== (game.cover ?? null)) {
+      await client.query(`UPDATE "Setlist" SET art_url = $1 WHERE id = $2`, [
+        game.cover ?? null,
+        parent.id,
+      ]);
+    }
     idByKey.set(`${game.name}|`, parent.id);
     for (const role of childRoles.get(game.name) ?? []) {
       const child = await setlistRepo.findOneOrSave(
