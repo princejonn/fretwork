@@ -48,7 +48,7 @@ describe("genresHandler", () => {
     const repo = createMockRepository();
     repo.findPaginated.mockResolvedValue(page([]) as never);
 
-    await genresHandler(makeCtx({ order: "chartCount", dir: "asc" }, repo));
+    await genresHandler(makeCtx({ sort: "chartCount:asc" }, repo));
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       {},

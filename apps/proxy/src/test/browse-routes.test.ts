@@ -147,8 +147,18 @@ describe("browse routes", () => {
     expect(res.body.error).toMatchObject({ code: "genre_not_found" });
   });
 
-  it("rejects an invalid order value with 400", async () => {
-    await request(pylon.callback).get("/v1/genres").query({ order: "bogus" }).expect(400);
+  it("tolerates an unknown sort field (drops it) rather than 400-ing", async () => {
+    await request(pylon.callback)
+      .get("/v1/genres")
+      .query({ sort: "bogus:desc" })
+      .expect(200);
+  });
+
+  it("accepts an ordered multi-sort", async () => {
+    await request(pylon.callback)
+      .get("/v1/genres")
+      .query({ sort: "chartCount:desc,name:asc" })
+      .expect(200);
   });
 
   it("rejects a pageSize over the max with 400", async () => {

@@ -1,4 +1,5 @@
 import type { GenresResponse } from "@fretwork/contract";
+import { buildOrder } from "../build-order.js";
 import { InternalServerError } from "@lindorm/errors";
 import { nameFilter } from "../name-filter.js";
 import { genresRequestSchema } from "../schemas/genres-request.js";
@@ -20,10 +21,8 @@ export const genresHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { page, pageSize, order, dir, search } = ctx.data;
-  const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
-    Record<keyof Genre, "ASC" | "DESC">
-  >;
+  const { page, pageSize, sort, search } = ctx.data;
+  const orderBy = buildOrder(sort);
   const criteria = search ? nameFilter(search) : {};
 
   const { data, ...pagination } = await proteus

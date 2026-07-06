@@ -1,4 +1,5 @@
 import type { SetlistSongItem, SetlistSongsResponse } from "@fretwork/contract";
+import { buildOrder } from "../build-order.js";
 import { InternalServerError, NotFoundError } from "@lindorm/errors";
 import { uniq } from "@lindorm/utils";
 import {
@@ -29,7 +30,7 @@ export const setlistSongsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { setlistId, page, pageSize, dir, order } = ctx.data;
+  const { setlistId, page, pageSize, sort } = ctx.data;
 
   const setlist = await proteus.repository(Setlist).findOne({ id: setlistId });
   if (!setlist) {
@@ -49,9 +50,7 @@ export const setlistSongsHandler: ServerHandler<
     targets.map((t) => [t.id, t.roleId ? (roleKey.get(t.roleId) ?? null) : null]),
   );
 
-  const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
-    Record<keyof SetlistSong, "ASC" | "DESC">
-  >;
+  const orderBy = buildOrder(sort);
   const { data: members, ...pagination } = await proteus
     .repository(SetlistSong)
     .findPaginated(

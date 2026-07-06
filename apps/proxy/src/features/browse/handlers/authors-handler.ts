@@ -1,4 +1,5 @@
 import type { AuthorsResponse } from "@fretwork/contract";
+import { buildOrder } from "../build-order.js";
 import { InternalServerError } from "@lindorm/errors";
 import { Author } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
@@ -19,10 +20,8 @@ export const authorsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { page, pageSize, order, dir, official } = ctx.data;
-  const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
-    Record<keyof Author, "ASC" | "DESC">
-  >;
+  const { page, pageSize, sort, official } = ctx.data;
+  const orderBy = buildOrder(sort);
   const criteria = official === undefined ? {} : { isOfficial: official };
 
   const { data, ...pagination } = await proteus

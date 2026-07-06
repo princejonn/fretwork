@@ -1,5 +1,6 @@
+import { makeSortSchema } from "@fretwork/contract";
 import { z } from "zod";
-import { dir, page, pageSize } from "./list-params.js";
+import { page, pageSize } from "./list-params.js";
 
 export const AUTHOR_ORDER_FIELDS = ["chartCount", "name"] as const;
 export type AuthorOrderField = (typeof AUTHOR_ORDER_FIELDS)[number];
@@ -12,8 +13,7 @@ export type AuthorOrderField = (typeof AUTHOR_ORDER_FIELDS)[number];
 export const authorsRequestSchema = z.object({
   page,
   pageSize,
-  dir,
-  order: z.enum(AUTHOR_ORDER_FIELDS).default("chartCount"),
+  sort: makeSortSchema(AUTHOR_ORDER_FIELDS, [{ field: "chartCount", dir: "desc" }]),
   official: z.boolean().optional(),
 });
 export type AuthorsRequest = z.infer<typeof authorsRequestSchema>;

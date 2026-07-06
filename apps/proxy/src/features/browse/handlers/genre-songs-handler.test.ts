@@ -73,7 +73,7 @@ describe("genreSongsHandler", () => {
     );
 
     const result = await genreSongsHandler(
-      makeCtx({ genreId: "gnr_1", order: "name", dir: "asc" }, repo),
+      makeCtx({ genreId: "gnr_1", sort: "name:asc" }, repo),
     );
     if (!result?.body) throw new Error("handler returned no body");
 

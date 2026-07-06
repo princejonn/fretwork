@@ -1,5 +1,6 @@
+import { makeSortSchema } from "@fretwork/contract";
 import { z } from "zod";
-import { dir, page, pageSize } from "./list-params.js";
+import { page, pageSize } from "./list-params.js";
 
 export const SETLIST_SONG_ORDER_FIELDS = ["name", "artist"] as const;
 export type SetlistSongOrderField = (typeof SETLIST_SONG_ORDER_FIELDS)[number];
@@ -13,7 +14,6 @@ export const setlistSongsRequestSchema = z.object({
   setlistId: z.string().min(1),
   page,
   pageSize,
-  dir: dir.default("asc"),
-  order: z.enum(SETLIST_SONG_ORDER_FIELDS).default("name"),
+  sort: makeSortSchema(SETLIST_SONG_ORDER_FIELDS, [{ field: "name", dir: "asc" }]),
 });
 export type SetlistSongsRequest = z.infer<typeof setlistSongsRequestSchema>;

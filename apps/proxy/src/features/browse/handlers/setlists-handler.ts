@@ -1,4 +1,5 @@
 import type { BrowseSetlist, SetlistsResponse } from "@fretwork/contract";
+import { buildOrder } from "../build-order.js";
 import { InternalServerError } from "@lindorm/errors";
 import {
   Setlist,
@@ -26,10 +27,8 @@ export const setlistsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { page, pageSize, dir, order, search, category } = ctx.data;
-  const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
-    Record<keyof Setlist, "ASC" | "DESC">
-  >;
+  const { page, pageSize, sort, search, category } = ctx.data;
+  const orderBy = buildOrder(sort);
 
   const [categories, roles] = await Promise.all([
     proteus.repository(SetlistCategory).find({}),

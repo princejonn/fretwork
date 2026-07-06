@@ -98,7 +98,7 @@ describe("authorSongsHandler", () => {
   });
 
   it("orders by chartCount desc when asked", async () => {
-    const { ctx, qb } = makeCtx({ data: { order: "chartCount", dir: "desc" } });
+    const { ctx, qb } = makeCtx({ data: { sort: "chartCount:desc" } });
     await authorSongsHandler(ctx);
     expect(qb.orderBy).toHaveBeenCalledWith({ chartCount: "DESC", id: "ASC" });
   });

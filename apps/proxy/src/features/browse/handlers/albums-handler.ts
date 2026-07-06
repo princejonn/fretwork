@@ -1,4 +1,5 @@
 import type { AlbumsResponse } from "@fretwork/contract";
+import { buildOrder } from "../build-order.js";
 import { InternalServerError } from "@lindorm/errors";
 import { nameFilter } from "../name-filter.js";
 import { albumsRequestSchema } from "../schemas/albums-request.js";
@@ -21,10 +22,8 @@ export const albumsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { page, pageSize, order, dir, artistId, search } = ctx.data;
-  const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
-    Record<keyof Album, "ASC" | "DESC">
-  >;
+  const { page, pageSize, sort, artistId, search } = ctx.data;
+  const orderBy = buildOrder(sort);
   const criteria = {
     ...(artistId ? { artistId } : {}),
     ...(search ? nameFilter(search) : {}),

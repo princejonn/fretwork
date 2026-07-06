@@ -1,4 +1,5 @@
 import type { BrowseSong, SongsResponse } from "@fretwork/contract";
+import { buildOrder } from "../build-order.js";
 import { InternalServerError } from "@lindorm/errors";
 import { Song } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
@@ -20,10 +21,8 @@ export const genreSongsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { genreId, page, pageSize, dir, order } = ctx.data;
-  const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
-    Record<keyof Song, "ASC" | "DESC">
-  >;
+  const { genreId, page, pageSize, sort } = ctx.data;
+  const orderBy = buildOrder(sort);
 
   const { data: songs, ...pagination } = await proteus.repository(Song).findPaginated(
     { genreId, chartCount: { $gt: 0 } }, // exclude orphan (0-chart) songs

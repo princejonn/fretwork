@@ -1,4 +1,5 @@
 import type { BrowseSong, SongsResponse } from "@fretwork/contract";
+import { buildOrder } from "../build-order.js";
 import { InternalServerError } from "@lindorm/errors";
 import { Song } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
@@ -19,10 +20,8 @@ export const albumSongsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { albumId, page, pageSize, dir, order } = ctx.data;
-  const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
-    Record<keyof Song, "ASC" | "DESC">
-  >;
+  const { albumId, page, pageSize, sort } = ctx.data;
+  const orderBy = buildOrder(sort);
 
   const { data: songs, ...pagination } = await proteus
     .repository(Song)

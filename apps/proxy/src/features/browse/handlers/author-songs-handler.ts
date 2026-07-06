@@ -1,4 +1,5 @@
 import type { BrowseSong, SongsResponse } from "@fretwork/contract";
+import { buildOrder } from "../build-order.js";
 import { InternalServerError, NotFoundError } from "@lindorm/errors";
 import { uniq } from "@lindorm/utils";
 import { Album, Author, Song } from "../../../proteus/postgres/entities/index.js";
@@ -22,7 +23,7 @@ export const authorSongsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { authorId, page, pageSize, dir, order } = ctx.data;
+  const { authorId, page, pageSize, sort } = ctx.data;
 
   const author = await proteus.repository(Author).findOne({ id: authorId });
   if (!author) {
@@ -32,9 +33,7 @@ export const authorSongsHandler: ServerHandler<
     });
   }
 
-  const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
-    Record<keyof Song, "ASC" | "DESC">
-  >;
+  const orderBy = buildOrder(sort);
 
   const [songs, total] = await proteus
     .queryBuilder(Song)

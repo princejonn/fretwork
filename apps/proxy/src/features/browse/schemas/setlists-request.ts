@@ -1,5 +1,6 @@
+import { makeSortSchema } from "@fretwork/contract";
 import { z } from "zod";
-import { dir, page, pageSize, search } from "./list-params.js";
+import { page, pageSize, search } from "./list-params.js";
 
 export const SETLIST_ORDER_FIELDS = [
   "displayOrder",
@@ -17,9 +18,8 @@ export type SetlistOrderField = (typeof SETLIST_ORDER_FIELDS)[number];
 export const setlistsRequestSchema = z.object({
   page,
   pageSize,
-  dir: dir.default("asc"),
   search,
-  order: z.enum(SETLIST_ORDER_FIELDS).default("displayOrder"),
+  sort: makeSortSchema(SETLIST_ORDER_FIELDS, [{ field: "displayOrder", dir: "asc" }]),
   // Scope to one category (e.g. "festival" for the festival page); omitted = the games + community
   // browse, which excludes festival. Empty setlists (songCount 0) are always hidden.
   category: z.string().trim().min(1).optional(),

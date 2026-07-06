@@ -120,9 +120,7 @@ describe("setlistsHandler", () => {
     const setlist = createMockRepository();
     setlist.findPaginated.mockResolvedValue(page([]) as never);
 
-    await setlistsHandler(
-      makeCtx({ order: "songCount", dir: "desc" }, { setlist, ...lookups() }),
-    );
+    await setlistsHandler(makeCtx({ sort: "songCount:desc" }, { setlist, ...lookups() }));
 
     expect(setlist.findPaginated).toHaveBeenCalledWith(
       { parentId: null, songCount: { $gt: 0 }, categoryId: { $neq: "cat_f" } },

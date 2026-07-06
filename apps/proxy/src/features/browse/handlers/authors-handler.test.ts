@@ -48,7 +48,7 @@ describe("authorsHandler", () => {
     const repo = createMockRepository();
     repo.findPaginated.mockResolvedValue(page([]) as never);
 
-    await authorsHandler(makeCtx({ official: true, order: "name", dir: "asc" }, repo));
+    await authorsHandler(makeCtx({ official: true, sort: "name:asc" }, repo));
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       { isOfficial: true },

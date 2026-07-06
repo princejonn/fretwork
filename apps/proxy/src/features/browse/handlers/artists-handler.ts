@@ -1,4 +1,5 @@
 import type { ArtistsResponse } from "@fretwork/contract";
+import { buildOrder } from "../build-order.js";
 import { InternalServerError } from "@lindorm/errors";
 import { nameFilter } from "../name-filter.js";
 import { artistsRequestSchema } from "../schemas/artists-request.js";
@@ -21,10 +22,8 @@ export const artistsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { page, pageSize, order, dir, search } = ctx.data;
-  const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
-    Record<keyof Artist, "ASC" | "DESC">
-  >;
+  const { page, pageSize, sort, search } = ctx.data;
+  const orderBy = buildOrder(sort);
   const criteria = search ? nameFilter(search) : {};
 
   const { data, ...pagination } = await proteus

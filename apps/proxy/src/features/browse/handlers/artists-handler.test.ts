@@ -64,9 +64,7 @@ describe("artistsHandler", () => {
     const repo = createMockRepository();
     repo.findPaginated.mockResolvedValue(page([]) as never);
 
-    await artistsHandler(
-      makeCtx({ order: "name", dir: "asc", page: 2, pageSize: 10 }, repo),
-    );
+    await artistsHandler(makeCtx({ sort: "name:asc", page: 2, pageSize: 10 }, repo));
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       {},
