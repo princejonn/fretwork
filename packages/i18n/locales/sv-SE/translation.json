@@ -142,5 +142,14 @@
     "rockBand": "Rock Band",
     "other": "Andra spel",
     "community": "Community"
+  },
+  "role": {
+    "daily": "Gratis idag",
+    "official": "Officiell",
+    "bonus": "Bonus",
+    "demo": "Demo",
+    "tutorial": "Handledning",
+    "store": "Butik",
+    "track": "Låtar"
   }
 }

@@ -142,5 +142,14 @@
     "rockBand": "Rock Band",
     "other": "Andere games",
     "community": "Community"
+  },
+  "role": {
+    "daily": "Vandaag gratis",
+    "official": "Officieel",
+    "bonus": "Bonus",
+    "demo": "Demo",
+    "tutorial": "Tutorial",
+    "store": "Winkel",
+    "track": "Nummers"
   }
 }

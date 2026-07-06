@@ -142,5 +142,14 @@
     "rockBand": "Rock Band",
     "other": "Altri giochi",
     "community": "Community"
+  },
+  "role": {
+    "daily": "Gratis oggi",
+    "official": "Ufficiale",
+    "bonus": "Bonus",
+    "demo": "Demo",
+    "tutorial": "Tutorial",
+    "store": "Negozio",
+    "track": "Tracce"
   }
 }

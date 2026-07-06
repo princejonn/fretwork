@@ -142,5 +142,14 @@
     "rockBand": "Rock Band",
     "other": "Muut pelit",
     "community": "Yhteisö"
+  },
+  "role": {
+    "daily": "Ilmainen tänään",
+    "official": "Virallinen",
+    "bonus": "Bonus",
+    "demo": "Demo",
+    "tutorial": "Opastus",
+    "store": "Kauppa",
+    "track": "Kappaleet"
   }
 }

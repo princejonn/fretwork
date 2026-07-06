@@ -142,5 +142,14 @@
     "rockBand": "Rock Band",
     "other": "Autres jeux",
     "community": "Communauté"
+  },
+  "role": {
+    "daily": "Gratuit aujourd'hui",
+    "official": "Officiel",
+    "bonus": "Bonus",
+    "demo": "Démo",
+    "tutorial": "Tutoriel",
+    "store": "Boutique",
+    "track": "Morceaux"
   }
 }

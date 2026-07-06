@@ -142,5 +142,14 @@
     "rockBand": "Rock Band",
     "other": "Andre spil",
     "community": "Fællesskab"
+  },
+  "role": {
+    "daily": "Gratis i dag",
+    "official": "Officiel",
+    "bonus": "Bonus",
+    "demo": "Demo",
+    "tutorial": "Vejledning",
+    "store": "Butik",
+    "track": "Numre"
   }
 }

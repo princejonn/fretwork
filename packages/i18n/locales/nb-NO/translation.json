@@ -142,5 +142,14 @@
     "rockBand": "Rock Band",
     "other": "Andre spill",
     "community": "Fellesskap"
+  },
+  "role": {
+    "daily": "Gratis i dag",
+    "official": "Offisiell",
+    "bonus": "Bonus",
+    "demo": "Demo",
+    "tutorial": "Opplæring",
+    "store": "Butikk",
+    "track": "Spor"
   }
 }
