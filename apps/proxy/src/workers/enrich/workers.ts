@@ -10,6 +10,7 @@ import { SongLink } from "../../proteus/postgres/entities/index.js";
 import { createAppleClient } from "./apple-client.js";
 import { createDeezerClient } from "./deezer-client.js";
 import { isSongMatch } from "./match.js";
+import { odesliCooldownMs } from "./odesli-backoff.js";
 import { createOdesliClient } from "./odesli-client.js";
 
 // One capture-enabled client per provider. Every response is written to (and replayed from)
@@ -23,9 +24,16 @@ const appleClient = createAppleClient({ rawDir, offline, logger });
 const odesliClient = createOdesliClient({ rawDir, offline, logger });
 
 // Per-request spacing (proactive throttle under each provider's burst limit): Deezer is generous
-// (~50/5s), Apple is the tight one (~20/min undocumented) so it's paced far slower.
-const SPACING = { deezer: 200, apple: 3_500, odesli: 6_000 } as const;
+// (~50/5s), Apple is the tight one (~20/min undocumented) so it's paced far slower. Odesli's public
+// limit is ~10/min — paced at 10s (6/min) for headroom, since it soft-throttles by IP.
+const SPACING = { deezer: 200, apple: 3_500, odesli: 10_000 } as const;
 const ATTEMPT_CAP = 5; // stop retrying an `error` row after this many tries
+
+// Odesli soft-throttles by IP (429 TOO_MANY_REQUESTS, no `Retry-After`) — once throttled it 429s the
+// first call of every cycle, so we cool down ACROSS cycles (see odesli-backoff). Odesli-only
+// (Deezer/Apple aren't throttled). Process-local state; the pure cooldown curve is `odesliCooldownMs`.
+let odesliCooldownUntil = 0;
+let odesliBackoff = 0;
 
 /** A rate-limit response (403/429) is the signal to pause the batch, whatever the exact limit is. */
 const isRateLimited = (error: unknown): boolean => {
@@ -302,10 +310,11 @@ export const enrichOdesliSongs = async (
   logger: ILogger,
   batchSize: number,
   ttlDays: number,
-): Promise<{ songs: number; links: number }> => {
+): Promise<{ songs: number; links: number; rateLimited: boolean }> => {
   const songs = await readOdesliBatch(source, ttlDays, batchSize);
   let done = 0;
   let links = 0;
+  let rateLimited = false;
   for (const song of songs) {
     try {
       for (const link of await odesliClient.lookup(song.seed_url)) {
@@ -343,12 +352,13 @@ export const enrichOdesliSongs = async (
       });
       if (isRateLimited(error)) {
         logger.warn("odesli lookup rate-limited; pausing batch");
+        rateLimited = true;
         break;
       }
     }
     await sleep(SPACING.odesli);
   }
-  return { songs: done, links };
+  return { songs: done, links, rateLimited };
 };
 
 const createDeezerWorker = (
@@ -402,12 +412,29 @@ const createOdesliWorker = (
     jitter: "30s",
     callbackTimeout: "1h",
     callback: async (ctx) => {
-      const { songs, links } = await enrichOdesliSongs(
+      if (Date.now() < odesliCooldownUntil) {
+        ctx.logger.info("odesli cooling down; skipping cycle", {
+          until: new Date(odesliCooldownUntil).toISOString(),
+        });
+        return;
+      }
+      const { songs, links, rateLimited } = await enrichOdesliSongs(
         source,
         ctx.logger,
         batchSize,
         ttlDays,
       );
+      if (rateLimited) {
+        const wait = odesliCooldownMs(odesliBackoff);
+        odesliCooldownUntil = Date.now() + wait;
+        odesliBackoff += 1;
+        ctx.logger.warn("odesli rate-limited; backing off", {
+          waitMinutes: Math.round(wait / 60_000),
+          consecutive: odesliBackoff,
+        });
+      } else {
+        odesliBackoff = 0;
+      }
       ctx.logger.info("odesli enrichment cycle", { songs, links });
     },
   });
