@@ -6,6 +6,7 @@ import {
   SetlistRole,
 } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
+import { setlistSeries } from "../setlist-series.js";
 import { setlistRequestSchema } from "../schemas/setlist-request.js";
 
 /**
@@ -43,13 +44,15 @@ export const setlistHandler: ServerHandler<
   const roleKey = new Map(roles.map((r) => [r.id, r.key]));
   const roleOf = (id: string | null): string | null =>
     id ? (roleKey.get(id) ?? null) : null;
+  const category = categoryKey.get(setlist.categoryId) ?? "unknown";
 
   return {
     body: {
       id: setlist.id,
       slug: setlist.slug,
       name: setlist.name,
-      category: categoryKey.get(setlist.categoryId) ?? "unknown",
+      category,
+      series: setlistSeries(category, setlist.name),
       role: roleOf(setlist.roleId),
       songCount: setlist.songCount,
       childCount: setlist.childCount,

@@ -7,6 +7,7 @@ import {
 } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
 import { nameFilter } from "../name-filter.js";
+import { setlistSeries, seriesRank, type SetlistSeries } from "../setlist-series.js";
 import { setlistsRequestSchema } from "../schemas/setlists-request.js";
 
 /**
@@ -25,38 +26,58 @@ export const setlistsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { page, pageSize, dir, order, search } = ctx.data;
+  const { page, pageSize, dir, order, search, category } = ctx.data;
   const orderBy = { [order]: dir === "asc" ? "ASC" : "DESC", id: "ASC" } as Partial<
     Record<keyof Setlist, "ASC" | "DESC">
   >;
-  const criteria = {
-    parentId: null,
-    ...(search ? nameFilter(search) : {}),
-  };
 
   const [categories, roles] = await Promise.all([
     proteus.repository(SetlistCategory).find({}),
     proteus.repository(SetlistRole).find({}),
   ]);
   const categoryKey = new Map(categories.map((c) => [c.id, c.key]));
+  const categoryIdByKey = new Map(categories.map((c) => [c.key, c.id]));
   const roleKey = new Map(roles.map((r) => [r.id, r.key]));
+  const festivalId = categoryIdByKey.get("festival") ?? null;
+
+  // Top-level, never-empty. Scoped to one category when asked (festival page); otherwise the default
+  // browse excludes festival (it has its own page).
+  const criteria = {
+    parentId: null,
+    songCount: { $gt: 0 },
+    ...(category
+      ? { categoryId: categoryIdByKey.get(category) ?? "__none__" }
+      : festivalId
+        ? { categoryId: { $neq: festivalId } }
+        : {}),
+    ...(search ? nameFilter(search) : {}),
+  };
 
   const { data, ...pagination } = await proteus
     .repository(Setlist)
     .findPaginated(criteria, { order: orderBy, page, pageSize });
 
-  return {
-    body: {
-      ...pagination,
-      data: data.map((setlist): BrowseSetlist => ({
+  // Group by franchise series (Guitar Hero → Rock Band → Other → Community), keeping displayOrder
+  // within each — a stable sort over the already-displayOrder-ordered page.
+  const items = data
+    .map((setlist): BrowseSetlist => {
+      const cat = categoryKey.get(setlist.categoryId) ?? "unknown";
+      return {
         id: setlist.id,
         slug: setlist.slug,
         name: setlist.name,
-        category: categoryKey.get(setlist.categoryId) ?? "unknown",
+        category: cat,
+        series: setlistSeries(cat, setlist.name),
         role: setlist.roleId ? (roleKey.get(setlist.roleId) ?? null) : null,
         songCount: setlist.songCount,
         childCount: setlist.childCount,
-      })),
-    },
-  };
+      };
+    })
+    .sort(
+      (a, b) =>
+        seriesRank(a.series as SetlistSeries | null) -
+        seriesRank(b.series as SetlistSeries | null),
+    );
+
+  return { body: { ...pagination, data: items } };
 };

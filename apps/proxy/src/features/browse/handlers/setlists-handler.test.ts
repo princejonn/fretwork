@@ -43,6 +43,7 @@ const lookups = () => {
   category.find.mockResolvedValue([
     { id: "cat_g", key: "game", label: "Game", version: 1 },
     { id: "cat_c", key: "custom", label: "Custom", version: 1 },
+    { id: "cat_f", key: "festival", label: "Festival", version: 1 },
   ] as never);
   const role = createMockRepository();
   role.find.mockResolvedValue([
@@ -83,7 +84,7 @@ describe("setlistsHandler", () => {
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(setlist.findPaginated).toHaveBeenCalledWith(
-      { parentId: null },
+      { parentId: null, songCount: { $gt: 0 }, categoryId: { $neq: "cat_f" } },
       { order: { displayOrder: "ASC", id: "ASC" }, page: 1, pageSize: 50 },
     );
     expect(result.body.data).toEqual([
@@ -92,6 +93,7 @@ describe("setlistsHandler", () => {
         slug: "rock-band-3",
         name: "Rock Band 3",
         category: "game",
+        series: "rockBand",
         role: null,
         songCount: 678,
         childCount: 2,
@@ -101,6 +103,7 @@ describe("setlistsHandler", () => {
         slug: "custom-songs-central",
         name: "Custom Songs Central",
         category: "custom",
+        series: "community",
         role: "track",
         songCount: 9531,
         childCount: 0,
@@ -118,9 +121,53 @@ describe("setlistsHandler", () => {
     );
 
     expect(setlist.findPaginated).toHaveBeenCalledWith(
-      { parentId: null },
+      { parentId: null, songCount: { $gt: 0 }, categoryId: { $neq: "cat_f" } },
       { order: { songCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
     );
+  });
+
+  it("scopes to a category when requested (festival page)", async () => {
+    const setlist = createMockRepository();
+    setlist.findPaginated.mockResolvedValue(page([]) as never);
+
+    await setlistsHandler(makeCtx({ category: "festival" }, { setlist, ...lookups() }));
+
+    expect(setlist.findPaginated).toHaveBeenCalledWith(
+      { parentId: null, songCount: { $gt: 0 }, categoryId: "cat_f" },
+      { order: { displayOrder: "ASC", id: "ASC" }, page: 1, pageSize: 50 },
+    );
+  });
+
+  it("orders sections Guitar Hero → Rock Band → Other → Community", async () => {
+    const setlist = createMockRepository();
+    const row = (id: string, name: string, categoryId: string) => ({
+      id,
+      slug: id,
+      name,
+      categoryId,
+      roleId: null,
+      songCount: 1,
+      childCount: 1,
+      version: 1,
+    });
+    // Deliberately out of section order in the page.
+    setlist.findPaginated.mockResolvedValue(
+      page([
+        row("csc", "Custom Songs Central", "cat_c"),
+        row("bh", "Band Hero", "cat_g"),
+        row("rb3", "Rock Band 3", "cat_g"),
+        row("gh2", "Guitar Hero II", "cat_g"),
+      ]) as never,
+    );
+
+    const result = await setlistsHandler(makeCtx({}, { setlist, ...lookups() }));
+    if (!result?.body) throw new Error("handler returned no body");
+    expect(result.body.data.map((s) => s.series)).toEqual([
+      "guitarHero",
+      "rockBand",
+      "other",
+      "community",
+    ]);
   });
 
   it("throws when no proteus source is configured", async () => {

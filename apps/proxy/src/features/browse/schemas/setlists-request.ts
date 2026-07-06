@@ -20,5 +20,8 @@ export const setlistsRequestSchema = z.object({
   dir: dir.default("asc"),
   search,
   order: z.enum(SETLIST_ORDER_FIELDS).default("displayOrder"),
+  // Scope to one category (e.g. "festival" for the festival page); omitted = the games + community
+  // browse, which excludes festival. Empty setlists (songCount 0) are always hidden.
+  category: z.string().trim().min(1).optional(),
 });
 export type SetlistsRequest = z.infer<typeof setlistsRequestSchema>;

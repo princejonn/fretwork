@@ -87,6 +87,7 @@ describe("setlistHandler", () => {
       slug: "rock-band-3",
       name: "Rock Band 3",
       category: "game",
+      series: "rockBand",
       role: null,
       songCount: 678,
       childCount: 2,
