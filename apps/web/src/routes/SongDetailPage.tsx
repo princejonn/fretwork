@@ -1,7 +1,16 @@
 import { useSong } from "@fretwork/api-client";
 import { Breadcrumbs, DetailHeader, ListenSection } from "@fretwork/ui";
 import DownloadIcon from "@mui/icons-material/Download";
-import { Box, Button, List, ListItem, ListItemText, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  Chip,
+  List,
+  ListItem,
+  ListItemText,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { browserDownloadService } from "../platform/browser-download-service";
@@ -13,8 +22,6 @@ export const SongDetailPage = () => {
   const song = useSong(songKey);
   const s = song.data;
 
-  const subtitle = s && [s.artist, s.album, s.year, s.genre].filter(Boolean).join(" · ");
-
   return (
     <Box sx={{ maxWidth: 1000, mx: "auto" }}>
       <Breadcrumbs
@@ -25,9 +32,38 @@ export const SongDetailPage = () => {
       <DetailHeader
         loading={song.isPending}
         title={s?.name}
-        subtitle={subtitle || undefined}
+        subtitle={s?.year ?? undefined}
         imageUrl={s?.artUrl}
-      />
+      >
+        {s ? (
+          // Ids from the proxy let each name link to its browse page → more songs there.
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{ mt: 1.5, flexWrap: "wrap", gap: 1 }}
+          >
+            <Chip
+              label={s.artist}
+              clickable
+              onClick={() => navigate(`/artists/${s.artistId}`)}
+            />
+            {s.albumId && s.album ? (
+              <Chip
+                label={s.album}
+                clickable
+                onClick={() => navigate(`/albums/${s.albumId}`)}
+              />
+            ) : null}
+            {s.genreId && s.genre ? (
+              <Chip
+                label={s.genre}
+                clickable
+                onClick={() => navigate(`/genres/${s.genreId}`)}
+              />
+            ) : null}
+          </Stack>
+        ) : null}
+      </DetailHeader>
 
       {s && (
         <>

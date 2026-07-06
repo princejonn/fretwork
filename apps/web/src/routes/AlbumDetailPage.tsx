@@ -22,7 +22,11 @@ export const AlbumDetailPage = () => {
       <Breadcrumbs
         items={[
           { label: t("nav.home"), path: "/" },
-          { label: t("nav.albums"), path: "/albums" },
+          { label: t("nav.artists"), path: "/artists" },
+          // An album belongs to an artist, so the trail goes through them regardless of entry path.
+          ...(album.data
+            ? [{ label: album.data.artist, path: `/artists/${album.data.artistId}` }]
+            : []),
           { label: album.data?.name ?? "" },
         ]}
         onNavigate={navigate}

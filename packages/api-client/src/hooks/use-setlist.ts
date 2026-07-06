@@ -36,7 +36,7 @@ export const useSetlistSongs = (
  *  One query per child id (useQueries handles the dynamic count). */
 export const useSetlistPreviews = (
   ids: string[],
-  pageSize = 12,
+  pageSize = 48,
 ): Array<UseQueryResult<SetlistSongsResponse>> => {
   const client = useApiClient();
   return useQueries({

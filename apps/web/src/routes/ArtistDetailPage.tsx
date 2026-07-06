@@ -1,8 +1,9 @@
 import { useArtist, useArtistAlbums, useArtistGenres } from "@fretwork/api-client";
 import { Breadcrumbs, BrowseRow, DetailHeader, MediaCard } from "@fretwork/ui";
-import { Box } from "@mui/material";
+import { Box, Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
+import { searchUrl } from "../search-url";
 
 export const ArtistDetailPage = () => {
   const { t } = useTranslation();
@@ -28,7 +29,17 @@ export const ArtistDetailPage = () => {
         title={artist.data?.name}
         subtitle={artist.data && t("browse.songCount", { count: artist.data.songCount })}
         imageUrl={artist.data?.imageUrl ?? artist.data?.artUrl}
-      />
+      >
+        {artist.data ? (
+          <Button
+            variant="contained"
+            sx={{ mt: 2 }}
+            onClick={() => navigate(searchUrl({ artist: artist.data?.name }))}
+          >
+            {t("browse.seeAllSongs")}
+          </Button>
+        ) : null}
+      </DetailHeader>
 
       <BrowseRow
         title={t("nav.albums")}
@@ -57,7 +68,10 @@ export const ArtistDetailPage = () => {
             title={genre.name}
             subtitle={t("browse.songCount", { count: genre.songCount })}
             imageUrl={genre.artUrl}
-            onClick={() => navigate(`/genres/${genre.id}`)}
+            // This artist's songs in that genre → filtered search (not the whole genre).
+            onClick={() =>
+              navigate(searchUrl({ artist: artist.data?.name, genre: genre.name }))
+            }
           />
         ))}
       </BrowseRow>

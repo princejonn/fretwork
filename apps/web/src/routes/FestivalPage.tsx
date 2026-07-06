@@ -1,30 +1,45 @@
-import { useBrowseSetlists } from "@fretwork/api-client";
-import type { BrowseSetlist } from "@fretwork/contract";
-import { BrowseRow, MediaCard } from "@fretwork/ui";
+import { useBrowseSetlists, useSetlistSongs } from "@fretwork/api-client";
+import type { SetlistSongItem } from "@fretwork/contract";
+import { BrowseRow, MediaCard, PaginationBar } from "@fretwork/ui";
 import { Box, Typography } from "@mui/material";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-// The festival catalog (its own menu item, kept out of /setlists): the rotating "Free Today" (daily)
-// on top, the permanent setlists below. Small, so pull the lot (250).
+const GRID_SIZE = 48;
+
+// The festival catalog (its own menu item, kept out of /setlists). Shows songs, not setlist cards:
+// "Today's Picks" is the rotating daily/free list; "All Songs" is the full jam-tracks list (paged).
 export const FestivalPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const setlists = useBrowseSetlists({ category: "festival", pageSize: 256 });
 
   const items = setlists.data?.data ?? [];
-  const daily = items.filter((s) => s.role === "daily");
-  const rest = items.filter((s) => s.role !== "daily");
+  const daily = items.find((s) => s.role === "daily");
+  // "All songs" = the main (largest, non-daily) festival setlist.
+  const all = items
+    .filter((s) => s.role !== "daily")
+    .sort((a, b) => b.songCount - a.songCount)[0];
 
-  const card = (setlist: BrowseSetlist) => (
-    <MediaCard
-      key={setlist.id}
-      title={setlist.name}
-      subtitle={t("browse.songCount", { count: setlist.songCount })}
-      imageUrl={setlist.artUrl}
-      onClick={() => navigate(`/setlists/${setlist.id}`)}
-    />
-  );
+  const [page, setPage] = useState(1);
+  const dailySongs = useSetlistSongs(daily?.id ?? "", 1, GRID_SIZE);
+  const allSongs = useSetlistSongs(all?.id ?? "", page, GRID_SIZE);
+
+  const songCard = (song: SetlistSongItem, index: number) => {
+    const songKey = song.songKey; // null for a setlist entry with no chart in our catalog
+    return (
+      <MediaCard
+        key={song.songId ?? `${song.name}-${index}`}
+        title={song.name}
+        subtitle={song.artist}
+        imageUrl={song.artUrl}
+        onClick={
+          songKey ? () => navigate(`/songs/${encodeURIComponent(songKey)}`) : undefined
+        }
+      />
+    );
+  };
 
   return (
     <Box sx={{ maxWidth: 1400, mx: "auto" }}>
@@ -35,19 +50,38 @@ export const FestivalPage = () => {
         {t("nav.festival")}
       </Typography>
 
-      {setlists.isPending || setlists.isError ? (
-        <BrowseRow
-          loading={setlists.isPending}
-          error={setlists.isError}
-        />
+      {setlists.isError ? (
+        <BrowseRow error />
       ) : (
         <>
-          {daily.length > 0 && (
-            <BrowseRow title={t("festival.freeToday")}>{daily.map(card)}</BrowseRow>
-          )}
-          {rest.length > 0 && (
-            <BrowseRow title={t("nav.setlists")}>{rest.map(card)}</BrowseRow>
-          )}
+          {daily ? (
+            <BrowseRow
+              title={t("festival.todaysPicks")}
+              loading={dailySongs.isPending}
+              error={dailySongs.isError}
+            >
+              {dailySongs.data?.data.map(songCard)}
+            </BrowseRow>
+          ) : null}
+
+          {all ? (
+            <>
+              <BrowseRow
+                title={t("festival.allSongs")}
+                loading={allSongs.isPending}
+                error={allSongs.isError}
+              >
+                {allSongs.data?.data.map(songCard)}
+              </BrowseRow>
+              <PaginationBar
+                page={page}
+                totalPages={allSongs.data?.totalPages ?? 1}
+                onChange={setPage}
+              />
+            </>
+          ) : null}
+
+          {setlists.isPending ? <BrowseRow loading /> : null}
         </>
       )}
     </Box>

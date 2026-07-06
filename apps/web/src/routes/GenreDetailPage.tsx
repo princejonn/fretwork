@@ -8,6 +8,7 @@ import { Breadcrumbs, BrowseRow, DetailHeader, MediaCard } from "@fretwork/ui";
 import { Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
+import { searchUrl } from "../search-url";
 
 export const GenreDetailPage = () => {
   const { t } = useTranslation();
@@ -47,7 +48,10 @@ export const GenreDetailPage = () => {
             title={artist.name}
             subtitle={t("browse.songCount", { count: artist.songCount })}
             imageUrl={artist.imageUrl ?? artist.artUrl}
-            onClick={() => navigate(`/artists/${artist.id}`)}
+            // In a genre, an artist means "this artist's songs in this genre" → filtered search.
+            onClick={() =>
+              navigate(searchUrl({ artist: artist.name, genre: genre.data?.name }))
+            }
           />
         ))}
       </BrowseRow>
