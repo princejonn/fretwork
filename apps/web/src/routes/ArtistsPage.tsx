@@ -1,14 +1,25 @@
 import { useBrowseArtists } from "@fretwork/api-client";
-import { BrowsePage, MediaCard, SortControl } from "@fretwork/ui";
+import { BrowsePage, MediaCard, PaginationBar, SortControl } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { useBrowseControls } from "../useBrowseControls";
+import { PAGE_SIZE_OPTIONS, useBrowseControls } from "../useBrowseControls";
 
 export const ArtistsPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { value, setValue, search, order, dir, setSort } = useBrowseControls("songCount");
-  const artists = useBrowseArtists({ search, order, dir });
+  const {
+    value,
+    setValue,
+    search,
+    order,
+    dir,
+    setSort,
+    page,
+    setPage,
+    pageSize,
+    setPageSize,
+  } = useBrowseControls("songCount");
+  const artists = useBrowseArtists({ search, order, dir, page, pageSize });
 
   const sortOptions = [
     { value: "popularity", label: t("sort.popularity") },
@@ -34,6 +45,16 @@ export const ArtistsPage = () => {
       loading={artists.isPending}
       error={artists.isError}
       emptyText={search ? t("browse.noMatches") : undefined}
+      footer={
+        <PaginationBar
+          page={page}
+          totalPages={artists.data?.totalPages ?? 1}
+          onChange={setPage}
+          pageSize={pageSize}
+          pageSizeOptions={PAGE_SIZE_OPTIONS}
+          onPageSizeChange={setPageSize}
+        />
+      }
     >
       {artists.data?.data.map((artist) => (
         <MediaCard

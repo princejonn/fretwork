@@ -1,18 +1,26 @@
 import { useBrowseSetlists } from "@fretwork/api-client";
-import { BrowsePage, MediaCard, SortControl } from "@fretwork/ui";
+import { BrowsePage, MediaCard, PaginationBar, SortControl } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { useBrowseControls } from "../useBrowseControls";
+import { PAGE_SIZE_OPTIONS, useBrowseControls } from "../useBrowseControls";
 
 export const SetlistsPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   // Setlists default to their curated order (displayOrder, ascending).
-  const { value, setValue, search, order, dir, setSort } = useBrowseControls(
-    "displayOrder",
-    "asc",
-  );
-  const setlists = useBrowseSetlists({ search, order, dir });
+  const {
+    value,
+    setValue,
+    search,
+    order,
+    dir,
+    setSort,
+    page,
+    setPage,
+    pageSize,
+    setPageSize,
+  } = useBrowseControls("displayOrder", "asc");
+  const setlists = useBrowseSetlists({ search, order, dir, page, pageSize });
 
   const sortOptions = [
     { value: "displayOrder", label: t("sort.displayOrder") },
@@ -38,6 +46,16 @@ export const SetlistsPage = () => {
       loading={setlists.isPending}
       error={setlists.isError}
       emptyText={search ? t("browse.noMatches") : undefined}
+      footer={
+        <PaginationBar
+          page={page}
+          totalPages={setlists.data?.totalPages ?? 1}
+          onChange={setPage}
+          pageSize={pageSize}
+          pageSizeOptions={PAGE_SIZE_OPTIONS}
+          onPageSizeChange={setPageSize}
+        />
+      }
     >
       {setlists.data?.data.map((setlist) => (
         <MediaCard

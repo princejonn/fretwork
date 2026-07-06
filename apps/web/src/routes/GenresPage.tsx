@@ -1,14 +1,25 @@
 import { useBrowseGenres } from "@fretwork/api-client";
-import { BrowsePage, MediaCard, SortControl } from "@fretwork/ui";
+import { BrowsePage, MediaCard, PaginationBar, SortControl } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { useBrowseControls } from "../useBrowseControls";
+import { PAGE_SIZE_OPTIONS, useBrowseControls } from "../useBrowseControls";
 
 export const GenresPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { value, setValue, search, order, dir, setSort } = useBrowseControls("songCount");
-  const genres = useBrowseGenres({ search, order, dir });
+  const {
+    value,
+    setValue,
+    search,
+    order,
+    dir,
+    setSort,
+    page,
+    setPage,
+    pageSize,
+    setPageSize,
+  } = useBrowseControls("songCount");
+  const genres = useBrowseGenres({ search, order, dir, page, pageSize });
 
   const sortOptions = [
     { value: "popularity", label: t("sort.popularity") },
@@ -34,6 +45,16 @@ export const GenresPage = () => {
       loading={genres.isPending}
       error={genres.isError}
       emptyText={search ? t("browse.noMatches") : undefined}
+      footer={
+        <PaginationBar
+          page={page}
+          totalPages={genres.data?.totalPages ?? 1}
+          onChange={setPage}
+          pageSize={pageSize}
+          pageSizeOptions={PAGE_SIZE_OPTIONS}
+          onPageSizeChange={setPageSize}
+        />
+      }
     >
       {genres.data?.data.map((genre) => (
         <MediaCard

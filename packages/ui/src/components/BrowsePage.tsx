@@ -15,6 +15,8 @@ export interface BrowsePageProps {
   emptyText?: string;
   /** The result tiles (e.g. MediaCards), when loaded. */
   children?: ReactNode;
+  /** Shown under the grid (e.g. a PaginationBar). */
+  footer?: ReactNode;
 }
 
 /** The shared browse-list page layout: a title, a simple filter field, and the filtered grid (with
@@ -30,6 +32,7 @@ export const BrowsePage = ({
   error,
   emptyText,
   children,
+  footer,
 }: BrowsePageProps) => (
   <Box sx={{ maxWidth: 1400, mx: "auto" }}>
     <Typography
@@ -57,5 +60,6 @@ export const BrowsePage = ({
     >
       {children}
     </BrowseRow>
+    {footer}
   </Box>
 );

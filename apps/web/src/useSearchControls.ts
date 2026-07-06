@@ -1,8 +1,8 @@
 import type { SearchRequest, SortField } from "@fretwork/contract";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { DEFAULT_PAGE_SIZE } from "./useBrowseControls";
 
-const PAGE_SIZE = 50;
 /** Sentinel sort meaning "no explicit sort" (backend relevance/default order). */
 const RELEVANCE = "relevance";
 
@@ -24,6 +24,13 @@ export interface SearchControls {
   cleanOnly: boolean;
   setList: (key: FacetKey, values: string[]) => void;
   setCleanOnly: (on: boolean) => void;
+
+  /** 1-based page, URL-backed. Resets to 1 whenever the query or any facet changes. */
+  page: number;
+  setPage: (page: number) => void;
+  /** Items per page (`?size=`, default 50). Changing it resets to page 1. */
+  pageSize: number;
+  setPageSize: (size: number) => void;
 
   /** True when a query or any facet is active (gate the request on this). */
   active: boolean;
@@ -56,6 +63,8 @@ export const useSearchControls = (delay = 300): SearchControls => {
   const urlQuery = params.get("q") ?? "";
   const [value, setValue] = useState(urlQuery);
   const [search, setSearch] = useState(urlQuery);
+  // Skip the page-reset on the first debounce (mount commits the URL's own query unchanged).
+  const firstRun = useRef(true);
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -65,10 +74,12 @@ export const useSearchControls = (delay = 300): SearchControls => {
           const next = new URLSearchParams(prev);
           if (value) next.set("q", value);
           else next.delete("q");
+          if (!firstRun.current) next.delete("page"); // query changed → back to page 1
           return next;
         },
         { replace: true },
       );
+      firstRun.current = false;
     }, delay);
     return () => clearTimeout(id);
   }, [value, delay, setParams]);
@@ -80,18 +91,47 @@ export const useSearchControls = (delay = 300): SearchControls => {
   const flags = csv(params, FACET_PARAM.flags);
   const issues = csv(params, FACET_PARAM.issues);
   const cleanOnly = params.get("clean") === "1";
+  const page = Math.max(1, Number(params.get("page")) || 1);
+  const pageSize = Number(params.get("size")) || DEFAULT_PAGE_SIZE;
 
+  // Every facet/sort mutation resets to page 1 (the new filter has its own page count).
   const patch = useCallback(
     (mutate: (next: URLSearchParams) => void) =>
       setParams(
         (prev) => {
           const next = new URLSearchParams(prev);
           mutate(next);
+          next.delete("page");
           return next;
         },
         { replace: true },
       ),
     [setParams],
+  );
+
+  const setPage = useCallback(
+    (nextPage: number) => {
+      setParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (nextPage > 1) next.set("page", String(nextPage));
+          else next.delete("page");
+          return next;
+        },
+        { replace: true },
+      );
+      window.scrollTo({ top: 0 });
+    },
+    [setParams],
+  );
+
+  const setPageSize = useCallback(
+    (size: number) =>
+      patch((next) => {
+        if (size !== DEFAULT_PAGE_SIZE) next.set("size", String(size));
+        else next.delete("size");
+      }),
+    [patch],
   );
 
   const setSort = useCallback(
@@ -138,8 +178,8 @@ export const useSearchControls = (delay = 300): SearchControls => {
 
   const request = useMemo<SearchRequest>(
     () => ({
-      page: 1,
-      pageSize: PAGE_SIZE,
+      page,
+      pageSize,
       query: search || undefined,
       sort: sort !== RELEVANCE ? { field: sort as SortField, dir } : undefined,
       instruments: instruments.length ? { values: instruments, mode: "any" } : undefined,
@@ -160,6 +200,8 @@ export const useSearchControls = (delay = 300): SearchControls => {
       flags.join(","),
       issues.join(","),
       cleanOnly,
+      page,
+      pageSize,
     ],
   );
 
@@ -177,6 +219,10 @@ export const useSearchControls = (delay = 300): SearchControls => {
     cleanOnly,
     setList,
     setCleanOnly,
+    page,
+    setPage,
+    pageSize,
+    setPageSize,
     active,
     clear,
     request,

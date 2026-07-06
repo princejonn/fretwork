@@ -1,10 +1,10 @@
 import type { ArtistsResponse } from "@fretwork/contract";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useApiClient } from "../provider";
 import { browseQuery, type BrowseListParams } from "./browse-params";
 
-/** `GET /v1/artists` — the artist browse list. Optional `search` filters by name. Returns the
- *  contract's `ArtistsResponse` verbatim; no reshaping. */
+/** `GET /v1/artists` — the artist browse list. Optional `search` filters by name, `page` pages.
+ *  Returns the contract's `ArtistsResponse` verbatim; no reshaping. */
 export const useBrowseArtists = (
   params: BrowseListParams = {},
 ): UseQueryResult<ArtistsResponse> => {
@@ -16,8 +16,11 @@ export const useBrowseArtists = (
       params.search ?? null,
       params.order ?? null,
       params.dir ?? null,
+      params.page ?? null,
+      params.pageSize ?? null,
     ],
     queryFn: async () =>
       (await client.get<ArtistsResponse>("/v1/artists", browseQuery(params))).data,
+    placeholderData: keepPreviousData,
   });
 };

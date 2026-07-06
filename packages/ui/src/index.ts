@@ -18,6 +18,7 @@ export {
   type LanguageOption,
 } from "./components/LanguageSwitcher";
 export { MediaCard, type MediaCardProps } from "./components/MediaCard";
+export { PaginationBar, type PaginationBarProps } from "./components/PaginationBar";
 export { SearchField, type SearchFieldProps } from "./components/SearchField";
 export {
   SortControl,

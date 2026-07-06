@@ -4,6 +4,7 @@ import {
   BrowseRow,
   FilterSelect,
   MediaCard,
+  PaginationBar,
   SearchField,
   SortControl,
   type FilterOption,
@@ -18,6 +19,7 @@ import {
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { PAGE_SIZE_OPTIONS } from "../useBrowseControls";
 import { useSearchControls } from "../useSearchControls";
 
 // The advanced search: a free-text query + facets (sort, instruments, difficulty, features, issues)
@@ -127,21 +129,31 @@ export const SearchPage = () => {
       {!s.active ? (
         <Typography color="text.secondary">{t("search.prompt")}</Typography>
       ) : (
-        <BrowseRow
-          loading={results.isPending}
-          error={results.isError}
-          emptyText={t("browse.noMatches")}
-        >
-          {results.data?.data.map((song) => (
-            <MediaCard
-              key={song.songKey}
-              title={song.name}
-              subtitle={[song.artist, song.year].filter(Boolean).join(" · ")}
-              imageUrl={song.artUrl}
-              onClick={() => navigate(`/songs/${encodeURIComponent(song.songKey)}`)}
-            />
-          ))}
-        </BrowseRow>
+        <>
+          <BrowseRow
+            loading={results.isPending}
+            error={results.isError}
+            emptyText={t("browse.noMatches")}
+          >
+            {results.data?.data.map((song) => (
+              <MediaCard
+                key={song.songKey}
+                title={song.name}
+                subtitle={[song.artist, song.year].filter(Boolean).join(" · ")}
+                imageUrl={song.artUrl}
+                onClick={() => navigate(`/songs/${encodeURIComponent(song.songKey)}`)}
+              />
+            ))}
+          </BrowseRow>
+          <PaginationBar
+            page={s.page}
+            totalPages={results.data?.totalPages ?? 1}
+            onChange={s.setPage}
+            pageSize={s.pageSize}
+            pageSizeOptions={PAGE_SIZE_OPTIONS}
+            onPageSizeChange={s.setPageSize}
+          />
+        </>
       )}
     </Box>
   );

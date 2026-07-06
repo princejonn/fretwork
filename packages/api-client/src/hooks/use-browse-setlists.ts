@@ -1,10 +1,10 @@
 import type { SetlistsResponse } from "@fretwork/contract";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useApiClient } from "../provider";
 import { browseQuery, type BrowseListParams } from "./browse-params";
 
-/** `GET /v1/setlists` — the top-level setlist browse list. Optional `search` filters by name.
- *  Returns the contract's `SetlistsResponse` verbatim; no reshaping. */
+/** `GET /v1/setlists` — the top-level setlist browse list. Optional `search` filters by name,
+ *  `page` pages. Returns the contract's `SetlistsResponse` verbatim; no reshaping. */
 export const useBrowseSetlists = (
   params: BrowseListParams = {},
 ): UseQueryResult<SetlistsResponse> => {
@@ -16,8 +16,11 @@ export const useBrowseSetlists = (
       params.search ?? null,
       params.order ?? null,
       params.dir ?? null,
+      params.page ?? null,
+      params.pageSize ?? null,
     ],
     queryFn: async () =>
       (await client.get<SetlistsResponse>("/v1/setlists", browseQuery(params))).data,
+    placeholderData: keepPreviousData,
   });
 };
