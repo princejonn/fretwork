@@ -51,6 +51,7 @@ describe("setlistHandler", () => {
       name: "Rock Band 3",
       categoryId: "cat_g",
       roleId: null,
+      artUrl: "https://cdn/covers/rock-band-3.jpg",
       songCount: 678,
       childCount: 2,
       version: 1,
@@ -89,6 +90,7 @@ describe("setlistHandler", () => {
       category: "game",
       series: "rockBand",
       role: null,
+      artUrl: "https://cdn/covers/rock-band-3.jpg",
       songCount: 678,
       childCount: 2,
       children: [

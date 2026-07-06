@@ -45,16 +45,16 @@ export const VARIANTS: Array<{ key: string; label: string }> = [
 // demo/tutorial/bonus = console-release special lists; track = community pack;
 // daily = Fortnite Festival's rotating "free today" subset.
 // Order here IS the rank (the seeder writes displayOrder from the array index): it drives the
-// role-sectioning on a game's detail page — official first, then store (downloadable), the special
-// console lists, community tracks, and finally the festival daily rotation.
+// role-section headers. Daily leads (the festival "Free Today" rotation on top of the festival page);
+// on a game parent `daily` is absent, so games read Official → Bonus → Demo → Tutorial → Store → Track.
 export const SETLIST_ROLES: Array<{ key: string; label: string }> = [
+  { key: "daily", label: "Free Today" },
   { key: "official", label: "Official" },
-  { key: "store", label: "Store" },
   { key: "bonus", label: "Bonus" },
   { key: "demo", label: "Demo" },
   { key: "tutorial", label: "Tutorial" },
+  { key: "store", label: "Store" },
   { key: "track", label: "Track" },
-  { key: "daily", label: "Free Today" },
 ];
 
 export const SETLIST_CATEGORIES: Array<{ key: string; label: string }> = [

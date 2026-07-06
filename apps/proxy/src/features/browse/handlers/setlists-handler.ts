@@ -69,6 +69,7 @@ export const setlistsHandler: ServerHandler<
         category: cat,
         series: setlistSeries(cat, setlist.name),
         role: setlist.roleId ? (roleKey.get(setlist.roleId) ?? null) : null,
+        artUrl: setlist.artUrl,
         songCount: setlist.songCount,
         childCount: setlist.childCount,
       };

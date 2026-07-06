@@ -54,6 +54,7 @@ export const setlistHandler: ServerHandler<
       category,
       series: setlistSeries(category, setlist.name),
       role: roleOf(setlist.roleId),
+      artUrl: setlist.artUrl,
       songCount: setlist.songCount,
       childCount: setlist.childCount,
       children: children.map((child): SetlistChild => ({
