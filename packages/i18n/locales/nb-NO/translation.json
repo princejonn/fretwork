@@ -8,6 +8,11 @@
     "setlists": "Spillelister",
     "festival": "Festival"
   },
+  "home": {
+    "recent": "Nylig oppdatert",
+    "games": "Spill",
+    "seeAll": "Se alle"
+  },
   "search": {
     "filter": "Filtrer…",
     "placeholder": "Søk etter sanger…",
@@ -151,5 +156,19 @@
     "tutorial": "Opplæring",
     "store": "Butikk",
     "track": "Spor"
+  },
+  "listen": {
+    "play": "Spill av smakebit",
+    "pause": "Pause"
+  },
+  "provider": {
+    "appleMusic": "Apple Music",
+    "itunes": "iTunes",
+    "spotify": "Spotify",
+    "deezer": "Deezer",
+    "tidal": "TIDAL",
+    "youtube": "YouTube",
+    "napster": "Napster",
+    "soundcloud": "SoundCloud"
   }
 }

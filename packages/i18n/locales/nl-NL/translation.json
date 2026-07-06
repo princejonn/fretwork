@@ -8,6 +8,11 @@
     "setlists": "Setlists",
     "festival": "Festival"
   },
+  "home": {
+    "recent": "Onlangs bijgewerkt",
+    "games": "Games",
+    "seeAll": "Alles bekijken"
+  },
   "search": {
     "filter": "Filteren…",
     "placeholder": "Zoek nummers…",
@@ -151,5 +156,19 @@
     "tutorial": "Tutorial",
     "store": "Winkel",
     "track": "Nummers"
+  },
+  "listen": {
+    "play": "Voorbeeld afspelen",
+    "pause": "Pauzeren"
+  },
+  "provider": {
+    "appleMusic": "Apple Music",
+    "itunes": "iTunes",
+    "spotify": "Spotify",
+    "deezer": "Deezer",
+    "tidal": "TIDAL",
+    "youtube": "YouTube",
+    "napster": "Napster",
+    "soundcloud": "SoundCloud"
   }
 }

@@ -8,6 +8,11 @@
     "setlists": "Settilistat",
     "festival": "Festivaali"
   },
+  "home": {
+    "recent": "Äskettäin päivitetyt",
+    "games": "Pelit",
+    "seeAll": "Näytä kaikki"
+  },
   "search": {
     "filter": "Suodata…",
     "placeholder": "Hae kappaleita…",
@@ -151,5 +156,19 @@
     "tutorial": "Opastus",
     "store": "Kauppa",
     "track": "Kappaleet"
+  },
+  "listen": {
+    "play": "Toista esikatselu",
+    "pause": "Keskeytä"
+  },
+  "provider": {
+    "appleMusic": "Apple Music",
+    "itunes": "iTunes",
+    "spotify": "Spotify",
+    "deezer": "Deezer",
+    "tidal": "TIDAL",
+    "youtube": "YouTube",
+    "napster": "Napster",
+    "soundcloud": "SoundCloud"
   }
 }

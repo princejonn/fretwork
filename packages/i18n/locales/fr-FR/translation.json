@@ -8,6 +8,11 @@
     "setlists": "Setlists",
     "festival": "Festival"
   },
+  "home": {
+    "recent": "Récemment mis à jour",
+    "games": "Jeux",
+    "seeAll": "Voir tout"
+  },
   "search": {
     "filter": "Filtrer…",
     "placeholder": "Rechercher des chansons…",
@@ -151,5 +156,19 @@
     "tutorial": "Tutoriel",
     "store": "Boutique",
     "track": "Morceaux"
+  },
+  "listen": {
+    "play": "Lire l’aperçu",
+    "pause": "Pause"
+  },
+  "provider": {
+    "appleMusic": "Apple Music",
+    "itunes": "iTunes",
+    "spotify": "Spotify",
+    "deezer": "Deezer",
+    "tidal": "TIDAL",
+    "youtube": "YouTube",
+    "napster": "Napster",
+    "soundcloud": "SoundCloud"
   }
 }

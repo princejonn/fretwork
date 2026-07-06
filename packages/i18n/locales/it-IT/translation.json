@@ -8,6 +8,11 @@
     "setlists": "Setlist",
     "festival": "Festival"
   },
+  "home": {
+    "recent": "Aggiornati di recente",
+    "games": "Giochi",
+    "seeAll": "Vedi tutto"
+  },
   "search": {
     "filter": "Filtra…",
     "placeholder": "Cerca brani…",
@@ -151,5 +156,19 @@
     "tutorial": "Tutorial",
     "store": "Negozio",
     "track": "Tracce"
+  },
+  "listen": {
+    "play": "Riproduci anteprima",
+    "pause": "Pausa"
+  },
+  "provider": {
+    "appleMusic": "Apple Music",
+    "itunes": "iTunes",
+    "spotify": "Spotify",
+    "deezer": "Deezer",
+    "tidal": "TIDAL",
+    "youtube": "YouTube",
+    "napster": "Napster",
+    "soundcloud": "SoundCloud"
   }
 }

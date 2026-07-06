@@ -8,6 +8,11 @@
     "setlists": "Sætlister",
     "festival": "Festival"
   },
+  "home": {
+    "recent": "Senest opdateret",
+    "games": "Spil",
+    "seeAll": "Se alle"
+  },
   "search": {
     "filter": "Filtrér…",
     "placeholder": "Søg efter sange…",
@@ -151,5 +156,19 @@
     "tutorial": "Vejledning",
     "store": "Butik",
     "track": "Numre"
+  },
+  "listen": {
+    "play": "Afspil smuglyt",
+    "pause": "Sæt på pause"
+  },
+  "provider": {
+    "appleMusic": "Apple Music",
+    "itunes": "iTunes",
+    "spotify": "Spotify",
+    "deezer": "Deezer",
+    "tidal": "TIDAL",
+    "youtube": "YouTube",
+    "napster": "Napster",
+    "soundcloud": "SoundCloud"
   }
 }
