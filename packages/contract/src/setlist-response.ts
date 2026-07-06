@@ -27,6 +27,8 @@ export const browseSetlistSchema = z.object({
   // e.g. festival). Client renders section headers from it, in the order the API returns them.
   series: z.string().nullable(),
   role: z.string().nullable(),
+  /** Curated cover art (game setlists only; null otherwise). */
+  artUrl: z.string().nullable(),
   songCount: z.number(),
   childCount: z.number(),
 });
