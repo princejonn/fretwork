@@ -1,9 +1,11 @@
 import type { ReadableTime } from "@lindorm/date";
 import type { ILogger } from "@lindorm/logger";
 import type { IProteusSource } from "@lindorm/proteus";
+import { sleep } from "@lindorm/utils";
 import { LindormWorker } from "@lindorm/worker";
 import type { PoolClient } from "pg";
 import { config } from "../../pylon/config.js";
+import { logger } from "../../logger/index.js";
 import { SongLink } from "../../proteus/postgres/entities/index.js";
 import { createAppleClient } from "./apple-client.js";
 import { createDeezerClient } from "./deezer-client.js";
@@ -13,13 +15,12 @@ import { createOdesliClient } from "./odesli-client.js";
 // One capture-enabled client per provider. Every response is written to (and replayed from)
 // `enrichment.rawDir`, host-namespaced, so losing the DB rebuilds enrichment from local files
 // instead of re-hammering Deezer/Apple/Odesli. Built once from config; enrichment is gated
-// separately, so these stay idle when disabled.
+// separately, so these stay idle when disabled. `logger` gives conduit its request/response/error
+// auto-logging (so provider rate-limits surface with status + body, not just the worker's WARN).
 const { rawDir, offline } = config.enrichment;
-const deezerClient = createDeezerClient({ rawDir, offline });
-const appleClient = createAppleClient({ rawDir, offline });
-const odesliClient = createOdesliClient({ rawDir, offline });
-
-const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+const deezerClient = createDeezerClient({ rawDir, offline, logger });
+const appleClient = createAppleClient({ rawDir, offline, logger });
+const odesliClient = createOdesliClient({ rawDir, offline, logger });
 
 // Per-request spacing (proactive throttle under each provider's burst limit): Deezer is generous
 // (~50/5s), Apple is the tight one (~20/min undocumented) so it's paced far slower.

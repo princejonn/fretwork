@@ -49,10 +49,12 @@ export type OdesliClient = {
 export const createOdesliClient = ({
   rawDir,
   offline,
+  logger,
 }: EnrichClientOptions): OdesliClient => {
   const client = new Conduit({
     baseURL: "https://api.song.link",
     timeout: 15_000,
+    logger,
     retryOptions: { maxAttempts: 3, strategy: "exponential" },
     middleware: [createFileCaptureMiddleware({ dir: rawDir, offline })],
   });

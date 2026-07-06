@@ -23,10 +23,12 @@ export type AppleClient = {
 export const createAppleClient = ({
   rawDir,
   offline,
+  logger,
 }: EnrichClientOptions): AppleClient => {
   const client = new Conduit({
     baseURL: "https://itunes.apple.com",
     timeout: 15_000,
+    logger,
     retryOptions: { maxAttempts: 3, strategy: "exponential" },
     middleware: [createFileCaptureMiddleware({ dir: rawDir, offline })],
   });

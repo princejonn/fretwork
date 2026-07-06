@@ -1,4 +1,5 @@
 import { Conduit } from "@lindorm/conduit";
+import type { ILogger } from "@lindorm/logger";
 import { createFileCaptureMiddleware } from "../ingest/conduit-file-capture-middleware.js";
 
 export type DeezerArtist = { id: number; name: string; picture_xl: string; link: string };
@@ -19,6 +20,8 @@ export type EnrichClientOptions = {
   rawDir: string;
   /** When true, replay from disk only — a cache miss throws instead of a live call. */
   offline?: boolean;
+  /** Conduit logs every request/response (+ errors, e.g. provider rate-limits) through this. */
+  logger: ILogger;
 };
 
 /** Deezer advanced-query terms are quote-delimited; strip quotes from the values. */
@@ -31,10 +34,12 @@ const clean = (s: string): string => s.replace(/"/g, " ").trim();
 export const createDeezerClient = ({
   rawDir,
   offline,
+  logger,
 }: EnrichClientOptions): DeezerClient => {
   const client = new Conduit({
     baseURL: "https://api.deezer.com",
     timeout: 15_000,
+    logger,
     retryOptions: { maxAttempts: 3, strategy: "exponential" },
     middleware: [createFileCaptureMiddleware({ dir: rawDir, offline })],
   });
