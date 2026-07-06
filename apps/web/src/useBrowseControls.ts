@@ -12,6 +12,8 @@ export interface BrowseControls {
   setValue: (value: string) => void;
   /** Debounced filter value (for the query). */
   search: string;
+  /** Commit a query immediately (no debounce) — for the A–Z letter bar. Resets to page 1. */
+  setQuery: (query: string) => void;
   /** Sort field + direction, URL-backed. */
   order: string;
   dir: "asc" | "desc";
@@ -65,6 +67,22 @@ export const useBrowseControls = (
   const page = Math.max(1, Number(params.get("page")) || 1);
   const pageSize = Number(params.get("size")) || DEFAULT_PAGE_SIZE;
 
+  // Commit a query without waiting for the debounce (the letter bar is a click, not typing).
+  const setQuery = (query: string) => {
+    setValue(query);
+    setSearch(query);
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (query) next.set("q", query);
+        else next.delete("q");
+        next.delete("page");
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
   const setSort = (nextOrder: string, nextDir: "asc" | "desc") =>
     setParams(
       (prev) => {
@@ -106,6 +124,7 @@ export const useBrowseControls = (
     value,
     setValue,
     search,
+    setQuery,
     order,
     dir,
     setSort,

@@ -17,6 +17,7 @@ export {
   type LanguageSwitcherProps,
   type LanguageOption,
 } from "./components/LanguageSwitcher";
+export { LetterBar, type LetterBarProps } from "./components/LetterBar";
 export { MediaCard, type MediaCardProps } from "./components/MediaCard";
 export { PaginationBar, type PaginationBarProps } from "./components/PaginationBar";
 export { SearchField, type SearchFieldProps } from "./components/SearchField";

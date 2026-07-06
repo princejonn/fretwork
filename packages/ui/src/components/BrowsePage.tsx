@@ -10,6 +10,8 @@ export interface BrowsePageProps {
   searchPlaceholder?: string;
   /** Optional sort control (e.g. a SortControl) shown beside the filter. */
   sort?: ReactNode;
+  /** Optional A–Z letter bar (fixed rail when it fits, else an inline dropdown beside the filter). */
+  letterBar?: ReactNode;
   loading?: boolean;
   error?: boolean;
   emptyText?: string;
@@ -28,6 +30,7 @@ export const BrowsePage = ({
   onSearchChange,
   searchPlaceholder,
   sort,
+  letterBar,
   loading,
   error,
   emptyText,
@@ -52,6 +55,7 @@ export const BrowsePage = ({
         placeholder={searchPlaceholder}
       />
       {sort}
+      {letterBar}
     </Stack>
     <BrowseRow
       loading={loading}

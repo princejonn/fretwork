@@ -1,7 +1,14 @@
 import { useBrowseArtists } from "@fretwork/api-client";
-import { BrowsePage, MediaCard, PaginationBar, SortControl } from "@fretwork/ui";
+import {
+  BrowsePage,
+  LetterBar,
+  MediaCard,
+  PaginationBar,
+  SortControl,
+} from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { activeLetter } from "../letter";
 import { PAGE_SIZE_OPTIONS, useBrowseControls } from "../useBrowseControls";
 
 export const ArtistsPage = () => {
@@ -11,6 +18,7 @@ export const ArtistsPage = () => {
     value,
     setValue,
     search,
+    setQuery,
     order,
     dir,
     setSort,
@@ -40,6 +48,12 @@ export const ArtistsPage = () => {
           value={order}
           dir={dir}
           onChange={setSort}
+        />
+      }
+      letterBar={
+        <LetterBar
+          value={activeLetter(search)}
+          onChange={(letter) => setQuery(letter ? letter.toLowerCase() : "")}
         />
       }
       loading={artists.isPending}
