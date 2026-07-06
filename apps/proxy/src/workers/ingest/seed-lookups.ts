@@ -66,11 +66,14 @@ export const seedLookups = async (source: IProteusSource): Promise<void> => {
     );
   }
 
+  // upsert (not findOneOrSave) so re-seeding UPDATES displayOrder/label on existing rows — the role
+  // order drives the setlist detail's role sections, so a reorder here must take effect on re-seed.
+  // (The other lookups above are insert-only; switch them the same way if their order/labels change.)
   const setlistRoles = source.repository(SetlistRole);
   for (const [order, row] of SETLIST_ROLES.entries()) {
-    await setlistRoles.findOneOrSave(
-      { key: row.key },
-      { key: row.key, label: row.label, displayOrder: order },
+    await setlistRoles.upsert(
+      setlistRoles.create({ key: row.key, label: row.label, displayOrder: order }),
+      { conflictOn: ["key"] },
     );
   }
 
