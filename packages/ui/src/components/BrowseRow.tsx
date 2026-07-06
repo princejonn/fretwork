@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 export interface BrowseRowProps {
   /** Optional row heading. Omit on a page that supplies its own title (e.g. BrowsePage). */
   title?: string;
+  /** Optional element beside the title (e.g. a "See all →" link). */
+  action?: ReactNode;
   loading?: boolean;
   error?: boolean;
   /** Skeleton tiles shown while loading. */
@@ -36,6 +38,7 @@ const Grid = ({ children }: { children: ReactNode }) => (
  */
 export const BrowseRow = ({
   title,
+  action,
   loading = false,
   error = false,
   skeletonCount = 8,
@@ -48,13 +51,24 @@ export const BrowseRow = ({
 
   return (
     <Box sx={{ mb: 5 }}>
-      {title ? (
-        <Typography
-          variant="h5"
-          sx={{ mb: 2, fontWeight: 700 }}
+      {title || action ? (
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "baseline",
+            justifyContent: "space-between",
+            gap: 2,
+            mb: 2,
+          }}
         >
-          {title}
-        </Typography>
+          <Typography
+            variant="h5"
+            sx={{ fontWeight: 700 }}
+          >
+            {title}
+          </Typography>
+          {action}
+        </Box>
       ) : null}
 
       {loading ? (
