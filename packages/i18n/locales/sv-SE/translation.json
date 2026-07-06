@@ -54,7 +54,21 @@
     "flags": "Egenskaper",
     "issues": "Problem",
     "cleanOnly": "Endast felfria charts",
-    "clear": "Rensa filter"
+    "clear": "Rensa filter",
+    "more": "Fler filter",
+    "artist": "Artist",
+    "album": "Album",
+    "genre": "Genre",
+    "author": "Författare",
+    "length": "Längd (s)",
+    "year": "År",
+    "nps": "Genomsn. NPS",
+    "setlist": "Setlist",
+    "min": "Min",
+    "max": "Max",
+    "maxNps": "Max NPS",
+    "drumType": "Trumtyp",
+    "source": "Källa"
   },
   "instrument": {
     "guitar": "Gitarr",

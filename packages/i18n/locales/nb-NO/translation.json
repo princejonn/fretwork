@@ -54,7 +54,21 @@
     "flags": "Egenskaper",
     "issues": "Problemer",
     "cleanOnly": "Kun feilfrie charts",
-    "clear": "Tøm filtre"
+    "clear": "Tøm filtre",
+    "more": "Flere filtre",
+    "artist": "Artist",
+    "album": "Album",
+    "genre": "Sjanger",
+    "author": "Forfatter",
+    "length": "Lengde (s)",
+    "year": "År",
+    "nps": "Gj.sn. NPS",
+    "setlist": "Setliste",
+    "min": "Min",
+    "max": "Maks",
+    "maxNps": "Maks. NPS",
+    "drumType": "Trommetype",
+    "source": "Kilde"
   },
   "instrument": {
     "guitar": "Gitar",

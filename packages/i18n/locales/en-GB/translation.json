@@ -54,7 +54,21 @@
     "flags": "Features",
     "issues": "Issues",
     "cleanOnly": "Clean charts only",
-    "clear": "Clear filters"
+    "clear": "Clear filters",
+    "more": "More filters",
+    "artist": "Artist",
+    "album": "Album",
+    "genre": "Genre",
+    "author": "Author",
+    "length": "Length (s)",
+    "year": "Year",
+    "nps": "Avg NPS",
+    "setlist": "Setlist",
+    "min": "Min",
+    "max": "Max",
+    "maxNps": "Max NPS",
+    "drumType": "Drum type",
+    "source": "Source"
   },
   "instrument": {
     "guitar": "Guitar",

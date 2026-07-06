@@ -54,7 +54,21 @@
     "flags": "Merkmale",
     "issues": "Probleme",
     "cleanOnly": "Nur fehlerfreie Charts",
-    "clear": "Filter zurücksetzen"
+    "clear": "Filter zurücksetzen",
+    "more": "Weitere Filter",
+    "artist": "Künstler",
+    "album": "Album",
+    "genre": "Genre",
+    "author": "Autor",
+    "length": "Länge (s)",
+    "year": "Jahr",
+    "nps": "Ø NPS",
+    "setlist": "Setlist",
+    "min": "Min",
+    "max": "Max",
+    "maxNps": "Max NPS",
+    "drumType": "Schlagzeugtyp",
+    "source": "Quelle"
   },
   "instrument": {
     "guitar": "Gitarre",

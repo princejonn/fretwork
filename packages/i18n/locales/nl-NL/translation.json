@@ -54,7 +54,21 @@
     "flags": "Kenmerken",
     "issues": "Problemen",
     "cleanOnly": "Alleen foutloze charts",
-    "clear": "Filters wissen"
+    "clear": "Filters wissen",
+    "more": "Meer filters",
+    "artist": "Artiest",
+    "album": "Album",
+    "genre": "Genre",
+    "author": "Auteur",
+    "length": "Lengte (s)",
+    "year": "Jaar",
+    "nps": "Gem. NPS",
+    "setlist": "Setlist",
+    "min": "Min",
+    "max": "Max",
+    "maxNps": "Max NPS",
+    "drumType": "Drumtype",
+    "source": "Bron"
   },
   "instrument": {
     "guitar": "Gitaar",

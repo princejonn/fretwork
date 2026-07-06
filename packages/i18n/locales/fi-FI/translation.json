@@ -54,7 +54,21 @@
     "flags": "Ominaisuudet",
     "issues": "Ongelmat",
     "cleanOnly": "Vain virheettömät chartit",
-    "clear": "Tyhjennä suodattimet"
+    "clear": "Tyhjennä suodattimet",
+    "more": "Lisää suodattimia",
+    "artist": "Artisti",
+    "album": "Albumi",
+    "genre": "Genre",
+    "author": "Tekijä",
+    "length": "Kesto (s)",
+    "year": "Vuosi",
+    "nps": "Keskim. NPS",
+    "setlist": "Setlist",
+    "min": "Min",
+    "max": "Maks",
+    "maxNps": "Maks. NPS",
+    "drumType": "Rumputyyppi",
+    "source": "Lähde"
   },
   "instrument": {
     "guitar": "Kitara",

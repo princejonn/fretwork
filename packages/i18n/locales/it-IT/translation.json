@@ -54,7 +54,21 @@
     "flags": "Caratteristiche",
     "issues": "Problemi",
     "cleanOnly": "Solo chart senza problemi",
-    "clear": "Cancella filtri"
+    "clear": "Cancella filtri",
+    "more": "Altri filtri",
+    "artist": "Artista",
+    "album": "Album",
+    "genre": "Genere",
+    "author": "Autore",
+    "length": "Durata (s)",
+    "year": "Anno",
+    "nps": "NPS medio",
+    "setlist": "Setlist",
+    "min": "Min",
+    "max": "Max",
+    "maxNps": "NPS max",
+    "drumType": "Tipo di batteria",
+    "source": "Fonte"
   },
   "instrument": {
     "guitar": "Chitarra",
