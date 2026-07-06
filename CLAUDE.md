@@ -155,6 +155,18 @@ already committed.)
   providers we have no client for (`tidal, spotify, youtube, napster, soundcloud`), seeded off a
   matched Apple/Deezer link — best-effort, link-only (no embed). Spotify was dropped as a direct
   provider (Web API needs Premium); YouTube dropped (quota).
+- **Provider priority: Apple > Deezer, for everything.** Where both offer the same field, Apple wins
+  and Deezer only fills what Apple lacks. Album covers already do this: `setCover` (enrich/workers.ts)
+  upgrades a Deezer cover to Apple's (`OVER_ENCHOR_DEEZER`); Deezer only overwrites the enchor default
+  (`OVER_ENCHOR`). Same rule applies to any future provider-sourced metadata (album title, year,
+  canonical names). Exception by AVAILABILITY, not preference: artist images stay Deezer (`picture_xl`,
+  free) — the keyless iTunes Search API returns no artist photo (verified: a `musicArtist` result has
+  no artwork field). Apple's artist artwork lives on the keyed Apple Music / MusicKit API (JWT); we
+  deliberately stay keyless/free, so that's a deferred upgrade path, not a current provider.
+- **Album/song cover art** is enriched onto `Album.artUrl` + propagated to the album's songs (album-
+  less singles get their own match's cover): Deezer `album.cover_xl`, Apple `artworkUrl100` upscaled
+  to 600×600. So every song on an album shows ONE consistent cover, not per-chart enchor art. The
+  enchor URL (built at ingest) is the fallback that a provider cover replaces.
 - **`SongLink`** (one row per `(song, provider)`) is the store + per-worker cursor: `matched`/
   `no_match`/`error` rows mean "already tried". Odesli's per-song cursor is a sentinel
   `provider='odesli'` row (url null), filtered from the API by `utils/providers.ts` DISPLAY_PROVIDERS;
