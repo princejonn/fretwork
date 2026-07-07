@@ -7,6 +7,8 @@ export { ApiClientProvider, useApiClient } from "./provider";
 export type { BrowseListParams } from "./hooks/browse-params";
 export { useBrowseGenres } from "./hooks/use-browse-genres";
 export { useBrowseArtists } from "./hooks/use-browse-artists";
+export { useBrowseAuthors } from "./hooks/use-browse-authors";
+export { useAllAuthors } from "./hooks/use-all-authors";
 export { useBrowseAlbums } from "./hooks/use-browse-albums";
 export { useBrowseSetlists } from "./hooks/use-browse-setlists";
 export {

@@ -21,6 +21,7 @@ import { HomePage } from "./routes/HomePage";
 import { SearchPage } from "./routes/SearchPage";
 import { SetlistDetailPage } from "./routes/SetlistDetailPage";
 import { SetlistsPage } from "./routes/SetlistsPage";
+import { SettingsPage } from "./routes/SettingsPage";
 import { SongDetailPage } from "./routes/SongDetailPage";
 
 // Base = the proxy host; endpoints carry their own version. Config-driven CORS on the proxy lets the
@@ -98,6 +99,10 @@ export const App = () => (
               <Route
                 path="/songs/:songId"
                 element={<SongDetailPage />}
+              />
+              <Route
+                path="/settings"
+                element={<SettingsPage />}
               />
             </Routes>
           </Shell>
