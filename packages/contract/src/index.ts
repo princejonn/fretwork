@@ -6,6 +6,7 @@
 // via middleware, and conduit does the same on the client. This contract is the
 // single source of truth for both the proxy (validation) and the client (types).
 
+export * from "./difficulties.js";
 export * from "./flags.js";
 export * from "./issues.js";
 export * from "./pagination.js";

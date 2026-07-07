@@ -8,8 +8,15 @@ import { z } from "zod";
  * The full chart detail stays on `/v1/songs/:id`.
  */
 export const songCardChartSchema = z.object({
-  /** Charted instruments (keys resolved to icons via `/config`). */
-  instruments: z.array(z.object({ instrument: z.string() })),
+  /** Charted instruments (keys resolved to icons via `/config`), each with the difficulty tiers it
+   *  charts (config keys easy/medium/hard/expert; canonical order in {@link DIFFICULTY_ORDER}) — for
+   *  the card's difficulty badge + the per-instrument difficulty require in the chart pick. */
+  instruments: z.array(
+    z.object({
+      instrument: z.string(),
+      difficulties: z.array(z.string()).default([]),
+    }),
+  ),
   /** Author credits, position-ordered (index 0 = primary). */
   authors: z.array(z.string()),
   /** Any author is an official studio. */

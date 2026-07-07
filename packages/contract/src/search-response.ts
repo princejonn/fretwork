@@ -3,10 +3,13 @@ import { chartFlagsSchema } from "./flags.js";
 import { chartIssueSchema } from "./issues.js";
 import { paginatedSchema, type Paginated } from "./pagination.js";
 
-/** A charted instrument with its difficulty rating (0–6, null = unknown). */
+/** A charted instrument with its difficulty rating (0–6, null = unknown) and the difficulty tiers it
+ *  charts (config keys easy/medium/hard/expert, present = noteCount > 0; canonical order in
+ *  {@link DIFFICULTY_ORDER}). Powers the card's difficulty badge + the per-instrument require. */
 export const chartInstrumentSchema = z.object({
   instrument: z.string(),
   rating: z.number().nullable(),
+  difficulties: z.array(z.string()).default([]),
 });
 
 /** One downloadable chart. Binaries go direct to enchor's CDN; the proxy builds
