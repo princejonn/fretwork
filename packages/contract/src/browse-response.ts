@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { paginatedSchema, type Paginated } from "./pagination.js";
+import { songCardChartSchema } from "./song-card-chart.js";
 
 // Browse responses — the proteus paginated envelope over lightweight dimension
 // DTOs (no lindorm version/timestamps). Counts are the denormalized, sortable
@@ -71,6 +72,10 @@ export const browseSongSchema = z.object({
   year: z.string().nullable(),
   artUrl: z.string().nullable(),
   chartCount: z.number(),
+  /** Whether a 30s preview exists (clip served by `/v1/songs/:id/preview`) — the card's play control. */
+  hasPreview: z.boolean().default(false),
+  /** Narrow per-chart data so the card can resolve its instrument row (see {@link songCardChartSchema}). */
+  charts: z.array(songCardChartSchema).default([]),
 });
 export type BrowseSong = z.infer<typeof browseSongSchema>;
 export const songsResponseSchema = paginatedSchema(browseSongSchema);

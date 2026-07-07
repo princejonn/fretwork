@@ -62,7 +62,7 @@ export const setlistFilterSchema = z.object({
  */
 export const searchRequestSchema = z.object({
   page: z.number().int().min(1).default(1),
-  pageSize: z.number().int().min(1).max(256).default(25),
+  pageSize: z.number().int().min(1).max(200).default(25),
   sort: searchSortSchema,
 
   query: z.string().min(1).optional(),

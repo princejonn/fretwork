@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { paginatedSchema, type Paginated } from "./pagination.js";
+import { songCardChartSchema } from "./song-card-chart.js";
 
 // Setlist browse — the two-level catalog of games/collections (parents) and
 // their role sub-lists (children). The list returns top-level entries; the
@@ -62,6 +63,10 @@ export const setlistSongSchema = z.object({
   artUrl: z.string().nullable(),
   chartCount: z.number(),
   role: z.string().nullable(),
+  /** Whether a 30s preview exists (clip served by `/v1/songs/:id/preview`). `false` when unmatched. */
+  hasPreview: z.boolean().default(false),
+  /** Narrow per-chart data for the card's instrument row (empty when unmatched — no catalog song). */
+  charts: z.array(songCardChartSchema).default([]),
 });
 export type SetlistSongItem = z.infer<typeof setlistSongSchema>;
 export const setlistSongsResponseSchema = paginatedSchema(setlistSongSchema);

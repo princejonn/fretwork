@@ -49,15 +49,26 @@ export const songSetlistSchema = z.object({
 });
 
 /** An external music-service link for a song (Deezer / Apple Music / iTunes Store), from the
- *  enrichment workers. `embedUrl` is the iframe player (null for the iTunes Store link); `previewUrl`
- *  is a 30s clip when the provider offers a stable one. Only matched links are returned. */
+ *  enrichment workers. `embedUrl` is the iframe player (null for the iTunes Store link). Only matched
+ *  links are returned. Preview clips are NOT here — they come from `GET /v1/songs/:id/preview`. */
 export const songLinkSchema = z.object({
   provider: z.string(),
   url: z.string(),
   embedUrl: z.string().nullable(),
-  previewUrl: z.string().nullable(),
 });
 export type SongLinkDto = z.infer<typeof songLinkSchema>;
+
+/** `GET /v1/songs/:songId/preview` — the lean payload the audio player needs to play + display a
+ *  song's 30s preview, resolved server-side (Apple first, then Deezer, then any). 404 when the song
+ *  has no preview. Keeps preview urls out of the list/detail responses. */
+export const songPreviewResponseSchema = z.object({
+  title: z.string(),
+  subtitle: z.string().nullable(), // artist credit
+  imageUrl: z.string().nullable(), // album art
+  url: z.string(), // the preview clip
+  provider: z.string(), // which provider it streams from (brands the player)
+});
+export type SongPreviewResponse = z.infer<typeof songPreviewResponseSchema>;
 
 /** One result: a song with its matching charts nested. */
 export const searchSongSchema = z.object({
@@ -80,6 +91,9 @@ export const searchSongSchema = z.object({
   setlists: z.array(songSetlistSchema),
   charts: z.array(songChartSchema),
   links: z.array(songLinkSchema),
+  /** Whether a 30s preview exists (the clip itself comes from `/v1/songs/:id/preview`). Lets a song
+   *  card show a play control without carrying preview urls. */
+  hasPreview: z.boolean().default(false),
 });
 
 export type SearchSong = z.infer<typeof searchSongSchema>;

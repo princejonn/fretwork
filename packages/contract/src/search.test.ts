@@ -51,9 +51,9 @@ describe("searchRequestSchema", () => {
     expect(result.success).toBe(true);
   });
 
-  it("rejects pageSize over 256", () => {
-    expect(searchRequestSchema.safeParse({ pageSize: 257 }).success).toBe(false);
-    expect(searchRequestSchema.safeParse({ pageSize: 256 }).success).toBe(true);
+  it("rejects pageSize over 200", () => {
+    expect(searchRequestSchema.safeParse({ pageSize: 201 }).success).toBe(false);
+    expect(searchRequestSchema.safeParse({ pageSize: 200 }).success).toBe(true);
   });
 
   it("silently drops an unknown sort field rather than 400-ing the request", () => {
