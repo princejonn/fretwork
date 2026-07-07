@@ -14,3 +14,12 @@ export const artUrl = (albumArtMd5?: string | null): string | null =>
  */
 export const downloadUrl = (md5: string, hasVideoBackground: boolean): string =>
   `${config.media.baseUrl}/${md5}${hasVideoBackground ? "_novideo" : ""}.sng`;
+
+/**
+ * Our own image CDN (pylon serves `cdn.rootDir` at `/cdn/*`). A curated cover is stored as a
+ * base-independent relative `/cdn/setlists/<slug>.<ext>`; prepend the public `cdn.baseUrl` so the
+ * client gets a ready URL and a base change is one config edit + re-ingest. A full URL or null passes
+ * through unchanged.
+ */
+export const cdnUrl = (path?: string | null): string | null =>
+  path ? (path.startsWith("/") ? `${config.cdn.baseUrl}${path}` : path) : null;

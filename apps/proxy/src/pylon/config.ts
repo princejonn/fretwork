@@ -56,6 +56,18 @@ export const config = configuration(
     media: z
       .object({ baseUrl: z.string().default("https://files.enchor.us") })
       .prefault({}),
+    // Our own image CDN — pylon serves `rootDir` at /cdn/* (self-hosted setlist cover art, etc.).
+    // `rootDir` is the filesystem dir (relative → cwd = apps/proxy, or absolute for a mounted volume
+    // via CDN__ROOT_DIR=/data/cdn). `baseUrl` is the PUBLIC origin the client reaches /cdn on — the
+    // proxy prepends it to a stored relative `/cdn/...` artUrl so the client never builds it. Default
+    // is the dev proxy; set CDN__BASE_URL to the public origin in prod (or "" if same-origin behind
+    // the reverse proxy).
+    cdn: z
+      .object({
+        rootDir: z.string().default("assets/cdn"),
+        baseUrl: z.string().default("http://localhost:53000"),
+      })
+      .prefault({}),
     // Catalog enrichment workers (Deezer + Apple; keyless). OFF by default; each walks a batch of
     // songs/artists per interval, staying under the provider's rate limit.
     enrichment: z
