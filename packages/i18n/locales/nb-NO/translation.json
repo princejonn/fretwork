@@ -107,7 +107,10 @@
     "pinnedCharts": "Festet",
     "allCharts": "Alle noter",
     "download": "Last ned",
-    "listen": "Lytt"
+    "listen": "Lytt",
+    "select": "Velg for nedlasting",
+    "inLibrary": "I biblioteket ditt",
+    "subscribe": "Abonner"
   },
   "issueGroup": {
     "folder": "Filer",
@@ -193,5 +196,8 @@
     "system": "System",
     "light": "Lyst",
     "dark": "Mørkt"
+  },
+  "player": {
+    "close": "Lukk"
   }
 }

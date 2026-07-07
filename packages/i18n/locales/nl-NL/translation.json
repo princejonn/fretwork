@@ -107,7 +107,10 @@
     "pinnedCharts": "Vastgezet",
     "allCharts": "Alle noten",
     "download": "Downloaden",
-    "listen": "Beluisteren"
+    "listen": "Beluisteren",
+    "select": "Selecteren om te downloaden",
+    "inLibrary": "In je bibliotheek",
+    "subscribe": "Abonneren"
   },
   "issueGroup": {
     "folder": "Bestanden",
@@ -193,5 +196,8 @@
     "system": "Systeem",
     "light": "Licht",
     "dark": "Donker"
+  },
+  "player": {
+    "close": "Sluiten"
   }
 }

@@ -107,7 +107,10 @@
     "pinnedCharts": "Angeheftet",
     "allCharts": "Alle Charts",
     "download": "Herunterladen",
-    "listen": "Anhören"
+    "listen": "Anhören",
+    "select": "Zum Download auswählen",
+    "inLibrary": "In der Bibliothek",
+    "subscribe": "Abonnieren"
   },
   "issueGroup": {
     "folder": "Dateien",
@@ -193,5 +196,8 @@
     "system": "System",
     "light": "Hell",
     "dark": "Dunkel"
+  },
+  "player": {
+    "close": "Schließen"
   }
 }

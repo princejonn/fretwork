@@ -107,7 +107,10 @@
     "pinnedCharts": "Pinned",
     "allCharts": "All charts",
     "download": "Download",
-    "listen": "Listen"
+    "listen": "Listen",
+    "select": "Select for download",
+    "inLibrary": "In your library",
+    "subscribe": "Subscribe"
   },
   "issueGroup": {
     "folder": "Files",
@@ -193,5 +196,8 @@
     "system": "System",
     "light": "Light",
     "dark": "Dark"
+  },
+  "player": {
+    "close": "Close"
   }
 }

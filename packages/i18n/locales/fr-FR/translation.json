@@ -107,7 +107,10 @@
     "pinnedCharts": "Épinglé",
     "allCharts": "Toutes les partitions",
     "download": "Télécharger",
-    "listen": "Écouter"
+    "listen": "Écouter",
+    "select": "Sélectionner pour le téléchargement",
+    "inLibrary": "Dans votre bibliothèque",
+    "subscribe": "S'abonner"
   },
   "issueGroup": {
     "folder": "Fichiers",
@@ -193,5 +196,8 @@
     "system": "Système",
     "light": "Clair",
     "dark": "Sombre"
+  },
+  "player": {
+    "close": "Fermer"
   }
 }

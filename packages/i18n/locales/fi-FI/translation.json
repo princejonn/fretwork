@@ -107,7 +107,10 @@
     "pinnedCharts": "Kiinnitetty",
     "allCharts": "Kaikki nuotit",
     "download": "Lataa",
-    "listen": "Kuuntele"
+    "listen": "Kuuntele",
+    "select": "Valitse ladattavaksi",
+    "inLibrary": "Kirjastossasi",
+    "subscribe": "Tilaa"
   },
   "issueGroup": {
     "folder": "Tiedostot",
@@ -193,5 +196,8 @@
     "system": "Järjestelmä",
     "light": "Vaalea",
     "dark": "Tumma"
+  },
+  "player": {
+    "close": "Sulje"
   }
 }

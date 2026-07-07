@@ -107,7 +107,10 @@
     "pinnedCharts": "Fissato",
     "allCharts": "Tutti gli spartiti",
     "download": "Scarica",
-    "listen": "Ascolta"
+    "listen": "Ascolta",
+    "select": "Seleziona per il download",
+    "inLibrary": "Nella tua libreria",
+    "subscribe": "Abbonati"
   },
   "issueGroup": {
     "folder": "File",
@@ -193,5 +196,8 @@
     "system": "Sistema",
     "light": "Chiaro",
     "dark": "Scuro"
+  },
+  "player": {
+    "close": "Chiudi"
   }
 }

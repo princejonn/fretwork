@@ -107,7 +107,10 @@
     "pinnedCharts": "Fastgjort",
     "allCharts": "Alle noder",
     "download": "Download",
-    "listen": "Lyt"
+    "listen": "Lyt",
+    "select": "Vælg til download",
+    "inLibrary": "I biblioteket",
+    "subscribe": "Abonnér"
   },
   "issueGroup": {
     "folder": "Filer",
@@ -193,5 +196,8 @@
     "system": "System",
     "light": "Lys",
     "dark": "Mørk"
+  },
+  "player": {
+    "close": "Luk"
   }
 }

@@ -107,7 +107,10 @@
     "pinnedCharts": "Fäst",
     "allCharts": "Alla noter",
     "download": "Ladda ner",
-    "listen": "Lyssna"
+    "listen": "Lyssna",
+    "select": "Välj för nedladdning",
+    "inLibrary": "I ditt bibliotek",
+    "subscribe": "Prenumerera"
   },
   "issueGroup": {
     "folder": "Filer",
@@ -193,5 +196,8 @@
     "system": "System",
     "light": "Ljust",
     "dark": "Mörkt"
+  },
+  "player": {
+    "close": "Stäng"
   }
 }
