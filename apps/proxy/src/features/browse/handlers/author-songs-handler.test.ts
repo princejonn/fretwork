@@ -8,6 +8,14 @@ import { Album, Author, Song } from "../../../proteus/postgres/entities/index.js
 import { authorSongsRequestSchema } from "../schemas/author-songs-request.js";
 import { authorSongsHandler } from "./author-songs-handler.js";
 
+// Song-card data (charts + preview flag) has its own unit test; stub it empty so the handler's
+// own EXISTS-filter / projection / ordering is what's under test here.
+vi.mock("../song-card-data.js", () => ({
+  loadSongCardData: vi
+    .fn()
+    .mockResolvedValue({ chartsBySong: new Map(), hasPreview: new Set() }),
+}));
+
 /** A chainable queryBuilder stub whose getManyAndCount resolves [rows, total]. */
 const makeQb = (result: [unknown[], number]) => {
   const b: Record<string, ReturnType<typeof vi.fn>> = {};
@@ -92,6 +100,8 @@ describe("authorSongsHandler", () => {
           year: "1988",
           artUrl: "https://files.enchor.us/md5a.jpg",
           chartCount: 12,
+          hasPreview: false,
+          charts: [],
         },
       ],
     });

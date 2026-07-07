@@ -3,9 +3,17 @@ import {
   createMockProteusSession,
   createMockRepository,
 } from "@lindorm/proteus/mocks/vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Chart, ChartAuthor } from "../../../proteus/postgres/entities/index.js";
 import { recentChartsHandler } from "./recent-charts-handler.js";
+
+// Song-card data (charts + preview flag) has its own unit test; stub it empty so the handler's
+// own ordering / credit projection is what's under test here.
+vi.mock("../song-card-data.js", () => ({
+  loadSongCardData: vi
+    .fn()
+    .mockResolvedValue({ chartsBySong: new Map(), hasPreview: new Set() }),
+}));
 
 const page = (data: unknown[]) => ({
   data,
@@ -85,6 +93,8 @@ describe("recentChartsHandler", () => {
         artUrl: "https://files.enchor.us/artChart.jpg", // chart override wins
         authors: ["Harmonix", "SomeCharter"], // position order
         official: true, // Harmonix is official
+        hasPreview: false,
+        charts: [],
       },
     ]);
     expect(recentChartsResponseSchema.safeParse(result.body).success).toBe(true);

@@ -4,6 +4,7 @@ import { InternalServerError } from "@lindorm/errors";
 import { Song } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
 import { genreSongsRequestSchema } from "../schemas/genre-songs-request.js";
+import { loadSongCardData } from "../song-card-data.js";
 
 /**
  * `GET /v1/genres/:genreId/songs` — songs in this genre. `Song.genreId` is a real
@@ -28,6 +29,11 @@ export const genreSongsHandler: ServerHandler<
     { order: orderBy, relations: ["album"], page, pageSize },
   );
 
+  const card = await loadSongCardData(
+    proteus,
+    songs.map((s) => s.id),
+  );
+
   return {
     body: {
       ...pagination,
@@ -40,6 +46,8 @@ export const genreSongsHandler: ServerHandler<
         year: song.year,
         artUrl: song.artUrl,
         chartCount: song.chartCount,
+        hasPreview: card.hasPreview.has(song.id),
+        charts: card.chartsBySong.get(song.id) ?? [],
       })),
     },
   };

@@ -3,7 +3,7 @@ import {
   createMockProteusSession,
   createMockRepository,
 } from "@lindorm/proteus/mocks/vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   Album,
   Setlist,
@@ -12,6 +12,14 @@ import {
 } from "../../../proteus/postgres/entities/index.js";
 import { setlistSongsRequestSchema } from "../schemas/setlist-songs-request.js";
 import { setlistSongsHandler } from "./setlist-songs-handler.js";
+
+// Song-card data (charts + preview flag) has its own unit test; stub it empty so the handler's
+// own union / role-tagging / matched-vs-missing hydration is what's under test here.
+vi.mock("../song-card-data.js", () => ({
+  loadSongCardData: vi
+    .fn()
+    .mockResolvedValue({ chartsBySong: new Map(), hasPreview: new Set() }),
+}));
 
 const page = (data: unknown[]) => ({
   data,
@@ -130,6 +138,8 @@ describe("setlistSongsHandler", () => {
         artUrl: "https://files.enchor.us/md5a.jpg",
         chartCount: 3,
         role: "official",
+        hasPreview: false,
+        charts: [],
       },
       {
         name: "Uncharted",
@@ -142,6 +152,8 @@ describe("setlistSongsHandler", () => {
         artUrl: null,
         chartCount: 0,
         role: "official",
+        hasPreview: false,
+        charts: [],
       },
       {
         name: "DLC Track",
@@ -154,6 +166,8 @@ describe("setlistSongsHandler", () => {
         artUrl: null,
         chartCount: 1,
         role: "store",
+        hasPreview: false,
+        charts: [],
       },
     ]);
     expect(setlistSongsResponseSchema.safeParse(result.body).success).toBe(true);

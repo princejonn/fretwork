@@ -3,9 +3,17 @@ import {
   createMockProteusSession,
   createMockRepository,
 } from "@lindorm/proteus/mocks/vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { genreSongsRequestSchema } from "../schemas/genre-songs-request.js";
 import { genreSongsHandler } from "./genre-songs-handler.js";
+
+// Song-card data (charts + preview flag) has its own unit test; stub it empty so the handler's
+// own projection/ordering/scoping is what's under test here.
+vi.mock("../song-card-data.js", () => ({
+  loadSongCardData: vi
+    .fn()
+    .mockResolvedValue({ chartsBySong: new Map(), hasPreview: new Set() }),
+}));
 
 const page = (data: unknown[], over: Record<string, unknown> = {}) => ({
   data,
@@ -63,6 +71,8 @@ describe("genreSongsHandler", () => {
         year: "1986",
         artUrl: "https://files.enchor.us/art.jpg",
         chartCount: 3,
+        hasPreview: false,
+        charts: [],
       },
     ]);
     expect(songsResponseSchema.safeParse(result.body).success).toBe(true);

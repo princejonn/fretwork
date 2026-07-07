@@ -199,14 +199,16 @@ export const projectSongs = async (
   // Matched external-service links per song (direct: Deezer/Apple/iTunes; via Odesli: Tidal/
   // Spotify/YouTube/Napster/SoundCloud), with computed embeds where a provider offers one.
   const linksBySong = new Map<string, SongLinkDto[]>();
+  // Preview clips are served by /v1/songs/:id/preview, not embedded here — just flag existence.
+  const hasPreviewBySong = new Set<string>();
   for (const link of songLinks) {
+    if (link.previewUrl) hasPreviewBySong.add(link.songId);
     if (!link.url) continue;
     const arr = linksBySong.get(link.songId) ?? [];
     arr.push({
       provider: link.provider,
       url: link.url,
       embedUrl: embedUrl(link),
-      previewUrl: link.previewUrl,
     });
     linksBySong.set(link.songId, arr);
   }
@@ -276,6 +278,7 @@ export const projectSongs = async (
       setlists: [],
       charts: songCharts,
       links: linksBySong.get(song.id) ?? [],
+      hasPreview: hasPreviewBySong.has(song.id),
     };
   });
 };

@@ -1,0 +1,114 @@
+import {
+  createMockProteusSession,
+  createMockRepository,
+} from "@lindorm/proteus/mocks/vitest";
+import { describe, expect, it } from "vitest";
+import {
+  Author,
+  Chart,
+  ChartAuthor,
+  ChartInstrument,
+  ChartIssue,
+  Instrument,
+  SongLink,
+} from "../../proteus/postgres/entities/index.js";
+import { loadSongCardData } from "./song-card-data.js";
+
+type Rows = Record<string, unknown[]>;
+
+/** A proteus session whose repositories resolve `find` from the per-entity rows table. */
+const makeSource = (rows: Rows) => {
+  const repoFor = (key: string) => {
+    const repo = createMockRepository();
+    repo.find.mockResolvedValue((rows[key] ?? []) as never);
+    return repo;
+  };
+  const byEntity = new Map<unknown, ReturnType<typeof repoFor>>([
+    [Instrument, repoFor("instruments")],
+    [Chart, repoFor("charts")],
+    [ChartInstrument, repoFor("chartInstruments")],
+    [ChartAuthor, repoFor("chartAuthors")],
+    [ChartIssue, repoFor("chartIssues")],
+    [SongLink, repoFor("songLinks")],
+    [Author, repoFor("authors")],
+  ]);
+  const empty = repoFor("__none");
+  const source = createMockProteusSession();
+  source.repository.mockImplementation((e: unknown) => byEntity.get(e) ?? empty);
+  return source;
+};
+
+describe("loadSongCardData", () => {
+  it("short-circuits with empty maps for no song ids", async () => {
+    const source = makeSource({});
+    const { chartsBySong, hasPreview } = await loadSongCardData(source as never, []);
+    expect(chartsBySong.size).toBe(0);
+    expect(hasPreview.size).toBe(0);
+  });
+
+  it("groups charts per song and resolves instruments, position-ordered authors, official + issues", async () => {
+    const source = makeSource({
+      instruments: [
+        { id: "ins_g", key: "guitar" },
+        { id: "ins_d", key: "drums" },
+        { id: "ins_b", key: "bass" },
+      ],
+      charts: [
+        { id: "cht_a", songId: "sng_1" },
+        { id: "cht_b", songId: "sng_1" },
+      ],
+      chartInstruments: [
+        { chartId: "cht_a", instrumentId: "ins_g" },
+        { chartId: "cht_a", instrumentId: "ins_d" },
+        { chartId: "cht_b", instrumentId: "ins_b" },
+      ],
+      // deliberately out of position order — the loader must sort by position
+      chartAuthors: [
+        { chartId: "cht_a", authorId: "aut_charter", position: 1 },
+        { chartId: "cht_a", authorId: "aut_official", position: 0 },
+        { chartId: "cht_b", authorId: "aut_charter", position: 0 },
+      ],
+      authors: [
+        { id: "aut_official", name: "Harmonix", isOfficial: true },
+        { id: "aut_charter", name: "SomeCharter", isOfficial: false },
+      ],
+      chartIssues: [
+        { chartId: "cht_a", code: "invalidChart", count: 1 }, // → error
+        { chartId: "cht_a", code: "totallyUnknownCode", count: 42 }, // unmapped → info
+      ],
+      songLinks: [{ songId: "sng_1", previewUrl: "https://cdn/preview.m4a" }],
+    });
+
+    const { chartsBySong, hasPreview } = await loadSongCardData(source as never, [
+      "sng_1",
+    ]);
+
+    const charts = chartsBySong.get("sng_1");
+    expect(charts).toHaveLength(2);
+    expect(charts?.[0]).toEqual({
+      instruments: [{ instrument: "guitar" }, { instrument: "drums" }],
+      authors: ["Harmonix", "SomeCharter"], // position 0 first
+      official: true, // a credited author is an official studio
+      issues: [
+        { severity: "error", count: 1 },
+        { severity: "info", count: 42 }, // unknown code defaults to info
+      ],
+    });
+    expect(charts?.[1]).toEqual({
+      instruments: [{ instrument: "bass" }],
+      authors: ["SomeCharter"],
+      official: false,
+      issues: [],
+    });
+    expect(hasPreview.has("sng_1")).toBe(true);
+  });
+
+  it("omits a song from hasPreview when its matched links carry no previewUrl", async () => {
+    const source = makeSource({
+      charts: [{ id: "cht_x", songId: "sng_2" }],
+      songLinks: [{ songId: "sng_2", previewUrl: null }],
+    });
+    const { hasPreview } = await loadSongCardData(source as never, ["sng_2"]);
+    expect(hasPreview.has("sng_2")).toBe(false);
+  });
+});

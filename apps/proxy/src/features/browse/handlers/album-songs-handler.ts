@@ -4,6 +4,7 @@ import { InternalServerError } from "@lindorm/errors";
 import { Song } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
 import { albumSongsRequestSchema } from "../schemas/album-songs-request.js";
+import { loadSongCardData } from "../song-card-data.js";
 
 /**
  * `GET /v1/albums/:albumId/songs` — songs on this album. `Song.albumId` is a real column, so this is
@@ -29,6 +30,11 @@ export const albumSongsHandler: ServerHandler<
       { order: orderBy, relations: ["album"], page, pageSize },
     );
 
+  const card = await loadSongCardData(
+    proteus,
+    songs.map((s) => s.id),
+  );
+
   return {
     body: {
       ...pagination,
@@ -41,6 +47,8 @@ export const albumSongsHandler: ServerHandler<
         year: song.year,
         artUrl: song.artUrl,
         chartCount: song.chartCount,
+        hasPreview: card.hasPreview.has(song.id),
+        charts: card.chartsBySong.get(song.id) ?? [],
       })),
     },
   };

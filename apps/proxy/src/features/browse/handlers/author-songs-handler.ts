@@ -5,6 +5,7 @@ import { uniq } from "@lindorm/utils";
 import { Album, Author, Song } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
 import { authorSongsRequestSchema } from "../schemas/author-songs-request.js";
+import { loadSongCardData } from "../song-card-data.js";
 
 /**
  * `GET /v1/authors/:authorId/songs` — the distinct songs this author has charted.
@@ -58,6 +59,11 @@ export const authorSongsHandler: ServerHandler<
     : [];
   const albumName = new Map(albums.map((a) => [a.id, a.name]));
 
+  const card = await loadSongCardData(
+    proteus,
+    songs.map((s) => s.id),
+  );
+
   return {
     body: {
       total,
@@ -74,6 +80,8 @@ export const authorSongsHandler: ServerHandler<
         year: song.year,
         artUrl: song.artUrl,
         chartCount: song.chartCount,
+        hasPreview: card.hasPreview.has(song.id),
+        charts: card.chartsBySong.get(song.id) ?? [],
       })),
     },
   };

@@ -3,6 +3,7 @@ import { InternalServerError } from "@lindorm/errors";
 import { Chart, ChartAuthor } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
 import { recentChartsRequestSchema } from "../schemas/recent-charts-request.js";
+import { loadSongCardData } from "../song-card-data.js";
 
 /**
  * `GET /v1/charts/recent` — the newest-updated charts ("what's new"). The Song is
@@ -50,6 +51,11 @@ export const recentChartsHandler: ServerHandler<
     creditsByChart.set(link.chartId, list);
   }
 
+  const card = await loadSongCardData(
+    proteus,
+    charts.map((c) => c.song.id),
+  );
+
   return {
     body: {
       ...pagination,
@@ -70,6 +76,8 @@ export const recentChartsHandler: ServerHandler<
           artUrl: chart.artUrl ?? song.artUrl,
           authors: credits.map((credit) => credit.name).filter(Boolean),
           official: credits.some((credit) => credit.official),
+          hasPreview: card.hasPreview.has(song.id),
+          charts: card.chartsBySong.get(song.id) ?? [],
         };
       }),
     },

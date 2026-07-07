@@ -10,6 +10,7 @@ import {
 } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
 import { setlistSongsRequestSchema } from "../schemas/setlist-songs-request.js";
+import { loadSongCardData } from "../song-card-data.js";
 
 /**
  * `GET /v1/setlists/:setlistId/songs` — the setlist's tracklist. A parent unions
@@ -66,6 +67,11 @@ export const setlistSongsHandler: ServerHandler<
     : [];
   const albumName = new Map(albums.map((a) => [a.id, a.name]));
 
+  const card = await loadSongCardData(
+    proteus,
+    members.map((m) => m.songId).filter(nonNull),
+  );
+
   return {
     body: {
       ...pagination,
@@ -82,6 +88,8 @@ export const setlistSongsHandler: ServerHandler<
           artUrl: song?.artUrl ?? null,
           chartCount: song?.chartCount ?? 0,
           role: roleOf.get(member.setlistId) ?? null,
+          hasPreview: member.songId ? card.hasPreview.has(member.songId) : false,
+          charts: member.songId ? (card.chartsBySong.get(member.songId) ?? []) : [],
         };
       }),
     },
