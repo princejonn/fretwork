@@ -5,6 +5,13 @@ current — whenever a decision, convention, or gotcha lands, add it here (same 
 committing). Personal/cross-conversation notes live in Claude memory; project facts that
 belong with the code live here.
 
+**Context is cleared between tasks.** The PO expects to be able to `/clear` at any point, so nothing
+may live only in the conversation. When a task spawns side-threads or follow-ups, capture each in
+`TODO.md` (next to this file) the moment it's raised. Split of responsibility: **`CLAUDE.md`** = durable
+project facts/conventions · **`TODO.md`** = what's still pending (the outstanding-work tracker) ·
+**`.tmp/docs/worklog.md`** = chronological _done_ + decisions history. Read `TODO.md` + the worklog
+first after a clear to pick back up.
+
 ## What this is
 
 A caching proxy over `api.enchor.us` for Clone Hero chart search/download — the backend for a
@@ -194,6 +201,8 @@ workers.ts` from config) so the pure `odesli-client` test imports without pylon 
 
 ## Pointers
 
+- **`TODO.md`** (repo root, next to this file): the outstanding-work tracker — pending threads +
+  follow-ups so a `/clear` loses nothing. Add a line as it comes up; tick it off when done.
 - **Worklog** (chronological work + decisions; read it after a compact to catch up):
   `.tmp/docs/worklog.md` — update at each milestone, newest-first.
 - `@lindorm` ecosystem friction log: `.tmp/docs/lindorm-ecosystem-findings.md` (gitignored) —
