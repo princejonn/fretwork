@@ -29,28 +29,41 @@ resolve(config.cdn.rootDir), maxAge: "7d", visibility: "public" })`. Root is **c
       `ChartTable` `onDownload?` / `onSubscribe?`). Wire `onDownload` in Electron; wire `onSubscribe`
       (+ the song-detail header song-level action on the pinned chart) once Phase-2 users/subscription land.
 
-## Next feature — difficulty on cards + as a settings "require" filter
+## ✅ DONE (uncommitted) — difficulty on cards + settings "require" filter
 
-Raised mid-commit-sweep; do AFTER the current tests+commit task.
+Built + fully verified (typecheck/lint/test/storybook green), NOT yet committed.
 
-- [ ] **Show the primary chart's difficulty on the song card** — the compact tier badge (e.g. `EMHX`
-      / `HX` / `X`) alongside the instrument icons. Needs the narrow card chart (`songCardChartSchema`)
-      to carry per-chart difficulty info (which tiers the chart offers), so it must be resolved by
-      `loadSongCardData` like instruments/authors already are, and shown on the card + in the pick.
-- [ ] **Difficulty becomes part of the pick calculation** — a new **settings "require"** for
-      difficulty. Semantics: if the user REQUIRES "hard", a chart that offers ONLY "expert" (and not
-      hard) does NOT satisfy → filter it out (same shape as `satisfiesRequired` for instruments in
-      `pick-best-chart.ts`). So it's a hard filter, not just a ranking tiebreak. Decide: is "require
-      hard" satisfied by a chart that offers hard-or-easier, hard-or-harder, or exactly-hard? (User's
-      example — require hard, chart offers only expert → excluded — implies the required tier must
-      actually be present/reachable, NOT that harder counts.) Wire into `SettingsStore` + the pick +
-      `downloadInstruments`/`buildChartRows`, and surface the control on `SettingsPage`.
+- Per-instrument difficulty tiers now flow on every chart DTO (`chartInstrumentSchema` +
+  `songCardChartSchema` gained `difficulties[]`; `DIFFICULTY_ORDER` constant); `loadSongCardData` +
+  `projectSongs` load `ChartDifficulty` and attach canonical E→M→H→X tiers per instrument.
+- `SongCard` shows an aggregate `DifficultyBadge` ("EMHX"/"HX"/"X") for the picked chart; the
+  `SongCardContainer` now takes `charts` and derives instruments + difficulty via `useSongCardChart`
+  (`downloadCardChart`); all pages pass `charts={…}`.
+- `Settings.requiredDifficulties` + a "Required difficulties" chip section on `SettingsPage` with
+  explanatory copy. **Semantics** (per user): required difficulties must be charted **on every
+  required instrument** (`satisfiesRequired`); with no required instrument it's a no-op (UI warns).
+
+## Intensity per instrument (raised during difficulty work; follows it)
+
+- [ ] **Show per-instrument intensity (the `diff_*` 0–6 rating) somewhere on the song card.** Idea:
+      clicking/pressing the card's instruments row opens a **popover** (same pattern as the chart
+      problems popover) listing each instrument with its intensity. `ChartInstrument.rating` already
+      holds this 0–6 value (null = "?"), but the narrow `songCardChartSchema` only carries
+      `instruments: [{ instrument }]` — so this needs the endpoint/DTO to also carry `rating` per
+      instrument (extend `loadSongCardData` + `songCardChartSchema`). Distinct from difficulty TIERS
+      (E/M/H/X presence) — intensity is the per-instrument hardness number. UI + endpoint update.
 
 ## Search page restructure (raised mid-commit-sweep; UI polish)
 
 - [ ] **`SearchPage` layout is unstructured + some controls are misaligned.** Rework the search
       page structure/spacing so the filter controls, sort, and results grid align cleanly (it grew
       organically as filters were added). Audit against the other pages' layout conventions. UI-only.
+
+## Full i18n sweep (backlog)
+
+- [ ] **Do a complete i18n pass over the whole app.** Many strings likely still hardcoded / using
+      `defaultValue` fallbacks; audit every page + component for untranslated copy, ensure every key
+      exists across all 12 locales. Do as a dedicated sweep, not piecemeal.
 
 ## Known gaps / optional
 
