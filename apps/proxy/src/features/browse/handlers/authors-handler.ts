@@ -3,6 +3,7 @@ import { buildOrder } from "../build-order.js";
 import { InternalServerError } from "@lindorm/errors";
 import { Author } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
+import { nameFilter } from "../name-filter.js";
 import { authorsRequestSchema } from "../schemas/authors-request.js";
 
 /**
@@ -20,9 +21,12 @@ export const authorsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { page, pageSize, sort, official } = ctx.data;
+  const { page, pageSize, sort, official, search } = ctx.data;
   const orderBy = buildOrder(sort);
-  const criteria = official === undefined ? {} : { isOfficial: official };
+  const criteria = {
+    ...(official === undefined ? {} : { isOfficial: official }),
+    ...(search ? nameFilter(search) : {}),
+  };
 
   const { data, ...pagination } = await proteus
     .repository(Author)

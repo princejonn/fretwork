@@ -56,6 +56,18 @@ describe("authorsHandler", () => {
     );
   });
 
+  it("filters by search (name contains) for the settings autocomplete", async () => {
+    const repo = createMockRepository();
+    repo.findPaginated.mockResolvedValue(page([]) as never);
+
+    await authorsHandler(makeCtx({ search: "harm" }, repo));
+
+    expect(repo.findPaginated).toHaveBeenCalledWith(
+      { name: { $ilike: "%harm%" } },
+      { order: { chartCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
+    );
+  });
+
   it("throws when no proteus source is configured", async () => {
     const ctx = { data: authorsRequestSchema.parse({}), proteus: undefined } as never;
     await expect(authorsHandler(ctx)).rejects.toThrow(/proteus/i);

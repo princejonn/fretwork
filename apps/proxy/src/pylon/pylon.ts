@@ -41,6 +41,9 @@ export const pylon = new Pylon({
   // Shared ephemeral (redis) source: backs rate limit and the response cache
   // (useCache). Each feature resolves its source as <feature>.keyValue ?? keyValue.
   keyValue: keyValueSource,
+  // Cache SOURCE stays wired in every env (disabling it makes `useCache` throw cache_not_configured).
+  // The prod-only gating happens per-route via `prodCache` (a `skip` that bypasses outside prod), so
+  // dev serves fresh responses without a long TTL masking handler/data changes.
   cache: { enabled: true },
   // The catalog ingest worker (when enabled). Pylon starts it on boot — the first
   // run backfills the whole catalog, then it self-updates every interval — and
