@@ -8,6 +8,7 @@ import {
   SetlistCategory,
   SetlistRole,
 } from "../../../proteus/postgres/entities/index.js";
+import { cdnUrl } from "../../../utils/media-url.js";
 import { buildCatalogIndex, matchSong } from "./match-catalog.js";
 import { refreshSetlistCounts } from "./refresh-setlist-counts.js";
 
@@ -15,7 +16,8 @@ type Game = {
   slug: string;
   name: string;
   category: "game" | "custom";
-  /** Curated cover-art URL (games only; Wikipedia box art) → the parent's artUrl. */
+  /** Curated cover: a relative `/cdn/setlists/<slug>.<ext>` (self-hosted, {@link cdnUrl} builds the
+   *  public URL) or a full URL; games only → the parent's artUrl. */
   cover?: string;
 };
 type SourceMapping = { source: string; game: string; role: string };
@@ -115,9 +117,18 @@ export const buildSetlists = async (
           sourceName: game.name,
           displayOrder: order++,
           description: null,
-          artUrl: null,
+          // Custom leaves usually have no box art (they collage), but honour a curated cover if one
+          // is set (e.g. an official expansion like Rock Band Rivals).
+          artUrl: cdnUrl(game.cover),
         },
       );
+      const leafCover = cdnUrl(game.cover);
+      if (leaf.artUrl !== leafCover) {
+        await client.query(`UPDATE "Setlist" SET art_url = $1 WHERE id = $2`, [
+          leafCover,
+          leaf.id,
+        ]);
+      }
       idByKey.set(`${game.name}|track`, leaf.id);
       continue;
     }
@@ -132,13 +143,14 @@ export const buildSetlists = async (
         sourceName: null,
         displayOrder: order++,
         description: null,
-        artUrl: game.cover ?? null,
+        artUrl: cdnUrl(game.cover),
       },
     );
     // findOneOrSave won't refresh an existing parent, so reconcile the curated cover in place.
-    if (parent.artUrl !== (game.cover ?? null)) {
+    const cover = cdnUrl(game.cover);
+    if (parent.artUrl !== cover) {
       await client.query(`UPDATE "Setlist" SET art_url = $1 WHERE id = $2`, [
-        game.cover ?? null,
+        cover,
         parent.id,
       ]);
     }

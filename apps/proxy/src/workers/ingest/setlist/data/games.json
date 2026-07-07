@@ -3,148 +3,151 @@
     "slug": "guitar-hero-i",
     "name": "Guitar Hero I",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/2/2d/Guitarhero-cover.jpg"
+    "cover": "/cdn/setlists/guitar-hero-i.jpg"
   },
   {
     "slug": "guitar-hero-ii",
     "name": "Guitar Hero II",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/8/83/Guitar_Hero_II.jpg"
+    "cover": "/cdn/setlists/guitar-hero-ii.jpg"
   },
   {
     "slug": "guitar-hero-iii",
     "name": "Guitar Hero III",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/9/93/Guitar-hero-iii-cover-image.jpg"
+    "cover": "/cdn/setlists/guitar-hero-iii.jpg"
   },
   {
     "slug": "guitar-hero-5",
     "name": "Guitar Hero 5",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/7/77/Guitar_Hero_5_Game_Cover.jpg"
+    "cover": "/cdn/setlists/guitar-hero-5.jpg"
   },
   {
     "slug": "guitar-hero-world-tour",
     "name": "Guitar Hero World Tour",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/4/4c/Guitar_Hero_World_Tour.jpg"
+    "cover": "/cdn/setlists/guitar-hero-world-tour.jpg"
   },
   {
     "slug": "guitar-hero-live",
     "name": "Guitar Hero Live",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/1/18/GHLiveboxart.png"
+    "cover": "/cdn/setlists/guitar-hero-live.jpg"
   },
   {
     "slug": "guitar-hero-warriors-of-rock",
     "name": "Guitar Hero: Warriors of Rock",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/b/bb/Guitar_Hero_Warriors_of_Rock_Game_Cover.jpg"
+    "cover": "/cdn/setlists/guitar-hero-warriors-of-rock.jpg"
   },
   {
     "slug": "rock-band-1",
     "name": "Rock Band 1",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/e/e0/Rock_band_cover.jpg"
+    "cover": "/cdn/setlists/rock-band-1.jpg"
   },
   {
     "slug": "rock-band-2",
     "name": "Rock Band 2",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/0/01/Rock_Band_2_Game_Cover.JPG"
+    "cover": "/cdn/setlists/rock-band-2.jpg"
   },
   {
     "slug": "rock-band-3",
     "name": "Rock Band 3",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/3/3b/Rock_Band_3_Game_Cover.jpg"
+    "cover": "/cdn/setlists/rock-band-3.jpg"
   },
   {
     "slug": "rock-band-4",
     "name": "Rock Band 4",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/e/e3/Rock_band_4_cover.png"
+    "cover": "/cdn/setlists/rock-band-4.png"
   },
   {
     "slug": "band-hero",
     "name": "Band Hero",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/b/b5/Band_Hero.jpg"
+    "cover": "/cdn/setlists/band-hero.jpg"
   },
   {
     "slug": "guitar-hero-smash-hits",
     "name": "Guitar Hero: Smash Hits",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/d/dc/Guitar_hero_smash_hits.png"
+    "cover": "/cdn/setlists/guitar-hero-smash-hits.png"
   },
   {
     "slug": "guitar-hero-metallica",
     "name": "Guitar Hero: Metallica",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/1/1f/Guitar_Hero_Metallica.jpg"
+    "cover": "/cdn/setlists/guitar-hero-metallica.jpg"
   },
   {
     "slug": "guitar-hero-aerosmith",
     "name": "Guitar Hero: Aerosmith",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/d/dc/Guitar_hero_aerosmith_cover_neutral.jpg"
+    "cover": "/cdn/setlists/guitar-hero-aerosmith.jpg"
   },
   {
     "slug": "guitar-hero-van-halen",
     "name": "Guitar Hero: Van Halen",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/9/91/Guitar_Hero_Van_Halen.jpg"
+    "cover": "/cdn/setlists/guitar-hero-van-halen.jpg"
   },
   {
     "slug": "guitar-hero-encore-rocks-the-80s",
     "name": "Guitar Hero Encore: Rocks the 80s",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/a/a0/Gh-encore-rocks-the-80s-cover.jpg"
+    "cover": "/cdn/setlists/guitar-hero-encore-rocks-the-80s.jpg"
   },
   {
     "slug": "green-day-rock-band",
     "name": "Green Day: Rock Band",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/f/f8/Green_Day_Rock_Band.jpg"
+    "cover": "/cdn/setlists/green-day-rock-band.jpg"
   },
   {
     "slug": "the-beatles-rock-band",
     "name": "The Beatles: Rock Band",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/0/0f/The_Beatles_Rock_Band_box_art.jpg"
+    "cover": "/cdn/setlists/the-beatles-rock-band.jpg"
   },
   {
     "slug": "lego-rock-band",
     "name": "Lego Rock Band",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/0/0a/Lego_Rock_Band.jpg"
+    "cover": "/cdn/setlists/lego-rock-band.jpg"
   },
   {
     "slug": "guitar-hero-on-tour",
     "name": "Guitar Hero On Tour",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/0/0a/Guitar_Hero_-_On_Tour_Coverart.png"
+    "cover": "/cdn/setlists/guitar-hero-on-tour.jpg"
   },
   {
     "slug": "guitar-hero-on-tour-decades",
     "name": "Guitar Hero On Tour - Decades",
-    "category": "game"
+    "category": "game",
+    "cover": "/cdn/setlists/guitar-hero-on-tour-decades.jpg"
   },
   {
     "slug": "guitar-hero-on-tour-modern-hits",
     "name": "Guitar Hero On Tour - Modern Hits",
-    "category": "game"
+    "category": "game",
+    "cover": "/cdn/setlists/guitar-hero-on-tour-modern-hits.png"
   },
   {
     "slug": "rock-band-blitz",
     "name": "Rock Band Blitz",
     "category": "game",
-    "cover": "https://upload.wikimedia.org/wikipedia/en/4/4c/Rock_band_blitz_logo.png"
+    "cover": "/cdn/setlists/rock-band-blitz.jpg"
   },
   {
     "slug": "rock-band-ac-dc-live",
     "name": "Rock Band AC/DC Live",
-    "category": "game"
+    "category": "game",
+    "cover": "/cdn/setlists/rock-band-ac-dc-live.jpg"
   },
   {
     "slug": "custom-songs-central",
@@ -234,11 +237,6 @@
   {
     "slug": "the-meme-team-supreme-setlist",
     "name": "The Meme Team Supreme Setlist",
-    "category": "custom"
-  },
-  {
-    "slug": "rock-band-rivals",
-    "name": "Rock Band Rivals",
     "category": "custom"
   },
   {
