@@ -6,6 +6,7 @@ import {
   SetlistRole,
 } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
+import { fetchCoverTiles } from "../setlist-cover-tiles.js";
 import { setlistSeries } from "../setlist-series.js";
 import { setlistRequestSchema } from "../schemas/setlist-request.js";
 
@@ -55,6 +56,11 @@ export const setlistHandler: ServerHandler<
       (b.roleId ? (roleRank.get(b.roleId) ?? 0) : 0),
   );
 
+  // Collage tiles for the detail header, only when there's no curated box art.
+  const tiles = setlist.artUrl
+    ? []
+    : ((await fetchCoverTiles(proteus, [setlist.id])).get(setlist.id) ?? []);
+
   return {
     body: {
       id: setlist.id,
@@ -64,6 +70,7 @@ export const setlistHandler: ServerHandler<
       series: setlistSeries(category, setlist.name),
       role: roleOf(setlist.roleId),
       artUrl: setlist.artUrl,
+      coverTiles: tiles,
       songCount: setlist.songCount,
       childCount: setlist.childCount,
       children: children.map((child): SetlistChild => ({

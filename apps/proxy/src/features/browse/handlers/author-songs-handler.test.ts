@@ -84,6 +84,7 @@ describe("authorSongsHandler", () => {
       hasMore: false,
       data: [
         {
+          id: "sng_1",
           songKey: "metallica|one",
           name: "One",
           artist: "Metallica",

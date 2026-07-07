@@ -29,6 +29,9 @@ export const browseSetlistSchema = z.object({
   role: z.string().nullable(),
   /** Curated cover art (game setlists only; null otherwise). */
   artUrl: z.string().nullable(),
+  /** Up to 4 distinct album covers from the setlist's most-popular songs — a Spotify-style collage
+   *  tile for setlists with no curated box art. Empty when `artUrl` is set (box art wins). */
+  coverTiles: z.array(z.string()),
   songCount: z.number(),
   childCount: z.number(),
 });

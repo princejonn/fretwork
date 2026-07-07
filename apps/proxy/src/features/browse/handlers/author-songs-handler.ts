@@ -66,6 +66,7 @@ export const authorSongsHandler: ServerHandler<
       totalPages,
       hasMore: page * pageSize < total,
       data: songs.map((song): BrowseSong => ({
+        id: song.id,
         songKey: song.songKey,
         name: song.name,
         artist: song.artistCredit,

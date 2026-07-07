@@ -32,6 +32,7 @@ export const genreSongsHandler: ServerHandler<
     body: {
       ...pagination,
       data: songs.map((song): BrowseSong => ({
+        id: song.id,
         songKey: song.songKey,
         name: song.name,
         artist: song.artistCredit,

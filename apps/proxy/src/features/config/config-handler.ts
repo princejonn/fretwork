@@ -95,7 +95,11 @@ export const configHandler: ServerHandler = async (ctx) => {
       defaultDirection,
     })),
     // Issue codes are a static constant (not a seeded table) — no label; the client i18n-translates.
-    issueCodes: ISSUE_CODE_CONFIG.map(({ code, group }) => ({ code, group })),
+    issueCodes: ISSUE_CODE_CONFIG.map(({ code, group, severity }) => ({
+      code,
+      group,
+      severity,
+    })),
   };
 
   return { body };

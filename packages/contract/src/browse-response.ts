@@ -58,6 +58,7 @@ export type AuthorsResponse = Paginated<BrowseAuthor>;
 /** One song in a browse list (e.g. a genre's songs) — lightweight, no charts.
  *  The client fetches a song's charts separately when it needs them. */
 export const browseSongSchema = z.object({
+  id: z.string(), // the song's lindorm id — the stable key for linking (URLs use this)
   songKey: z.string(),
   name: z.string(),
   artist: z.string(),

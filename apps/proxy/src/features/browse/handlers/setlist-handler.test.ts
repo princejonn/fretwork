@@ -3,7 +3,7 @@ import {
   createMockProteusSession,
   createMockRepository,
 } from "@lindorm/proteus/mocks/vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   Setlist,
   SetlistCategory,
@@ -26,6 +26,13 @@ const makeCtx = (
     if (entity === SetlistRole) return repos.role;
     return repos.setlist;
   });
+  // Raw client for the cover-tiles query — only hit for a coverless (no box art) setlist.
+  proteus.client.mockResolvedValue({
+    query: vi.fn().mockResolvedValue({
+      rows: [{ setlist_id: "stl_comm", tiles: ["t1.jpg", "t2.jpg"] }],
+    }),
+    release: vi.fn(),
+  } as never);
   return { data: setlistRequestSchema.parse({ setlistId }), proteus } as never;
 };
 
@@ -91,6 +98,7 @@ describe("setlistHandler", () => {
       series: "rockBand",
       role: null,
       artUrl: "https://cdn/covers/rock-band-3.jpg",
+      coverTiles: [], // box art → no collage
       songCount: 678,
       childCount: 2,
       children: [
@@ -110,6 +118,29 @@ describe("setlistHandler", () => {
         },
       ],
     });
+    expect(setlistDetailSchema.safeParse(result.body).success).toBe(true);
+  });
+
+  it("builds collage tiles for a coverless (no box art) setlist", async () => {
+    const setlist = createMockRepository();
+    setlist.findOne.mockResolvedValue({
+      id: "stl_comm",
+      slug: "rock-band-network",
+      name: "Rock Band Network",
+      categoryId: "cat_g",
+      roleId: null,
+      artUrl: null,
+      songCount: 2010,
+      childCount: 0,
+      version: 1,
+    } as never);
+    setlist.find.mockResolvedValue([] as never);
+
+    const result = await setlistHandler(makeCtx("stl_comm", { setlist, ...lookups() }));
+    if (!result?.body) throw new Error("handler returned no body");
+
+    expect(result.body.artUrl).toBeNull();
+    expect(result.body.coverTiles).toEqual(["t1.jpg", "t2.jpg"]);
     expect(setlistDetailSchema.safeParse(result.body).success).toBe(true);
   });
 

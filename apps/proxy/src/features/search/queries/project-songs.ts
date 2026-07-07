@@ -1,8 +1,10 @@
+import { ISSUE_SEVERITY_BY_CODE } from "@fretwork/contract";
 import type { SearchSong, SongChart, SongLinkDto } from "@fretwork/contract";
 import type { IProteusSession } from "@lindorm/proteus";
 import { groupBy, uniq } from "@lindorm/utils";
 import {
   Album,
+  Artist,
   Author,
   Chart,
   ChartAuthor,
@@ -172,11 +174,13 @@ export const projectSongs = async (
   const nonNull = (v: string | null): v is string => v != null;
   const albumIds = uniq<string>(songs.map((s) => s.albumId).filter(nonNull));
   const genreIds = uniq<string>(songs.map((s) => s.genreId).filter(nonNull));
+  const artistIds = uniq<string>(songs.map((s) => s.artistId).filter(nonNull));
   const authorIds = uniq<string>(chartAuthors.map((cc) => cc.authorId));
 
-  const [albums, genres, authors, songLinks] = await Promise.all([
+  const [albums, genres, artists, authors, songLinks] = await Promise.all([
     albumIds.length ? source.repository(Album).find({ id: { $in: albumIds } }) : [],
     genreIds.length ? source.repository(Genre).find({ id: { $in: genreIds } }) : [],
+    artistIds.length ? source.repository(Artist).find({ id: { $in: artistIds } }) : [],
     authorIds.length ? source.repository(Author).find({ id: { $in: authorIds } }) : [],
     songIds.length
       ? source.repository(SongLink).find({
@@ -188,6 +192,7 @@ export const projectSongs = async (
   ]);
   const albumName = new Map(albums.map((a) => [a.id, a.name]));
   const genreName = new Map(genres.map((g) => [g.id, g.name]));
+  const artistImage = new Map(artists.map((a) => [a.id, a.artistImageUrl]));
   const authorName = new Map(authors.map((c) => [c.id, c.name]));
   const authorOfficial = new Map(authors.map((c) => [c.id, c.isOfficial]));
 
@@ -233,6 +238,7 @@ export const projectSongs = async (
     arr.push({
       code: ci.code,
       group: ci.group as SongChart["issues"][number]["group"],
+      severity: ISSUE_SEVERITY_BY_CODE[ci.code] ?? "info",
       count: ci.count,
       sample: ci.sample,
     });
@@ -253,10 +259,12 @@ export const projectSongs = async (
       ),
     );
     return {
+      id: song.id,
       songKey: song.songKey,
       name: song.name,
       artist: song.artistCredit,
       artistId: song.artistId,
+      artistImageUrl: artistImage.get(song.artistId) ?? null,
       album: song.albumId ? (albumName.get(song.albumId) ?? null) : null,
       albumId: song.albumId,
       year: song.year,

@@ -3,7 +3,7 @@ import {
   createMockProteusSession,
   createMockRepository,
 } from "@lindorm/proteus/mocks/vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   Setlist,
   SetlistCategory,
@@ -35,6 +35,13 @@ const makeCtx = (
     if (entity === SetlistRole) return repos.role;
     return repos.setlist;
   });
+  // Raw client for the cover-tiles query — one collage row for the coverless custom setlist.
+  proteus.client.mockResolvedValue({
+    query: vi.fn().mockResolvedValue({
+      rows: [{ setlist_id: "stl_csc", tiles: ["c1.jpg", "c2.jpg", "c3.jpg", "c4.jpg"] }],
+    }),
+    release: vi.fn(),
+  } as never);
   return { data: setlistsRequestSchema.parse(data), proteus } as never;
 };
 
@@ -98,6 +105,7 @@ describe("setlistsHandler", () => {
         series: "rockBand",
         role: null,
         artUrl: "https://cdn/covers/rock-band-3.jpg",
+        coverTiles: [], // has box art → no collage tiles
         songCount: 678,
         childCount: 2,
       },
@@ -109,6 +117,7 @@ describe("setlistsHandler", () => {
         series: "community",
         role: "track",
         artUrl: null,
+        coverTiles: ["c1.jpg", "c2.jpg", "c3.jpg", "c4.jpg"], // coverless → collage
         songCount: 9531,
         childCount: 0,
       },

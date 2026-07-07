@@ -78,10 +78,12 @@ describe("searchResponseSchema", () => {
       hasMore: false,
       data: [
         {
+          id: "sng_mop",
           songKey: "metallica|masterofpuppets",
           name: "Master of Puppets",
           artist: "Metallica",
           artistId: "art_metallica",
+          artistImageUrl: null,
           album: "Master of Puppets",
           albumId: "alb_mop",
           year: "1986",

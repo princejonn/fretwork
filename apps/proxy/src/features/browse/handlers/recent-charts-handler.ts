@@ -63,6 +63,7 @@ export const recentChartsHandler: ServerHandler<
           downloadUrl: chart.downloadUrl,
           source: chart.source,
           modifiedAt: chart.modifiedAt.toISOString(),
+          songId: song.id,
           songKey: song.songKey,
           name: chart.name ?? song.name,
           artist: chart.artist ?? song.artistCredit,

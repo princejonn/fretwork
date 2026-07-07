@@ -23,11 +23,12 @@ export const configSortOptionSchema = configLookupSchema.extend({
   defaultDirection: z.string(),
 });
 
-/** Issue codes carry NO label — the client translates each via i18n (`issue.<code>`). Just the
- *  code + its group (folder/metadata/note), so the client can build + group the issue filter. */
+/** Issue codes carry NO label — the client translates each via i18n (`issue.<code>`). The code, its
+ *  group (folder/metadata/note), and a curated `severity` (error/warning/info) the client colors by. */
 export const configIssueCodeSchema = z.object({
   code: z.string(),
   group: z.string(),
+  severity: z.string(),
 });
 
 /** `GET /config` — one bootstrap payload driving the whole filter/preference UI. */

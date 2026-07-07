@@ -41,6 +41,7 @@ describe("recentChartsHandler", () => {
           artist: null,
           artUrl: "https://files.enchor.us/artChart.jpg",
           song: {
+            id: "sng_queen",
             songKey: "queen|bohemianrhapsody",
             name: "Bohemian Rhapsody",
             artistCredit: "Queen",
@@ -77,6 +78,7 @@ describe("recentChartsHandler", () => {
         downloadUrl: "https://files.enchor.us/abc.sng",
         source: "Rock Band 3",
         modifiedAt: "2026-06-30T10:00:00.000Z",
+        songId: "sng_queen",
         songKey: "queen|bohemianrhapsody",
         name: "Bohemian Rhapsody",
         artist: "Queen",

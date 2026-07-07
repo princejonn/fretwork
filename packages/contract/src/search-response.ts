@@ -61,12 +61,14 @@ export type SongLinkDto = z.infer<typeof songLinkSchema>;
 
 /** One result: a song with its matching charts nested. */
 export const searchSongSchema = z.object({
+  id: z.string(), // the song's lindorm id (sng_…) — the stable key for linking (URLs use this)
   songKey: z.string(),
   name: z.string(),
   artist: z.string(),
   // Ids alongside the display names so the client can link a song to its artist / album / genre
   // browse pages. album/genre are nullable (a song may have neither).
   artistId: z.string(),
+  artistImageUrl: z.string().nullable(), // artist avatar (circle) on the detail page
   album: z.string().nullable(),
   albumId: z.string().nullable(),
   year: z.string().nullable(),

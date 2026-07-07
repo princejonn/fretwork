@@ -8,6 +8,7 @@ import {
 } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
 import { nameFilter } from "../name-filter.js";
+import { fetchCoverTiles } from "../setlist-cover-tiles.js";
 import { setlistSeries, seriesRank, type SetlistSeries } from "../setlist-series.js";
 import { setlistsRequestSchema } from "../schemas/setlists-request.js";
 
@@ -56,6 +57,12 @@ export const setlistsHandler: ServerHandler<
     .repository(Setlist)
     .findPaginated(criteria, { order: orderBy, page, pageSize });
 
+  // Collage tiles for the coverless (non-box-art) setlists on this page.
+  const tiles = await fetchCoverTiles(
+    proteus,
+    data.filter((s) => !s.artUrl).map((s) => s.id),
+  );
+
   // Group by franchise series (Guitar Hero → Rock Band → Other → Community), keeping displayOrder
   // within each — a stable sort over the already-displayOrder-ordered page.
   const items = data
@@ -69,6 +76,7 @@ export const setlistsHandler: ServerHandler<
         series: setlistSeries(cat, setlist.name),
         role: setlist.roleId ? (roleKey.get(setlist.roleId) ?? null) : null,
         artUrl: setlist.artUrl,
+        coverTiles: tiles.get(setlist.id) ?? [],
         songCount: setlist.songCount,
         childCount: setlist.childCount,
       };

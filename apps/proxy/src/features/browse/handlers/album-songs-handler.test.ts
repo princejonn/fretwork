@@ -24,6 +24,7 @@ const makeCtx = (data: unknown, repo: ReturnType<typeof createMockRepository>) =
 };
 
 const song = (over: Record<string, unknown> = {}) => ({
+  id: "sng_1",
   songKey: "metallica|masterofpuppets",
   name: "Master of Puppets",
   artistCredit: "Metallica",
@@ -49,6 +50,7 @@ describe("albumSongsHandler", () => {
     );
     expect(result.body.data).toEqual([
       {
+        id: "sng_1",
         songKey: "metallica|masterofpuppets",
         name: "Master of Puppets",
         artist: "Metallica",

@@ -5,14 +5,14 @@ import {
 import { describe, expect, it } from "vitest";
 import { songHandler } from "./song-handler.js";
 
-const makeCtx = (songKey: string, repo: ReturnType<typeof createMockRepository>) => {
+const makeCtx = (songId: string, repo: ReturnType<typeof createMockRepository>) => {
   const proteus = createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
-  return { data: { songKey }, proteus } as never;
+  return { data: { songId }, proteus } as never;
 };
 
 describe("songHandler", () => {
-  it("throws a NotFoundError (404) when the songKey is unknown", async () => {
+  it("throws a NotFoundError (404) when the songId is unknown", async () => {
     const repo = createMockRepository();
     repo.findOne.mockResolvedValue(null);
 
@@ -21,11 +21,11 @@ describe("songHandler", () => {
       status: 404,
       code: "song_not_found",
     });
-    expect(repo.findOne).toHaveBeenCalledWith({ songKey: "nope" });
+    expect(repo.findOne).toHaveBeenCalledWith({ id: "nope" });
   });
 
   it("throws when no proteus source is configured", async () => {
-    const ctx = { data: { songKey: "x" }, proteus: undefined } as never;
+    const ctx = { data: { songId: "x" }, proteus: undefined } as never;
     await expect(songHandler(ctx)).rejects.toThrow(/proteus/i);
   });
 });

@@ -11,6 +11,7 @@ export const recentChartSchema = z.object({
   downloadUrl: z.string(),
   source: z.string().nullable(),
   modifiedAt: z.string(), // ISO
+  songId: z.string(), // the song's lindorm id — for linking to the song detail page
   songKey: z.string(),
   name: z.string(),
   artist: z.string(),
