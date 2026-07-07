@@ -7,11 +7,11 @@ import {
   type SortTerm,
 } from "./sort";
 
-/** Per-page choices for the browse/search lists: 24-step bumps up to the server's 256 cap. Every
- *  option is divisible by 8 so it fills whole rows at 2 / 4 / 8 columns. The client owns page size
- *  (sent on every request); 96 is the default. */
-export const PAGE_SIZE_OPTIONS = [24, 48, 72, 96, 120, 144, 168, 192, 216, 240, 256];
-export const DEFAULT_PAGE_SIZE = 96;
+/** Per-page choices for the browse/search lists: 20-step bumps up to 200 (at the server cap). Round increments read cleanly; the song grid is responsive (1 / 2 / 3 cols), so no
+ *  single size tiles every layout — round beats "divisible". The client owns page size (sent on
+ *  every request); 100 is the default. */
+export const PAGE_SIZE_OPTIONS = [20, 40, 60, 80, 100, 120, 140, 160, 180, 200];
+export const DEFAULT_PAGE_SIZE = 100;
 
 export interface BrowseControls {
   /** Live filter input value (for the field). */
@@ -30,7 +30,7 @@ export interface BrowseControls {
   /** 1-based page, URL-backed. Resets to 1 whenever the query or sort changes. */
   page: number;
   setPage: (page: number) => void;
-  /** Items per page (`?size=`, default 50). Changing it resets to page 1. */
+  /** Items per page (`?size=`; {@link DEFAULT_PAGE_SIZE}). Changing it resets to page 1. */
   pageSize: number;
   setPageSize: (size: number) => void;
 }

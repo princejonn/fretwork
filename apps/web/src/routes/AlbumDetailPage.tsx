@@ -1,8 +1,10 @@
 import { useAlbum, useAlbumSongs } from "@fretwork/api-client";
-import { Breadcrumbs, BrowseRow, DetailHeader, MediaCard } from "@fretwork/ui";
+import { Breadcrumbs, BrowseRow, DetailHeader, SONG_CARD_COLUMNS } from "@fretwork/ui";
 import { Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
+import { SongCardContainer } from "../containers/SongCardContainer";
+import { useDownloadInstruments } from "../use-download-instruments";
 
 export const AlbumDetailPage = () => {
   const { t } = useTranslation();
@@ -10,6 +12,7 @@ export const AlbumDetailPage = () => {
   const id = useParams().albumId ?? "";
   const album = useAlbum(id);
   const songs = useAlbumSongs(id);
+  const dl = useDownloadInstruments();
 
   const subtitle =
     album.data &&
@@ -43,14 +46,18 @@ export const AlbumDetailPage = () => {
         title={t("browse.songs")}
         loading={songs.isPending}
         error={songs.isError}
+        columns={SONG_CARD_COLUMNS}
       >
         {songs.data?.data.map((song) => (
-          <MediaCard
+          <SongCardContainer
             key={song.id}
+            id={song.id}
             title={song.name}
-            subtitle={song.artist}
+            subtitle={[song.artist, song.album].filter(Boolean).join(" · ")}
             imageUrl={song.artUrl}
-            onClick={() => navigate(`/songs/${song.id}`)}
+            instruments={dl(song.charts)}
+            hasPreview={song.hasPreview}
+            onOpen={() => navigate(`/songs/${song.id}`)}
           />
         ))}
       </BrowseRow>

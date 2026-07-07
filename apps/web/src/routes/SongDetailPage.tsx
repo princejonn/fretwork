@@ -4,8 +4,8 @@ import {
   ChartTable,
   DetailHeader,
   ListenSection,
-  PreviewButton,
-  pickPreviewUrl,
+  PlayButton,
+  usePlayer,
   type ChartTableRow,
 } from "@fretwork/ui";
 import { Avatar, Box, IconButton, Link, Typography } from "@mui/material";
@@ -13,7 +13,6 @@ import { Fragment, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { buildChartRows } from "../chart-rows";
-import { browserDownloadService } from "../platform/browser-download-service";
 import { useSettings } from "../use-settings";
 
 export const SongDetailPage = () => {
@@ -23,6 +22,7 @@ export const SongDetailPage = () => {
   const song = useSong(songId);
   const config = useConfig();
   const { settings } = useSettings();
+  const player = usePlayer();
   const s = song.data;
 
   // instrument key → config entry (label + icon url), for the chart table's icons.
@@ -38,7 +38,9 @@ export const SongDetailPage = () => {
     [s?.charts, instrumentMap, settings],
   );
 
-  const previewUrl = s ? pickPreviewUrl(s.links) : null;
+  // The header preview rides the app-wide player (so it also drives the MiniPlayer). The clip itself
+  // is fetched by id from /songs/:id/preview — the page only needs the `hasPreview` flag.
+  const isPlaying = player.current?.id === songId;
 
   // artist · album · genre · year — links where we have an id; year is plain text for now (no search
   // year facet yet). Interleaved with "·" separators.
@@ -54,11 +56,6 @@ export const SongDetailPage = () => {
         s.year ? { label: s.year, onClick: undefined } : null,
       ].filter((c): c is { label: string; onClick?: () => void } => c != null)
     : [];
-
-  const downloadChart = (chartId: string) => {
-    const chart = s?.charts.find((c) => c.id === chartId);
-    if (chart) void browserDownloadService.download(chart.downloadUrl, `${s?.name}.sng`);
-  };
 
   return (
     <Box sx={{ maxWidth: 1000, mx: "auto" }}>
@@ -143,11 +140,18 @@ export const SongDetailPage = () => {
                 </Fragment>
               ))}
             </Box>
-            {previewUrl ? (
+            {s.hasPreview ? (
               <Box sx={{ mt: 2 }}>
-                <PreviewButton
-                  url={previewUrl}
+                <PlayButton
+                  state={isPlaying ? player.state : "idle"}
+                  progress={isPlaying ? player.progress : 0}
+                  onToggle={() => player.play(songId)}
                   size={56}
+                  label={
+                    isPlaying && player.state === "playing"
+                      ? t("listen.pause")
+                      : t("listen.play")
+                  }
                 />
               </Box>
             ) : null}
@@ -164,15 +168,14 @@ export const SongDetailPage = () => {
             {t("song.charts")} ({chartRows.length}
             {chartRows.length !== s.charts.length ? ` / ${s.charts.length}` : ""})
           </Typography>
-          <ChartTable
-            rows={chartRows}
-            onDownload={downloadChart}
-          />
+          {/* No action button on public web: download is Electron-only, Subscribe rides Phase 2
+              (users). ChartTable + DownloadButton/SubscribeButton are ready — a desktop/authed
+              container wires one when the capability exists. */}
+          <ChartTable rows={chartRows} />
 
           <ListenSection
             links={s.links}
             songLabel={s.name}
-            showPreview={false}
           />
         </>
       )}

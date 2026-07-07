@@ -1,5 +1,5 @@
 import { useAllAuthors, useConfig } from "@fretwork/api-client";
-import type { AuthorPref, InstrumentPref } from "@fretwork/platform";
+import type { InstrumentPref } from "@fretwork/platform";
 import { InstrumentIcon, SortableList } from "@fretwork/ui";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
@@ -53,9 +53,12 @@ export const SettingsPage = () => {
       (a, b) =>
         Number(b.isOfficial) - Number(a.isOfficial) || b.chartCount - a.chartCount,
     );
-  const addAuthor = (a: AuthorPref) =>
+  const addAuthor = (a: { id: string; name: string; isOfficial: boolean }) =>
     update({
-      authorPriority: [...settings.authorPriority, { id: a.id, name: a.name }],
+      authorPriority: [
+        ...settings.authorPriority,
+        { id: a.id, name: a.name, official: a.isOfficial },
+      ],
     });
   const removeAuthor = (id: string) =>
     update({ authorPriority: settings.authorPriority.filter((a) => a.id !== id) });

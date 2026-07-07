@@ -4,13 +4,15 @@ import {
   Breadcrumbs,
   BrowseRow,
   DetailHeader,
-  MediaCard,
   PaginationBar,
+  SONG_CARD_COLUMNS,
 } from "@fretwork/ui";
 import { Box, Button } from "@mui/material";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
+import { SongCardContainer } from "../containers/SongCardContainer";
+import { useDownloadInstruments } from "../use-download-instruments";
 
 export const SetlistDetailPage = () => {
   const { t } = useTranslation();
@@ -22,6 +24,7 @@ export const SetlistDetailPage = () => {
   const detail = setlist.data;
   const children = detail?.children ?? [];
   const isParent = children.length > 0;
+  const dl = useDownloadInstruments();
 
   // Parent → per-child role-section previews; leaf/child → its own paged song list.
   const previews = useSetlistPreviews(isParent ? children.map((c) => c.id) : []);
@@ -31,12 +34,15 @@ export const SetlistDetailPage = () => {
   const songCard = (song: SetlistSongItem, index: number) => {
     const songId = song.songId; // null for setlist entries with no chart in our catalog
     return (
-      <MediaCard
-        key={song.songId ?? `${song.name}-${index}`}
+      <SongCardContainer
+        key={songId ?? `${song.name}-${index}`}
+        id={songId ?? `${song.name}-${index}`}
         title={song.name}
-        subtitle={song.artist}
+        subtitle={[song.artist, song.album].filter(Boolean).join(" · ")}
         imageUrl={song.artUrl}
-        onClick={songId ? () => navigate(`/songs/${songId}`) : undefined}
+        instruments={dl(song.charts)}
+        hasPreview={song.hasPreview}
+        onOpen={songId ? () => navigate(`/songs/${songId}`) : undefined}
       />
     );
   };
@@ -81,6 +87,7 @@ export const SetlistDetailPage = () => {
               }
               loading={preview?.isPending}
               error={preview?.isError}
+              columns={SONG_CARD_COLUMNS}
             >
               {items.map(songCard)}
             </BrowseRow>
@@ -92,6 +99,7 @@ export const SetlistDetailPage = () => {
             title={t("browse.songs")}
             loading={songs.isPending}
             error={songs.isError}
+            columns={SONG_CARD_COLUMNS}
           >
             {songs.data?.data.map(songCard)}
           </BrowseRow>

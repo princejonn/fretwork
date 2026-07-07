@@ -1,9 +1,43 @@
 import type { SongChart } from "@fretwork/contract";
-import { type Settings, pickBestChart, satisfiesRequired } from "@fretwork/platform";
-import type { ChartTableRow } from "@fretwork/ui";
+import {
+  type ChartLike,
+  type Settings,
+  pickBestChart,
+  satisfiesRequired,
+} from "@fretwork/platform";
+import type { ChartTableRow, SongCardInstrument } from "@fretwork/ui";
 
 /** Minimal instrument config (label + icon) keyed by instrument key, from `/v1/config`. */
 export type InstrumentInfo = { label: string; iconUrl: string | null };
+
+/**
+ * The instruments a user would GET by downloading this song — the charted instruments of the chart
+ * we'd auto-pick ({@link pickBestChart}), resolved to icons and tiered green (required) / purple
+ * (wanted) like the chart table. Empty when no chart satisfies the required instruments. Powers the
+ * song card's "here's what you get" row.
+ */
+export const downloadInstruments = <T extends ChartLike>(
+  charts: T[],
+  settings: Settings,
+  instruments: Map<string, InstrumentInfo>,
+): SongCardInstrument[] => {
+  const best = pickBestChart(charts, settings);
+  if (!best) return [];
+  const requiredKeys = new Set(
+    settings.instruments.filter((i) => i.required).map((i) => i.key),
+  );
+  const wantedKeys = new Set(settings.instruments.map((i) => i.key));
+  return best.instruments.map((i) => ({
+    key: i.instrument,
+    iconUrl: instruments.get(i.instrument)?.iconUrl ?? null,
+    label: instruments.get(i.instrument)?.label ?? i.instrument,
+    highlight: requiredKeys.has(i.instrument)
+      ? ("match" as const)
+      : wantedKeys.has(i.instrument)
+        ? ("preferred" as const)
+        : undefined,
+  }));
+};
 
 /**
  * Turn a song's charts into {@link ChartTableRow}s under the user's settings.

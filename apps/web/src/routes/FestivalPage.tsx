@@ -1,10 +1,12 @@
 import { useBrowseSetlists, useSetlistSongs } from "@fretwork/api-client";
 import type { SetlistSongItem } from "@fretwork/contract";
-import { BrowseRow, MediaCard, PaginationBar } from "@fretwork/ui";
+import { BrowseRow, PaginationBar, SONG_CARD_COLUMNS } from "@fretwork/ui";
 import { Box, Typography } from "@mui/material";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { SongCardContainer } from "../containers/SongCardContainer";
+import { useDownloadInstruments } from "../use-download-instruments";
 
 const GRID_SIZE = 48;
 
@@ -13,7 +15,7 @@ const GRID_SIZE = 48;
 export const FestivalPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const setlists = useBrowseSetlists({ category: "festival", pageSize: 256 });
+  const setlists = useBrowseSetlists({ category: "festival", pageSize: 200 });
 
   const items = setlists.data?.data ?? [];
   const daily = items.find((s) => s.role === "daily");
@@ -25,16 +27,20 @@ export const FestivalPage = () => {
   const [page, setPage] = useState(1);
   const dailySongs = useSetlistSongs(daily?.id ?? "", 1, GRID_SIZE);
   const allSongs = useSetlistSongs(all?.id ?? "", page, GRID_SIZE);
+  const dl = useDownloadInstruments();
 
   const songCard = (song: SetlistSongItem, index: number) => {
     const songId = song.songId; // null for a setlist entry with no chart in our catalog
     return (
-      <MediaCard
-        key={song.songId ?? `${song.name}-${index}`}
+      <SongCardContainer
+        key={songId ?? `${song.name}-${index}`}
+        id={songId ?? `${song.name}-${index}`}
         title={song.name}
-        subtitle={song.artist}
+        subtitle={[song.artist, song.album].filter(Boolean).join(" · ")}
         imageUrl={song.artUrl}
-        onClick={songId ? () => navigate(`/songs/${songId}`) : undefined}
+        instruments={dl(song.charts)}
+        hasPreview={song.hasPreview}
+        onOpen={songId ? () => navigate(`/songs/${songId}`) : undefined}
       />
     );
   };
@@ -57,6 +63,7 @@ export const FestivalPage = () => {
               title={t("festival.todaysPicks")}
               loading={dailySongs.isPending}
               error={dailySongs.isError}
+              columns={SONG_CARD_COLUMNS}
             >
               {dailySongs.data?.data.map(songCard)}
             </BrowseRow>
@@ -68,6 +75,7 @@ export const FestivalPage = () => {
                 title={t("festival.allSongs")}
                 loading={allSongs.isPending}
                 error={allSongs.isError}
+                columns={SONG_CARD_COLUMNS}
               >
                 {allSongs.data?.data.map(songCard)}
               </BrowseRow>

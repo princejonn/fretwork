@@ -11,7 +11,7 @@ export const SetlistsPage = () => {
   const { t } = useTranslation();
   const tk = t as unknown as (key: string) => string;
   const navigate = useNavigate();
-  const setlists = useBrowseSetlists({ pageSize: 256 });
+  const setlists = useBrowseSetlists({ pageSize: 200 });
 
   const sections = groupSections(
     setlists.data?.data ?? [],

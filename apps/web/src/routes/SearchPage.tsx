@@ -1,16 +1,16 @@
 import { useBrowseSetlists, useConfig, useSearch } from "@fretwork/api-client";
 import { SORT_FIELDS } from "@fretwork/contract";
 import {
-  BrowseRow,
   FilterSelect,
-  MediaCard,
   PaginationBar,
   RangeField,
   SearchField,
+  SongGrid,
   SortButtons,
   TextFilterField,
   type FilterOption,
 } from "@fretwork/ui";
+import { SongCardContainer } from "../containers/SongCardContainer";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {
   Box,
@@ -21,11 +21,13 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { downloadInstruments } from "../chart-rows";
 import { PAGE_SIZE_OPTIONS } from "../useBrowseControls";
 import { useSearchControls, type RangeKey, type TextFacet } from "../useSearchControls";
+import { useSettings } from "../use-settings";
 
 const TEXT_FACETS: readonly TextFacet[] = ["artist", "album", "genre", "author"];
 const RANGE_FACETS: ReadonlyArray<{ key: RangeKey; step?: number }> = [
@@ -46,10 +48,17 @@ export const SearchPage = () => {
   const navigate = useNavigate();
   const config = useConfig();
   const c = config.data;
+  const { settings } = useSettings();
+
+  // instrument key → config entry (label + icon), for the "what you'd get" row on each song card.
+  const instrumentMap = useMemo(
+    () => new Map((c?.instruments ?? []).map((i) => [i.key, i])),
+    [c],
+  );
 
   const s = useSearchControls();
   const results = useSearch(s.request, s.active);
-  const setlists = useBrowseSetlists({ pageSize: 256 });
+  const setlists = useBrowseSetlists({ pageSize: 200 });
   const setlistOptions: FilterOption[] = (setlists.data?.data ?? []).map((sl) => ({
     value: sl.id,
     label: sl.name,
@@ -216,21 +225,26 @@ export const SearchPage = () => {
         <Typography color="text.secondary">{t("search.prompt")}</Typography>
       ) : (
         <>
-          <BrowseRow
-            loading={results.isPending}
-            error={results.isError}
-            emptyText={t("browse.noMatches")}
-          >
-            {results.data?.data.map((song) => (
-              <MediaCard
-                key={song.id}
-                title={song.name}
-                subtitle={[song.artist, song.year].filter(Boolean).join(" · ")}
-                imageUrl={song.artUrl}
-                onClick={() => navigate(`/songs/${song.id}`)}
-              />
-            ))}
-          </BrowseRow>
+          {results.isError ? (
+            <Typography color="error">{t("browse.error")}</Typography>
+          ) : results.data && results.data.data.length === 0 ? (
+            <Typography color="text.secondary">{t("browse.noMatches")}</Typography>
+          ) : (
+            <SongGrid>
+              {results.data?.data.map((song) => (
+                <SongCardContainer
+                  key={song.id}
+                  id={song.id}
+                  title={song.name}
+                  subtitle={[song.artist, song.album].filter(Boolean).join(" · ")}
+                  imageUrl={song.artUrl}
+                  instruments={downloadInstruments(song.charts, settings, instrumentMap)}
+                  hasPreview={song.hasPreview}
+                  onOpen={() => navigate(`/songs/${song.id}`)}
+                />
+              ))}
+            </SongGrid>
+          )}
           <PaginationBar
             page={s.page}
             totalPages={results.data?.totalPages ?? 1}

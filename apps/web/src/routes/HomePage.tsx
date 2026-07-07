@@ -4,10 +4,12 @@ import {
   useBrowseSetlists,
   useRecentCharts,
 } from "@fretwork/api-client";
-import { BrowseRow, CoverCard, MediaCard } from "@fretwork/ui";
+import { BrowseRow, CoverCard, MediaCard, SONG_CARD_COLUMNS } from "@fretwork/ui";
 import { Box, Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { SongCardContainer } from "../containers/SongCardContainer";
+import { useDownloadInstruments } from "../use-download-instruments";
 
 const ROW_SIZE = 18;
 // Home leads with the most-popular, then most-charted (popularity is 0 until wired → songCount wins).
@@ -20,7 +22,8 @@ export const HomePage = () => {
   const navigate = useNavigate();
 
   const recent = useRecentCharts(ROW_SIZE);
-  const setlists = useBrowseSetlists({ pageSize: 256 });
+  const dl = useDownloadInstruments();
+  const setlists = useBrowseSetlists({ pageSize: 200 });
   const artists = useBrowseArtists({ pageSize: ROW_SIZE, sort: POPULAR_SORT });
   const genres = useBrowseGenres({ pageSize: ROW_SIZE, sort: POPULAR_SORT });
 
@@ -44,14 +47,18 @@ export const HomePage = () => {
         title={t("home.recent")}
         loading={recent.isPending}
         error={recent.isError}
+        columns={SONG_CARD_COLUMNS}
       >
         {recent.data?.data.map((chart) => (
-          <MediaCard
+          <SongCardContainer
             key={chart.chartId}
+            id={chart.songId}
             title={chart.name}
             subtitle={chart.artist}
             imageUrl={chart.artUrl}
-            onClick={() => navigate(`/songs/${chart.songId}`)}
+            instruments={dl(chart.charts)}
+            hasPreview={chart.hasPreview}
+            onOpen={() => navigate(`/songs/${chart.songId}`)}
           />
         ))}
       </BrowseRow>
