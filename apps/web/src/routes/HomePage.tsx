@@ -4,13 +4,12 @@ import {
   useBrowseSetlists,
   useRecentCharts,
 } from "@fretwork/api-client";
-import { BrowseRow, MediaCard } from "@fretwork/ui";
+import { BrowseRow, CoverCard, MediaCard } from "@fretwork/ui";
 import { Box, Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 const ROW_SIZE = 18;
-const COVER_ASPECT = "3 / 4";
 // Home leads with the most-popular, then most-charted (popularity is 0 until wired → songCount wins).
 const POPULAR_SORT = "popularity:desc,songCount:desc";
 
@@ -52,7 +51,7 @@ export const HomePage = () => {
             title={chart.name}
             subtitle={chart.artist}
             imageUrl={chart.artUrl}
-            onClick={() => navigate(`/songs/${encodeURIComponent(chart.songKey)}`)}
+            onClick={() => navigate(`/songs/${chart.songId}`)}
           />
         ))}
       </BrowseRow>
@@ -64,12 +63,10 @@ export const HomePage = () => {
         error={setlists.isError}
       >
         {games.map((game) => (
-          <MediaCard
+          <CoverCard
             key={game.id}
             title={game.name}
             imageUrl={game.artUrl}
-            aspectRatio={COVER_ASPECT}
-            imageOnly
             onClick={() => navigate(`/setlists/${game.id}`)}
           />
         ))}

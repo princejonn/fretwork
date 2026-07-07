@@ -79,11 +79,11 @@ export const GenreDetailPage = () => {
       >
         {songs.data?.data.map((song) => (
           <MediaCard
-            key={song.songKey}
+            key={song.id}
             title={song.name}
             subtitle={song.artist}
             imageUrl={song.artUrl}
-            onClick={() => navigate(`/songs/${encodeURIComponent(song.songKey)}`)}
+            onClick={() => navigate(`/songs/${song.id}`)}
           />
         ))}
       </BrowseRow>

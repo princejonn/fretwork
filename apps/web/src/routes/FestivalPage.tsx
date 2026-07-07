@@ -27,16 +27,14 @@ export const FestivalPage = () => {
   const allSongs = useSetlistSongs(all?.id ?? "", page, GRID_SIZE);
 
   const songCard = (song: SetlistSongItem, index: number) => {
-    const songKey = song.songKey; // null for a setlist entry with no chart in our catalog
+    const songId = song.songId; // null for a setlist entry with no chart in our catalog
     return (
       <MediaCard
         key={song.songId ?? `${song.name}-${index}`}
         title={song.name}
         subtitle={song.artist}
         imageUrl={song.artUrl}
-        onClick={
-          songKey ? () => navigate(`/songs/${encodeURIComponent(songKey)}`) : undefined
-        }
+        onClick={songId ? () => navigate(`/songs/${songId}`) : undefined}
       />
     );
   };

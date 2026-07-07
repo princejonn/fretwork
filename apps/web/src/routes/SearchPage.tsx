@@ -223,11 +223,11 @@ export const SearchPage = () => {
           >
             {results.data?.data.map((song) => (
               <MediaCard
-                key={song.songKey}
+                key={song.id}
                 title={song.name}
                 subtitle={[song.artist, song.year].filter(Boolean).join(" · ")}
                 imageUrl={song.artUrl}
-                onClick={() => navigate(`/songs/${encodeURIComponent(song.songKey)}`)}
+                onClick={() => navigate(`/songs/${song.id}`)}
               />
             ))}
           </BrowseRow>

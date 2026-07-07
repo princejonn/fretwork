@@ -96,7 +96,7 @@ export const App = () => (
                 element={<SetlistDetailPage />}
               />
               <Route
-                path="/songs/:songKey"
+                path="/songs/:songId"
                 element={<SongDetailPage />}
               />
             </Routes>

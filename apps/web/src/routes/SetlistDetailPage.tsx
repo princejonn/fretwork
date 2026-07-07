@@ -29,16 +29,14 @@ export const SetlistDetailPage = () => {
   const songs = useSetlistSongs(detail && !isParent ? id : "", page);
 
   const songCard = (song: SetlistSongItem, index: number) => {
-    const songKey = song.songKey; // null for setlist entries with no chart in our catalog
+    const songId = song.songId; // null for setlist entries with no chart in our catalog
     return (
       <MediaCard
         key={song.songId ?? `${song.name}-${index}`}
         title={song.name}
         subtitle={song.artist}
         imageUrl={song.artUrl}
-        onClick={
-          songKey ? () => navigate(`/songs/${encodeURIComponent(songKey)}`) : undefined
-        }
+        onClick={songId ? () => navigate(`/songs/${songId}`) : undefined}
       />
     );
   };
@@ -59,6 +57,7 @@ export const SetlistDetailPage = () => {
         title={detail?.name}
         subtitle={detail && t("browse.songCount", { count: detail.songCount })}
         imageUrl={detail?.artUrl ?? null}
+        imageTiles={detail?.coverTiles}
       />
 
       {isParent ? (

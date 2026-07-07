@@ -1,12 +1,9 @@
 import { useBrowseSetlists } from "@fretwork/api-client";
-import { BrowseRow, MediaCard } from "@fretwork/ui";
+import { BrowseRow, CollageCard, CoverCard } from "@fretwork/ui";
 import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { groupSections } from "../group-sections";
-
-// Portrait game-case cover ratio for the official games (community lists stay square — no covers).
-const COVER_ASPECT = "3 / 4";
 
 // The setlists catalog: franchise sections (Guitar Hero → Rock Band → Other → Community) the API
 // returns pre-sorted. Small + curated, so we pull the lot (250) with no paging / A–Z / sort.
@@ -36,27 +33,38 @@ export const SetlistsPage = () => {
           error={setlists.isError}
         />
       ) : (
-        sections.map((section) => (
-          <BrowseRow
-            key={section.key}
-            title={tk(`series.${section.key}`)}
-          >
-            {section.items.map((setlist) => {
-              const isCommunity = section.key === "community";
-              return (
-                <MediaCard
-                  key={setlist.id}
-                  title={setlist.name}
-                  subtitle={t("browse.songCount", { count: setlist.songCount })}
-                  imageUrl={setlist.artUrl}
-                  aspectRatio={isCommunity ? "1 / 1" : COVER_ASPECT}
-                  imageOnly={!isCommunity}
-                  onClick={() => navigate(`/setlists/${setlist.id}`)}
-                />
-              );
-            })}
-          </BrowseRow>
-        ))
+        sections.map((section) => {
+          // One card type per section (grid), never mixed: community setlists have no box art, so
+          // they get the horizontal collage row; official games get portrait box-art covers.
+          const isCommunity = section.key === "community";
+          return (
+            <BrowseRow
+              key={section.key}
+              title={tk(`series.${section.key}`)}
+              minColWidth={isCommunity ? 300 : undefined}
+            >
+              {section.items.map((setlist) =>
+                isCommunity ? (
+                  <CollageCard
+                    key={setlist.id}
+                    title={setlist.name}
+                    subtitle={t("browse.songCount", { count: setlist.songCount })}
+                    tiles={setlist.coverTiles}
+                    onClick={() => navigate(`/setlists/${setlist.id}`)}
+                  />
+                ) : (
+                  <CoverCard
+                    key={setlist.id}
+                    title={setlist.name}
+                    subtitle={t("browse.songCount", { count: setlist.songCount })}
+                    imageUrl={setlist.artUrl}
+                    onClick={() => navigate(`/setlists/${setlist.id}`)}
+                  />
+                ),
+              )}
+            </BrowseRow>
+          );
+        })
       )}
     </Box>
   );
