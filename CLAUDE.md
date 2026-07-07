@@ -203,6 +203,14 @@ workers.ts` from config) so the pure `odesli-client` test imports without pylon 
   `.tmp/docs/enrichment-plan.md`) → **client** (web-first — `.tmp/docs/client-plan.md`) → cache
   search/browse → setlist/DLC ingestion → users (OIDC IdP).
 - Backlog:
+  - **Highlight prioritized-author charts (song detail)** — once settings let a user prioritize
+    authors (e.g. Neversoft/Harmonix over others), visually highlight matching charts in the
+    song-detail chart table so "THIS is the one to download" is obvious at a glance. Rides the
+    author-priority setting (client settings step).
+  - **Highlight preferred instruments** — once settings capture which instruments a user plays/cares
+    about, make those instrument icons extra-visible (highlight/emphasis) wherever they show (song-
+    detail chart table, song cards). Same user-preference-driven emphasis as the author-priority
+    highlight above.
   - **"Play this next" list** — a personal reminder/queue the user builds while mobile ("out and
     about"), to play later. v1 can be device-local (localStorage web / local store desktop, no auth);
     cross-device add-on-phone-play-on-desktop needs sync → rides Phase 2 (OIDC IdP + per-user data).
