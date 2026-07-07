@@ -1,24 +1,40 @@
 import type { SongChart } from "@fretwork/contract";
 import type { Settings } from "@fretwork/platform";
 import { describe, expect, it } from "vitest";
-import { buildChartRows, type InstrumentInfo } from "./chart-rows";
+import { buildChartRows, downloadCardChart, type InstrumentInfo } from "./chart-rows";
 
 // Only the fields buildChartRows/pickBestChart read matter; cast past the rest of SongChart.
-const chart = (over: Partial<SongChart>): SongChart =>
-  ({
+// Instruments default to charting all four difficulty tiers so tests stay terse; pass `difficulties`
+// (or `rating`) only when a test cares.
+type InstrumentOver = {
+  instrument: string;
+  rating?: number | null;
+  difficulties?: string[];
+};
+const chart = (
+  over: Omit<Partial<SongChart>, "instruments"> & { instruments?: InstrumentOver[] },
+): SongChart => {
+  const instruments = (over.instruments ?? [{ instrument: "guitar" }]).map((i) => ({
+    instrument: i.instrument,
+    rating: i.rating ?? 3,
+    difficulties: i.difficulties ?? ["easy", "medium", "hard", "expert"],
+  }));
+  return {
     id: "c",
     authors: ["SomeCharter"],
     variant: "expert",
     official: false,
-    instruments: [{ instrument: "guitar", rating: 3 }],
     source: null,
     issues: [],
     ...over,
-  }) as unknown as SongChart;
+    instruments,
+  } as unknown as SongChart;
+};
 
 const settings = (over: Partial<Settings> = {}): Settings => ({
   instruments: [],
   authorPriority: [],
+  requiredDifficulties: [],
   ...over,
 });
 
@@ -134,5 +150,38 @@ describe("buildChartRows", () => {
       instruments,
     );
     expect(rows.some((r) => r.highlighted)).toBe(false);
+  });
+});
+
+describe("downloadCardChart", () => {
+  it("returns the picked chart's tiered instruments + difficulty union (canonical order)", () => {
+    const { instruments: cardInstruments, difficulty } = downloadCardChart(
+      [
+        chart({
+          instruments: [
+            { instrument: "guitar", difficulties: ["hard", "expert"] },
+            { instrument: "drums", difficulties: ["easy", "medium"] },
+          ],
+        }),
+      ],
+      settings({ instruments: [{ key: "guitar", required: true }] }),
+      instruments,
+    );
+    expect(cardInstruments.map((i) => i.key)).toEqual(["guitar", "drums"]);
+    expect(cardInstruments.find((i) => i.key === "guitar")?.highlight).toBe("match");
+    // union across the chart's instruments, ordered easy→expert
+    expect(difficulty).toEqual(["easy", "medium", "hard", "expert"]);
+  });
+
+  it("is empty when no chart satisfies the required instruments + difficulties", () => {
+    const res = downloadCardChart(
+      [chart({ instruments: [{ instrument: "guitar", difficulties: ["expert"] }] })],
+      settings({
+        instruments: [{ key: "guitar", required: true }],
+        requiredDifficulties: ["hard"], // guitar is expert-only → excluded
+      }),
+      instruments,
+    );
+    expect(res).toEqual({ instruments: [], difficulty: [] });
   });
 });

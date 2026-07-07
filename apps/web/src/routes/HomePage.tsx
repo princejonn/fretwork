@@ -9,7 +9,6 @@ import { Box, Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { SongCardContainer } from "../containers/SongCardContainer";
-import { useDownloadInstruments } from "../use-download-instruments";
 
 const ROW_SIZE = 18;
 // Home leads with the most-popular, then most-charted (popularity is 0 until wired → songCount wins).
@@ -22,7 +21,6 @@ export const HomePage = () => {
   const navigate = useNavigate();
 
   const recent = useRecentCharts(ROW_SIZE);
-  const dl = useDownloadInstruments();
   const setlists = useBrowseSetlists({ pageSize: 200 });
   const artists = useBrowseArtists({ pageSize: ROW_SIZE, sort: POPULAR_SORT });
   const genres = useBrowseGenres({ pageSize: ROW_SIZE, sort: POPULAR_SORT });
@@ -56,7 +54,7 @@ export const HomePage = () => {
             title={chart.name}
             subtitle={chart.artist}
             imageUrl={chart.artUrl}
-            instruments={dl(chart.charts)}
+            charts={chart.charts}
             hasPreview={chart.hasPreview}
             onOpen={() => navigate(`/songs/${chart.songId}`)}
           />

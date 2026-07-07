@@ -12,7 +12,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { SongCardContainer } from "../containers/SongCardContainer";
-import { useDownloadInstruments } from "../use-download-instruments";
 
 export const SetlistDetailPage = () => {
   const { t } = useTranslation();
@@ -24,7 +23,6 @@ export const SetlistDetailPage = () => {
   const detail = setlist.data;
   const children = detail?.children ?? [];
   const isParent = children.length > 0;
-  const dl = useDownloadInstruments();
 
   // Parent → per-child role-section previews; leaf/child → its own paged song list.
   const previews = useSetlistPreviews(isParent ? children.map((c) => c.id) : []);
@@ -40,7 +38,7 @@ export const SetlistDetailPage = () => {
         title={song.name}
         subtitle={[song.artist, song.album].filter(Boolean).join(" · ")}
         imageUrl={song.artUrl}
-        instruments={dl(song.charts)}
+        charts={song.charts}
         hasPreview={song.hasPreview}
         onOpen={songId ? () => navigate(`/songs/${songId}`) : undefined}
       />

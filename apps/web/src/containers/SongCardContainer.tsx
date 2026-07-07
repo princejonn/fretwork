@@ -1,13 +1,16 @@
-import { SongCard, usePlayer, type SongCardInstrument } from "@fretwork/ui";
+import type { ChartLike } from "@fretwork/platform";
+import { SongCard, usePlayer } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
+import { useSongCardChart } from "../use-song-card-chart";
 
 export interface SongCardContainerProps {
   id: string;
   title: string;
   subtitle?: string | null;
   imageUrl?: string | null;
-  /** Instruments the download would give (from `downloadInstruments(song.charts, …)`). */
-  instruments?: SongCardInstrument[];
+  /** The song's charts (narrow list-endpoint charts or full `SongChart`s). The container derives the
+   *  auto-pick chart's tiered instruments + difficulty badge from them under the user's settings. */
+  charts?: ChartLike[];
   /** Whether the song has a 30s preview (`song.hasPreview`) — shows the play control. */
   hasPreview?: boolean;
   onOpen?: () => void;
@@ -19,14 +22,15 @@ export interface SongCardContainerProps {
   inLibrary?: boolean;
 }
 
-/** Binds a {@link SongCard} to the app-wide player and (optional) bulk-select / library state. The
- *  player only needs the song id — it resolves the preview itself. Pure display binding. */
+/** Binds a {@link SongCard} to the app-wide player, the settings-based chart pick (instruments +
+ *  difficulty), and (optional) bulk-select / library state. The player only needs the song id — it
+ *  resolves the preview itself. */
 export const SongCardContainer = ({
   id,
   title,
   subtitle,
   imageUrl,
-  instruments,
+  charts,
   hasPreview = false,
   onOpen,
   selectable = false,
@@ -36,7 +40,9 @@ export const SongCardContainer = ({
 }: SongCardContainerProps) => {
   const { t } = useTranslation();
   const { current, state, progress, play } = usePlayer();
+  const cardChart = useSongCardChart();
   const isCurrent = current?.id === id;
+  const { instruments, difficulty, difficultyLabel } = cardChart(charts ?? []);
 
   return (
     <SongCard
@@ -44,6 +50,8 @@ export const SongCardContainer = ({
       subtitle={subtitle}
       imageUrl={imageUrl}
       instruments={instruments}
+      difficulty={difficulty}
+      difficultyLabel={difficultyLabel}
       playable={hasPreview}
       playState={isCurrent ? state : "idle"}
       progress={isCurrent ? progress : 0}

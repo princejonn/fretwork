@@ -40,6 +40,16 @@ export const SettingsPage = () => {
       ),
     );
 
+  const allDifficulties = config.data?.difficulties ?? [];
+  const requiredDifficulties = settings.requiredDifficulties;
+  const hasRequiredInstrument = settings.instruments.some((i) => i.required);
+  const toggleDifficulty = (key: string) =>
+    update({
+      requiredDifficulties: requiredDifficulties.includes(key)
+        ? requiredDifficulties.filter((d) => d !== key)
+        : [...requiredDifficulties, key],
+    });
+
   const [authorInput, setAuthorInput] = useState("");
   // The complete author list, cached server-side + loaded once; the Autocomplete filters/scrolls it
   // client-side (no per-keystroke round-trips).
@@ -146,6 +156,53 @@ export const SettingsPage = () => {
           );
         }}
       />
+
+      {/* Required difficulties */}
+      <Typography
+        variant="h6"
+        sx={{ fontWeight: 700, mt: 5 }}
+      >
+        {t("settings.difficulties.title", { defaultValue: "Required difficulties" })}
+      </Typography>
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ mb: 2 }}
+      >
+        {t("settings.difficulties.help", {
+          defaultValue:
+            "Difficulty tiers you need charted. A chart only qualifies when every one of your required instruments charts each tier you pick here — so requiring “Hard” hides a song whose required instrument is expert-only (you couldn’t play it on Hard). This applies only alongside a required instrument above.",
+        })}
+      </Typography>
+      <Stack
+        direction="row"
+        sx={{ flexWrap: "wrap", gap: 1 }}
+      >
+        {allDifficulties.map((d) => {
+          const selected = requiredDifficulties.includes(d.key);
+          return (
+            <Chip
+              key={d.key}
+              label={d.label}
+              color={selected ? "primary" : "default"}
+              variant={selected ? "filled" : "outlined"}
+              onClick={() => toggleDifficulty(d.key)}
+            />
+          );
+        })}
+      </Stack>
+      {requiredDifficulties.length > 0 && !hasRequiredInstrument ? (
+        <Typography
+          variant="caption"
+          color="warning.main"
+          sx={{ display: "block", mt: 1 }}
+        >
+          {t("settings.difficulties.noInstrument", {
+            defaultValue:
+              "Mark an instrument “required” above for this to take effect — difficulties are checked on your required instruments.",
+          })}
+        </Typography>
+      ) : null}
 
       {/* Authors */}
       <Typography

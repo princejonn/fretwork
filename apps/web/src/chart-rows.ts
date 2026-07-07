@@ -1,4 +1,4 @@
-import type { SongChart } from "@fretwork/contract";
+import { orderDifficulties, type SongChart } from "@fretwork/contract";
 import {
   type ChartLike,
   type Settings,
@@ -10,33 +10,47 @@ import type { ChartTableRow, SongCardInstrument } from "@fretwork/ui";
 /** Minimal instrument config (label + icon) keyed by instrument key, from `/v1/config`. */
 export type InstrumentInfo = { label: string; iconUrl: string | null };
 
+/** What a song card shows for the chart we'd auto-download: its instruments (tiered) + the difficulty
+ *  tiers it covers (union across instruments, canonical order — the "EMHX" badge). */
+export interface SongCardChartData {
+  instruments: SongCardInstrument[];
+  /** Difficulty tier keys the picked chart charts, aggregated across its instruments (E→M→H→X). */
+  difficulty: string[];
+}
+
 /**
- * The instruments a user would GET by downloading this song — the charted instruments of the chart
- * we'd auto-pick ({@link pickBestChart}), resolved to icons and tiered green (required) / purple
- * (wanted) like the chart table. Empty when no chart satisfies the required instruments. Powers the
- * song card's "here's what you get" row.
+ * The card data for the chart a user would GET by downloading this song — the auto-picked chart
+ * ({@link pickBestChart})'s charted instruments (resolved to icons, tiered green=required /
+ * purple=wanted like the chart table) plus its difficulty coverage (union of tiers across its
+ * instruments). Empty when no chart satisfies the required instruments+difficulties. Powers the song
+ * card's "here's what you get" row + difficulty badge.
  */
-export const downloadInstruments = <T extends ChartLike>(
+export const downloadCardChart = <T extends ChartLike>(
   charts: T[],
   settings: Settings,
   instruments: Map<string, InstrumentInfo>,
-): SongCardInstrument[] => {
+): SongCardChartData => {
   const best = pickBestChart(charts, settings);
-  if (!best) return [];
+  if (!best) return { instruments: [], difficulty: [] };
   const requiredKeys = new Set(
     settings.instruments.filter((i) => i.required).map((i) => i.key),
   );
   const wantedKeys = new Set(settings.instruments.map((i) => i.key));
-  return best.instruments.map((i) => ({
-    key: i.instrument,
-    iconUrl: instruments.get(i.instrument)?.iconUrl ?? null,
-    label: instruments.get(i.instrument)?.label ?? i.instrument,
-    highlight: requiredKeys.has(i.instrument)
-      ? ("match" as const)
-      : wantedKeys.has(i.instrument)
-        ? ("preferred" as const)
-        : undefined,
-  }));
+  const tiers = new Set<string>();
+  for (const i of best.instruments) for (const d of i.difficulties) tiers.add(d);
+  return {
+    instruments: best.instruments.map((i) => ({
+      key: i.instrument,
+      iconUrl: instruments.get(i.instrument)?.iconUrl ?? null,
+      label: instruments.get(i.instrument)?.label ?? i.instrument,
+      highlight: requiredKeys.has(i.instrument)
+        ? ("match" as const)
+        : wantedKeys.has(i.instrument)
+          ? ("preferred" as const)
+          : undefined,
+    })),
+    difficulty: orderDifficulties([...tiers]),
+  };
 };
 
 /**

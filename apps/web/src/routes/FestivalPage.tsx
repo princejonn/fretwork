@@ -6,7 +6,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { SongCardContainer } from "../containers/SongCardContainer";
-import { useDownloadInstruments } from "../use-download-instruments";
 
 const GRID_SIZE = 48;
 
@@ -27,7 +26,6 @@ export const FestivalPage = () => {
   const [page, setPage] = useState(1);
   const dailySongs = useSetlistSongs(daily?.id ?? "", 1, GRID_SIZE);
   const allSongs = useSetlistSongs(all?.id ?? "", page, GRID_SIZE);
-  const dl = useDownloadInstruments();
 
   const songCard = (song: SetlistSongItem, index: number) => {
     const songId = song.songId; // null for a setlist entry with no chart in our catalog
@@ -38,7 +36,7 @@ export const FestivalPage = () => {
         title={song.name}
         subtitle={[song.artist, song.album].filter(Boolean).join(" · ")}
         imageUrl={song.artUrl}
-        instruments={dl(song.charts)}
+        charts={song.charts}
         hasPreview={song.hasPreview}
         onOpen={songId ? () => navigate(`/songs/${songId}`) : undefined}
       />

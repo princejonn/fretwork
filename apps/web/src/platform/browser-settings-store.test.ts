@@ -14,26 +14,40 @@ describe("browserSettingsStore", () => {
   beforeEach(() => mem.clear());
 
   it("returns defaults when nothing is stored", () => {
-    expect(browserSettingsStore.get()).toEqual({ instruments: [], authorPriority: [] });
+    expect(browserSettingsStore.get()).toEqual({
+      instruments: [],
+      authorPriority: [],
+      requiredDifficulties: [],
+    });
   });
 
   it("persists and reads settings back", () => {
     browserSettingsStore.set({
       instruments: [{ key: "guitar", required: true }],
       authorPriority: [{ id: "a1", name: "Harmonix" }],
+      requiredDifficulties: ["hard"],
     });
     const s = browserSettingsStore.get();
     expect(s.instruments).toEqual([{ key: "guitar", required: true }]);
     expect(s.authorPriority).toEqual([{ id: "a1", name: "Harmonix" }]);
+    expect(s.requiredDifficulties).toEqual(["hard"]);
   });
 
   it("notifies subscribers on set (and stops after unsubscribe)", () => {
     const listener = vi.fn();
     const unsub = browserSettingsStore.subscribe(listener);
-    browserSettingsStore.set({ instruments: [], authorPriority: [] });
+    browserSettingsStore.set({
+      instruments: [],
+      authorPriority: [],
+      requiredDifficulties: [],
+    });
     expect(listener).toHaveBeenCalledTimes(1);
     unsub();
-    browserSettingsStore.set({ instruments: [], authorPriority: [] });
+    browserSettingsStore.set({
+      instruments: [],
+      authorPriority: [],
+      requiredDifficulties: [],
+    });
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
@@ -43,5 +57,6 @@ describe("browserSettingsStore", () => {
       JSON.stringify({ authorPriority: [{ id: "x", name: "Y" }] }),
     );
     expect(browserSettingsStore.get().instruments).toEqual([]);
+    expect(browserSettingsStore.get().requiredDifficulties).toEqual([]);
   });
 });

@@ -16,7 +16,6 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { SongCardContainer } from "../containers/SongCardContainer";
 import { searchUrl } from "../search-url";
-import { useDownloadInstruments } from "../use-download-instruments";
 
 export const GenreDetailPage = () => {
   const { t } = useTranslation();
@@ -26,7 +25,6 @@ export const GenreDetailPage = () => {
   const artists = useGenreArtists(id);
   const albums = useGenreAlbums(id);
   const songs = useGenreSongs(id);
-  const dl = useDownloadInstruments();
 
   return (
     <Box sx={{ maxWidth: 1400, mx: "auto" }}>
@@ -94,7 +92,7 @@ export const GenreDetailPage = () => {
             title={song.name}
             subtitle={[song.artist, song.album].filter(Boolean).join(" · ")}
             imageUrl={song.artUrl}
-            instruments={dl(song.charts)}
+            charts={song.charts}
             hasPreview={song.hasPreview}
             onOpen={() => navigate(`/songs/${song.id}`)}
           />

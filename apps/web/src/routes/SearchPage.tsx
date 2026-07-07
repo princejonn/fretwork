@@ -21,13 +21,11 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { downloadInstruments } from "../chart-rows";
 import { PAGE_SIZE_OPTIONS } from "../useBrowseControls";
 import { useSearchControls, type RangeKey, type TextFacet } from "../useSearchControls";
-import { useSettings } from "../use-settings";
 
 const TEXT_FACETS: readonly TextFacet[] = ["artist", "album", "genre", "author"];
 const RANGE_FACETS: ReadonlyArray<{ key: RangeKey; step?: number }> = [
@@ -48,13 +46,6 @@ export const SearchPage = () => {
   const navigate = useNavigate();
   const config = useConfig();
   const c = config.data;
-  const { settings } = useSettings();
-
-  // instrument key → config entry (label + icon), for the "what you'd get" row on each song card.
-  const instrumentMap = useMemo(
-    () => new Map((c?.instruments ?? []).map((i) => [i.key, i])),
-    [c],
-  );
 
   const s = useSearchControls();
   const results = useSearch(s.request, s.active);
@@ -238,7 +229,7 @@ export const SearchPage = () => {
                   title={song.name}
                   subtitle={[song.artist, song.album].filter(Boolean).join(" · ")}
                   imageUrl={song.artUrl}
-                  instruments={downloadInstruments(song.charts, settings, instrumentMap)}
+                  charts={song.charts}
                   hasPreview={song.hasPreview}
                   onOpen={() => navigate(`/songs/${song.id}`)}
                 />
