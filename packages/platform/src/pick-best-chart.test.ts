@@ -79,7 +79,7 @@ describe("pickBestChart", () => {
     );
     expect(best?.id).toBe("primary");
 
-    // a secondary Neversoft credit gives no author advantage over a plain official chart
+    // a secondary community credit gives no author advantage over a plain official chart
     const overOfficial = pickBestChart(
       [
         chart({ id: "credit", authors: ["Community", "Neversoft"], official: false }),
@@ -88,6 +88,31 @@ describe("pickBestChart", () => {
       priority,
     );
     expect(overOfficial?.id).toBe("official");
+  });
+
+  it("gives a credited OFFICIAL priority author weight — below the primary author", () => {
+    const priority = settings({
+      authorPriority: [{ id: "a1", name: "Neversoft", official: true }],
+    });
+    // a credited official priority author (secondary) edges ahead of an unrelated official chart
+    const credited = pickBestChart(
+      [
+        chart({ id: "unrelated", authors: ["Studio"], official: true }),
+        chart({ id: "credit", authors: ["Beenox", "Neversoft"], official: true }),
+      ],
+      priority,
+    );
+    expect(credited?.id).toBe("credit");
+
+    // …but it never overrides a chart whose PRIMARY author is that priority author
+    const primaryWins = pickBestChart(
+      [
+        chart({ id: "credit", authors: ["Beenox", "Neversoft"], official: true }),
+        chart({ id: "primary", authors: ["Neversoft"], official: true }),
+      ],
+      priority,
+    );
+    expect(primaryWins?.id).toBe("primary");
   });
 
   it("prefers wider coverage of wanted instruments over official", () => {

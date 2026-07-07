@@ -12,4 +12,9 @@ export {
   type InstrumentPref,
   type AuthorPref,
 } from "./settings-store";
-export { pickBestChart, satisfiesRequired, chartScore } from "./pick-best-chart";
+export {
+  pickBestChart,
+  satisfiesRequired,
+  chartScore,
+  type ChartLike,
+} from "./pick-best-chart";

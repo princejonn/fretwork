@@ -1,5 +1,13 @@
-import type { SongChart } from "@fretwork/contract";
 import type { Settings } from "./settings-store";
+
+/** The minimal per-chart shape the pick needs. Satisfied by the full `SongChart` (detail) AND the
+ *  narrow `SongCardChart` (list endpoints), so the same ranking runs on both. */
+export interface ChartLike {
+  instruments: { instrument: string }[];
+  authors: string[];
+  official: boolean;
+  issues: { severity: "error" | "warning" | "info"; count: number }[];
+}
 
 /**
  * Which chart of a song we'd auto-download given the user's {@link Settings}. App-global + pure so
@@ -10,16 +18,19 @@ import type { Settings } from "./settings-store";
  * A chart must satisfy every *required* instrument to be a candidate ({@link satisfiesRequired}).
  * Among candidates the best is chosen by comparing, in order (each a tiebreak for the previous):
  *   1. top authors — the chart's **primary** author (position 0) ranked in author-priority order.
- *      Only the primary counts: a priority author merely *credited* on someone else's chart (e.g.
- *      "Community, Neversoft") is not a chart *by* them, so it doesn't score.
- *   2. all wanted instruments — how many of the user's settings instruments the chart covers
- *   3. official authors
- *   4. most instruments
- *   5. fewest errors → 6. fewest warnings → 7. fewest info
+ *      The primary is the strong signal: a community chart that merely *credits* a priority author
+ *      (e.g. "Community, Neversoft") is not a chart *by* them.
+ *   2. credited official priority author — a *lower* weight so it never overrides the primary: when a
+ *      priority author who is an **official** studio is credited anywhere, that chart edges ahead
+ *      (a Neversoft-credited port beats an unrelated chart, but not a primary-Neversoft chart).
+ *   3. all wanted instruments — how many of the user's settings instruments the chart covers
+ *   4. official authors
+ *   5. most instruments
+ *   6. fewest errors → 7. fewest warnings → 8. fewest info
  * Ties keep the earlier chart (the API's order).
  */
 
-const severityCount = (chart: SongChart, sev: "error" | "warning" | "info"): number =>
+const severityCount = (chart: ChartLike, sev: "error" | "warning" | "info"): number =>
   chart.issues.reduce((n, i) => (i.severity === sev ? n + i.count : n), 0);
 
 /** Lexicographic compare of two score tuples — true when `a` beats `b` (higher wins each slot). */
@@ -29,26 +40,32 @@ const beats = (a: number[], b: number[]): boolean => {
 };
 
 /** A chart is a candidate only if it charts every instrument the user marked required (an AND). */
-export const satisfiesRequired = (chart: SongChart, settings: Settings): boolean =>
+export const satisfiesRequired = (chart: ChartLike, settings: Settings): boolean =>
   settings.instruments
     .filter((i) => i.required)
     .every((r) => chart.instruments.some((i) => i.instrument === r.key));
 
 /** Score tuple for a chart, higher = better, compared left→right. Exported for the row builder so
  *  the display + the pick share one ranking. */
-export const chartScore = (chart: SongChart, settings: Settings): number[] => {
+export const chartScore = (chart: ChartLike, settings: Settings): number[] => {
   const priorityNames = settings.authorPriority.map((a) => a.name);
+  const officialPriority = new Set(
+    settings.authorPriority.filter((a) => a.official).map((a) => a.name),
+  );
   const wantedKeys = settings.instruments.map((i) => i.key);
-  // Only the PRIMARY author (position 0) counts — a priority author credited on someone else's
+  // Primary author (position 0) is the strong signal — a priority author credited on someone else's
   // chart isn't a chart by them.
   const primaryAuthor = chart.authors[0];
   const authorIdx = primaryAuthor ? priorityNames.indexOf(primaryAuthor) : -1;
   const authorScore = authorIdx === -1 ? 0 : priorityNames.length - authorIdx;
+  // Lower-weighted: a credited *official* priority author (anywhere) still means something.
+  const officialCredited = chart.authors.some((n) => officialPriority.has(n)) ? 1 : 0;
   const wantedCount = wantedKeys.filter((k) =>
     chart.instruments.some((i) => i.instrument === k),
   ).length;
   return [
     authorScore,
+    officialCredited,
     wantedCount,
     chart.official ? 1 : 0,
     chart.instruments.length,
@@ -58,11 +75,12 @@ export const chartScore = (chart: SongChart, settings: Settings): number[] => {
   ];
 };
 
-/** The single best chart to download, or null when none charts the required instruments. */
-export const pickBestChart = (
-  charts: SongChart[],
+/** The single best chart to download, or null when none charts the required instruments. Generic so
+ *  it returns the same chart type it was given (full `SongChart` or narrow `SongCardChart`). */
+export const pickBestChart = <T extends ChartLike>(
+  charts: T[],
   settings: Settings,
-): SongChart | null => {
+): T | null => {
   const candidates = charts.filter((c) => satisfiesRequired(c, settings));
   if (candidates.length === 0) return null;
 

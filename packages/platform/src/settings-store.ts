@@ -10,6 +10,9 @@ export interface InstrumentPref {
 export interface AuthorPref {
   id: string;
   name: string;
+  /** Whether this is an official studio (Neversoft/Harmonix/…). Lets the chart pick give a credited
+   *  official author some weight even when they're not the chart's primary author. */
+  official?: boolean;
 }
 
 /** The user's local preferences. Device-local (localStorage) in v1; synced per-user in phase 2. */
