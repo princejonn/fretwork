@@ -26,6 +26,9 @@ export type EnrichClientOptions = {
   offline?: boolean;
   /** Conduit logs every request/response (+ errors, e.g. provider rate-limits) through this. */
   logger: ILogger;
+  /** Odesli only — its keyed tier (free, request from developers@song.link) lifts the ~10/min
+   *  keyless cap. Passed as the `?key=` query param (NOT OAuth). Absent → keyless; others ignore it. */
+  apiKey?: string;
 };
 
 /** Deezer advanced-query terms are quote-delimited; strip quotes from the values. */

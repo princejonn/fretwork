@@ -44,15 +44,17 @@ export type OdesliClient = {
   fromCache(): boolean;
 };
 
-/** Odesli / song.link — keyless aggregator. One lookup from a seed URL (a matched Apple or Deezer
- *  link we already hold) returns the same track across many services. We harvest only the long-tail
+/** Odesli / song.link aggregator. One lookup from a seed URL (a matched Apple or Deezer link we
+ *  already hold) returns the same track across many services. We harvest only the long-tail
  *  providers we have NO direct client for; Deezer/Apple/iTunes stay owned by their own workers.
  *  Captured to / replayed from disk so a DB loss rebuilds from local files rather than re-hitting
- *  Odesli (whose 6s spacing makes a re-crawl especially slow). */
+ *  Odesli (whose 6s spacing makes a re-crawl especially slow). Works keyless (~10/min IP cap); an
+ *  optional `apiKey` (free, from developers@song.link) is added as `?key=` to lift that limit. */
 export const createOdesliClient = ({
   rawDir,
   offline,
   logger,
+  apiKey,
 }: EnrichClientOptions): OdesliClient => {
   const client = new Conduit({
     baseURL: "https://api.song.link",
@@ -74,7 +76,7 @@ export const createOdesliClient = ({
     async lookup(seedUrl) {
       lastHit = false;
       const res = await client.get<OdesliResponse>("/v1-alpha.1/links", {
-        query: { url: seedUrl, userCountry: "US" },
+        query: { url: seedUrl, userCountry: "US", ...(apiKey ? { key: apiKey } : {}) },
       });
       lastHit = isCacheHit(res);
       return parseOdesliLinks(res.data);

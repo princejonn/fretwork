@@ -21,7 +21,12 @@ import { createOdesliClient } from "./odesli-client.js";
 const { rawDir, offline } = config.enrichment;
 const deezerClient = createDeezerClient({ rawDir, offline, logger });
 const appleClient = createAppleClient({ rawDir, offline, logger });
-const odesliClient = createOdesliClient({ rawDir, offline, logger });
+const odesliClient = createOdesliClient({
+  rawDir,
+  offline,
+  logger,
+  apiKey: config.enrichment.odesli.apiKey,
+});
 
 // Per-request spacing (proactive throttle under each provider's burst limit): Deezer is generous
 // (~50/5s), Apple is the tight one (~20/min undocumented) so it's paced far slower. Odesli's public
@@ -124,6 +129,9 @@ const writeSongLink = async (
     previewUrl: string | null;
     status: "matched" | "no_match" | "error";
     priorAttempts: number;
+    /** Storefront the link was resolved for. Omitted → "US" (the only storefront we query today);
+     *  the future multi-country path passes the queried country here. */
+    country?: string;
   },
 ): Promise<void> => {
   const repo = source.repository(SongLink);
@@ -134,6 +142,7 @@ const writeSongLink = async (
       url: link.url,
       externalId: link.externalId,
       previewUrl: link.previewUrl,
+      country: link.country ?? "US",
       status: link.status,
       attempts: link.priorAttempts + 1,
       enrichedAt: new Date(),
@@ -488,15 +497,21 @@ export const buildEnrichWorkers = (
   source: IProteusSource,
   logger: ILogger,
 ): LindormWorker[] => {
-  const { deezer, apple, odesli, batchSize } = config.enrichment;
+  const { deezer, apple, odesli } = config.enrichment;
   const workers: LindormWorker[] = [];
   if (deezer.enabled)
-    workers.push(createDeezerWorker(source, logger, deezer.interval, batchSize));
+    workers.push(createDeezerWorker(source, logger, deezer.interval, deezer.batchSize));
   if (apple.enabled)
-    workers.push(createAppleWorker(source, logger, apple.interval, batchSize));
+    workers.push(createAppleWorker(source, logger, apple.interval, apple.batchSize));
   if (odesli.enabled)
     workers.push(
-      createOdesliWorker(source, logger, odesli.interval, batchSize, odesli.ttlDays),
+      createOdesliWorker(
+        source,
+        logger,
+        odesli.interval,
+        odesli.batchSize,
+        odesli.ttlDays,
+      ),
     );
   return workers;
 };

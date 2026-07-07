@@ -58,6 +58,13 @@ export class SongLink extends BaseEntity {
   @Field("url")
   previewUrl!: string | null;
 
+  /** Storefront/market this link resolves for. Defaults to "US" (the only storefront we currently
+   *  query — see apple/odesli clients). Becomes dynamic per-user country later; serving resolves the
+   *  caller's country → this → the "US" default (see the multi-country backlog item). */
+  @Default("US")
+  @Field("string")
+  country!: string;
+
   /** "matched" | "no_match" | "error". */
   @Field("string")
   status!: string;

@@ -64,12 +64,14 @@ export const config = configuration(
           .object({
             enabled: z.boolean().default(false),
             interval: z.string().default("30m"),
+            batchSize: z.number().default(100),
           })
           .prefault({}),
         apple: z
           .object({
             enabled: z.boolean().default(false),
             interval: z.string().default("30m"),
+            batchSize: z.number().default(100),
           })
           .prefault({}),
         // Odesli/song.link aggregator — fills long-tail links (Tidal/Spotify/YouTube/Napster/
@@ -80,9 +82,12 @@ export const config = configuration(
             enabled: z.boolean().default(false),
             interval: z.string().default("1h"),
             ttlDays: z.number().default(90),
+            batchSize: z.number().default(100),
+            // Optional keyed tier (free, from developers@song.link) — lifts the ~10/min keyless IP
+            // cap. Set via ENRICHMENT__ODESLI__API_KEY; absent → runs keyless. Added as `?key=`.
+            apiKey: z.string().optional(),
           })
           .prefault({}),
-        batchSize: z.number().default(100),
         ttlDays: z.number().default(30),
         // Raw-capture dir for provider responses (host-namespaced, same tree as ingest's
         // `data/raw`), so a DB loss rebuilds from disk instead of re-hitting Deezer/Apple/Odesli.
