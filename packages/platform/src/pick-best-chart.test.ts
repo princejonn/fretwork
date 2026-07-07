@@ -3,21 +3,39 @@ import { describe, expect, it } from "vitest";
 import { pickBestChart, satisfiesRequired } from "./pick-best-chart";
 import type { Settings } from "./settings-store";
 
-const chart = (over: Partial<SongChart>): SongChart =>
-  ({
+// Instruments default to charting all four difficulty tiers, so tests that don't care about
+// difficulty stay terse; a test passes `difficulties` (or `rating`) only when it matters.
+type InstrumentOver = {
+  instrument: string;
+  rating?: number | null;
+  difficulties?: string[];
+};
+type ChartOver = Omit<Partial<SongChart>, "instruments"> & {
+  instruments?: InstrumentOver[];
+};
+
+const chart = (over: ChartOver = {}): SongChart => {
+  const instruments = (over.instruments ?? [{ instrument: "guitar" }]).map((i) => ({
+    instrument: i.instrument,
+    rating: i.rating ?? 3,
+    difficulties: i.difficulties ?? ["easy", "medium", "hard", "expert"],
+  }));
+  return {
     id: "c",
     authors: [],
     variant: "expert",
     official: false,
-    instruments: [{ instrument: "guitar", rating: 3 }],
     source: null,
     issues: [],
     ...over,
-  }) as unknown as SongChart;
+    instruments,
+  } as unknown as SongChart;
+};
 
 const settings = (over: Partial<Settings> = {}): Settings => ({
   instruments: [],
   authorPriority: [],
+  requiredDifficulties: [],
   ...over,
 });
 
@@ -43,6 +61,67 @@ describe("satisfiesRequired", () => {
     expect(
       satisfiesRequired(chart({ instruments: [{ instrument: "guitar", rating: 1 }] }), s),
     ).toBe(false);
+  });
+
+  it("requires each required difficulty on every required instrument", () => {
+    const s = settings({
+      instruments: [{ key: "guitar", required: true }],
+      requiredDifficulties: ["hard"],
+    });
+    // guitar charts hard → ok
+    expect(
+      satisfiesRequired(
+        chart({
+          instruments: [{ instrument: "guitar", difficulties: ["hard", "expert"] }],
+        }),
+        s,
+      ),
+    ).toBe(true);
+    // guitar is expert-only → the required "hard" isn't reachable → excluded
+    expect(
+      satisfiesRequired(
+        chart({ instruments: [{ instrument: "guitar", difficulties: ["expert"] }] }),
+        s,
+      ),
+    ).toBe(false);
+    // guitar only easy/medium → still no hard → excluded
+    expect(
+      satisfiesRequired(
+        chart({
+          instruments: [{ instrument: "guitar", difficulties: ["easy", "medium"] }],
+        }),
+        s,
+      ),
+    ).toBe(false);
+  });
+
+  it("checks the difficulty on the required instrument, not some other instrument", () => {
+    const s = settings({
+      instruments: [{ key: "guitar", required: true }],
+      requiredDifficulties: ["hard"],
+    });
+    // drums has hard but the required instrument (guitar) is expert-only → excluded
+    expect(
+      satisfiesRequired(
+        chart({
+          instruments: [
+            { instrument: "guitar", difficulties: ["expert"] },
+            { instrument: "drums", difficulties: ["easy", "medium", "hard", "expert"] },
+          ],
+        }),
+        s,
+      ),
+    ).toBe(false);
+  });
+
+  it("is a no-op difficulty filter when no instrument is required", () => {
+    const s = settings({ requiredDifficulties: ["hard"] }); // no required instruments
+    expect(
+      satisfiesRequired(
+        chart({ instruments: [{ instrument: "guitar", difficulties: ["expert"] }] }),
+        s,
+      ),
+    ).toBe(true);
   });
 });
 

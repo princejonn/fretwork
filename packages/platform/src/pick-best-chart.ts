@@ -3,7 +3,7 @@ import type { Settings } from "./settings-store";
 /** The minimal per-chart shape the pick needs. Satisfied by the full `SongChart` (detail) AND the
  *  narrow `SongCardChart` (list endpoints), so the same ranking runs on both. */
 export interface ChartLike {
-  instruments: { instrument: string }[];
+  instruments: { instrument: string; difficulties: string[] }[];
   authors: string[];
   official: boolean;
   issues: { severity: "error" | "warning" | "info"; count: number }[];
@@ -39,11 +39,23 @@ const beats = (a: number[], b: number[]): boolean => {
   return false; // full tie → not strictly better
 };
 
-/** A chart is a candidate only if it charts every instrument the user marked required (an AND). */
+/**
+ * A chart is a candidate only if it charts every instrument the user marked required (an AND) AND —
+ * for each of those required instruments — charts every difficulty tier the user marked required.
+ * So "require guitar + hard" drops a chart whose guitar is expert-only, even if some other
+ * instrument has hard. Required difficulties apply *to the required instruments*: with no required
+ * instrument there is nothing to check them against, so they're a no-op (surfaced in the settings UI).
+ */
 export const satisfiesRequired = (chart: ChartLike, settings: Settings): boolean =>
   settings.instruments
     .filter((i) => i.required)
-    .every((r) => chart.instruments.some((i) => i.instrument === r.key));
+    .every((r) => {
+      const charted = chart.instruments.find((i) => i.instrument === r.key);
+      return (
+        !!charted &&
+        settings.requiredDifficulties.every((d) => charted.difficulties.includes(d))
+      );
+    });
 
 /** Score tuple for a chart, higher = better, compared left→right. Exported for the row builder so
  *  the display + the pick share one ranking. */

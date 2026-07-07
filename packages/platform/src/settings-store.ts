@@ -21,9 +21,17 @@ export interface Settings {
   instruments: InstrumentPref[];
   /** Ordered author priority — used to pick the best chart when downloading. */
   authorPriority: AuthorPref[];
+  /** Difficulty tiers (config keys: easy/medium/hard/expert) that must be charted **on every
+   *  required instrument** for a chart to qualify — a hard filter in the chart pick. Only bites
+   *  alongside a required instrument (nothing to apply them to otherwise). */
+  requiredDifficulties: string[];
 }
 
-export const DEFAULT_SETTINGS: Settings = { instruments: [], authorPriority: [] };
+export const DEFAULT_SETTINGS: Settings = {
+  instruments: [],
+  authorPriority: [],
+  requiredDifficulties: [],
+};
 
 /**
  * Persists the user's {@link Settings}. Web = localStorage; desktop = a native store; phase 2 syncs
