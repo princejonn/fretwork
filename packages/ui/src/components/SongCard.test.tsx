@@ -65,6 +65,14 @@ describe("SongCard", () => {
     expect(container.querySelector('[data-highlighted="match"]')).toBeInTheDocument();
   });
 
+  it("shows the picked chart's difficulty badge", () => {
+    wrap({
+      difficulty: ["hard", "expert"],
+      difficultyLabel: "Difficulties: Hard, Expert",
+    });
+    expect(screen.getByText("HX")).toBeInTheDocument();
+  });
+
   it("replaces the checkbox with an in-library badge when owned", () => {
     wrap({
       selectable: true,

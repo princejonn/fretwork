@@ -44,6 +44,8 @@ const meta = {
     subtitle: "DragonForce · Inhuman Rampage",
     imageUrl: "https://picsum.photos/seed/song/128",
     instruments: INSTRUMENTS,
+    difficulty: ["easy", "medium", "hard", "expert"],
+    difficultyLabel: "Difficulties: Easy, Medium, Hard, Expert",
     playable: true,
     playState: "idle",
     playLabel: "Play",
@@ -73,7 +75,15 @@ export const NoPreview: Story = { args: { playable: false } };
 /** Proxy has no art → music-note placeholder. */
 export const NoArt: Story = { args: { imageUrl: null } };
 /** No settings / no matching chart → the "what you get" instrument row is hidden. */
-export const NoInstruments: Story = { args: { instruments: [] } };
+export const NoInstruments: Story = { args: { instruments: [], difficulty: [] } };
+/** A sparser chart — only Hard + Expert charted → "HX" badge. */
+export const HardExpertOnly: Story = {
+  args: { difficulty: ["hard", "expert"], difficultyLabel: "Difficulties: Hard, Expert" },
+};
+/** Expert-only chart → "X". */
+export const ExpertOnly: Story = {
+  args: { difficulty: ["expert"], difficultyLabel: "Difficulties: Expert" },
+};
 /** Long title/artist/album truncate to one line each. */
 export const LongText: Story = {
   args: {

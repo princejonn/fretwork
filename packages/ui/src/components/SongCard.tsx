@@ -10,6 +10,7 @@ import {
   Typography,
 } from "@mui/material";
 import type { MouseEvent } from "react";
+import { DifficultyBadge } from "./DifficultyBadge";
 import { InstrumentIcon, type HighlightKind } from "./InstrumentIcon";
 import { PlayButton, type PlayButtonState } from "./PlayButton";
 
@@ -29,6 +30,11 @@ export interface SongCardProps {
   /** Instruments the user would get if they download this song (the auto-picked chart's charted
    *  instruments) — a "here's what you get" preview. Tiered green/purple like the chart table. */
   instruments?: SongCardInstrument[];
+  /** The auto-picked chart's difficulty tiers (config keys, aggregated across its instruments) —
+   *  shown as a compact "EMHX" badge beside the instruments. */
+  difficulty?: string[];
+  /** Accessible label / tooltip for the difficulty badge (e.g. "Difficulties: Hard, Expert"). */
+  difficultyLabel?: string;
   /** This song's playback state in the app-wide player (`idle` when it isn't the current track). */
   playState?: PlayButtonState;
   /** Playback position 0–100 (only meaningful while this song is playing). */
@@ -60,6 +66,8 @@ export const SongCard = ({
   subtitle,
   imageUrl,
   instruments,
+  difficulty,
+  difficultyLabel,
   playState = "idle",
   progress = 0,
   playable = false,
@@ -181,13 +189,14 @@ export const SongCard = ({
                 {subtitle}
               </Typography>
             ) : null}
-            {instruments && instruments.length > 0 ? (
+            {(instruments && instruments.length > 0) ||
+            (difficulty && difficulty.length > 0) ? (
               <Stack
                 direction="row"
                 spacing={0.25}
                 sx={{ alignItems: "center", mt: 0.5, flexWrap: "wrap" }}
               >
-                {instruments.map((inst) => (
+                {(instruments ?? []).map((inst) => (
                   <InstrumentIcon
                     key={inst.key}
                     iconUrl={inst.iconUrl}
@@ -196,6 +205,14 @@ export const SongCard = ({
                     size={16}
                   />
                 ))}
+                {difficulty && difficulty.length > 0 ? (
+                  <Box sx={{ pl: 0.5 }}>
+                    <DifficultyBadge
+                      difficulties={difficulty}
+                      label={difficultyLabel}
+                    />
+                  </Box>
+                ) : null}
               </Stack>
             ) : null}
           </Box>

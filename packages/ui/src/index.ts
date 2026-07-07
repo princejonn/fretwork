@@ -24,6 +24,7 @@ export { SubscribeButton, type SubscribeButtonProps } from "./components/Subscri
 export { CollageCard, type CollageCardProps } from "./components/CollageCard";
 export { CoverCard, type CoverCardProps } from "./components/CoverCard";
 export { CoverCollage, type CoverCollageProps } from "./components/CoverCollage";
+export { DifficultyBadge, type DifficultyBadgeProps } from "./components/DifficultyBadge";
 export { DetailHeader, type DetailHeaderProps } from "./components/DetailHeader";
 export { EmbedPlayer, type EmbedPlayerProps } from "./components/EmbedPlayer";
 export {
