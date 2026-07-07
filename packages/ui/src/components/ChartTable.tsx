@@ -18,9 +18,9 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import { useState, type MouseEvent } from "react";
+import { Fragment, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { InstrumentIcon } from "./InstrumentIcon";
+import { HIGHLIGHT_COLOR, InstrumentIcon, type HighlightKind } from "./InstrumentIcon";
 
 export interface ChartTableInstrument {
   /** Instrument key (React key + fallback label). */
@@ -28,6 +28,14 @@ export interface ChartTableInstrument {
   /** Icon URL resolved from `/v1/config` (null → the label text). */
   iconUrl?: string | null;
   label: string;
+  /** Ring the icon: `match` (green, required) / `preferred` (purple, on the user's list). */
+  highlight?: HighlightKind;
+}
+
+export interface ChartTableAuthor {
+  name: string;
+  /** Colour the name: `match` (green, top-priority author) / `preferred` (purple, lower priority). */
+  highlight?: HighlightKind;
 }
 
 type Severity = "error" | "warning" | "info";
@@ -42,10 +50,16 @@ export interface ChartTableIssue {
 
 export interface ChartTableRow {
   id: string;
-  /** Pre-joined author credits (or the variant when a chart has none). */
-  author: string;
+  /** Author credits (or a single variant entry when a chart has none), each highlightable. */
+  authors: ChartTableAuthor[];
+  /** Pack/game the chart comes from (enchor source); null for a loose chart. Shown under the
+   *  author so multiple charts by the same author (one per game) are distinguishable. */
+  source?: string | null;
   instruments: ChartTableInstrument[];
   issues: ChartTableIssue[];
+  /** The pinned chart: the single one we'd auto-download under the user's settings. Green download
+   *  button + a pinned-row accent; the ChartTable lifts it into its "Pinned" section. */
+  highlighted?: boolean;
 }
 
 export interface ChartTableProps {
@@ -143,60 +157,146 @@ const IssueCell = ({ issues }: { issues: ChartTableIssue[] }) => {
   );
 };
 
+/** One chart row. `highlighted` (a pinned stand-out chart) draws the green accent + download. */
+const ChartRow = ({
+  row,
+  onDownload,
+}: {
+  row: ChartTableRow;
+  onDownload: (chartId: string) => void;
+}) => {
+  const { t } = useTranslation();
+  return (
+    <TableRow
+      hover
+      data-highlighted={row.highlighted || undefined}
+      sx={
+        row.highlighted
+          ? {
+              "& > td:first-of-type": {
+                borderLeft: (theme) => `5px solid ${theme.palette.success.main}`,
+              },
+            }
+          : undefined
+      }
+    >
+      <TableCell sx={{ width: "1%", whiteSpace: "nowrap" }}>
+        <Stack
+          direction="row"
+          spacing={0.75}
+          sx={{ alignItems: "center" }}
+        >
+          {row.instruments.map((inst) => (
+            <InstrumentIcon
+              key={inst.key}
+              iconUrl={inst.iconUrl}
+              label={inst.label}
+              highlight={inst.highlight}
+            />
+          ))}
+        </Stack>
+      </TableCell>
+      <TableCell sx={{ width: "100%" }}>
+        <Typography
+          variant="body2"
+          sx={{ fontWeight: 600 }}
+        >
+          {row.authors.map((author, i) => (
+            <Fragment key={i}>
+              {i > 0 ? ", " : null}
+              <Box
+                component="span"
+                sx={{
+                  color: author.highlight ? HIGHLIGHT_COLOR[author.highlight] : "inherit",
+                }}
+              >
+                {author.name}
+              </Box>
+            </Fragment>
+          ))}
+        </Typography>
+        {row.source ? (
+          <Typography
+            variant="caption"
+            sx={{ color: "text.secondary", display: "block" }}
+          >
+            {row.source}
+          </Typography>
+        ) : null}
+      </TableCell>
+      <TableCell sx={{ width: "1%", whiteSpace: "nowrap" }}>
+        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+          <IssueCell issues={row.issues} />
+        </Box>
+      </TableCell>
+      <TableCell
+        align="right"
+        sx={{ width: "1%", whiteSpace: "nowrap" }}
+      >
+        <Button
+          variant="contained"
+          color={row.highlighted ? "success" : "primary"}
+          size="small"
+          startIcon={<DownloadIcon />}
+          onClick={() => onDownload(row.id)}
+        >
+          {t("song.download", { defaultValue: "Download" })}
+        </Button>
+      </TableCell>
+    </TableRow>
+  );
+};
+
+/** A full-width caption row heading a chart group ("Pinned" / "All charts"). */
+const SectionRow = ({ label }: { label: string }) => (
+  <TableRow>
+    <TableCell
+      colSpan={4}
+      sx={{ border: 0, pt: 2, pb: 0.5 }}
+    >
+      <Typography
+        variant="overline"
+        sx={{ color: "text.secondary", fontWeight: 700, letterSpacing: 1 }}
+      >
+        {label}
+      </Typography>
+    </TableCell>
+  </TableRow>
+);
+
 /** A song's charts as a compact table: instrument icons · author (flex) · problems (severity badges
- *  → popover) · download. Presentational — instruments/issues are resolved by the caller. */
+ *  → popover) · download. Presentational — instruments/issues are resolved by the caller. Any
+ *  `highlighted` rows (the setlist-source match / top-author pick) group under a "Pinned" heading
+ *  above the rest, so the stand-out chart to download is unmistakable. */
 export const ChartTable = ({ rows, onDownload }: ChartTableProps) => {
   const { t } = useTranslation();
+  const pinned = rows.filter((r) => r.highlighted);
+  const rest = rows.filter((r) => !r.highlighted);
+
   return (
     <Table size="small">
       <TableBody>
-        {rows.map((row) => (
-          <TableRow
+        {pinned.length > 0 && (
+          <>
+            <SectionRow label={t("song.pinnedCharts", { defaultValue: "Pinned" })} />
+            {pinned.map((row) => (
+              <ChartRow
+                key={row.id}
+                row={row}
+                onDownload={onDownload}
+              />
+            ))}
+            {rest.length > 0 && (
+              <SectionRow label={t("song.allCharts", { defaultValue: "All charts" })} />
+            )}
+          </>
+        )}
+        {rest.map((row) => (
+          <ChartRow
             key={row.id}
-            hover
-          >
-            <TableCell sx={{ width: "1%", whiteSpace: "nowrap" }}>
-              <Stack
-                direction="row"
-                spacing={0.75}
-                sx={{ alignItems: "center" }}
-              >
-                {row.instruments.map((inst) => (
-                  <InstrumentIcon
-                    key={inst.key}
-                    iconUrl={inst.iconUrl}
-                    label={inst.label}
-                  />
-                ))}
-              </Stack>
-            </TableCell>
-            <TableCell sx={{ width: "100%" }}>
-              <Typography
-                variant="body2"
-                sx={{ fontWeight: 600 }}
-              >
-                {row.author}
-              </Typography>
-            </TableCell>
-            <TableCell sx={{ width: "1%", whiteSpace: "nowrap" }}>
-              <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-                <IssueCell issues={row.issues} />
-              </Box>
-            </TableCell>
-            <TableCell
-              align="right"
-              sx={{ width: "1%", whiteSpace: "nowrap" }}
-            >
-              <Button
-                variant="contained"
-                size="small"
-                startIcon={<DownloadIcon />}
-                onClick={() => onDownload(row.id)}
-              >
-                {t("song.download", { defaultValue: "Download" })}
-              </Button>
-            </TableCell>
-          </TableRow>
+            row={row}
+            onDownload={onDownload}
+          />
         ))}
       </TableBody>
     </Table>

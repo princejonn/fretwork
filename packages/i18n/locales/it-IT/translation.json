@@ -104,6 +104,8 @@
   },
   "song": {
     "charts": "Spartiti",
+    "pinnedCharts": "Fissato",
+    "allCharts": "Tutti gli spartiti",
     "download": "Scarica",
     "listen": "Ascolta"
   },
@@ -186,5 +188,10 @@
     "youtube": "YouTube",
     "napster": "Napster",
     "soundcloud": "SoundCloud"
+  },
+  "theme": {
+    "system": "Sistema",
+    "light": "Chiaro",
+    "dark": "Scuro"
   }
 }

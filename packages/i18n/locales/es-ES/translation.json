@@ -104,6 +104,8 @@
   },
   "song": {
     "charts": "Partituras",
+    "pinnedCharts": "Fijado",
+    "allCharts": "Todas las partituras",
     "download": "Descargar",
     "listen": "Escuchar"
   },
@@ -186,5 +188,10 @@
     "youtube": "YouTube",
     "napster": "Napster",
     "soundcloud": "SoundCloud"
+  },
+  "theme": {
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro"
   }
 }

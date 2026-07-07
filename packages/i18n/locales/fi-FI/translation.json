@@ -104,6 +104,8 @@
   },
   "song": {
     "charts": "Nuotit",
+    "pinnedCharts": "Kiinnitetty",
+    "allCharts": "Kaikki nuotit",
     "download": "Lataa",
     "listen": "Kuuntele"
   },
@@ -186,5 +188,10 @@
     "youtube": "YouTube",
     "napster": "Napster",
     "soundcloud": "SoundCloud"
+  },
+  "theme": {
+    "system": "Järjestelmä",
+    "light": "Vaalea",
+    "dark": "Tumma"
   }
 }

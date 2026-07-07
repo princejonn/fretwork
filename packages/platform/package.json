@@ -8,6 +8,9 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "dependencies": {
+    "@fretwork/contract": "*"
+  },
   "scripts": {
     "lint": "eslint src",
     "test": "vitest run --passWithNoTests",

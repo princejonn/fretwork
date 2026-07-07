@@ -27,4 +27,27 @@ describe("InstrumentIcon", () => {
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
     expect(screen.getByText("Vocals")).toBeInTheDocument();
   });
+
+  it("rings a required instrument green (match)", () => {
+    const { container } = renderIcon({
+      iconUrl: "g.png",
+      label: "Guitar",
+      highlight: "match",
+    });
+    expect(container.querySelector('[data-highlighted="match"]')).toBeInTheDocument();
+  });
+
+  it("rings a merely-wanted instrument purple (preferred)", () => {
+    const { container } = renderIcon({
+      iconUrl: "g.png",
+      label: "Guitar",
+      highlight: "preferred",
+    });
+    expect(container.querySelector('[data-highlighted="preferred"]')).toBeInTheDocument();
+  });
+
+  it("is not highlighted by default", () => {
+    const { container } = renderIcon({ iconUrl: "g.png", label: "Guitar" });
+    expect(container.querySelector("[data-highlighted]")).not.toBeInTheDocument();
+  });
 });

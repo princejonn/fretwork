@@ -16,6 +16,7 @@ export {
   type ChartTableProps,
   type ChartTableRow,
   type ChartTableInstrument,
+  type ChartTableAuthor,
   type ChartTableIssue,
 } from "./components/ChartTable";
 export { CollageCard, type CollageCardProps } from "./components/CollageCard";
@@ -23,7 +24,11 @@ export { CoverCard, type CoverCardProps } from "./components/CoverCard";
 export { CoverCollage, type CoverCollageProps } from "./components/CoverCollage";
 export { DetailHeader, type DetailHeaderProps } from "./components/DetailHeader";
 export { EmbedPlayer, type EmbedPlayerProps } from "./components/EmbedPlayer";
-export { InstrumentIcon, type InstrumentIconProps } from "./components/InstrumentIcon";
+export {
+  InstrumentIcon,
+  type InstrumentIconProps,
+  type HighlightKind,
+} from "./components/InstrumentIcon";
 export {
   ListenSection,
   pickPreviewUrl,
@@ -50,6 +55,11 @@ export {
   type LanguageOption,
 } from "./components/LanguageSwitcher";
 export { LetterBar, type LetterBarProps } from "./components/LetterBar";
+export {
+  ThemeModeSwitcher,
+  type ThemeModeSwitcherProps,
+  type ThemeMode,
+} from "./components/ThemeModeSwitcher";
 export { MediaCard, type MediaCardProps } from "./components/MediaCard";
 export { PaginationBar, type PaginationBarProps } from "./components/PaginationBar";
 export { RangeField, type RangeFieldProps } from "./components/RangeField";

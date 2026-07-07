@@ -104,6 +104,8 @@
   },
   "song": {
     "charts": "Noter",
+    "pinnedCharts": "Fäst",
+    "allCharts": "Alla noter",
     "download": "Ladda ner",
     "listen": "Lyssna"
   },
@@ -186,5 +188,10 @@
     "youtube": "YouTube",
     "napster": "Napster",
     "soundcloud": "SoundCloud"
+  },
+  "theme": {
+    "system": "System",
+    "light": "Ljust",
+    "dark": "Mörkt"
   }
 }

@@ -6,7 +6,7 @@ import { ChartTable, type ChartTableRow } from "./ChartTable";
 
 const row = (over: Partial<ChartTableRow> = {}): ChartTableRow => ({
   id: "c1",
-  author: "Harmonix",
+  authors: [{ name: "Harmonix" }],
   instruments: [{ key: "guitar", label: "Guitar", iconUrl: "g.png" }],
   issues: [],
   ...over,
@@ -29,6 +29,31 @@ describe("ChartTable", () => {
     expect(container.querySelectorAll("img")).toHaveLength(1);
     // clean chart → no severity badges, no em-dash
     expect(screen.queryByText("—")).not.toBeInTheDocument();
+  });
+
+  it("rings required (green) and merely-wanted (purple) instruments distinctly", () => {
+    const { container } = wrap([
+      row({
+        instruments: [
+          { key: "guitar", label: "Guitar", iconUrl: "g.png", highlight: "match" },
+          { key: "bass", label: "Bass", iconUrl: "b.png", highlight: "preferred" },
+          { key: "drums", label: "Drums", iconUrl: "d.png" },
+        ],
+      }),
+    ]);
+    expect(container.querySelector('[data-highlighted="match"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-highlighted="preferred"]')).toBeInTheDocument();
+    expect(container.querySelectorAll("[data-highlighted]")).toHaveLength(2);
+  });
+
+  it("marks the stand-out chart's row so it reads as pinned", () => {
+    const { container } = wrap([row({ highlighted: true })]);
+    expect(container.querySelector("tr[data-highlighted]")).toBeInTheDocument();
+  });
+
+  it("shows the chart's source (pack/game) under the author", () => {
+    wrap([row({ source: "Rock Band 3" })]);
+    expect(screen.getByText("Rock Band 3")).toBeInTheDocument();
   });
 
   it("shows a per-severity count and opens a per-code breakdown on click", () => {

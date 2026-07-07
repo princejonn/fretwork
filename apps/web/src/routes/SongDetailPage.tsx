@@ -12,7 +12,9 @@ import { Avatar, Box, IconButton, Link, Typography } from "@mui/material";
 import { Fragment, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
+import { buildChartRows } from "../chart-rows";
 import { browserDownloadService } from "../platform/browser-download-service";
+import { useSettings } from "../use-settings";
 
 export const SongDetailPage = () => {
   const { t } = useTranslation();
@@ -20,6 +22,7 @@ export const SongDetailPage = () => {
   const songId = useParams().songId ?? "";
   const song = useSong(songId);
   const config = useConfig();
+  const { settings } = useSettings();
   const s = song.data;
 
   // instrument key → config entry (label + icon url), for the chart table's icons.
@@ -28,23 +31,11 @@ export const SongDetailPage = () => {
     [config.data],
   );
 
+  // Apply the user's settings: drop charts missing a *required* instrument, green-ring required
+  // instruments + the top author, and pin the single chart we'd auto-download. See buildChartRows.
   const chartRows: ChartTableRow[] = useMemo(
-    () =>
-      (s?.charts ?? []).map((chart) => ({
-        id: chart.id,
-        author: chart.authors.join(", ") || chart.variant,
-        instruments: chart.instruments.map((i) => ({
-          key: i.instrument,
-          iconUrl: instrumentMap.get(i.instrument)?.iconUrl ?? null,
-          label: instrumentMap.get(i.instrument)?.label ?? i.instrument,
-        })),
-        issues: chart.issues.map((iss) => ({
-          code: iss.code,
-          count: iss.count,
-          severity: iss.severity,
-        })),
-      })),
-    [s?.charts, instrumentMap],
+    () => buildChartRows(s?.charts ?? [], settings, instrumentMap),
+    [s?.charts, instrumentMap, settings],
   );
 
   const previewUrl = s ? pickPreviewUrl(s.links) : null;
@@ -170,7 +161,8 @@ export const SongDetailPage = () => {
             variant="h5"
             sx={{ fontWeight: 700, mb: 1 }}
           >
-            {t("song.charts")} ({s.charts.length})
+            {t("song.charts")} ({chartRows.length}
+            {chartRows.length !== s.charts.length ? ` / ${s.charts.length}` : ""})
           </Typography>
           <ChartTable
             rows={chartRows}

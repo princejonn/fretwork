@@ -104,6 +104,8 @@
   },
   "song": {
     "charts": "Noten",
+    "pinnedCharts": "Vastgezet",
+    "allCharts": "Alle noten",
     "download": "Downloaden",
     "listen": "Beluisteren"
   },
@@ -186,5 +188,10 @@
     "youtube": "YouTube",
     "napster": "Napster",
     "soundcloud": "SoundCloud"
+  },
+  "theme": {
+    "system": "Systeem",
+    "light": "Licht",
+    "dark": "Donker"
   }
 }

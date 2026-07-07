@@ -1,0 +1,149 @@
+import type { SongChart } from "@fretwork/contract";
+import { describe, expect, it } from "vitest";
+import { pickBestChart, satisfiesRequired } from "./pick-best-chart";
+import type { Settings } from "./settings-store";
+
+const chart = (over: Partial<SongChart>): SongChart =>
+  ({
+    id: "c",
+    authors: [],
+    variant: "expert",
+    official: false,
+    instruments: [{ instrument: "guitar", rating: 3 }],
+    source: null,
+    issues: [],
+    ...over,
+  }) as unknown as SongChart;
+
+const settings = (over: Partial<Settings> = {}): Settings => ({
+  instruments: [],
+  authorPriority: [],
+  ...over,
+});
+
+describe("satisfiesRequired", () => {
+  it("needs every required instrument (AND)", () => {
+    const s = settings({
+      instruments: [
+        { key: "guitar", required: true },
+        { key: "drums", required: true },
+      ],
+    });
+    expect(
+      satisfiesRequired(
+        chart({
+          instruments: [
+            { instrument: "guitar", rating: 1 },
+            { instrument: "drums", rating: 1 },
+          ],
+        }),
+        s,
+      ),
+    ).toBe(true);
+    expect(
+      satisfiesRequired(chart({ instruments: [{ instrument: "guitar", rating: 1 }] }), s),
+    ).toBe(false);
+  });
+});
+
+describe("pickBestChart", () => {
+  it("returns null when nothing charts the required instrument", () => {
+    expect(
+      pickBestChart(
+        [chart({ instruments: [{ instrument: "guitar", rating: 1 }] })],
+        settings({ instruments: [{ key: "drums", required: true }] }),
+      ),
+    ).toBeNull();
+  });
+
+  it("prefers the highest-priority author over an official chart", () => {
+    const best = pickBestChart(
+      [
+        chart({ id: "official", official: true, authors: ["Nobody"] }),
+        chart({ id: "top", official: false, authors: ["Neversoft"] }),
+      ],
+      settings({ authorPriority: [{ id: "a1", name: "Neversoft" }] }),
+    );
+    expect(best?.id).toBe("top");
+  });
+
+  it("only counts a priority author when they are the primary (position 0)", () => {
+    const priority = settings({ authorPriority: [{ id: "a1", name: "Neversoft" }] });
+    // primary-Neversoft beats a chart that merely credits Neversoft as a secondary author
+    const best = pickBestChart(
+      [
+        chart({ id: "credit", authors: ["Community", "Neversoft"] }),
+        chart({ id: "primary", authors: ["Neversoft"] }),
+      ],
+      priority,
+    );
+    expect(best?.id).toBe("primary");
+
+    // a secondary Neversoft credit gives no author advantage over a plain official chart
+    const overOfficial = pickBestChart(
+      [
+        chart({ id: "credit", authors: ["Community", "Neversoft"], official: false }),
+        chart({ id: "official", authors: ["Studio"], official: true }),
+      ],
+      priority,
+    );
+    expect(overOfficial?.id).toBe("official");
+  });
+
+  it("prefers wider coverage of wanted instruments over official", () => {
+    const best = pickBestChart(
+      [
+        chart({
+          id: "official",
+          official: true,
+          instruments: [{ instrument: "guitar", rating: 1 }],
+        }),
+        chart({
+          id: "covers",
+          official: false,
+          instruments: [
+            { instrument: "guitar", rating: 1 },
+            { instrument: "bass", rating: 1 },
+          ],
+        }),
+      ],
+      settings({
+        instruments: [
+          { key: "guitar", required: false },
+          { key: "bass", required: false },
+        ],
+      }),
+    );
+    expect(best?.id).toBe("covers");
+  });
+
+  it("falls back to official, then fewest errors", () => {
+    const official = pickBestChart(
+      [chart({ id: "plain" }), chart({ id: "off", official: true })],
+      settings(),
+    );
+    expect(official?.id).toBe("off");
+
+    const cleanest = pickBestChart(
+      [
+        chart({
+          id: "dirty",
+          issues: [
+            { code: "x", count: 5, severity: "error", group: "note", sample: null },
+          ],
+        }),
+        chart({ id: "clean", issues: [] }),
+      ],
+      settings(),
+    );
+    expect(cleanest?.id).toBe("clean");
+  });
+
+  it("keeps the earlier chart on a full tie", () => {
+    const best = pickBestChart(
+      [chart({ id: "first" }), chart({ id: "second" })],
+      settings(),
+    );
+    expect(best?.id).toBe("first");
+  });
+});
