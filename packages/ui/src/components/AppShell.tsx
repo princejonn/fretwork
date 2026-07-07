@@ -2,6 +2,7 @@ import MenuIcon from "@mui/icons-material/Menu";
 import {
   AppBar,
   Box,
+  Divider,
   Drawer,
   IconButton,
   List,
@@ -22,8 +23,11 @@ export interface NavItem {
   icon: ReactNode;
 }
 
+/** A nav list entry — a link or a group divider. */
+export type NavEntry = NavItem | { divider: true };
+
 export interface AppShellProps {
-  navItems: NavItem[];
+  navItems: NavEntry[];
   activePath?: string;
   onNavigate?: (path: string) => void;
   /** Pinned to the bottom of the sidebar (e.g. a language switcher). */
@@ -58,23 +62,34 @@ export const AppShell = ({
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const navButton = (item: NavItem) => (
+    <ListItemButton
+      key={item.path}
+      selected={item.path === activePath}
+      onClick={() => {
+        onNavigate?.(item.path);
+        setMobileOpen(false);
+      }}
+    >
+      <ListItemIcon sx={{ minWidth: 40 }}>{item.icon}</ListItemIcon>
+      <ListItemText primary={item.label} />
+    </ListItemButton>
+  );
+
   const nav = (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
       <Wordmark />
       <List sx={{ flexGrow: 1 }}>
-        {navItems.map((item) => (
-          <ListItemButton
-            key={item.path}
-            selected={item.path === activePath}
-            onClick={() => {
-              onNavigate?.(item.path);
-              setMobileOpen(false);
-            }}
-          >
-            <ListItemIcon sx={{ minWidth: 40 }}>{item.icon}</ListItemIcon>
-            <ListItemText primary={item.label} />
-          </ListItemButton>
-        ))}
+        {navItems.map((entry, i) =>
+          "divider" in entry ? (
+            <Divider
+              key={`divider-${i}`}
+              sx={{ my: 1 }}
+            />
+          ) : (
+            navButton(entry)
+          ),
+        )}
       </List>
       {sidebarFooter ? <Box sx={{ p: 1 }}>{sidebarFooter}</Box> : null}
     </Box>

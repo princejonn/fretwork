@@ -1,5 +1,4 @@
 import "flag-icons/css/flag-icons.min.css";
-import LanguageIcon from "@mui/icons-material/Language";
 import { Box, Button, ListItemIcon, ListItemText, Menu, MenuItem } from "@mui/material";
 import { useState, type MouseEvent } from "react";
 
@@ -45,7 +44,6 @@ export const LanguageSwitcher = ({
         fullWidth
         color="inherit"
         onClick={open}
-        startIcon={<LanguageIcon />}
         sx={{ justifyContent: "flex-start", gap: 1 }}
       >
         <Flag code={active.flag} />

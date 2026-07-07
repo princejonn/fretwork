@@ -2,7 +2,12 @@
 // art-forward browse cards. Shared by web + desktop; router-agnostic (nav is injected).
 export { AppTheme } from "./theme/AppTheme";
 export { theme, logoFontFamily } from "./theme/theme";
-export { AppShell, type AppShellProps, type NavItem } from "./components/AppShell";
+export {
+  AppShell,
+  type AppShellProps,
+  type NavItem,
+  type NavEntry,
+} from "./components/AppShell";
 export { Breadcrumbs, type BreadcrumbsProps, type Crumb } from "./components/Breadcrumbs";
 export { BrowsePage, type BrowsePageProps } from "./components/BrowsePage";
 export { BrowseRow, type BrowseRowProps } from "./components/BrowseRow";
@@ -50,6 +55,11 @@ export { PaginationBar, type PaginationBarProps } from "./components/PaginationB
 export { RangeField, type RangeFieldProps } from "./components/RangeField";
 export { TextFilterField, type TextFilterFieldProps } from "./components/TextFilterField";
 export { SearchField, type SearchFieldProps } from "./components/SearchField";
+export {
+  SortableList,
+  type SortableListProps,
+  type SortableListItem,
+} from "./components/SortableList";
 export {
   SortButtons,
   type SortButtonsProps,
