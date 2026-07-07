@@ -1,4 +1,4 @@
-import { ISSUE_SEVERITY_BY_CODE } from "@fretwork/contract";
+import { ISSUE_SEVERITY_BY_CODE, orderDifficulties } from "@fretwork/contract";
 import type { SearchSong, SongChart, SongLinkDto } from "@fretwork/contract";
 import type { IProteusSession } from "@lindorm/proteus";
 import { groupBy, uniq } from "@lindorm/utils";
@@ -8,6 +8,7 @@ import {
   Author,
   Chart,
   ChartAuthor,
+  ChartDifficulty,
   ChartInstrument,
   ChartIssue,
   Difficulty,
@@ -32,6 +33,7 @@ export type LookupMaps = {
   variant: Map<string, string>; // id -> key
   drumType: Map<string, string>; // id -> key
   instrument: Map<string, string>; // id -> key
+  difficulty: Map<string, string>; // id -> key
   instrumentKeyToId: Map<string, string>;
   drumTypeKeyToId: Map<string, string>;
   difficultyKeyToId: Map<string, string>;
@@ -72,6 +74,7 @@ export const loadLookups = async (source: IProteusSession): Promise<LookupMaps> 
     variant: new Map(variants.map((v) => [v.id, v.key])),
     drumType: new Map(drumTypes.map((d) => [d.id, d.key])),
     instrument: new Map(instruments.map((i) => [i.id, i.key])),
+    difficulty: new Map(difficulties.map((d) => [d.id, d.key])),
     instrumentKeyToId: new Map(instruments.map((i) => [i.key, i.id])),
     drumTypeKeyToId: new Map(drumTypes.map((d) => [d.key, d.id])),
     difficultyKeyToId: new Map(difficulties.map((d) => [d.key, d.id])),
@@ -158,18 +161,22 @@ export const projectSongs = async (
     : await source.repository(Chart).find({ songId: { $in: songIds } });
   const chartIds = charts.map((c) => c.id);
 
-  const [chartAuthors, chartInstruments, chartIssues] = await Promise.all([
-    chartIds.length
-      ? source.repository(ChartAuthor).find({ chartId: { $in: chartIds } })
-      : [],
-    chartIds.length
-      ? source.repository(ChartInstrument).find({ chartId: { $in: chartIds } })
-      : [],
-    // Issues ride only on song detail — search returns `[]` (charts carry `issueCount` for a badge).
-    includeIssues && chartIds.length
-      ? source.repository(ChartIssue).find({ chartId: { $in: chartIds } })
-      : [],
-  ]);
+  const [chartAuthors, chartInstruments, chartDifficulties, chartIssues] =
+    await Promise.all([
+      chartIds.length
+        ? source.repository(ChartAuthor).find({ chartId: { $in: chartIds } })
+        : [],
+      chartIds.length
+        ? source.repository(ChartInstrument).find({ chartId: { $in: chartIds } })
+        : [],
+      chartIds.length
+        ? source.repository(ChartDifficulty).find({ chartId: { $in: chartIds } })
+        : [],
+      // Issues ride only on song detail — search returns `[]` (charts carry `issueCount` for a badge).
+      includeIssues && chartIds.length
+        ? source.repository(ChartIssue).find({ chartId: { $in: chartIds } })
+        : [],
+    ]);
 
   const nonNull = (v: string | null): v is string => v != null;
   const albumIds = uniq<string>(songs.map((s) => s.albumId).filter(nonNull));
@@ -225,12 +232,29 @@ export const projectSongs = async (
     authorsByChart.set(cc.chartId, arr);
   }
 
+  // Charted difficulty tiers per (chart, instrument) — canonical E→M→H→X order for the badge.
+  const tiersByChartInstrument = new Map<string, string[]>();
+  for (const cd of chartDifficulties) {
+    const diff = lk.difficulty.get(cd.difficultyId);
+    if (!diff) continue;
+    const key = `${cd.chartId}|${cd.instrumentId}`;
+    const arr = tiersByChartInstrument.get(key) ?? [];
+    arr.push(diff);
+    tiersByChartInstrument.set(key, arr);
+  }
+
   const instrumentsByChart = new Map<string, SongChart["instruments"]>();
   for (const ci of chartInstruments) {
     const key = lk.instrument.get(ci.instrumentId);
     if (!key) continue;
     const arr = instrumentsByChart.get(ci.chartId) ?? [];
-    arr.push({ instrument: key, rating: ci.rating });
+    arr.push({
+      instrument: key,
+      rating: ci.rating,
+      difficulties: orderDifficulties(
+        tiersByChartInstrument.get(`${ci.chartId}|${ci.instrumentId}`) ?? [],
+      ),
+    });
     instrumentsByChart.set(ci.chartId, arr);
   }
 

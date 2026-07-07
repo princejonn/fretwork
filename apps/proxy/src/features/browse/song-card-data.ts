@@ -1,10 +1,15 @@
-import { ISSUE_SEVERITY_BY_CODE, type SongCardChart } from "@fretwork/contract";
+import {
+  ISSUE_SEVERITY_BY_CODE,
+  orderDifficulties,
+  type SongCardChart,
+} from "@fretwork/contract";
 import type { IProteusSession } from "@lindorm/proteus";
 import { uniq } from "@lindorm/utils";
 import {
   Author,
   Chart,
   ChartAuthor,
+  ChartDifficulty,
   ChartInstrument,
   ChartIssue,
   SongLink,
@@ -34,18 +39,22 @@ export const loadSongCardData = async (
   const charts = await source.repository(Chart).find({ songId: { $in: songIds } });
   const chartIds = charts.map((c) => c.id);
 
-  const [chartInstruments, chartAuthors, chartIssues, songLinks] = await Promise.all([
-    chartIds.length
-      ? source.repository(ChartInstrument).find({ chartId: { $in: chartIds } })
-      : [],
-    chartIds.length
-      ? source.repository(ChartAuthor).find({ chartId: { $in: chartIds } })
-      : [],
-    chartIds.length
-      ? source.repository(ChartIssue).find({ chartId: { $in: chartIds } })
-      : [],
-    source.repository(SongLink).find({ songId: { $in: songIds }, status: "matched" }),
-  ]);
+  const [chartInstruments, chartDifficulties, chartAuthors, chartIssues, songLinks] =
+    await Promise.all([
+      chartIds.length
+        ? source.repository(ChartInstrument).find({ chartId: { $in: chartIds } })
+        : [],
+      chartIds.length
+        ? source.repository(ChartDifficulty).find({ chartId: { $in: chartIds } })
+        : [],
+      chartIds.length
+        ? source.repository(ChartAuthor).find({ chartId: { $in: chartIds } })
+        : [],
+      chartIds.length
+        ? source.repository(ChartIssue).find({ chartId: { $in: chartIds } })
+        : [],
+      source.repository(SongLink).find({ songId: { $in: songIds }, status: "matched" }),
+    ]);
 
   const authorIds = uniq<string>(chartAuthors.map((cc) => cc.authorId));
   const authors = authorIds.length
@@ -54,12 +63,29 @@ export const loadSongCardData = async (
   const authorName = new Map(authors.map((a) => [a.id, a.name]));
   const authorOfficial = new Map(authors.map((a) => [a.id, a.isOfficial]));
 
-  const instrumentsByChart = new Map<string, { instrument: string }[]>();
+  // Charted difficulty tiers per (chart, instrument) — canonical E→M→H→X order for the badge + the
+  // per-instrument difficulty require in the client pick.
+  const tiersByChartInstrument = new Map<string, string[]>();
+  for (const cd of chartDifficulties) {
+    const diff = lk.difficulty.get(cd.difficultyId);
+    if (!diff) continue;
+    const key = `${cd.chartId}|${cd.instrumentId}`;
+    const arr = tiersByChartInstrument.get(key) ?? [];
+    arr.push(diff);
+    tiersByChartInstrument.set(key, arr);
+  }
+
+  const instrumentsByChart = new Map<string, SongCardChart["instruments"]>();
   for (const ci of chartInstruments) {
     const key = lk.instrument.get(ci.instrumentId);
     if (!key) continue;
     const arr = instrumentsByChart.get(ci.chartId) ?? [];
-    arr.push({ instrument: key });
+    arr.push({
+      instrument: key,
+      difficulties: orderDifficulties(
+        tiersByChartInstrument.get(`${ci.chartId}|${ci.instrumentId}`) ?? [],
+      ),
+    });
     instrumentsByChart.set(ci.chartId, arr);
   }
 

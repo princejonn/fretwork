@@ -7,8 +7,10 @@ import {
   Author,
   Chart,
   ChartAuthor,
+  ChartDifficulty,
   ChartInstrument,
   ChartIssue,
+  Difficulty,
   Instrument,
   SongLink,
 } from "../../proteus/postgres/entities/index.js";
@@ -25,8 +27,10 @@ const makeSource = (rows: Rows) => {
   };
   const byEntity = new Map<unknown, ReturnType<typeof repoFor>>([
     [Instrument, repoFor("instruments")],
+    [Difficulty, repoFor("difficultyLookup")],
     [Chart, repoFor("charts")],
     [ChartInstrument, repoFor("chartInstruments")],
+    [ChartDifficulty, repoFor("chartDifficulties")],
     [ChartAuthor, repoFor("chartAuthors")],
     [ChartIssue, repoFor("chartIssues")],
     [SongLink, repoFor("songLinks")],
@@ -53,6 +57,12 @@ describe("loadSongCardData", () => {
         { id: "ins_d", key: "drums" },
         { id: "ins_b", key: "bass" },
       ],
+      difficultyLookup: [
+        { id: "dif_e", key: "easy" },
+        { id: "dif_m", key: "medium" },
+        { id: "dif_h", key: "hard" },
+        { id: "dif_x", key: "expert" },
+      ],
       charts: [
         { id: "cht_a", songId: "sng_1" },
         { id: "cht_b", songId: "sng_1" },
@@ -61,6 +71,13 @@ describe("loadSongCardData", () => {
         { chartId: "cht_a", instrumentId: "ins_g" },
         { chartId: "cht_a", instrumentId: "ins_d" },
         { chartId: "cht_b", instrumentId: "ins_b" },
+      ],
+      // guitar charts hard+expert (given out of order → loader canonicalises to E→M→H→X); drums
+      // easy-only; bass (cht_b) none charted → empty tiers
+      chartDifficulties: [
+        { chartId: "cht_a", instrumentId: "ins_g", difficultyId: "dif_x" },
+        { chartId: "cht_a", instrumentId: "ins_g", difficultyId: "dif_h" },
+        { chartId: "cht_a", instrumentId: "ins_d", difficultyId: "dif_e" },
       ],
       // deliberately out of position order — the loader must sort by position
       chartAuthors: [
@@ -86,7 +103,10 @@ describe("loadSongCardData", () => {
     const charts = chartsBySong.get("sng_1");
     expect(charts).toHaveLength(2);
     expect(charts?.[0]).toEqual({
-      instruments: [{ instrument: "guitar" }, { instrument: "drums" }],
+      instruments: [
+        { instrument: "guitar", difficulties: ["hard", "expert"] }, // canonicalised order
+        { instrument: "drums", difficulties: ["easy"] },
+      ],
       authors: ["Harmonix", "SomeCharter"], // position 0 first
       official: true, // a credited author is an official studio
       issues: [
@@ -95,7 +115,7 @@ describe("loadSongCardData", () => {
       ],
     });
     expect(charts?.[1]).toEqual({
-      instruments: [{ instrument: "bass" }],
+      instruments: [{ instrument: "bass", difficulties: [] }], // no tiers charted
       authors: ["SomeCharter"],
       official: false,
       issues: [],
