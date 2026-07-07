@@ -16,8 +16,11 @@ export interface BrowseRowProps {
   /** Overrides the translated default (`browse.error`). */
   errorText?: string;
   /** Min column width for the auto-fill grid (px). Default 150 (square tiles); pass a larger value
-   *  for wide tiles like the horizontal `CollageCard`. */
+   *  for wide tiles like the horizontal `CollageCard`. Ignored when `columns` is set. */
   minColWidth?: number;
+  /** Fixed column count per breakpoint (e.g. `{ xs: 1, md: 2 }` for wide song cards). Overrides the
+   *  auto-fill `minColWidth` layout when set. */
+  columns?: Partial<Record<"xs" | "sm" | "md" | "lg" | "xl", number>>;
   /** The tiles (e.g. MediaCards), when loaded. */
   children?: ReactNode;
 }
@@ -25,15 +28,21 @@ export interface BrowseRowProps {
 const Grid = ({
   children,
   minColWidth = 150,
+  columns,
 }: {
   children: ReactNode;
   minColWidth?: number;
+  columns?: BrowseRowProps["columns"];
 }) => (
   <Box
     sx={{
       display: "grid",
-      gridTemplateColumns: `repeat(auto-fill, minmax(${minColWidth}px, 1fr))`,
       gap: 2,
+      gridTemplateColumns: columns
+        ? Object.fromEntries(
+            Object.entries(columns).map(([bp, n]) => [bp, `repeat(${n}, 1fr)`]),
+          )
+        : `repeat(auto-fill, minmax(${minColWidth}px, 1fr))`,
     }}
   >
     {children}
@@ -54,6 +63,7 @@ export const BrowseRow = ({
   emptyText,
   errorText,
   minColWidth,
+  columns,
   children,
 }: BrowseRowProps) => {
   const { t } = useTranslation();
@@ -82,7 +92,10 @@ export const BrowseRow = ({
       ) : null}
 
       {loading ? (
-        <Grid minColWidth={minColWidth}>
+        <Grid
+          minColWidth={minColWidth}
+          columns={columns}
+        >
           {Array.from({ length: skeletonCount }, (_, i) => (
             <Box key={i}>
               <Skeleton
@@ -99,7 +112,12 @@ export const BrowseRow = ({
       ) : isEmpty ? (
         <Typography color="text.secondary">{emptyText ?? t("browse.empty")}</Typography>
       ) : (
-        <Grid minColWidth={minColWidth}>{children}</Grid>
+        <Grid
+          minColWidth={minColWidth}
+          columns={columns}
+        >
+          {children}
+        </Grid>
       )}
     </Box>
   );

@@ -29,6 +29,10 @@ export const Three: Story = {
   args: { tiles: [seed("a"), seed("b"), seed("c")] },
 };
 
+export const Two: Story = {
+  args: { tiles: [seed("a"), seed("b")] },
+};
+
 export const One: Story = {
   args: { tiles: [seed("a")] },
 };

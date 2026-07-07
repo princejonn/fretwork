@@ -1,10 +1,8 @@
-import DownloadIcon from "@mui/icons-material/Download";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlineRounded";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import {
   Box,
-  Button,
   ButtonBase,
   List,
   ListItem,
@@ -20,7 +18,9 @@ import {
 } from "@mui/material";
 import { Fragment, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { DownloadButton } from "./DownloadButton";
 import { HIGHLIGHT_COLOR, InstrumentIcon, type HighlightKind } from "./InstrumentIcon";
+import { SubscribeButton } from "./SubscribeButton";
 
 export interface ChartTableInstrument {
   /** Instrument key (React key + fallback label). */
@@ -64,7 +64,11 @@ export interface ChartTableRow {
 
 export interface ChartTableProps {
   rows: ChartTableRow[];
-  onDownload: (chartId: string) => void;
+  /** The chart's primary action button, chosen by platform/context: `download` (Electron) or
+   *  `subscribe` (web, once users exist). Omit both → no button (current public web). If both are
+   *  given, download wins (in Electron the download button also covers subscribe). */
+  onDownload?: (chartId: string) => void;
+  onSubscribe?: (chartId: string) => void;
 }
 
 // Icon + colour per severity; `rank` orders the badges most-severe first.
@@ -157,15 +161,17 @@ const IssueCell = ({ issues }: { issues: ChartTableIssue[] }) => {
   );
 };
 
-/** One chart row. `highlighted` (a pinned stand-out chart) draws the green accent + download. */
+/** One chart row. `highlighted` (a pinned stand-out chart) draws the green accent + download. The
+ *  download button only renders when `onDownload` is provided (desktop); web is browse-only. */
 const ChartRow = ({
   row,
   onDownload,
+  onSubscribe,
 }: {
   row: ChartTableRow;
-  onDownload: (chartId: string) => void;
+  onDownload?: (chartId: string) => void;
+  onSubscribe?: (chartId: string) => void;
 }) => {
-  const { t } = useTranslation();
   return (
     <TableRow
       hover
@@ -229,20 +235,24 @@ const ChartRow = ({
           <IssueCell issues={row.issues} />
         </Box>
       </TableCell>
-      <TableCell
-        align="right"
-        sx={{ width: "1%", whiteSpace: "nowrap" }}
-      >
-        <Button
-          variant="contained"
-          color={row.highlighted ? "success" : "primary"}
-          size="small"
-          startIcon={<DownloadIcon />}
-          onClick={() => onDownload(row.id)}
+      {onDownload || onSubscribe ? (
+        <TableCell
+          align="right"
+          sx={{ width: "1%", whiteSpace: "nowrap" }}
         >
-          {t("song.download", { defaultValue: "Download" })}
-        </Button>
-      </TableCell>
+          {onDownload ? (
+            <DownloadButton
+              onClick={() => onDownload(row.id)}
+              color={row.highlighted ? "success" : "primary"}
+            />
+          ) : (
+            <SubscribeButton
+              onClick={() => onSubscribe!(row.id)}
+              color={row.highlighted ? "success" : "primary"}
+            />
+          )}
+        </TableCell>
+      ) : null}
     </TableRow>
   );
 };
@@ -268,10 +278,18 @@ const SectionRow = ({ label }: { label: string }) => (
  *  → popover) · download. Presentational — instruments/issues are resolved by the caller. Any
  *  `highlighted` rows (the setlist-source match / top-author pick) group under a "Pinned" heading
  *  above the rest, so the stand-out chart to download is unmistakable. */
-export const ChartTable = ({ rows, onDownload }: ChartTableProps) => {
+export const ChartTable = ({ rows, onDownload, onSubscribe }: ChartTableProps) => {
   const { t } = useTranslation();
   const pinned = rows.filter((r) => r.highlighted);
   const rest = rows.filter((r) => !r.highlighted);
+  const renderRow = (row: ChartTableRow) => (
+    <ChartRow
+      key={row.id}
+      row={row}
+      onDownload={onDownload}
+      onSubscribe={onSubscribe}
+    />
+  );
 
   return (
     <Table size="small">
@@ -279,25 +297,13 @@ export const ChartTable = ({ rows, onDownload }: ChartTableProps) => {
         {pinned.length > 0 && (
           <>
             <SectionRow label={t("song.pinnedCharts", { defaultValue: "Pinned" })} />
-            {pinned.map((row) => (
-              <ChartRow
-                key={row.id}
-                row={row}
-                onDownload={onDownload}
-              />
-            ))}
+            {pinned.map(renderRow)}
             {rest.length > 0 && (
               <SectionRow label={t("song.allCharts", { defaultValue: "All charts" })} />
             )}
           </>
         )}
-        {rest.map((row) => (
-          <ChartRow
-            key={row.id}
-            row={row}
-            onDownload={onDownload}
-          />
-        ))}
+        {rest.map(renderRow)}
       </TableBody>
     </Table>
   );

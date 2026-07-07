@@ -18,7 +18,6 @@ const link = (over: Partial<ListenLink>): ListenLink => ({
   provider: "spotify",
   url: "https://x",
   embedUrl: null,
-  previewUrl: null,
   ...over,
 });
 
@@ -28,29 +27,27 @@ describe("ListenSection", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("shows one preview button, an embed per embeddable provider, and a store link per provider", () => {
+  it("renders an embed per embeddable provider and a store link per provider — no preview button", () => {
     wrap([
       link({
         provider: "appleMusic",
         url: "https://music.apple.com/x",
         embedUrl: "https://embed.music.apple.com/x",
-        previewUrl: "https://cdn/apple.m4a",
       }),
       link({
         provider: "deezer",
         url: "https://deezer.com/x",
         embedUrl: "https://widget.deezer.com/x",
-        previewUrl: "https://cdn/deezer.mp3",
       }),
       link({ provider: "spotify", url: "https://open.spotify.com/x" }),
     ]);
 
-    // One neutral preview button.
-    expect(screen.getByRole("button")).toBeInTheDocument();
+    // Previews now ride the app-wide player — no button here.
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
     // Embeds for the two embeddable providers.
     expect(screen.getByTitle(/Apple Music/)).toBeInTheDocument();
     expect(screen.getByTitle(/Deezer/)).toBeInTheDocument();
-    // A store/webapp link for every provider (Apple + Deezer appear as embed AND link).
+    // A store/webapp link for every provider.
     expect(screen.getByRole("link", { name: /Apple Music/ })).toHaveAttribute(
       "href",
       "https://music.apple.com/x",
@@ -65,41 +62,9 @@ describe("ListenSection", () => {
     );
   });
 
-  it("still offers a preview when only a non-priority provider has a clip", () => {
-    wrap([
-      link({
-        provider: "spotify",
-        url: "https://x",
-        previewUrl: "https://cdn/spotify.mp3",
-      }),
-    ]);
-    expect(screen.getByRole("button")).toBeInTheDocument();
-  });
-
-  it("shows no preview button when no provider has a clip", () => {
+  it("renders only external links when no provider is embeddable", () => {
     wrap([link({ provider: "tidal", url: "https://tidal.com/x" })]);
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /TIDAL/ })).toBeInTheDocument();
-  });
-
-  it("hides the preview button when showPreview is false (page owns it elsewhere)", () => {
-    render(
-      <ThemeProvider theme={theme}>
-        <ListenSection
-          links={[
-            link({
-              provider: "appleMusic",
-              url: "https://music.apple.com/x",
-              previewUrl: "https://cdn/apple.m4a",
-            }),
-          ]}
-          showPreview={false}
-        />
-      </ThemeProvider>,
-    );
-    // no preview button…
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
-    // …but the store link still renders
-    expect(screen.getByRole("link", { name: /Apple Music/ })).toBeInTheDocument();
+    expect(screen.queryByTitle(/TIDAL/)).not.toBeInTheDocument(); // no embed iframe
   });
 });

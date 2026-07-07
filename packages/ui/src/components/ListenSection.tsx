@@ -1,51 +1,31 @@
 import { Box, Divider, Stack, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { EmbedPlayer } from "./EmbedPlayer";
-import { PreviewButton } from "./PreviewButton";
 import { ProviderButton } from "./ProviderButton";
 import { providerMeta } from "./providers";
 
 /** One external music link for a song. Structurally the contract's `SongLinkDto` (kept local so
- *  `ui` stays contract-agnostic — the page passes `song.links` straight in). */
+ *  `ui` stays contract-agnostic — the page passes `song.links` straight in). Preview clips are NOT
+ *  here — they play through the app-wide player (fed from a song id). */
 export interface ListenLink {
   provider: string;
   url: string;
   embedUrl: string | null;
-  previewUrl: string | null;
 }
 
 export interface ListenSectionProps {
   links: ListenLink[];
   /** Accessible song title, woven into embed iframe titles. */
   songLabel?: string;
-  /** Show the 30s preview button here. Off when the page already has a preview elsewhere (e.g. the
-   *  song-detail header) — the audio is coordinated app-wide, but two buttons is redundant. */
-  showPreview?: boolean;
 }
 
-// The 30s preview: Apple's clip first (most reliable), then Deezer, then any provider that has one.
-const PREVIEW_PRIORITY = ["appleMusic", "deezer"];
-
-export const pickPreviewUrl = (links: ListenLink[]): string | null => {
-  for (const provider of PREVIEW_PRIORITY) {
-    const hit = links.find((l) => l.provider === provider && l.previewUrl);
-    if (hit?.previewUrl) return hit.previewUrl;
-  }
-  return links.find((l) => l.previewUrl)?.previewUrl ?? null;
-};
-
-/** The song-detail "Listen" block: a single 30s preview button on top, inline embed players (Deezer
- *  / Apple) in the middle, and Shazam-style branded links for every provider at the bottom. Renders
- *  nothing when the song has no links. Presentational — the proxy owns the links. */
-export const ListenSection = ({
-  links,
-  songLabel,
-  showPreview = true,
-}: ListenSectionProps) => {
+/** The song-detail "Listen" block: inline embed players (Deezer / Apple) on top, and Shazam-style
+ *  branded links out to every provider below. No preview button — that lives in the header and rides
+ *  the app-wide player. Renders nothing when the song has no links. Presentational. */
+export const ListenSection = ({ links, songLabel }: ListenSectionProps) => {
   const { t } = useTranslation();
   if (links.length === 0) return null;
 
-  const previewUrl = pickPreviewUrl(links);
   const embeds = links.filter((l) => l.embedUrl);
 
   return (
@@ -57,12 +37,6 @@ export const ListenSection = ({
       >
         {t("song.listen")}
       </Typography>
-
-      {showPreview && previewUrl ? (
-        <Box sx={{ mb: 3 }}>
-          <PreviewButton url={previewUrl} />
-        </Box>
-      ) : null}
 
       {embeds.length > 0 ? (
         <Stack
