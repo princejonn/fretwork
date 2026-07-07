@@ -207,3 +207,14 @@ workers.ts` from config) so the pure `odesli-client` test imports without pylon 
     about"), to play later. v1 can be device-local (localStorage web / local store desktop, no auth);
     cross-device add-on-phone-play-on-desktop needs sync → rides Phase 2 (OIDC IdP + per-user data).
     Decide storage + shape (ordered list of songKeys) when picked up.
+  - **Multi-country enrichment (needs `User.country` + `User.locale`)** — provider storefronts are
+    hardcoded to US in the enrichment clients (e.g. Apple's `country` param, Odesli's `userCountry`),
+    which resolves wrong links for non-US users. **When building this, first audit the enrichment
+    clients for ALL hardcoded storefront/country/region values — more may have been added since this
+    note.** Fix: query US first, then the DISTINCT set of countries our users actually have — so the
+    User entity (lands with Phase 2 OIDC IdP) needs a `country` (and probably `locale`) column to
+    source that set from the DB. `SongLink` already carries a `country` column (`NOT NULL DEFAULT
+'US'`), so today's links are all stamped 'US'; the remaining work is to (a) query the extra
+    countries, (b) extend the unique constraint from `(song, provider)` to `(song, provider, country)`
+    so multiple markets coexist, and (c) serve with the caller's country → 'US' fallback. Deferred
+    until users exist.
