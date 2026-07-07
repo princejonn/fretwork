@@ -15,15 +15,24 @@ export interface BrowseRowProps {
   emptyText?: string;
   /** Overrides the translated default (`browse.error`). */
   errorText?: string;
+  /** Min column width for the auto-fill grid (px). Default 150 (square tiles); pass a larger value
+   *  for wide tiles like the horizontal `CollageCard`. */
+  minColWidth?: number;
   /** The tiles (e.g. MediaCards), when loaded. */
   children?: ReactNode;
 }
 
-const Grid = ({ children }: { children: ReactNode }) => (
+const Grid = ({
+  children,
+  minColWidth = 150,
+}: {
+  children: ReactNode;
+  minColWidth?: number;
+}) => (
   <Box
     sx={{
       display: "grid",
-      gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
+      gridTemplateColumns: `repeat(auto-fill, minmax(${minColWidth}px, 1fr))`,
       gap: 2,
     }}
   >
@@ -44,6 +53,7 @@ export const BrowseRow = ({
   skeletonCount = 8,
   emptyText,
   errorText,
+  minColWidth,
   children,
 }: BrowseRowProps) => {
   const { t } = useTranslation();
@@ -72,7 +82,7 @@ export const BrowseRow = ({
       ) : null}
 
       {loading ? (
-        <Grid>
+        <Grid minColWidth={minColWidth}>
           {Array.from({ length: skeletonCount }, (_, i) => (
             <Box key={i}>
               <Skeleton
@@ -89,7 +99,7 @@ export const BrowseRow = ({
       ) : isEmpty ? (
         <Typography color="text.secondary">{emptyText ?? t("browse.empty")}</Typography>
       ) : (
-        <Grid>{children}</Grid>
+        <Grid minColWidth={minColWidth}>{children}</Grid>
       )}
     </Box>
   );

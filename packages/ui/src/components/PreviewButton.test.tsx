@@ -41,4 +41,24 @@ describe("PreviewButton", () => {
     expect(created[0].src).toBe("https://cdn/clip.mp3");
     expect(created[0].play).toHaveBeenCalledOnce();
   });
+
+  it("pauses the currently-playing preview when another one starts (one at a time)", () => {
+    render(
+      <ThemeProvider theme={theme}>
+        <PreviewButton url="https://cdn/one.mp3" />
+        <PreviewButton url="https://cdn/two.mp3" />
+      </ThemeProvider>,
+    );
+    const [first, second] = screen.getAllByRole("button");
+
+    fireEvent.click(first);
+    expect(created).toHaveLength(1);
+    expect(created[0].play).toHaveBeenCalledOnce();
+
+    fireEvent.click(second);
+    expect(created).toHaveLength(2);
+    expect(created[1].play).toHaveBeenCalledOnce();
+    // starting the second preview pauses the first
+    expect(created[0].pause).toHaveBeenCalled();
+  });
 });

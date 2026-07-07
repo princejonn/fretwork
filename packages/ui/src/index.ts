@@ -6,10 +6,22 @@ export { AppShell, type AppShellProps, type NavItem } from "./components/AppShel
 export { Breadcrumbs, type BreadcrumbsProps, type Crumb } from "./components/Breadcrumbs";
 export { BrowsePage, type BrowsePageProps } from "./components/BrowsePage";
 export { BrowseRow, type BrowseRowProps } from "./components/BrowseRow";
+export {
+  ChartTable,
+  type ChartTableProps,
+  type ChartTableRow,
+  type ChartTableInstrument,
+  type ChartTableIssue,
+} from "./components/ChartTable";
+export { CollageCard, type CollageCardProps } from "./components/CollageCard";
+export { CoverCard, type CoverCardProps } from "./components/CoverCard";
+export { CoverCollage, type CoverCollageProps } from "./components/CoverCollage";
 export { DetailHeader, type DetailHeaderProps } from "./components/DetailHeader";
 export { EmbedPlayer, type EmbedPlayerProps } from "./components/EmbedPlayer";
+export { InstrumentIcon, type InstrumentIconProps } from "./components/InstrumentIcon";
 export {
   ListenSection,
+  pickPreviewUrl,
   type ListenSectionProps,
   type ListenLink,
 } from "./components/ListenSection";

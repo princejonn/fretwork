@@ -81,4 +81,25 @@ describe("ListenSection", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /TIDAL/ })).toBeInTheDocument();
   });
+
+  it("hides the preview button when showPreview is false (page owns it elsewhere)", () => {
+    render(
+      <ThemeProvider theme={theme}>
+        <ListenSection
+          links={[
+            link({
+              provider: "appleMusic",
+              url: "https://music.apple.com/x",
+              previewUrl: "https://cdn/apple.m4a",
+            }),
+          ]}
+          showPreview={false}
+        />
+      </ThemeProvider>,
+    );
+    // no preview button…
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    // …but the store link still renders
+    expect(screen.getByRole("link", { name: /Apple Music/ })).toBeInTheDocument();
+  });
 });
