@@ -28,6 +28,9 @@ const cors: CorsOptions | undefined = config.cors.enabled
     }
   : undefined;
 
+// Response cache + rate limit run in production only; dev/test serve fresh + unthrottled.
+const isProduction = config.nodeEnv === "production";
+
 export const pylon = new Pylon({
   logger,
   amphora,
@@ -41,10 +44,10 @@ export const pylon = new Pylon({
   // Shared ephemeral (redis) source: backs rate limit and the response cache
   // (useCache). Each feature resolves its source as <feature>.keyValue ?? keyValue.
   keyValue: keyValueSource,
-  // Cache SOURCE stays wired in every env (disabling it makes `useCache` throw cache_not_configured).
-  // The prod-only gating happens per-route via `prodCache` (a `skip` that bypasses outside prod), so
-  // dev serves fresh responses without a long TTL masking handler/data changes.
-  cache: { enabled: true },
+  // Response cache — production only. Outside prod pylon's `useCache` no-ops (X-Pylon-Cache: DISABLED)
+  // instead of throwing, so a long TTL never masks a handler/data change in dev. Routes use plain
+  // `useCache(ttl, scope)` — the old per-route `prodCache` skip wrapper is gone.
+  cache: { enabled: isProduction },
   // The catalog ingest worker (when enabled). Pylon starts it on boot — the first
   // run backfills the whole catalog, then it self-updates every interval — and
   // drains it on stop. Off in dev/test so nothing hits enchor there.
@@ -70,7 +73,8 @@ export const pylon = new Pylon({
   // pylon sessions are OFF (kryptos disabled); the user feature returns later as a
   // resource server on the dedicated OIDC IdP (see .tmp/docs users-and-auth-asbuilt).
   rateLimit: {
-    enabled: true,
+    // Production only — dev/test aren't throttled (pylon skips the middleware entirely when off).
+    enabled: isProduction,
     // Sliding window — smooth, no 2x burst at the window boundary. (This 500'd earlier on
     // the redis source via a timestamps[] deserialization bug in @lindorm/pylon, fixed
     // upstream 2026-07-03.)
