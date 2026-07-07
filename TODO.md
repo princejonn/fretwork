@@ -8,24 +8,6 @@ is the chronological _done_ + decisions history (read it after a compact to catc
 Discipline: add a line as soon as a thread is raised; tick/delete it when done (move milestones to the
 worklog). Keep it current — same reflex as committing.
 
-## Commit sweep — the big one
-
-The entire client feature arc from recent sessions is **UNCOMMITTED** (song card + global player +
-MiniPlayer, detail-rich / lean-array song DTOs, theme switcher, 1/2/3 song grid, 20-step pagination,
-pylon cache/rate-limit gating, download/subscribe buttons, CoverCollage layouts…). Before committing:
-
-- [ ] **Tests + stories** (deferred per the "tests at commit time" rule) — write/update, then run
-      `turbo typecheck lint test` + storybook build green. Known stale/broken:
-  - ui: `PlayerProvider.test` (new `loadTrack` signature), `MiniPlayer` test/stories (`provider`),
-    `ListenSection` test/stories (previewUrl/showPreview removed), `CoverCollage.test` (2/3 layouts),
-    `ChartTable` tests (`onDownload` optional + download/subscribe), `SongCard` tests.
-  - proxy: browse handler tests (now call `loadSongCardData` → mock the session), rate-limit test
-    (now prod-only), anything asserting the old 256 page-size cap.
-- [ ] **Stage source only** — never the `@lindorm` `file:` manifests (root `package.json`,
-      `apps/proxy/package.json`, `package-lock.json`). `packages/platform/package.json` gained a real
-      `@fretwork/contract` dep → that one IS committable.
-- [ ] Split into logical commits; lowercase subjects (commitlint), no attribution.
-
 ## In-flight features
 
 - **Static CDN `/cdn/*`** — ✅ route built + verified: `routes/cdn.ts` = `useStatic({ root:
@@ -36,11 +18,11 @@ resolve(config.cdn.rootDir), maxAge: "7d", visibility: "public" })`. Root is **c
   **Remaining:**
   - [ ] **Prod storage** — either mount a volume + `CDN__ROOT_DIR=/data/cdn` (preferred), or commit
         images under `apps/proxy/assets/cdn/` and ensure that dir lands in the Docker runtime image.
-  - ✅ **Setlist covers wired** — 24 game covers self-hosted (`games.json` → `/cdn/setlists/<slug>`,
-    `cdnUrl()` + `config.cdn.baseUrl` build the URL at ingest; custom leaves honour covers too). DB
-    rebuilt: 24 setlists on `/cdn`, GH Live/RB Blitz/community → collage. Set `CDN__BASE_URL` in prod.
-  - [ ] Optional: hunt covers for the remaining boxless official ones if desired (GH Live wide logo,
-        RB Blitz digital) — currently collage, which is fine.
+  - ✅ **Setlist covers wired** — 25 game covers self-hosted (`games.json` → `/cdn/setlists/<slug>`,
+    `cdnUrl()` + `config.cdn.baseUrl` build the URL at ingest; custom leaves honour covers too). GH
+    Live + RB Blitz now have proper covers too; community leaves still collage. Rock Band Rivals was
+    folded into the RB4 parent as its `dlc`→"Store" child (no standalone leaf). Set `CDN__BASE_URL`
+    in prod.
   - Note: tsx-watch misses newly-_created_ route files — **restart the proxy dev server** to get
     `/cdn` on your running instance.
 - [ ] **Download / Subscribe hidden on web** — mechanism ready (`DownloadButton` / `SubscribeButton`,
