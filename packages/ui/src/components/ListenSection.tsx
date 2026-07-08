@@ -39,9 +39,16 @@ export const ListenSection = ({ links, songLabel }: ListenSectionProps) => {
       </Typography>
 
       {embeds.length > 0 ? (
-        <Stack
-          spacing={2}
-          sx={{ mb: 3, maxWidth: 660 }}
+        <Box
+          sx={{
+            mb: 3,
+            display: "grid",
+            gap: 2,
+            // Side by side once there's room (lg+, where the detail page is ~1000px wide); a single
+            // column below, width-capped so a lone embed doesn't stretch too wide.
+            gridTemplateColumns: { xs: "1fr", lg: "repeat(2, minmax(0, 1fr))" },
+            maxWidth: { xs: 660, lg: "none" },
+          }}
         >
           {embeds.map((link) => (
             <EmbedPlayer
@@ -55,7 +62,7 @@ export const ListenSection = ({ links, songLabel }: ListenSectionProps) => {
               }
             />
           ))}
-        </Stack>
+        </Box>
       ) : null}
 
       <Stack
