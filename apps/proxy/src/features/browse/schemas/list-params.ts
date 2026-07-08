@@ -9,3 +9,22 @@ export const dir = z.enum(["asc", "desc"]).default("desc");
 // Optional simple name filter for the browse lists (case-insensitive "contains"). Empty/whitespace
 // is treated as "no filter" by the handlers. Advanced querying lives on the dedicated /search.
 export const search = z.string().trim().max(100).optional();
+
+// Opinionated browse from the user's settings: comma-separated required instrument config keys +
+// required author ids. When set, a list shows only items with ONE chart covering EVERY required
+// instrument AND by one of the required authors. Empty/absent → no requirement. (Search stays pure —
+// these are browse-only.)
+const csvList = z
+  .string()
+  .trim()
+  .optional()
+  .transform((s) =>
+    s
+      ? s
+          .split(",")
+          .map((x) => x.trim())
+          .filter(Boolean)
+      : [],
+  );
+export const requiredInstruments = csvList;
+export const requiredAuthors = csvList;

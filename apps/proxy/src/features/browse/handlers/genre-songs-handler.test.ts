@@ -36,7 +36,7 @@ const song = (over: Record<string, unknown> = {}) => ({
   songKey: "metallica|masterofpuppets",
   name: "Master of Puppets",
   artistCredit: "Metallica",
-  album: { id: "alb_1", name: "Master of Puppets" }, // loaded via relations: ["album"]
+  albumId: "alb_1", // album name batch-loaded separately
   year: "1986",
   artUrl: "https://files.enchor.us/art.jpg",
   chartCount: 3,
@@ -45,21 +45,17 @@ const song = (over: Record<string, unknown> = {}) => ({
 });
 
 describe("genreSongsHandler", () => {
-  it("defaults to chartCount DESC and reads the album via a relation", async () => {
+  it("defaults to chartCount DESC and batch-loads the album name", async () => {
     const repo = createMockRepository();
     repo.findPaginated.mockResolvedValue(page([song()]) as never);
+    repo.find.mockResolvedValue([{ id: "alb_1", name: "Master of Puppets" }] as never);
 
     const result = await genreSongsHandler(makeCtx({ genreId: "gnr_1" }, repo));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       { genreId: "gnr_1", chartCount: { $gt: 0 } },
-      {
-        order: { chartCount: "DESC", id: "ASC" },
-        relations: ["album"],
-        page: 1,
-        pageSize: 50,
-      },
+      { order: { chartCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
     );
     expect(result.body.data).toEqual([
       {
@@ -81,7 +77,7 @@ describe("genreSongsHandler", () => {
   it("maps order=name dir=asc and leaves album null when the song has none", async () => {
     const repo = createMockRepository();
     repo.findPaginated.mockResolvedValue(
-      page([song({ album: null, artUrl: null })]) as never,
+      page([song({ albumId: null, artUrl: null })]) as never,
     );
 
     const result = await genreSongsHandler(
@@ -91,7 +87,7 @@ describe("genreSongsHandler", () => {
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       { genreId: "gnr_1", chartCount: { $gt: 0 } },
-      { order: { name: "ASC", id: "ASC" }, relations: ["album"], page: 1, pageSize: 50 },
+      { order: { name: "ASC", id: "ASC" }, page: 1, pageSize: 50 },
     );
     expect(result.body.data[0]?.album).toBeNull();
   });

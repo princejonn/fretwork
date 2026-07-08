@@ -1,10 +1,12 @@
 import type { BrowseSong, SongsResponse } from "@fretwork/contract";
-import { buildOrder } from "../utils/build-order.js";
 import { InternalServerError, NotFoundError } from "@lindorm/errors";
 import { uniq } from "@lindorm/utils";
 import { Album, Author, Song } from "../../../proteus/postgres/entities/index.js";
+import { frag } from "../../search/queries/project-songs.js";
 import type { ServerHandler } from "../../../types/context.js";
 import { authorSongsRequestSchema } from "../schemas/author-songs-request.js";
+import { buildOrder } from "../utils/build-order.js";
+import { andFragments, resolveRequiredFilter } from "../utils/required-filter.js";
 import { loadSongCardData } from "../utils/song-card-data.js";
 
 /**
@@ -22,7 +24,8 @@ export const authorSongsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { authorId, page, pageSize, sort } = ctx.data;
+  const { authorId, page, pageSize, sort, requiredInstruments, requiredAuthors } =
+    ctx.data;
 
   const author = await ctx.proteus.repository(Author).findOne({ id: authorId });
   if (!author) {
@@ -34,16 +37,27 @@ export const authorSongsHandler: ServerHandler<
 
   const orderBy = buildOrder(sort);
 
-  const [songs, total] = await ctx.proteus
-    .queryBuilder(Song)
-    .whereRaw({
-      __brand: "SqlFragment" as const,
+  // This author's songs (EXISTS over ChartAuthor) AND — when set — the opinionated required filter,
+  // combined into one predicate so the params line up.
+  const required = await resolveRequiredFilter(
+    ctx.proteus,
+    requiredInstruments,
+    requiredAuthors,
+  );
+  const where = andFragments(
+    {
       sql:
         `EXISTS (SELECT 1 FROM "Chart" c` +
         ` JOIN "ChartAuthor" ca ON ca.chart_id = c.id` +
         ` WHERE c.song_id = t0.id AND ca.author_id = $1)`,
       params: [authorId],
-    })
+    },
+    required,
+  )!;
+
+  const [songs, total] = await ctx.proteus
+    .queryBuilder(Song)
+    .whereRaw(frag(where))
     .orderBy(orderBy)
     .skip((page - 1) * pageSize)
     .take(pageSize)

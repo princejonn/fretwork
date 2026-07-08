@@ -1,14 +1,17 @@
 import type { BrowseSong, SongsResponse } from "@fretwork/contract";
-import { buildOrder } from "../utils/build-order.js";
 import { InternalServerError } from "@lindorm/errors";
-import { Song } from "../../../proteus/postgres/entities/index.js";
+import { Album, Song } from "../../../proteus/postgres/entities/index.js";
+import { frag } from "../../search/queries/project-songs.js";
 import type { ServerHandler } from "../../../types/context.js";
 import { albumSongsRequestSchema } from "../schemas/album-songs-request.js";
+import { buildOrder } from "../utils/build-order.js";
+import { resolveRequiredFilter } from "../utils/required-filter.js";
 import { loadSongCardData } from "../utils/song-card-data.js";
 
 /**
- * `GET /v1/albums/:albumId/songs` — songs on this album. `Song.albumId` is a real column, so this is
- * a direct paginated repository read (cached), excluding orphan (0-chart) songs.
+ * `GET /v1/albums/:albumId/songs` — songs on this album (`Song.albumId` is a real column). A direct
+ * cached paginated read normally; when the opinionated `required*` filters are set it drops to a
+ * `queryBuilder` with a same-chart EXISTS. The album name is the same for every row (this album).
  */
 export const albumSongsHandler: ServerHandler<
   typeof albumSongsRequestSchema,
@@ -19,15 +22,48 @@ export const albumSongsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { albumId, page, pageSize, sort } = ctx.data;
+  const { albumId, page, pageSize, sort, requiredInstruments, requiredAuthors } =
+    ctx.data;
   const orderBy = buildOrder(sort);
+  const required = await resolveRequiredFilter(
+    ctx.proteus,
+    requiredInstruments,
+    requiredAuthors,
+  );
 
-  const { data: songs, ...pagination } = await ctx.proteus
-    .repository(Song)
-    .findPaginated(
-      { albumId, chartCount: { $gt: 0 } },
-      { order: orderBy, relations: ["album"], page, pageSize },
-    );
+  let songs: Song[];
+  let pagination: Omit<SongsResponse, "data">;
+  if (required) {
+    const [rows, total] = await ctx.proteus
+      .queryBuilder(Song)
+      .where({ albumId, chartCount: { $gt: 0 } })
+      .whereRaw(frag(required))
+      .orderBy(orderBy)
+      .skip((page - 1) * pageSize)
+      .take(pageSize)
+      .getManyAndCount();
+    songs = rows;
+    pagination = {
+      total,
+      page,
+      pageSize,
+      totalPages: Math.ceil(total / pageSize),
+      hasMore: page * pageSize < total,
+    };
+  } else {
+    const { data, ...rest } = await ctx.proteus
+      .repository(Song)
+      .findPaginated(
+        { albumId, chartCount: { $gt: 0 } },
+        { order: orderBy, page, pageSize },
+      );
+    songs = data;
+    pagination = rest;
+  }
+
+  // Every row is on this album, so its name is the same — fetch it once.
+  const album = await ctx.proteus.repository(Album).findOne({ id: albumId });
+  const albumName = album?.name ?? null;
 
   const card = await loadSongCardData(
     ctx.proteus,
@@ -42,7 +78,7 @@ export const albumSongsHandler: ServerHandler<
         songKey: song.songKey,
         name: song.name,
         artist: song.artistCredit,
-        album: song.album?.name ?? null,
+        album: albumName,
         year: song.year,
         artUrl: song.artUrl,
         chartCount: song.chartCount,

@@ -36,7 +36,6 @@ const song = (over: Record<string, unknown> = {}) => ({
   songKey: "metallica|masterofpuppets",
   name: "Master of Puppets",
   artistCredit: "Metallica",
-  album: { id: "alb_1", name: "Master of Puppets" },
   year: "1986",
   artUrl: "https://files.enchor.us/art.jpg",
   chartCount: 3,
@@ -48,13 +47,15 @@ describe("albumSongsHandler", () => {
   it("defaults to name ASC, scopes to the album, and excludes orphan songs", async () => {
     const repo = createMockRepository();
     repo.findPaginated.mockResolvedValue(page([song()]) as never);
+    // album name fetched once (same for every row on the album)
+    repo.findOne.mockResolvedValue({ id: "alb_1", name: "Master of Puppets" } as never);
 
     const result = await albumSongsHandler(makeCtx({ albumId: "alb_1" }, repo));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       { albumId: "alb_1", chartCount: { $gt: 0 } },
-      { order: { name: "ASC", id: "ASC" }, relations: ["album"], page: 1, pageSize: 50 },
+      { order: { name: "ASC", id: "ASC" }, page: 1, pageSize: 50 },
     );
     expect(result.body.data).toEqual([
       {

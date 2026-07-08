@@ -1,6 +1,6 @@
 import { makeSortSchema } from "@fretwork/contract";
 import { z } from "zod";
-import { page, pageSize } from "./list-params.js";
+import { page, pageSize, requiredAuthors, requiredInstruments } from "./list-params.js";
 
 export const GENRE_SONG_ORDER_FIELDS = [
   "chartCount",
@@ -19,6 +19,8 @@ export const genreSongsRequestSchema = z.object({
   genreId: z.string().min(1),
   page,
   pageSize,
+  requiredInstruments,
+  requiredAuthors,
   sort: makeSortSchema(GENRE_SONG_ORDER_FIELDS, [{ field: "chartCount", dir: "desc" }]),
 });
 export type GenreSongsRequest = z.infer<typeof genreSongsRequestSchema>;
