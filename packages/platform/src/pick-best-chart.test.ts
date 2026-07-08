@@ -135,6 +135,22 @@ describe("pickBestChart", () => {
     ).toBeNull();
   });
 
+  it("a required author (ANY) wins over a higher-priority non-required author", () => {
+    const best = pickBestChart(
+      [
+        chart({ id: "priority", authors: ["Neversoft"] }), // higher up the priority list
+        chart({ id: "required", authors: ["Harmonix"] }), // required → wins regardless
+      ],
+      settings({
+        authorPriority: [
+          { id: "a1", name: "Neversoft" },
+          { id: "a2", name: "Harmonix", required: true },
+        ],
+      }),
+    );
+    expect(best?.id).toBe("required");
+  });
+
   it("prefers the highest-priority author over an official chart", () => {
     const best = pickBestChart(
       [

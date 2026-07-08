@@ -233,7 +233,7 @@
       "search": "Lägg till en charter…",
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
-      "help": "Sök efter charters och lägg till dem; dra för att ange ordningen vi föredrar vid nedladdning."
+      "help": "Sök efter chartare och lägg till dem; dra för att ställa in nedladdnings­ordningen. Markera några som ”obligatorisk” — ett chart av någon av dina obligatoriska chartare vinner valet, och när du bläddrar visas bara låtar som har ett."
     }
   }
 }

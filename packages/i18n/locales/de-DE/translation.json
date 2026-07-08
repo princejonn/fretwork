@@ -233,7 +233,7 @@
       "search": "Charter hinzufügen…",
       "chartCount_one": "{{count, number}} Chart",
       "chartCount_other": "{{count, number}} Charts",
-      "help": "Suche nach Chartern und füge sie hinzu; ziehe, um die Reihenfolge festzulegen, die wir beim Download bevorzugen."
+      "help": "Suche nach Chartern und füge sie hinzu; ziehe, um die Download-Reihenfolge festzulegen. Markiere welche als „erforderlich“ — ein Chart von einem deiner erforderlichen Charter gewinnt die Auswahl, und beim Stöbern werden nur Songs gezeigt, die eines haben."
     }
   }
 }

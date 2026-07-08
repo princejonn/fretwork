@@ -233,7 +233,7 @@
       "search": "Añadir un charter…",
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
-      "help": "Busca charters y añádelos; arrastra para fijar el orden que preferimos al descargar."
+      "help": "Busca charters y añádelos; arrastra para fijar el orden de prioridad de descarga. Marca algunos como «obligatorio»: un chart de cualquiera de tus charters obligatorios gana la selección, y al explorar solo se muestran canciones que tengan uno."
     }
   }
 }

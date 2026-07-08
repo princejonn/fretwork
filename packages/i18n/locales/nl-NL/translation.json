@@ -233,7 +233,7 @@
       "search": "Charter toevoegen…",
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
-      "help": "Zoek naar charters en voeg ze toe; sleep om de volgorde in te stellen die we bij het downloaden verkiezen."
+      "help": "Zoek charters en voeg ze toe; sleep om de downloadvolgorde te bepalen. Markeer sommige als “vereist” — een chart van een van je vereiste charters wint de keuze, en bij bladeren zie je alleen nummers die er een hebben."
     }
   }
 }

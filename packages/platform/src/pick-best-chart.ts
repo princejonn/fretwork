@@ -17,16 +17,19 @@ export interface ChartLike {
  *
  * A chart must satisfy every *required* instrument to be a candidate ({@link satisfiesRequired}).
  * Among candidates the best is chosen by comparing, in order (each a tiebreak for the previous):
- *   1. top authors — the chart's **primary** author (position 0) ranked in author-priority order.
+ *   1. **required author** — the chart is BY a required author (its primary author is one of the
+ *      user's `required` authors, ANY of them). The strongest signal; a required author never
+ *      hard-*filters* the pick (you still get a chart if none match), but when one exists it wins.
+ *   2. top authors — the chart's **primary** author (position 0) ranked in author-priority order.
  *      The primary is the strong signal: a community chart that merely *credits* a priority author
  *      (e.g. "Community, Neversoft") is not a chart *by* them.
- *   2. credited official priority author — a *lower* weight so it never overrides the primary: when a
+ *   3. credited official priority author — a *lower* weight so it never overrides the primary: when a
  *      priority author who is an **official** studio is credited anywhere, that chart edges ahead
  *      (a Neversoft-credited port beats an unrelated chart, but not a primary-Neversoft chart).
- *   3. all wanted instruments — how many of the user's settings instruments the chart covers
- *   4. official authors
- *   5. most instruments
- *   6. fewest errors → 7. fewest warnings → 8. fewest info
+ *   4. all wanted instruments — how many of the user's settings instruments the chart covers
+ *   5. official authors
+ *   6. most instruments
+ *   7. fewest errors → 8. fewest warnings → 9. fewest info
  * Ties keep the earlier chart (the API's order).
  */
 
@@ -61,6 +64,9 @@ export const satisfiesRequired = (chart: ChartLike, settings: Settings): boolean
  *  the display + the pick share one ranking. */
 export const chartScore = (chart: ChartLike, settings: Settings): number[] => {
   const priorityNames = settings.authorPriority.map((a) => a.name);
+  const requiredAuthors = new Set(
+    settings.authorPriority.filter((a) => a.required).map((a) => a.name),
+  );
   const officialPriority = new Set(
     settings.authorPriority.filter((a) => a.official).map((a) => a.name),
   );
@@ -68,6 +74,8 @@ export const chartScore = (chart: ChartLike, settings: Settings): number[] => {
   // Primary author (position 0) is the strong signal — a priority author credited on someone else's
   // chart isn't a chart by them.
   const primaryAuthor = chart.authors[0];
+  // Top signal: the chart is BY a required author (ANY of them) — its primary author is required.
+  const requiredAuthor = primaryAuthor && requiredAuthors.has(primaryAuthor) ? 1 : 0;
   const authorIdx = primaryAuthor ? priorityNames.indexOf(primaryAuthor) : -1;
   const authorScore = authorIdx === -1 ? 0 : priorityNames.length - authorIdx;
   // Lower-weighted: a credited *official* priority author (anywhere) still means something.
@@ -76,6 +84,7 @@ export const chartScore = (chart: ChartLike, settings: Settings): number[] => {
     chart.instruments.some((i) => i.instrument === k),
   ).length;
   return [
+    requiredAuthor,
     authorScore,
     officialCredited,
     wantedCount,

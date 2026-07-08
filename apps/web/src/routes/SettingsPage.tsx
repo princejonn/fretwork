@@ -72,6 +72,12 @@ export const SettingsPage = () => {
     });
   const removeAuthor = (id: string) =>
     update({ authorPriority: settings.authorPriority.filter((a) => a.id !== id) });
+  const toggleAuthorRequired = (id: string) =>
+    update({
+      authorPriority: settings.authorPriority.map((a) =>
+        a.id === id ? { ...a, required: !a.required } : a,
+      ),
+    });
 
   return (
     <Box sx={{ maxWidth: 720, mx: "auto" }}>
@@ -275,6 +281,16 @@ export const SettingsPage = () => {
             sx={{ alignItems: "center" }}
           >
             <Typography sx={{ flex: 1, minWidth: 0 }}>{a.name}</Typography>
+            <FormControlLabel
+              control={
+                <Switch
+                  size="small"
+                  checked={a.required ?? false}
+                  onChange={() => toggleAuthorRequired(a.id)}
+                />
+              }
+              label={t("settings.required")}
+            />
             <IconButton
               size="small"
               aria-label={t("settings.remove")}

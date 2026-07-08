@@ -233,7 +233,7 @@
       "search": "Add a charter…",
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
-      "help": "Search for charters and add them; drag to set the order we prefer when downloading."
+      "help": "Search for charters and add them; drag to set the download-priority order. Mark any as “required” — a chart by any of your required charters wins the pick, and browsing shows only songs that have one."
     }
   }
 }

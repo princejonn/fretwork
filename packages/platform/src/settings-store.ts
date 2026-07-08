@@ -13,6 +13,10 @@ export interface AuthorPref {
   /** Whether this is an official studio (Neversoft/Harmonix/…). Lets the chart pick give a credited
    *  official author some weight even when they're not the chart's primary author. */
   official?: boolean;
+  /** When true, this author is a REQUIRED signal (ANY across required authors): a chart whose primary
+   *  author is a required author wins strongly in the pick (a strong signal, not a hard filter there),
+   *  and browse only shows songs that have such a chart (a hard filter there). */
+  required?: boolean;
 }
 
 /** The user's local preferences. Device-local (localStorage) in v1; synced per-user in phase 2. */

@@ -233,7 +233,7 @@
       "search": "Ajouter un charter…",
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
-      "help": "Recherche des charters et ajoute-les ; fais glisser pour définir l’ordre préféré au téléchargement."
+      "help": "Recherche des charters et ajoute-les ; glisse pour définir l’ordre de priorité de téléchargement. Marques-en comme « requis » — un chart de l’un de tes charters requis l’emporte, et la navigation n’affiche que les morceaux qui en ont un."
     }
   }
 }
