@@ -15,18 +15,13 @@ const wrap = (props: Partial<DownloadButtonProps> = {}) =>
   );
 
 describe("DownloadButton", () => {
-  it("renders a download-labelled button and fires onClick", () => {
+  it("renders a green download-labelled button and fires onClick", () => {
     const onClick = vi.fn();
     wrap({ onClick });
     const btn = screen.getByRole("button", { name: /download/i });
+    // download is always the family's green (one colour per action)
+    expect(btn.className).toMatch(/colorSuccess/);
     fireEvent.click(btn);
     expect(onClick).toHaveBeenCalledTimes(1);
-  });
-
-  it("applies the success colour for the pinned/best pick", () => {
-    wrap({ color: "success" });
-    expect(screen.getByRole("button", { name: /download/i }).className).toMatch(
-      /colorSuccess/,
-    );
   });
 });

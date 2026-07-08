@@ -1,25 +1,38 @@
+import PauseIcon from "@mui/icons-material/Pause";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import { useTranslation } from "react-i18next";
-import { useAudioPreview } from "../hooks/useAudioPreview";
-import { PlayButton } from "./PlayButton";
+import { ActionButton } from "./ActionButton";
 
 export interface PreviewButtonProps {
-  /** A 30s preview clip url (e.g. a provider's `previewUrl`). */
-  url: string;
-  size?: number;
+  /** True while this song's preview is the active track and playing (shows Pause). */
+  active?: boolean;
+  /** True while the clip is loading (spinner). */
+  loading?: boolean;
+  onClick: () => void;
+  size?: "small" | "medium" | "large";
+  fullWidth?: boolean;
 }
 
-/** The single 30s-preview play/pause button for a song. Owns the audio via `useAudioPreview`;
- *  renders the presentational `PlayButton`. */
-export const PreviewButton = ({ url, size }: PreviewButtonProps) => {
+/** Preview action — plays/pauses the song's 30s preview through the app-wide player (the MiniPlayer
+ *  shows now-playing + progress, so no ring is needed here). A member of the song-action button
+ *  family (primary). Presentational — the caller owns the player state. */
+export const PreviewButton = ({
+  active,
+  loading,
+  onClick,
+  size,
+  fullWidth,
+}: PreviewButtonProps) => {
   const { t } = useTranslation();
-  const { state, progress, toggle } = useAudioPreview(url);
   return (
-    <PlayButton
-      state={state}
-      progress={progress}
-      onToggle={toggle}
+    <ActionButton
+      icon={active ? <PauseIcon /> : <PlayArrowIcon />}
+      label={active ? t("listen.pause") : t("listen.play")}
+      color="primary"
+      onClick={onClick}
       size={size}
-      label={state === "playing" ? t("listen.pause") : t("listen.play")}
+      fullWidth={fullWidth}
+      loading={loading}
     />
   );
 };

@@ -1,34 +1,25 @@
 import DownloadIcon from "@mui/icons-material/Download";
-import { Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { ActionButton } from "./ActionButton";
 
 export interface DownloadButtonProps {
   onClick: () => void;
-  /** `success` for the pinned/best pick, else `primary`. */
-  color?: "primary" | "success";
   size?: "small" | "medium" | "large";
   fullWidth?: boolean;
 }
 
-/** Download action — the Electron capability. Context-agnostic: the caller binds it to a specific
- *  chart (chart table) or to a song's best chart (song-detail header). Presentational. */
-export const DownloadButton = ({
-  onClick,
-  color = "primary",
-  size = "small",
-  fullWidth,
-}: DownloadButtonProps) => {
+/** Download action (Electron capability) — a member of the song-action button family (green).
+ *  Context-agnostic: the caller binds it to a chart (chart table) or a song's best chart (header). */
+export const DownloadButton = ({ onClick, size, fullWidth }: DownloadButtonProps) => {
   const { t } = useTranslation();
   return (
-    <Button
-      variant="contained"
-      color={color}
+    <ActionButton
+      icon={<DownloadIcon />}
+      label={t("song.download")}
+      color="success"
+      onClick={onClick}
       size={size}
       fullWidth={fullWidth}
-      startIcon={<DownloadIcon />}
-      onClick={onClick}
-    >
-      {t("song.download")}
-    </Button>
+    />
   );
 };

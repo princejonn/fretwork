@@ -15,18 +15,13 @@ const wrap = (props: Partial<SubscribeButtonProps> = {}) =>
   );
 
 describe("SubscribeButton", () => {
-  it("renders a subscribe-labelled button and fires onClick", () => {
+  it("renders an amber subscribe-labelled button and fires onClick", () => {
     const onClick = vi.fn();
     wrap({ onClick });
     const btn = screen.getByRole("button", { name: /subscribe/i });
+    // subscribe is always the family's amber (one colour per action)
+    expect(btn.className).toMatch(/colorWarning/);
     fireEvent.click(btn);
     expect(onClick).toHaveBeenCalledTimes(1);
-  });
-
-  it("applies the success colour for the pinned/best pick", () => {
-    wrap({ color: "success" });
-    expect(screen.getByRole("button", { name: /subscribe/i }).className).toMatch(
-      /colorSuccess/,
-    );
   });
 });

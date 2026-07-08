@@ -303,12 +303,12 @@ const ChartAction = ({
   return onDownload ? (
     <DownloadButton
       onClick={() => onDownload(row.id)}
-      color={row.highlighted ? "success" : "primary"}
+      size="small"
     />
   ) : (
     <SubscribeButton
       onClick={() => onSubscribe!(row.id)}
-      color={row.highlighted ? "success" : "primary"}
+      size="small"
     />
   );
 };

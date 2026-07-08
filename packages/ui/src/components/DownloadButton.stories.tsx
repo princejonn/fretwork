@@ -13,7 +13,5 @@ type Story = StoryObj<typeof meta>;
 
 /** Chart-table row size. */
 export const Small: Story = { args: { size: "small" } };
-/** Song-detail header size. */
-export const Header: Story = { args: { size: "medium" } };
-/** The pinned/best pick → green. */
-export const Pinned: Story = { args: { size: "medium", color: "success" } };
+/** Song-detail header size (big + chunky). */
+export const Large: Story = { args: { size: "large" } };

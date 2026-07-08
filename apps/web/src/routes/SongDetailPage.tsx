@@ -1,10 +1,11 @@
 import { useConfig, useSong } from "@fretwork/api-client";
+import { pickBestChart } from "@fretwork/platform";
 import {
   Breadcrumbs,
   ChartTable,
   DetailHeader,
   ListenSection,
-  PlayButton,
+  SongActions,
   useChartPlayer,
   usePlayer,
   type ChartTableRow,
@@ -39,6 +40,14 @@ export const SongDetailPage = () => {
     () => buildChartRows(s?.charts ?? [], settings, instrumentMap),
     [s?.charts, instrumentMap, settings],
   );
+
+  // The pinned chart (the auto-download pick) drives the header View button — the player then renders
+  // its best previewable instrument. Hide View when the pick charts only vocals (no highway).
+  const pinned = useMemo(
+    () => (s ? pickBestChart(s.charts, settings) : null),
+    [s, settings],
+  );
+  const canView = pinned?.instruments.some((i) => i.instrument !== "vocals") ?? false;
 
   // The header preview rides the app-wide player (so it also drives the MiniPlayer). The clip itself
   // is fetched by id from /songs/:id/preview — the page only needs the `hasPreview` flag.
@@ -142,17 +151,16 @@ export const SongDetailPage = () => {
                 </Fragment>
               ))}
             </Box>
-            {s.hasPreview ? (
+            {s.hasPreview || (canView && pinned) ? (
               <Box sx={{ mt: 2 }}>
-                <PlayButton
-                  state={isPlaying ? player.state : "idle"}
-                  progress={isPlaying ? player.progress : 0}
-                  onToggle={() => player.play(songId)}
-                  size={56}
-                  label={
-                    isPlaying && player.state === "playing"
-                      ? t("listen.pause")
-                      : t("listen.play")
+                {/* Big chunky action buttons; the MiniPlayer shows now-playing + progress. Download/
+                    Subscribe light up on Electron / Phase 2. */}
+                <SongActions
+                  onPreview={s.hasPreview ? () => player.play(songId) : undefined}
+                  previewActive={isPlaying && player.state === "playing"}
+                  previewLoading={isPlaying && player.state === "loading"}
+                  onView={
+                    canView && pinned ? () => chartPlayer.open(pinned.id) : undefined
                   }
                 />
               </Box>
