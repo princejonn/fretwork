@@ -111,6 +111,7 @@ const InstrumentCell = ({
         sx={{
           display: "flex",
           flexWrap: wrap ? "wrap" : "nowrap",
+          maxWidth: "100%", // so a wrapping row reflows within its column, not past it
           gap: 0.75,
           alignItems: "center",
           justifyContent: "flex-start",
@@ -361,19 +362,25 @@ const ChartCard = ({
       }),
     }}
   >
+    {/* Header: instruments are the malleable middle (wrap within their space); the action stays
+        pinned top-right. */}
     <Stack
       direction="row"
-      sx={{ alignItems: "flex-start", justifyContent: "space-between", gap: 1 }}
+      sx={{ alignItems: "flex-start", gap: 1 }}
     >
-      <InstrumentCell
-        instruments={row.instruments}
-        wrap
-      />
-      <ChartAction
-        row={row}
-        onDownload={onDownload}
-        onSubscribe={onSubscribe}
-      />
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <InstrumentCell
+          instruments={row.instruments}
+          wrap
+        />
+      </Box>
+      <Box sx={{ flexShrink: 0 }}>
+        <ChartAction
+          row={row}
+          onDownload={onDownload}
+          onSubscribe={onSubscribe}
+        />
+      </Box>
     </Stack>
     <Typography
       variant="body2"
@@ -389,16 +396,18 @@ const ChartCard = ({
         {row.source}
       </Typography>
     ) : null}
+    {/* Footer: difficulty stays left, problems stay right (as in the desktop table's issues cell). */}
     {(row.difficulties && row.difficulties.length > 0) || row.issues.length > 0 ? (
       <Stack
         direction="row"
-        spacing={1.5}
-        sx={{ mt: 1, alignItems: "center" }}
+        sx={{ mt: 1, alignItems: "center", gap: 1.5 }}
       >
         {row.difficulties && row.difficulties.length > 0 ? (
           <DifficultyBadge difficulties={row.difficulties} />
         ) : null}
-        <IssueCell issues={row.issues} />
+        <Box sx={{ ml: "auto" }}>
+          <IssueCell issues={row.issues} />
+        </Box>
       </Stack>
     ) : null}
   </Box>
