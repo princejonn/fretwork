@@ -98,6 +98,22 @@ conventions").
   desktop arrives, extract to a shared ui-consuming package. The pure pick logic already lives in
   `platform`.
 
+## Proxy test structure fixes (user feedback)
+
+- [ ] Tests should **not** live under a `test/` dir. Co-locate route tests **with the route**: e.g.
+      the `/v1/albums` cases in `features/.../test/browse-routes.test.ts` → `routes/v1/albums/index.test.ts`
+      (one test file per route, next to it). Split `browse-routes.test.ts` out to each route accordingly.
+- [ ] `createTestPylon` (the pylon test harness) → move under a **`__fixtures__/`** folder (not `test/`).
+- [ ] The local **`paginate` helper should probably move into `@lindorm/proteus`** (upstream). Flag to
+      the user (lindorm maintainer) per the @lindorm STOP/flag rule before moving.
+
+## Route folder structure: collapse `[param].ts` + `[param]/` into `[param]/index.ts` (user feedback)
+
+- [ ] Where a route has BOTH a `[albumId].ts` file AND a `[albumId]/` folder (e.g. for
+      `/albums/:id` + `/albums/:id/songs`), move the `[albumId].ts` to `[albumId]/index.ts` inside the
+      folder — one home per param. Apply to **all** such routes (albums, artists, genres, setlists,
+      authors, …). `songs/[songId]` is already done this way — mirror it everywhere.
+
 ## Search page restructure (raised mid-commit-sweep; UI polish)
 
 - [ ] **`SearchPage` layout is unstructured + some controls are misaligned.** Rework the search
