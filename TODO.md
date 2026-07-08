@@ -195,8 +195,11 @@ help sentences flagged) — a native-speaker review pass is the only follow-up.
 - [ ] **Live browser verification** — restart the proxy dev server (rebuilt contract + new
       `/songs/:id/preview` endpoint + narrow-chart list DTOs + cache/rate-limit change), then eyeball the
       client end-to-end (player, cards, 1/2/3 grid, MiniPlayer, detail).
-- [ ] **/songs/:id completeness** — `setlists: []` and chart `versions: []` are still hardcoded empty;
-      fill if the detail endpoint should truly carry _everything_.
+- [x] **/songs/:id completeness** — DONE (commit `5398a17`). `setlists` now filled from SetlistSong
+      (id + role, detail-only; search stays `[]`). `versions` dropped from the contract — enchor
+      exposes no re-upload history and ingest overwrites a chart in place, so it could only ever be
+      `[]`; `chartHash` documented as the content-version marker for the future "update available"
+      check (client stores it at download, compares to current).
 - [x] **Search array leanness** — DONE (commit `c1fff20`). Search results now carry the narrow
       `songCardChartSchema` (like browse); the fat `SongChart` + full download surface stay on
       `GET /v1/songs/:id` (its own `songDetailSchema`). `projectSongs` gained a `"search" | "detail"`
