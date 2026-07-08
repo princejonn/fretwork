@@ -36,7 +36,6 @@
     "seeAllSongs": "Näytä kaikki kappaleet"
   },
   "sort": {
-    "by": "Järjestä",
     "asc": "Nouseva",
     "desc": "Laskeva",
     "name": "Nimi",

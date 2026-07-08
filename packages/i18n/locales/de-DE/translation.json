@@ -36,7 +36,6 @@
     "seeAllSongs": "Alle Songs ansehen"
   },
   "sort": {
-    "by": "Sortieren nach",
     "asc": "Aufsteigend",
     "desc": "Absteigend",
     "name": "Name",

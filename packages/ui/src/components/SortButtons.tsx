@@ -1,7 +1,6 @@
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
-import { Box, Button, Stack, Typography } from "@mui/material";
-import { useTranslation } from "react-i18next";
+import { Box, Button, Stack } from "@mui/material";
 
 export interface SortOption {
   value: string;
@@ -21,8 +20,6 @@ export interface SortButtonsProps {
   value: SortValue[];
   /** One click on a field: off → asc → desc → off, promoting it to most-primary. */
   onCycle: (field: string) => void;
-  /** Overrides the translated "Sort by" label. */
-  label?: string;
 }
 
 /**
@@ -31,21 +28,13 @@ export interface SortButtonsProps {
  * (1·2·3…) shows the priority when more than one field is active. Presentational — the page owns the
  * ordered sort (kept in the URL) and supplies the options.
  */
-export const SortButtons = ({ options, value, onCycle, label }: SortButtonsProps) => {
-  const { t } = useTranslation();
-
+export const SortButtons = ({ options, value, onCycle }: SortButtonsProps) => {
   return (
     <Stack
       direction="row"
       spacing={1}
       sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}
     >
-      <Typography
-        variant="body2"
-        color="text.secondary"
-      >
-        {label ?? t("sort.by")}
-      </Typography>
       {options.map((option) => {
         const index = value.findIndex((term) => term.field === option.value);
         const term = index >= 0 ? value[index] : undefined;
@@ -67,7 +56,7 @@ export const SortButtons = ({ options, value, onCycle, label }: SortButtonsProps
                 )
               ) : undefined
             }
-            sx={{ textTransform: "none", borderRadius: 999 }}
+            sx={{ textTransform: "none" }}
           >
             {option.label}
             {showRank ? (
