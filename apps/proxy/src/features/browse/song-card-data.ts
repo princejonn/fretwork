@@ -85,6 +85,7 @@ export const loadSongCardData = async (
       difficulties: orderDifficulties(
         tiersByChartInstrument.get(`${ci.chartId}|${ci.instrumentId}`) ?? [],
       ),
+      rating: ci.rating,
     });
     instrumentsByChart.set(ci.chartId, arr);
   }

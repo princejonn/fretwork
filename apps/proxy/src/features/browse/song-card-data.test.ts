@@ -68,9 +68,9 @@ describe("loadSongCardData", () => {
         { id: "cht_b", songId: "sng_1" },
       ],
       chartInstruments: [
-        { chartId: "cht_a", instrumentId: "ins_g" },
-        { chartId: "cht_a", instrumentId: "ins_d" },
-        { chartId: "cht_b", instrumentId: "ins_b" },
+        { chartId: "cht_a", instrumentId: "ins_g", rating: 5 },
+        { chartId: "cht_a", instrumentId: "ins_d", rating: 3 },
+        { chartId: "cht_b", instrumentId: "ins_b", rating: null }, // unknown intensity
       ],
       // guitar charts hard+expert (given out of order → loader canonicalises to E→M→H→X); drums
       // easy-only; bass (cht_b) none charted → empty tiers
@@ -104,8 +104,8 @@ describe("loadSongCardData", () => {
     expect(charts).toHaveLength(2);
     expect(charts?.[0]).toEqual({
       instruments: [
-        { instrument: "guitar", difficulties: ["hard", "expert"] }, // canonicalised order
-        { instrument: "drums", difficulties: ["easy"] },
+        { instrument: "guitar", difficulties: ["hard", "expert"], rating: 5 }, // canonical order
+        { instrument: "drums", difficulties: ["easy"], rating: 3 },
       ],
       authors: ["Harmonix", "SomeCharter"], // position 0 first
       official: true, // a credited author is an official studio
@@ -115,7 +115,7 @@ describe("loadSongCardData", () => {
       ],
     });
     expect(charts?.[1]).toEqual({
-      instruments: [{ instrument: "bass", difficulties: [] }], // no tiers charted
+      instruments: [{ instrument: "bass", difficulties: [], rating: null }], // no tiers, unknown
       authors: ["SomeCharter"],
       official: false,
       issues: [],
