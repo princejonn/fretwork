@@ -39,8 +39,14 @@ worklog). Keep it current — same reflex as committing.
     on the 93k-chart dev DB. **⚠️ proteus `synchronize` HANGS adding columns on a large DB** (>10min,
     no progress) — had to add the columns via manual `ALTER TABLE … ADD COLUMN` + `CREATE INDEX … USING
 gin` (13s total). Flag to the lindorm maintainer; see findings log.
-  - ⬜ **Phase 3 — client wiring** — browse hooks/controls pass the required settings as query params;
-    search pre-seeds instruments + difficulties from settings on first load (no URL params).
+  - ✅ **Phase 3 — client wiring** — DONE. `useRequiredParams()` derives `{requiredInstruments,
+requiredAuthors}` from settings; the browse pages (genres/artists/albums + genre/artist/album
+    detail sub-lists) pass them through the api-client hooks (`browseQuery`/`requiredQuery` →
+    snake_case CSV query params, verified on the wire). Search pre-seeds the instrument + difficulty
+    facets from the required settings **only on a fresh visit** (URL has no params) via
+    `useSearchPreseed()` + a one-shot effect in `useSearchControls`; a shared/deep-linked URL is
+    respected and search stays pure. Pre-seed source = required instruments + `requiredDifficulties`
+    (the single "required" signal; nothing required → search opens clean).
 - ✅ **PROTECT ENRICHMENT FROM INGEST OVERWRITE** — DONE. Audited `workers/enrich/*`: the only enriched
   field the chart-load upsert could clobber is `Song.artUrl` (album cover propagated onto every
   song); marked `@ReadOnly("upsert")` so a re-load fills new songs on INSERT but never overwrites the

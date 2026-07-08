@@ -14,6 +14,7 @@ import {
 import { Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
+import { useRequiredParams } from "../hooks/use-required-params";
 import { SongCardContainer } from "../containers/SongCardContainer";
 import { searchUrl } from "../utils/search-url";
 
@@ -22,9 +23,10 @@ export const GenreDetailPage = () => {
   const navigate = useNavigate();
   const id = useParams().genreId ?? "";
   const genre = useGenre(id);
-  const artists = useGenreArtists(id);
-  const albums = useGenreAlbums(id);
-  const songs = useGenreSongs(id);
+  const required = useRequiredParams();
+  const artists = useGenreArtists(id, required);
+  const albums = useGenreAlbums(id, required);
+  const songs = useGenreSongs(id, required);
 
   return (
     <Box sx={{ maxWidth: 1400, mx: "auto" }}>

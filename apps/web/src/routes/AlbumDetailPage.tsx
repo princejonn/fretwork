@@ -3,6 +3,7 @@ import { Breadcrumbs, BrowseRow, DetailHeader, SONG_CARD_COLUMNS } from "@fretwo
 import { Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
+import { useRequiredParams } from "../hooks/use-required-params";
 import { SongCardContainer } from "../containers/SongCardContainer";
 
 export const AlbumDetailPage = () => {
@@ -10,7 +11,8 @@ export const AlbumDetailPage = () => {
   const navigate = useNavigate();
   const id = useParams().albumId ?? "";
   const album = useAlbum(id);
-  const songs = useAlbumSongs(id);
+  const required = useRequiredParams();
+  const songs = useAlbumSongs(id, required);
 
   const subtitle =
     album.data &&

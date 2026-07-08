@@ -4,7 +4,7 @@
 export { createApiClient, type ApiClient, type ApiClientOptions } from "./api-client";
 export { createQueryClient } from "./query-client";
 export { ApiClientProvider, useApiClient } from "./provider";
-export type { BrowseListParams } from "./hooks/browse-params";
+export type { BrowseListParams, RequiredParams } from "./hooks/browse-params";
 export { useBrowseGenres } from "./hooks/use-browse-genres";
 export { useBrowseArtists } from "./hooks/use-browse-artists";
 export { useBrowseAuthors } from "./hooks/use-browse-authors";

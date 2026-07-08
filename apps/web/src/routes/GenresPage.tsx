@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { activeLetter } from "@fretwork/core";
 import { PAGE_SIZE_OPTIONS, useBrowseControls } from "../hooks/useBrowseControls";
+import { useRequiredParams } from "../hooks/use-required-params";
 
 export const GenresPage = () => {
   const { t } = useTranslation();
@@ -27,7 +28,14 @@ export const GenresPage = () => {
     pageSize,
     setPageSize,
   } = useBrowseControls([{ field: "songCount", dir: "desc" }]);
-  const genres = useBrowseGenres({ search, sort: sortParam, page, pageSize });
+  const required = useRequiredParams();
+  const genres = useBrowseGenres({
+    search,
+    sort: sortParam,
+    page,
+    pageSize,
+    ...required,
+  });
 
   const sortOptions = [
     { value: "popularity", label: t("sort.popularity") },

@@ -1,8 +1,17 @@
+/** The opinionated-browse filter (settings-derived): `requiredInstruments` = config keys that must ALL
+ *  be charted on ONE chart; `requiredAuthors` = author ids, a chart by ANY of them qualifies. Empty →
+ *  omitted, so the request hits the proxy's cached unfiltered path. Search never takes these (it stays
+ *  pure). */
+export interface RequiredParams {
+  requiredInstruments?: string[];
+  requiredAuthors?: string[];
+}
+
 /** Shared params for the browse list hooks. `search` = simple name filter; `sort` = ordered sort as
  *  the `field:dir,…` string (first term most primary); `page` = 1-based page (omitted when 1 — the
  *  server default); `pageSize` = items per page; `category` = scope a list to one category (setlists:
- *  e.g. "festival"). */
-export interface BrowseListParams {
+ *  e.g. "festival"); plus the {@link RequiredParams} opinionated filter. */
+export interface BrowseListParams extends RequiredParams {
   search?: string;
   sort?: string;
   page?: number;
@@ -10,15 +19,33 @@ export interface BrowseListParams {
   category?: string;
 }
 
+/** The required filter as CSV query params (omitted when empty). Shared by the top-level browse hooks
+ *  (via {@link browseQuery}) and the detail sub-list hooks. */
+export const requiredQuery = ({
+  requiredInstruments,
+  requiredAuthors,
+}: RequiredParams): Record<string, string> => {
+  const query: Record<string, string> = {};
+  if (requiredInstruments?.length)
+    query.requiredInstruments = requiredInstruments.join(",");
+  if (requiredAuthors?.length) query.requiredAuthors = requiredAuthors.join(",");
+  return query;
+};
+
+/** Stable queryKey suffix for the required filter, so a settings change refetches (and an empty filter
+ *  keys identically to an unset one). */
+export const requiredKey = ({
+  requiredInstruments,
+  requiredAuthors,
+}: RequiredParams): [string | null, string | null] => [
+  requiredInstruments?.length ? requiredInstruments.join(",") : null,
+  requiredAuthors?.length ? requiredAuthors.join(",") : null,
+];
+
 /** Conduit query for a browse list request — only includes the params that are set. */
-export const browseQuery = ({
-  search,
-  sort,
-  page,
-  pageSize,
-  category,
-}: BrowseListParams) => {
-  const query: Record<string, string | number> = {};
+export const browseQuery = (params: BrowseListParams) => {
+  const { search, sort, page, pageSize, category } = params;
+  const query: Record<string, string | number> = { ...requiredQuery(params) };
   if (search) query.search = search;
   if (sort) query.sort = sort;
   if (page && page > 1) query.page = page;

@@ -55,4 +55,42 @@ describe("useBrowseGenres", () => {
       hasMore: false,
     });
   });
+
+  it("sends the opinionated-browse filter as snake_case CSV query params", async () => {
+    let url: URL | undefined;
+    server.use(
+      http.get("http://localhost:53000/v1/genres", ({ request }) => {
+        url = new URL(request.url);
+        return HttpResponse.json({
+          data: [],
+          total: 0,
+          page: 1,
+          page_size: 50,
+          total_pages: 0,
+          has_more: false,
+        });
+      }),
+    );
+
+    const client = createApiClient({ baseUrl: "http://localhost:53000" });
+    const queryClient = createQueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>
+        <ApiClientProvider client={client}>{children}</ApiClientProvider>
+      </QueryClientProvider>
+    );
+    const { result } = renderHook(
+      () =>
+        useBrowseGenres({
+          requiredInstruments: ["guitar", "drums"],
+          requiredAuthors: ["aut_1"],
+        }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    // conduit snake-cases outgoing query keys; the CSV lists ride verbatim.
+    expect(url?.searchParams.get("required_instruments")).toBe("guitar,drums");
+    expect(url?.searchParams.get("required_authors")).toBe("aut_1");
+  });
 });

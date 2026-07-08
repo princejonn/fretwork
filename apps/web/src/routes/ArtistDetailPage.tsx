@@ -3,6 +3,7 @@ import { Breadcrumbs, BrowseRow, DetailHeader, MediaCard } from "@fretwork/ui";
 import { Box, Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
+import { useRequiredParams } from "../hooks/use-required-params";
 import { searchUrl } from "../utils/search-url";
 
 export const ArtistDetailPage = () => {
@@ -10,8 +11,9 @@ export const ArtistDetailPage = () => {
   const navigate = useNavigate();
   const id = useParams().artistId ?? "";
   const artist = useArtist(id);
-  const albums = useArtistAlbums(id);
-  const genres = useArtistGenres(id);
+  const required = useRequiredParams();
+  const albums = useArtistAlbums(id, required);
+  const genres = useArtistGenres(id, required);
 
   return (
     <Box sx={{ maxWidth: 1400, mx: "auto" }}>

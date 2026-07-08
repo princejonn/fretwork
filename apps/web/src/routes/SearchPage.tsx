@@ -30,6 +30,7 @@ import {
   type RangeKey,
   type TextFacet,
 } from "../hooks/useSearchControls";
+import { useSearchPreseed } from "../hooks/use-search-preseed";
 
 const TEXT_FACETS: readonly TextFacet[] = ["artist", "album", "genre", "author"];
 const RANGE_FACETS: ReadonlyArray<{ key: RangeKey; step?: number }> = [
@@ -51,7 +52,7 @@ export const SearchPage = () => {
   const config = useConfig();
   const c = config.data;
 
-  const s = useSearchControls();
+  const s = useSearchControls(300, useSearchPreseed());
   const results = useSearch(s.request, s.active);
   const setlists = useBrowseSetlists({ pageSize: 200 });
   const setlistOptions: FilterOption[] = (setlists.data?.data ?? []).map((sl) => ({
