@@ -6,6 +6,7 @@ import { config } from "./config.js";
 import { source as proteusSource } from "../proteus/postgres/source.js";
 import { source as keyValueSource } from "../proteus/redis/source.js";
 import { buildEnrichWorkers } from "../workers/enrich/workers.js";
+import { buildFestivalWorkers } from "../workers/ingest/festival/festival-workers.js";
 import { buildIngestWorker } from "../workers/ingest/workers.js";
 
 // Config-driven CORS: disabled → no headers (prod is same-origin behind Caddy); enabled → allow the
@@ -63,6 +64,8 @@ export const pylon = new Pylon({
       : []),
     // Enrichment workers (Deezer + Apple) — each self-gated by config.enrichment.<provider>.enabled.
     ...buildEnrichWorkers(proteusSource, logger),
+    // Fortnite Festival workers — each self-gated by config.festival.<catalog|daily>.enabled.
+    ...buildFestivalWorkers(proteusSource, logger),
   ],
   // /health is the container's LIVENESS probe (restart signal), not readiness: a DB
   // blip must not restart the app — restarting can't fix Postgres, it only thrashes.

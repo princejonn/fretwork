@@ -5,8 +5,6 @@ import type { IProteusSource } from "@lindorm/proteus";
 import { LindormWorker } from "@lindorm/worker";
 import type { PoolClient } from "pg";
 import { createEnchorClient } from "./enchor/enchor-client.js";
-import { buildFestival } from "./festival/build-festival.js";
-import { createFestivalClient } from "./festival/festival-client.js";
 import { ingestConfig } from "./ingest-config.js";
 import { loadCharts } from "./loader.js";
 import { refreshCounts } from "./refresh-counts.js";
@@ -24,7 +22,6 @@ export type IngestWorkerDeps = {
   interval: string | number;
   rawDir: string;
   offline: boolean;
-  festival: { sparkUrl: string; mirrorUrl: string };
 };
 
 /** Re-scan this far before the newest modifiedAt each run, so a mid-run crash can't
@@ -71,8 +68,8 @@ const readCursors = async (
  *
  * Pages stream into `loadCharts(..., { reResolveFromExisting: true })` so each touched
  * song's identity is resolved against its FULL chart set. When the catalog changed, the
- * derived layers (counts, setlists, festival) are rebuilt. Registered in pylon's
- * `workers`, so pylon starts it immediately on boot and drains it on stop.
+ * derived layers (counts, non-festival setlists) are rebuilt; Fortnite Festival has its own
+ * workers. Registered in pylon's `workers`, so pylon starts it on boot and drains it on stop.
  */
 export const createIngestWorker = (deps: IngestWorkerDeps): LindormWorker =>
   new LindormWorker({
@@ -151,28 +148,16 @@ export const createIngestWorker = (deps: IngestWorkerDeps): LindormWorker =>
         });
       }
 
-      // Rebuild the derived layers only when something changed. buildSetlists
-      // clean-slates EVERY setlist (festival included), so festival feeds are
-      // refreshed + rebuilt in the same pass; if the feeds are unavailable we skip
-      // the whole rebuild rather than wipe festival.
+      // Rebuild the (non-festival) setlist layer only when something changed. Festival lives in its
+      // own workers now (festival/festival-workers.ts); buildSetlists' clean-slate is scoped to
+      // exclude the `festival` category, so those leaves are left untouched here. One transaction so
+      // a mid-rebuild failure rolls back to the prior setlists rather than serving a wiped layer.
       if (loaded > 0) {
         await refreshCounts(deps.source);
         try {
-          const festivalClient = createFestivalClient({
-            rawDir: deps.rawDir,
-            offline: deps.offline,
-          });
-          await festivalClient.get(deps.festival.sparkUrl);
-          await festivalClient.get(deps.festival.mirrorUrl);
-          // One transaction: buildSetlists clean-slates ALL setlists (festival included),
-          // so if the rebuild or buildFestival throws, roll back to the prior setlists
-          // instead of serving a wiped layer. The feed fetches above stay outside the tx.
-          await deps.source.transaction(async (tx) => {
-            await buildSetlists(tx);
-            await buildFestival(tx, { rawDir: deps.rawDir, ...deps.festival });
-          });
+          await deps.source.transaction((tx) => buildSetlists(tx));
         } catch (error) {
-          ctx.logger.warn("setlist/festival rebuild skipped this cycle", { error });
+          ctx.logger.warn("setlist rebuild skipped this cycle", { error });
         }
       }
 
@@ -193,7 +178,7 @@ export const buildIngestWorker = (params: {
   logger: ILogger;
   interval: string | number;
 }): LindormWorker => {
-  const { ingest, festival } = ingestConfig;
+  const { ingest } = ingestConfig;
   const client = createEnchorClient({
     baseUrl: ingest.baseUrl,
     rawDir: ingest.rawDir,
@@ -208,6 +193,5 @@ export const buildIngestWorker = (params: {
     interval: params.interval,
     rawDir: ingest.rawDir,
     offline: ingest.offline,
-    festival: { sparkUrl: festival.sparkUrl, mirrorUrl: festival.mirrorUrl },
   });
 };

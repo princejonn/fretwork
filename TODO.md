@@ -29,18 +29,21 @@ resolve(config.cdn.rootDir), maxAge: "7d", visibility: "public" })`. Root is **c
       `ChartTable` `onDownload?` / `onSubscribe?`). Wire `onDownload` in Electron; wire `onSubscribe`
       (+ the song-detail header song-level action on the pinned chart) once Phase-2 users/subscription land.
 
-## Fortnite Festival: no standalone worker + the daily rotation can go stale
+## ✅ DONE — Fortnite Festival split into two standalone workers
 
-- The festival feeds ARE fetched — but by the **enchor ingest worker** (`WORKER__ENABLED`), not a
-  dedicated worker. `workers/ingest/workers.ts` fetches `festival.sparkUrl` (Epic spark-tracks) +
-  `festival.mirrorUrl` (FNFestival mirror) then runs `buildFestival`; config lives in
-  `workers/ingest/ingest-config.ts` (`festival.sparkUrl`/`mirrorUrl`, env `INGEST__FESTIVAL__SPARK_URL`
-  / `INGEST__FESTIVAL__MIRROR_URL`) — NOT the main `config.ts`, which is why it isn't obvious.
-- [ ] **Gap**: that rebuild only fires when the ingest cycle loaded new/changed enchor charts
-      (`loaded > 0`). The Fortnite **daily free rotation** changes daily independent of enchor, so on
-      quiet days it goes stale. Decide: a dedicated festival worker on its own daily-ish cadence, OR
-      decouple the festival refresh from `loaded > 0` so it runs every ingest cycle regardless. (The
-      backfill also needs `WORKER__ENABLED=true` running for any of this to happen at all.)
+Decoupled from the enchor ingest (`loaded > 0` gate) into `festival/festival-workers.ts`, gated by
+`config.festival.{catalog,daily}.{enabled,interval}` (env `FESTIVAL__CATALOG__*` / `FESTIVAL__DAILY__*`;
+ON in production.yml, OFF in dev/test). Feed URLs still in `ingest-config.ts`.
+
+- **catalog** (`fortnite-festival`, ~6h): append-only — matches the full Festival catalog, inserts
+  new matches, never deletes (community charts appearing for old songs get picked up over time).
+- **daily** (`fortnite-festival-daily`, ~1h): diff-then-rebuild — `membershipsDiffer` compares the
+  matched rotation set to what's stored; rebuilds only on a real change (add or remove), zero writes
+  otherwise. Memberships ARE the state (no stored "last rotation" date).
+- `buildSetlists` clean-slate now scoped to `category_id <> festival`, so the ingest worker never
+  wipes festival. Verified live: festival survives buildSetlists (250 + 26), catalog `added:0`, daily
+  `changed:false` on the unchanged capture. **Needs `WORKER__ENABLED=true` + the two `FESTIVAL__*`
+  enables to actually run.**
 
 ## Enrichment: Odesli keyless is unusable for bulk (finding, 2026-07-08)
 
@@ -59,6 +62,21 @@ resolve(config.cdn.rootDir), maxAge: "7d", visibility: "public" })`. Root is **c
       RhapsodyAPI (apikey, has search). Or other aggregators (Songwhip, MusicBrainz streaming
       relations). Decide keyed-direct vs aggregator; keep the `SongLink(provider)` store + `embedUrl`
       plumbing (it's provider-agnostic). Odesli can stay as a keyed fallback if a key ever arrives.
+
+## React provider/context conventions — fix violations (user feedback)
+
+Two conventions to apply everywhere + document in CLAUDE.md:
+
+- [ ] **Provider/wrapper children typing: use `FC<PropsWithChildren>`**, not
+      `({ children }: { children: ReactNode })`. Fix `apps/web/src/providers/ApiProvider.tsx`,
+      `PlayerProviderContainer.tsx`, `CombineProviders`, and audit all provider/wrapper components
+      (`QueryProvider` already correct = the reference).
+- [ ] **Build real contexts the tripadmin way** (`_osprey/tripadmin-react` `AuthContextProvider` is
+      the reference): split `ContextState` + `ContextFunctions` → `ContextValue`; an `initialState`;
+      `createContext<ContextValue>({ ...initialState, fn: () => Promise.reject("Context has not been
+    initialised") })` default with rejecting/throwing stubs; single `useState<ContextState>`;
+      `useMemo` the value; `useContext` hook. `ui`'s `PlayerProvider` already follows this — verify +
+      apply to any other context. Then add the convention to CLAUDE.md's client component section.
 
 ## Search page restructure (raised mid-commit-sweep; UI polish)
 

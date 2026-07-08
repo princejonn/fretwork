@@ -51,6 +51,27 @@ export const config = configuration(
         interval: z.string().default("15m"),
       })
       .prefault({}),
+    // Fortnite Festival workers — two independent LindormWorkers, decoupled from the enchor ingest.
+    // `catalog` (append-only, `fortnite-festival`) retries matching the full Festival catalog against
+    // our songs on a slow tick; `daily` (`fortnite-festival-daily`) polls the rotation feed often and
+    // rebuilds only when the "free today" set actually changed. Both OFF by default (dev/test never
+    // hit Epic); ON in production.yml. Feed URLs live in ingest-config.ts (INGEST__FESTIVAL__*).
+    festival: z
+      .object({
+        catalog: z
+          .object({
+            enabled: z.boolean().default(false),
+            interval: z.string().default("6h"),
+          })
+          .prefault({}),
+        daily: z
+          .object({
+            enabled: z.boolean().default(false),
+            interval: z.string().default("1h"),
+          })
+          .prefault({}),
+      })
+      .prefault({}),
     // enchor's file CDN base — the proxy builds all media URLs (art `<md5>.jpg`, downloads
     // `<md5>.sng`) from this so clients never hard-code it; swap to a CDN here.
     media: z

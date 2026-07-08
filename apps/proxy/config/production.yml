@@ -15,6 +15,16 @@ logger:
 worker:
   enabled: true
 
+# Fortnite Festival workers (own cadence, decoupled from the ingest worker): the append-only
+# full-catalog matcher (slow 6h tick — catches community charts appearing for old Festival songs)
+# and the daily-rotation poller (hourly, rebuilds only when the "free today" set changed). Schema
+# default is OFF so dev/test never hit Epic; on here for prod.
+festival:
+  catalog:
+    enabled: true
+  daily:
+    enabled: true
+
 # Catalog enrichment workers run in the live service by default (keyless, free,
 # self-throttling). Deezer + Apple walk the catalog for links/images; Odesli fills
 # the long-tail providers off the links they produce. Schema default is OFF so dev/

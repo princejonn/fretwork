@@ -82,12 +82,21 @@ export const buildSetlists = async (
   const setlistRepo = source.repository(Setlist);
   const client = await source.client<PoolClient>();
 
-  // Clean slate so re-runs are idempotent and never accumulate stale setlists.
-  // (Charts/songs are untouched — only the derived setlist layer is rebuilt.) The caller's
-  // transaction makes a mid-rebuild failure roll back instead of leaving setlists wiped.
-  await client.query(`DELETE FROM "SetlistSong"`);
-  await client.query(`DELETE FROM "Setlist" WHERE parent_id IS NOT NULL`);
-  await client.query(`DELETE FROM "Setlist"`);
+  // Clean slate so re-runs are idempotent and never accumulate stale setlists — but ONLY the
+  // non-festival layer: the two Fortnite Festival leaves are owned by their own workers (append-only
+  // catalog + diff-rebuilt daily), so wiping them here would fight those workers. Scope every delete
+  // to `category_id <> festival`. (Charts/songs are untouched.) The caller's transaction makes a
+  // mid-rebuild failure roll back instead of leaving setlists wiped.
+  const festivalCatId = categories.get("festival")!;
+  await client.query(
+    `DELETE FROM "SetlistSong" WHERE setlist_id IN (SELECT id FROM "Setlist" WHERE category_id <> $1)`,
+    [festivalCatId],
+  );
+  await client.query(
+    `DELETE FROM "Setlist" WHERE parent_id IS NOT NULL AND category_id <> $1`,
+    [festivalCatId],
+  );
+  await client.query(`DELETE FROM "Setlist" WHERE category_id <> $1`, [festivalCatId]);
 
   // Which song-roles each game needs as children (games only; community is a leaf).
   const childRoles = new Map<string, Set<string>>();
