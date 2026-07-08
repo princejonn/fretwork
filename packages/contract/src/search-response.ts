@@ -15,11 +15,16 @@ export const chartInstrumentSchema = z.object({
 
 /** One downloadable chart. Binaries go direct to enchor's CDN; the proxy builds
  *  `downloadUrl` (already the `_novideo` variant when the chart has a video background).
- *  `chartHash` is the enchor permalink key; song-level `artUrl` carries the art. */
+ *  `chartHash` is the enchor permalink key AND the content-version marker; song-level `artUrl`
+ *  carries the art. */
 export const songChartSchema = z.object({
   id: z.string(), // our lindorm id (cht_…)
-  enchorChartId: z.number(), // for /report
+  enchorChartId: z.number(), // stable chart identity (survives re-uploads); for /report
   downloadUrl: z.string(),
+  /** Enchor's content hash — doubles as the chart's VERSION marker: stable while the chart is
+   *  unchanged, changes when the charter re-uploads. A client stores it at download time and compares
+   *  to the current value (matched on the stable `enchorChartId`) to detect "an update is available".
+   *  We keep only the current version, not re-upload history; `modifiedAt` says WHEN it last changed. */
   chartHash: z.string(),
   icon: z.string().nullable(),
   authors: z.array(z.string()),
@@ -41,12 +46,12 @@ export const songChartSchema = z.object({
    *  results to keep the page tight — filter/sort on `issueCount` there instead. */
   issues: z.array(chartIssueSchema).default([]),
   modifiedAt: z.iso.datetime(),
-  versions: z.array(z.unknown()).default([]), // older re-uploads, latest-first
 });
 
 export type SongChart = z.infer<typeof songChartSchema>;
 
-/** A song's membership in a setlist (song-level). */
+/** A song's membership in a setlist (song-level): `id` = the setlist node the song belongs to (link
+ *  to `/setlists/:id`), `role` = that node's role key (e.g. `base` / `dlc` / `ondisc`). */
 export const songSetlistSchema = z.object({
   id: z.string(),
   role: z.string(),

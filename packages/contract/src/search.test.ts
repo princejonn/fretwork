@@ -176,7 +176,7 @@ describe("songDetailSchema", () => {
     });
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.charts[0].versions).toEqual([]); // defaulted
+      expect(result.data.charts[0].issues).toEqual([]); // defaulted (omitted in input)
       expect(result.data.charts[0].downloadUrl).toBe(
         "https://files.enchor.us/m_novideo.sng",
       );

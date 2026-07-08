@@ -23,6 +23,7 @@ import {
   Instrument,
   Setlist,
   SetlistRole,
+  SetlistSong,
   SongLink,
   Variant,
 } from "../../../proteus/postgres/entities/index.js";
@@ -44,6 +45,7 @@ export type LookupMaps = {
   drumTypeKeyToId: Map<string, string>;
   difficultyKeyToId: Map<string, string>;
   setlistRoleKeyToId: Map<string, string>;
+  setlistRole: Map<string, string>; // id -> key (for a song's setlist-membership role)
   setlistNodes: Map<string, SetlistNode>;
   setlistChildren: Map<string, SetlistNode[]>;
 };
@@ -85,6 +87,7 @@ export const loadLookups = async (source: IProteusSession): Promise<LookupMaps> 
     drumTypeKeyToId: new Map(drumTypes.map((d) => [d.key, d.id])),
     difficultyKeyToId: new Map(difficulties.map((d) => [d.key, d.id])),
     setlistRoleKeyToId: new Map(setlistRoles.map((r) => [r.key, r.id])),
+    setlistRole: new Map(setlistRoles.map((r) => [r.id, r.key])),
     setlistNodes,
     setlistChildren,
   };
@@ -138,7 +141,6 @@ const toSongChart = (
   issueCount: chart.issueCount,
   issues,
   modifiedAt: chart.modifiedAt.toISOString(),
-  versions: [],
 });
 
 /** The NARROW per-chart shape a search result card needs (matches the browse lists) — just the fields
@@ -308,6 +310,24 @@ export async function projectSongs(
 
   const chartsBySong = groupBy(charts, (c) => c.songId);
 
+  // Song → setlist memberships. Detail only: kept off search results to keep that page lean (the
+  // shared base defaults it to []). `role` is the membership node's role key (base/dlc/…).
+  const setlistSongs =
+    mode === "detail" && songIds.length
+      ? await source.repository(SetlistSong).find({ songId: { $in: songIds } })
+      : [];
+  const setlistsBySong = new Map<string, SongDetail["setlists"]>();
+  for (const ss of setlistSongs) {
+    if (!ss.songId) continue;
+    const roleId = lk.setlistNodes.get(ss.setlistId)?.roleId ?? null;
+    const arr = setlistsBySong.get(ss.songId) ?? [];
+    arr.push({
+      id: ss.setlistId,
+      role: roleId ? (lk.setlistRole.get(roleId) ?? "") : "",
+    });
+    setlistsBySong.set(ss.songId, arr);
+  }
+
   return songs.map((song) => {
     const songCharts = chartsBySong.get(song.id) ?? [];
     const base = {
@@ -353,6 +373,10 @@ export async function projectSongs(
         lk,
       ),
     );
-    return { ...base, charts } satisfies SongDetail;
+    return {
+      ...base,
+      charts,
+      setlists: setlistsBySong.get(song.id) ?? [],
+    } satisfies SongDetail;
   });
 }
