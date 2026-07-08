@@ -56,7 +56,7 @@ export const searchSongs = async (
 
   // When a chart filter is active, attach only the matching charts (t0 alias).
   const chartMatchFilter = buildChartFragment(req, chartKeys, "t0") ?? null;
-  const data = await projectSongs(source, songs, lk, chartMatchFilter);
+  const data = await projectSongs(source, songs, lk, chartMatchFilter, "search");
 
   return { data, total, page, pageSize, totalPages, hasMore: page * pageSize < total };
 };

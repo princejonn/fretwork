@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { searchRequestSchema } from "./search-request.js";
-import { searchResponseSchema } from "./search-response.js";
+import { searchResponseSchema, songDetailSchema } from "./search-response.js";
 
 describe("searchRequestSchema", () => {
   it("applies defaults for an empty request", () => {
@@ -94,45 +94,92 @@ describe("searchResponseSchema", () => {
           totalCharts: 9,
           setlists: [{ id: "rb1", role: "official" }],
           links: [],
+          // Search results carry the NARROW card chart (instruments + authors + issue severity
+          // counts) — no download urls / flags / nps; those ride song detail.
           charts: [
             {
-              id: "cht_abc",
-              enchorChartId: 401313,
-              downloadUrl: "https://files.enchor.us/m_novideo.sng",
-              chartHash: "h",
-              albumArtMd5: "abc",
-              icon: null,
+              instruments: [
+                { instrument: "guitar", difficulties: ["expert"], rating: 5 },
+              ],
               authors: ["Harmonix"],
               official: true,
-              instruments: [{ instrument: "guitar", rating: 5 }],
-              source: "Rock Band 1",
-              variant: "studio",
-              drumType: null,
-              drumsReviewed: false,
-              lengthSec: 515,
-              yearNum: 1986,
-              avgNps: 4.2,
-              maxNps: 9,
-              flags: {
-                hasSoloSections: true,
-                hasForcedNotes: false,
-                hasOpenNotes: false,
-                hasTapNotes: false,
-                hasLyrics: true,
-                hasVocals: false,
-                hasFlexLanes: false,
-                has2xKick: false,
-                hasVideoBackground: false,
-                modchart: false,
-              },
-              issueCount: 0,
-              modifiedAt: "2026-06-28T00:00:00Z",
+              issues: [{ severity: "info", count: 3 }],
             },
           ],
         },
       ],
     });
     expect(result.success).toBe(true);
-    if (result.success) expect(result.data.data[0].charts[0].versions).toEqual([]);
+    if (result.success) {
+      expect(result.data.data[0].charts[0].issues).toEqual([
+        { severity: "info", count: 3 },
+      ]);
+      // No fat-chart fields leak onto a search result.
+      expect(result.data.data[0].charts[0]).not.toHaveProperty("downloadUrl");
+    }
+  });
+});
+
+describe("songDetailSchema", () => {
+  it("validates the full song detail with fat charts (download surface)", () => {
+    const result = songDetailSchema.safeParse({
+      id: "sng_mop",
+      songKey: "metallica|masterofpuppets",
+      name: "Master of Puppets",
+      artist: "Metallica",
+      artistId: "art_metallica",
+      artistImageUrl: null,
+      album: "Master of Puppets",
+      albumId: "alb_mop",
+      year: "1986",
+      genre: "Thrash Metal",
+      genreId: "gnr_thrash",
+      artUrl: "https://files.enchor.us/albumart/abc.jpg",
+      chartCount: 1,
+      totalCharts: 9,
+      setlists: [{ id: "rb1", role: "official" }],
+      links: [],
+      charts: [
+        {
+          id: "cht_abc",
+          enchorChartId: 401313,
+          downloadUrl: "https://files.enchor.us/m_novideo.sng",
+          chartHash: "h",
+          icon: null,
+          authors: ["Harmonix"],
+          official: true,
+          instruments: [{ instrument: "guitar", rating: 5, difficulties: ["expert"] }],
+          source: "Rock Band 1",
+          variant: "studio",
+          drumType: null,
+          drumsReviewed: false,
+          lengthSec: 515,
+          yearNum: 1986,
+          avgNps: 4.2,
+          maxNps: 9,
+          flags: {
+            hasSoloSections: true,
+            hasForcedNotes: false,
+            hasOpenNotes: false,
+            hasTapNotes: false,
+            hasLyrics: true,
+            hasVocals: false,
+            hasFlexLanes: false,
+            has2xKick: false,
+            hasVideoBackground: false,
+            modchart: false,
+          },
+          issueCount: 0,
+          modifiedAt: "2026-06-28T00:00:00Z",
+        },
+      ],
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.charts[0].versions).toEqual([]); // defaulted
+      expect(result.data.charts[0].downloadUrl).toBe(
+        "https://files.enchor.us/m_novideo.sng",
+      );
+    }
   });
 });

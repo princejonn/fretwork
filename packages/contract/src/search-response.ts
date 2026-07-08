@@ -2,6 +2,7 @@ import { z } from "zod";
 import { chartFlagsSchema } from "./flags.js";
 import { chartIssueSchema } from "./issues.js";
 import { paginatedSchema, type Paginated } from "./pagination.js";
+import { songCardChartSchema } from "./song-card-chart.js";
 
 /** A charted instrument with its difficulty rating (0–6, null = unknown) and the difficulty tiers it
  *  charts (config keys easy/medium/hard/expert, present = noteCount > 0; canonical order in
@@ -73,8 +74,9 @@ export const songPreviewResponseSchema = z.object({
 });
 export type SongPreviewResponse = z.infer<typeof songPreviewResponseSchema>;
 
-/** One result: a song with its matching charts nested. */
-export const searchSongSchema = z.object({
+/** The song-level fields shared by a search result and the full song detail — everything but the
+ *  nested `charts`, which differ (search carries the narrow card chart, detail the full chart). */
+const songBaseShape = {
   id: z.string(), // the song's lindorm id (sng_…) — the stable key for linking (URLs use this)
   songKey: z.string(),
   name: z.string(),
@@ -92,14 +94,32 @@ export const searchSongSchema = z.object({
   chartCount: z.number(), // charts matching the active filter (= charts.length)
   totalCharts: z.number(), // all charts of this song
   setlists: z.array(songSetlistSchema),
-  charts: z.array(songChartSchema),
   links: z.array(songLinkSchema),
   /** Whether a 30s preview exists (the clip itself comes from `/v1/songs/:id/preview`). Lets a song
    *  card show a play control without carrying preview urls. */
   hasPreview: z.boolean().default(false),
+} as const;
+
+/** One search result: a song with its matching charts nested as the NARROW {@link songCardChartSchema}
+ *  — the same lean per-chart shape the browse lists carry (instruments + authors + issue severity
+ *  counts), enough for the card's settings-based chart pick + instrument row. The full chart (download
+ *  urls, flags, nps, …) stays on `GET /v1/songs/:id` ({@link songDetailSchema}). */
+export const searchSongSchema = z.object({
+  ...songBaseShape,
+  charts: z.array(songCardChartSchema),
 });
 
 export type SearchSong = z.infer<typeof searchSongSchema>;
+
+/** `GET /v1/songs/:id` — one song with its FULL charts (download urls, hashes, flags, nps, populated
+ *  issue breakdown): the client's download surface. Same song-level fields as a search result, richer
+ *  charts. */
+export const songDetailSchema = z.object({
+  ...songBaseShape,
+  charts: z.array(songChartSchema),
+});
+
+export type SongDetail = z.infer<typeof songDetailSchema>;
 
 /** `POST /search` response — the proteus paginated envelope over songs (`total`,
  *  `page`, `pageSize`, `totalPages`, `hasMore` count songs; `data` is the page). */

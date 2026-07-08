@@ -1,5 +1,11 @@
 import { ISSUE_SEVERITY_BY_CODE, orderDifficulties } from "@fretwork/contract";
-import type { SearchSong, SongChart, SongLinkDto } from "@fretwork/contract";
+import type {
+  SearchSong,
+  SongCardChart,
+  SongChart,
+  SongDetail,
+  SongLinkDto,
+} from "@fretwork/contract";
 import type { IProteusSession } from "@lindorm/proteus";
 import { groupBy, uniq } from "@lindorm/utils";
 import {
@@ -135,20 +141,48 @@ const toSongChart = (
   versions: [],
 });
 
+/** The NARROW per-chart shape a search result card needs (matches the browse lists) — just the fields
+ *  the client's settings-based chart pick + instrument row read. Issues collapse to severity counts
+ *  (the pick's tiebreak); the full breakdown + download surface stay on song detail. */
+const toCardChart = (
+  authors: string[],
+  official: boolean,
+  instruments: SongCardChart["instruments"],
+  issues: SongCardChart["issues"],
+): SongCardChart => ({ instruments, authors, official, issues });
+
 /**
- * Project a set of Songs to SearchSong[] with nested charts, links, and names — the shared shape for
- * both search results and a single-song detail. `chartMatchFilter` (a chart-level SqlFrag, or null)
- * limits which charts are attached: search passes its active chart filter so `charts[]`/`chartCount`
- * reflect matches; detail passes null to attach every chart. A fixed set of `$in` batch loads keeps
- * it to a handful of queries regardless of song count.
+ * Project a set of Songs with nested charts, links, and names — the shared song-level shape for both
+ * search results and a single-song detail. `mode` picks the chart shape: `"search"` attaches the
+ * NARROW card chart ({@link SongCardChart} — instruments + authors + issue severity counts, like the
+ * browse lists) to keep the results page tight; `"detail"` attaches the FULL {@link SongChart}
+ * (download urls, flags, nps, full issue breakdown) — the client's download surface.
+ * `chartMatchFilter` (a chart-level SqlFrag, or null) limits which charts are attached: search passes
+ * its active chart filter so `charts[]`/`chartCount` reflect matches; detail passes null to attach
+ * every chart. A fixed set of `$in` batch loads keeps it to a handful of queries regardless of song
+ * count.
  */
-export const projectSongs = async (
+export async function projectSongs(
   source: IProteusSession,
   songs: Song[],
   lk: LookupMaps,
   chartMatchFilter: SqlFrag | null,
-  includeIssues = false,
-): Promise<SearchSong[]> => {
+  mode: "search",
+): Promise<SearchSong[]>;
+export async function projectSongs(
+  source: IProteusSession,
+  songs: Song[],
+  lk: LookupMaps,
+  chartMatchFilter: SqlFrag | null,
+  mode: "detail",
+): Promise<SongDetail[]>;
+export async function projectSongs(
+  source: IProteusSession,
+  songs: Song[],
+  lk: LookupMaps,
+  chartMatchFilter: SqlFrag | null,
+  mode: "search" | "detail",
+): Promise<(SearchSong | SongDetail)[]> {
   if (songs.length === 0) return [];
   const songIds = songs.map((s) => s.id);
 
@@ -172,8 +206,9 @@ export const projectSongs = async (
       chartIds.length
         ? source.repository(ChartDifficulty).find({ chartId: { $in: chartIds } })
         : [],
-      // Issues ride only on song detail — search returns `[]` (charts carry `issueCount` for a badge).
-      includeIssues && chartIds.length
+      // Both modes need issues: detail serves the full per-code breakdown, search collapses them to
+      // severity counts for the client pick's tiebreak (same as the browse lists).
+      chartIds.length
         ? source.repository(ChartIssue).find({ chartId: { $in: chartIds } })
         : [],
     ]);
@@ -273,18 +308,9 @@ export const projectSongs = async (
 
   const chartsBySong = groupBy(charts, (c) => c.songId);
 
-  return songs.map((song): SearchSong => {
-    const songCharts = (chartsBySong.get(song.id) ?? []).map((chart) =>
-      toSongChart(
-        chart,
-        authorsByChart.get(chart.id) ?? [],
-        officialCharts.has(chart.id),
-        instrumentsByChart.get(chart.id) ?? [],
-        issuesByChart.get(chart.id) ?? [],
-        lk,
-      ),
-    );
-    return {
+  return songs.map((song) => {
+    const songCharts = chartsBySong.get(song.id) ?? [];
+    const base = {
       id: song.id,
       songKey: song.songKey,
       name: song.name,
@@ -300,9 +326,33 @@ export const projectSongs = async (
       chartCount: songCharts.length, // = matching; equals totalCharts until filters land
       totalCharts: song.chartCount,
       setlists: [],
-      charts: songCharts,
       links: linksBySong.get(song.id) ?? [],
       hasPreview: hasPreviewBySong.has(song.id),
     };
+    if (mode === "search") {
+      const charts = songCharts.map((chart) =>
+        toCardChart(
+          authorsByChart.get(chart.id) ?? [],
+          officialCharts.has(chart.id),
+          instrumentsByChart.get(chart.id) ?? [],
+          (issuesByChart.get(chart.id) ?? []).map(({ severity, count }) => ({
+            severity,
+            count,
+          })),
+        ),
+      );
+      return { ...base, charts } satisfies SearchSong;
+    }
+    const charts = songCharts.map((chart) =>
+      toSongChart(
+        chart,
+        authorsByChart.get(chart.id) ?? [],
+        officialCharts.has(chart.id),
+        instrumentsByChart.get(chart.id) ?? [],
+        issuesByChart.get(chart.id) ?? [],
+        lk,
+      ),
+    );
+    return { ...base, charts } satisfies SongDetail;
   });
-};
+}

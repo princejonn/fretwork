@@ -37,13 +37,17 @@ describe.skipIf(!RUN)("searchSongs [integration]", () => {
     expect([...counts].sort((a, b) => b - a)).toEqual(counts);
   });
 
-  it("narrows by a fuzzy source filter and matches only those charts", async () => {
+  it("narrows by a fuzzy source filter to a subset with matching charts attached", async () => {
+    // The narrow search payload drops per-chart `source`, so we prove the filter narrows (fewer
+    // songs, each still with matching charts attached); the per-chart source match is covered by
+    // chart-fragment.test.ts.
+    const all = await search();
     const res = await search({
       source: [{ value: "rock band network", match: "fuzzy" }],
     });
     expect(res.total).toBeGreaterThan(0);
-    for (const song of res.data)
-      for (const chart of song.charts) expect(chart.source).toMatch(/rock band network/i);
+    expect(res.total).toBeLessThanOrEqual(all.total);
+    for (const song of res.data) expect(song.chartCount).toBeGreaterThan(0);
   });
 
   it("honors req.sort — field and direction both change the order", async () => {
