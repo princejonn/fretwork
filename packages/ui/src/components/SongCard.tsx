@@ -204,8 +204,9 @@ export const SongCard = ({
           </ButtonBase>
 
           {/* Instruments row — a separate control (not nested in the open-song button): clicking it
-              opens the per-instrument difficulty + intensity popover. The row's height is RESERVED
-              on every card (even when empty) + never wraps, so all cards stay the same height. */}
+              opens the per-instrument difficulty + intensity popover. A minimum height is RESERVED on
+              every card (even when empty) so a card with no instruments doesn't collapse; when the
+              icons + badge don't fit the card width they wrap onto another line rather than clip. */}
           <Box sx={{ minHeight: 24, mt: 0.25, mx: 0.5 }}>
             {hasInstruments ? (
               <ButtonBase
@@ -217,8 +218,8 @@ export const SongCard = ({
                   display: "flex",
                   gap: 0.25,
                   alignItems: "center",
-                  flexWrap: "nowrap",
-                  overflow: "hidden",
+                  flexWrap: "wrap",
+                  justifyContent: "flex-start",
                   maxWidth: "100%",
                   px: 0.25,
                   borderRadius: 1,

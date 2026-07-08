@@ -160,14 +160,18 @@ help sentences flagged) — a native-speaker review pass is the only follow-up.
       schema-valid (the schema wants a string or `{field,dir}[]`). Fix = parse each request through
       `searchRequestSchema` + correct the `over` shapes. Left untouched (out of scope for the leanness
       change; my feature was verified via a throwaway real-DB script instead).
-- [x] **Responsive-pages audit** — DONE. Swept every page: the grid (`SONG_CARD_COLUMNS` xs:1/md:2/
-      lg:3), `DetailHeader` (`direction={{xs:"column",sm:"row"}}`), and the search/filter rows
-      (`flexWrap`) are all responsive; `minWidth:0` flex hygiene is used throughout. The sole offender
-      was the song page's **ChartTable** — the five-column table overflowed phone widths. Fixed: below
-      `sm` it renders a stacked card per chart (icons wrap, fields stack, difficulty + problems on a
-      footer row, pinned accent kept); at `sm`+ it's the table, now wrapped in a `TableContainer` so a
-      wide row scrolls the table, not the page. Mobile layout covered by unit tests (forced media
-      query); eyeball other breakpoints via Storybook's viewport toolbar (no per-viewport stories).
+- [x] **Responsive / mobile-ready audit** — DONE. Swept every component + page; all mobile-ready.
+      Principle (per the PO): components **reflow to multiple rows when space requires** (fluid
+      `flexWrap`, not viewport breakpoints where a wrap suffices). Findings: - **ChartTable** (the wide-table offender): below `sm` → a stacked card per chart (icons wrap,
+      fields stack, difficulty + problems on a footer row, pinned accent kept); at `sm`+ → the table
+      in a `TableContainer` so a wide row scrolls the table, not the page. The chart card itself
+      reflows. Covered by unit tests (forced media query). - **SongCard**: the instrument-icons + difficulty row was `nowrap` + `overflow:hidden` (clipped);
+      now `flexWrap:wrap` so it spills to a second line when the card is narrow. Dropped the old
+      "never wraps so all cards are equal height" rule (the PO wants multi-row over clipping; grid
+      rows just grow to fit). - Already fine: grid (`SONG_CARD_COLUMNS` xs:1/md:2/lg:3), `DetailHeader` (stacks `xs:column`),
+      `ListenSection`/`SortButtons`/`PaginationBar`/search filters (`flexWrap`), `LetterBar`
+      (rail↔dropdown), `MiniPlayer` (`width:{xs:calc(100vw-32px)}`), `EmbedPlayer` (`width:100%`),
+      `minWidth:0` flex hygiene throughout. - Check breakpoints via Storybook's viewport toolbar (no per-viewport stories).
 
 ## Tests → in-memory drivers (once proteus is trusted)
 
