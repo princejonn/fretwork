@@ -352,14 +352,12 @@ const ChartCard = ({
   <Box
     data-highlighted={row.highlighted || undefined}
     sx={{
+      // A squared list item on mobile (rounded corners / a boxed border don't read on a full-width
+      // phone list): no box border, only the pinned chart's thick green left accent. The transparent
+      // 5px border on the rest keeps every card's content left-aligned regardless of pin state.
       p: 1.5,
-      borderRadius: 2,
-      border: 1,
-      borderColor: "divider",
-      ...(row.highlighted && {
-        borderColor: "success.main",
-        borderLeft: (theme) => `5px solid ${theme.palette.success.main}`,
-      }),
+      borderLeft: (theme) =>
+        `5px solid ${row.highlighted ? theme.palette.success.main : "transparent"}`,
     }}
   >
     {/* Header: instruments are the malleable middle (wrap within their space); the action stays
