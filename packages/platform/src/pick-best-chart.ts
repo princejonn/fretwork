@@ -3,7 +3,7 @@ import type { Settings } from "./settings-store";
 /** The minimal per-chart shape the pick needs. Satisfied by the full `SongChart` (detail) AND the
  *  narrow `SongCardChart` (list endpoints), so the same ranking runs on both. */
 export interface ChartLike {
-  instruments: { instrument: string; difficulties: string[] }[];
+  instruments: { instrument: string; difficulties: string[]; rating?: number | null }[];
   authors: string[];
   official: boolean;
   issues: { severity: "error" | "warning" | "info"; count: number }[];
