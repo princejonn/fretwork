@@ -61,20 +61,11 @@ Decisions made 2026-07-08 (grounded in live API checks):
   Removed from `DISPLAY_PROVIDERS` + `ODESLI_PROVIDERS`; 72 dead `napster` `SongLink` rows deleted.
 - ❌ **SoundCloud skipped** — its API needs a paid/Artist-Pro-gated app registration. Stays an
   Odesli-sourced (link-only) provider for now.
-- [ ] ⏸ **Tidal direct client — BLOCKED on the app registration.** Live-tested: token endpoint
-      `POST https://auth.tidal.com/v1/oauth2/token` (HTTP Basic client_id:secret, `grant_type=
-client_credentials`) + the creds in `.env` (`ENRICHMENT__TIDAL__CLIENT_ID/CLIENT_SECRET`) are valid
-      (client recognised), BUT it returns `unauthorized_client` — _"Grant type client_credentials is not
-      allowed for this client"_ (sub_status 1002). The app must have **client-credentials enabled** on
-      the TIDAL developer portal (or be a catalog-type app). **Nothing to fix in code — needs the portal
-      toggle.** Once unblocked: build `createTidalClient` (client-credentials token cache + `searchResults`
-      by artist+name → `SongLink(provider=tidal)` + Tidal embed via embed-url.ts), a gated
-      `enrichment.tidal.{enabled,interval,batchSize,clientId,clientSecret}` config + worker in
-      `buildEnrichWorkers`, then remove `tidal` from `ODESLI_PROVIDERS`.
-- **Odesli KEPT** (disabled): now narrowed to `tidal`/`spotify`/`youtube`/`soundcloud`; once the direct
-  Tidal client lands it fills only spotify/youtube/soundcloud. Re-enable when its rate limit calms
-  (a month or two) — it's the widest long-tail net.
-  Discussion pending with the user on the direct-client approach.
+- ⏸ **Tidal direct client — PAUSED (blocked externally).** Our app can't self-enable the
+  client-credentials grant; TIDAL has to grant that permission. Parked at the bottom of this file
+  until they do. So `tidal` stays an Odesli-sourced provider for now.
+- **Odesli KEPT** (disabled): now `tidal`/`spotify`/`youtube`/`soundcloud`; re-enable when its rate
+  limit calms (a month or two) — it's the widest long-tail net.
 
 ## ✅ DONE — React types & context conventions (user feedback)
 
@@ -147,3 +138,25 @@ conventions").
       phone-width offender.
 
 (Longer-horizon backlog — multi-country enrichment, "play this next", users/OIDC IdP — lives in CLAUDE.md.)
+
+---
+
+## ⏸ PAUSED — Tidal direct client (waiting on TIDAL to grant client-credentials)
+
+Blocked externally; revisit if/when TIDAL enables the grant for our app. Live-tested `POST
+https://auth.tidal.com/v1/oauth2/token` (HTTP Basic `client_id:secret`, `grant_type=client_credentials`)
+with the creds in `.env` (`ENRICHMENT__TIDAL__CLIENT_ID/CLIENT_SECRET`): the client is recognised but
+the response is `unauthorized_client` — _"Grant type client_credentials is not allowed for this client"_
+(sub_status 1002). We **cannot self-enable** the grant (scopes don't help — different axis); TIDAL must
+grant catalog/client-credentials permission on the app.
+
+**When unblocked, build in one pass** (mirrors the Deezer/Apple client pattern):
+
+1. `createTidalClient({ rawDir, offline, logger, clientId, clientSecret })` — client-credentials token
+   fetch + cache/refresh (respect `expires_in`), file-capture middleware, `fromCache()`.
+2. First verify the **live search response shape** with a real token, then implement search-by-artist+name
+   against `openapi.tidal.com/v2` (`searchResults` / JSON:API) → track id + share URL.
+3. `enrichment.tidal.{ enabled, interval, batchSize, clientId, clientSecret }` config (OFF by default,
+   ON in production.yml once creds exist) + a gated worker in `buildEnrichWorkers`, `SPACING.tidal`.
+4. Tidal embed in `utils/embed-url.ts` (`embed.tidal.com`); write `SongLink(provider="tidal", country="US")`.
+5. Remove `tidal` from `ODESLI_PROVIDERS` (avoid dupes) once the direct client is live.
