@@ -86,6 +86,10 @@ already committed.)
 
 - **Co-locate stories + tests.** A component's `*.stories.tsx` and `*.test.tsx` live in the SAME dir
   as the component — never a separate `__tests__`/`stories` folder (the `.storybook/` config dir aside).
+- **Story titles group under a category header** (`title: "<Category>/<Component>"`), never a flat
+  `Components/*`. Current headers: **Actions** (buttons), **Media** (players/listen), **Cards**,
+  **Chart** (chart/instrument detail), **Layout** (shell/header/grid/nav), **Inputs** (filters), **Settings**.
+  Put a new component under the fitting header; add a header only when a group of components needs one.
 - **No per-viewport stories.** Stories vary by _props/state_ (loading/empty/error/variant), not by
   screen size — check responsiveness by flipping any story with Storybook's built-in viewport toolbar.
   Responsive behaviour that has logic (e.g. a `useMediaQuery` layout switch) gets a unit test that
