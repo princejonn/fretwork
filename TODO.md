@@ -89,14 +89,18 @@ conventions").
   desktop arrives, extract to a shared ui-consuming package. The pure pick logic already lives in
   `platform`.
 
-## Proxy test structure fixes (user feedback)
+## ✅ DONE — Proxy test structure (co-location + **fixtures**)
 
-- [ ] Tests should **not** live under a `test/` dir. Co-locate route tests **with the route**: e.g.
-      the `/v1/albums` cases in `features/.../test/browse-routes.test.ts` → `routes/v1/albums/index.test.ts`
-      (one test file per route, next to it). Split `browse-routes.test.ts` out to each route accordingly.
-- [ ] `createTestPylon` (the pylon test harness) → move under a **`__fixtures__/`** folder (not `test/`).
-- [ ] The local **`paginate` helper should probably move into `@lindorm/proteus`** (upstream). Flag to
-      the user (lindorm maintainer) per the @lindorm STOP/flag rule before moving.
+- `src/test/browse-routes.test.ts` (one monolith over ~7 routes) **split into co-located per-route
+  files** next to each route: `routes/v1/{genres,artists,albums}/index.test.ts`,
+  `routes/v1/{albums/[albumId],artists/[artistId],genres/[genreId]}/index.test.ts`,
+  `routes/v1/artists/[artistId]/albums.test.ts`. Same 13 cases, now 7 files. `src/test/` removed.
+- `createTestPylon` → **`src/__fixtures__/create-test-pylon.ts`** (routes path unchanged — same depth
+  under `src`). Convention added to CLAUDE.md.
+- [ ] **FLAG (not done — needs your call):** the in-memory `paginate` helper in `createTestPylon`
+      reimplements proteus pagination. You (lindorm maintainer) suggested `@lindorm/proteus` should
+      provide a paginating mock `findPaginated` so the harness doesn't hand-roll it. Per the @lindorm
+      STOP/flag rule I've NOT touched proteus — decide upstream, then the fixture drops its `paginate`.
 
 ## Route folder structure: collapse `[param].ts` + `[param]/` into `[param]/index.ts` (user feedback)
 
@@ -112,6 +116,13 @@ conventions").
       `name-filter`, `setlist-cover-tiles`, `setlist-series`, `song-card-data` (+ their tests) →
       `features/browse/utils/`. Audit every feature; `search`/`stats` already group by kind
       (handlers/queries/schemas). Update CLAUDE.md's feature-folder convention to name `utils/`.
+
+## Handlers: use `ctx.proteus.<method>` directly (user feedback)
+
+- [ ] Handlers do `const proteus = ctx.proteus; …; proteus.repository(…)` — drop the local, use
+      `ctx.proteus` directly. Keep the `if (!ctx.proteus) throw` guard (still needed); verify TS
+      narrows `ctx.proteus` after the guard (if it doesn't across the awaits, that's the only reason
+      for the local — otherwise remove it everywhere in `features/*/handlers/`).
 
 ## Search page restructure (raised mid-commit-sweep; UI polish)
 

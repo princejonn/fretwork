@@ -33,6 +33,9 @@ A caching proxy over `api.enchor.us` for Clone Hero chart search/download — th
 - Prefer `@lindorm/is` over `typeof`, `@lindorm/utils` over hand-rolling; one util per file.
 - Tests: use the `@lindorm/<pkg>/mocks/vitest` factories (`createMockLogger`, `createMockProteusSession`,
   …) — every `@lindorm` package ships mocks; don't hand-roll them.
+- Test placement: **co-locate `*.test.ts` next to the code** — a route's full-stack test lives beside
+  it (`routes/v1/albums/index.test.ts`), a util's beside the util. No central `test/` dir. Shared test
+  harnesses/fixtures (e.g. `createTestPylon`) go in `src/__fixtures__/`.
 - Contract schemas are camelCase; snake_case wire is handled by pylon/conduit middleware.
 - Route features under `src/features/*` (group by kind: `handlers/`, `queries/`, `schemas/`,
   `utils/`). A feature's own utils live in `features/<feature>/utils/` — never loose in the feature

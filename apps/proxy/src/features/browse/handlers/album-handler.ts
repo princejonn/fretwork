@@ -1,8 +1,8 @@
 import type { BrowseAlbum } from "@fretwork/contract";
 import { InternalServerError, NotFoundError } from "@lindorm/errors";
-import { albumRequestSchema } from "../schemas/album-request.js";
 import { Album, Artist } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
+import { albumRequestSchema } from "../schemas/album-request.js";
 
 /** `GET /v1/albums/:albumId` — a single album by id; 404 when unknown. */
 export const albumHandler: ServerHandler<typeof albumRequestSchema, BrowseAlbum> = async (
