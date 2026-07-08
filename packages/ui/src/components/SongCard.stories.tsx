@@ -108,12 +108,9 @@ export const Selectable: Story = { args: { selectable: true } };
 export const Selected: Story = { args: { selectable: true, selected: true } };
 
 // ─── Library ownership (desktop / Electron library scan) ───────────────────────────────────────
-/** Already in the local library → a green "downloaded" badge. */
+/** Already in the local library → a green "downloaded" badge (replaces the checkbox even in
+ *  selection mode; that override is asserted in the unit test, not a story — it looks identical). */
 export const InLibrary: Story = { args: { inLibrary: true } };
-/** Owned song while selection mode is on → the badge replaces the checkbox (can't re-select it). */
-export const InLibrarySelectable: Story = {
-  args: { selectable: true, inLibrary: true },
-};
 
 // ─── Setlist provenance ────────────────────────────────────────────────────────────────────────
 /** A setlist/wiki entry with no chart in our catalog: no play, no instruments, not clickable. */
