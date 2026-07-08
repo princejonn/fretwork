@@ -150,8 +150,16 @@ help sentences flagged) — a native-speaker review pass is the only follow-up.
       client end-to-end (player, cards, 1/2/3 grid, MiniPlayer, detail).
 - [ ] **/songs/:id completeness** — `setlists: []` and chart `versions: []` are still hardcoded empty;
       fill if the detail endpoint should truly carry _everything_.
-- [ ] **Search array leanness** — search still returns full charts; could switch to the narrow
-      `songCardChartSchema` like the browse lists (arrays-lean principle). Optional.
+- [x] **Search array leanness** — DONE (commit `c1fff20`). Search results now carry the narrow
+      `songCardChartSchema` (like browse); the fat `SongChart` + full download surface stay on
+      `GET /v1/songs/:id` (its own `songDetailSchema`). `projectSongs` gained a `"search" | "detail"`
+      mode. Verified on the loaded DB (search chart = `{instruments,authors,official,issues}` only).
+- [ ] **Dead search integration test** — `search-songs.integration.test.ts` (opt-in `DB_TESTS=1`) is
+      pre-existing broken: its `search()` helper feeds `searchSongs` a RAW request, so `req.sort` is
+      undefined → crash on the first assertion, and its `sort: {field,dir}` inputs aren't even
+      schema-valid (the schema wants a string or `{field,dir}[]`). Fix = parse each request through
+      `searchRequestSchema` + correct the `over` shapes. Left untouched (out of scope for the leanness
+      change; my feature was verified via a throwaway real-DB script instead).
 - [ ] **Pre-deploy responsive-pages audit** (also in CLAUDE.md backlog) — ChartTable is the known
       phone-width offender.
 
