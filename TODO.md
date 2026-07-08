@@ -43,15 +43,41 @@ Built + fully verified (typecheck/lint/test/storybook green), NOT yet committed.
   explanatory copy. **Semantics** (per user): required difficulties must be charted **on every
   required instrument** (`satisfiesRequired`); with no required instrument it's a no-op (UI warns).
 
-## Intensity per instrument (raised during difficulty work; follows it)
+## ✅ DONE (uncommitted) — intensity popover + ChartTable difficulty + uniform card height
 
-- [ ] **Show per-instrument intensity (the `diff_*` 0–6 rating) somewhere on the song card.** Idea:
-      clicking/pressing the card's instruments row opens a **popover** (same pattern as the chart
-      problems popover) listing each instrument with its intensity. `ChartInstrument.rating` already
-      holds this 0–6 value (null = "?"), but the narrow `songCardChartSchema` only carries
-      `instruments: [{ instrument }]` — so this needs the endpoint/DTO to also carry `rating` per
-      instrument (extend `loadSongCardData` + `songCardChartSchema`). Distinct from difficulty TIERS
-      (E/M/H/X presence) — intensity is the per-instrument hardness number. UI + endpoint update.
+Built + fully verified (26/26 turbo, storybook green), NOT yet committed. Sits on top of the
+difficulty commit above.
+
+- **Per-instrument intensity** flows on the narrow chart (`songCardChartSchema` instruments gained
+  `rating`; `loadSongCardData` attaches `ChartInstrument.rating`). Shared `IntensityMeter` (pip
+  meter, "?" when null) + `InstrumentDetailTable` (aligned instrument · difficulty · intensity grid).
+- **SongCard**: instruments row is a button → popover with the `InstrumentDetailTable`. Aggregate
+  difficulty badge stays on the row but is **gated** — only shown when the user has a required
+  instrument to calculate against (`downloadCardChart` → `[]` otherwise). Popover always shows all.
+- **ChartTable**: aggregate difficulty badge cell (left of problems, same gating) **and** the
+  instruments cell opens the same per-instrument popover. `ChartTableRow` gained `difficulties[]`;
+  `ChartTableInstrument` gained `difficulties[]` + `rating`.
+- **Uniform card height**: `SongCard` reserves the instruments-row height on every card (even empty)
+  and the row no longer wraps → all cards the same height. _(Eyeball on the live grid; the reserved
+  minHeight/px may want a small tweak.)_
+
+## Enrichment: Odesli keyless is unusable for bulk (finding, 2026-07-08)
+
+- Ran overnight; **Odesli 429'd continuously** even paced (8/min), tripping the 15min→6hr backoff
+  and enriching ~nothing. Keyless ceiling behaves like a volume cap, not a simple rate — slower
+  pacing won't rescue it. `SPACING.odesli` reverted to 10s + commented. **Real fix = an API key**
+  (`ENRICHMENT__ODESLI__API_KEY`, free from developers@song.link). Left disabled keyless. Deezer +
+  Apple at 80% pacing ran fine overnight.
+
+## Replace Odesli for Napster + Tidal links (Odesli is useless keyless)
+
+- [ ] Odesli enriched ~nothing overnight (77 links total) and keyless is a dead end. Find a better
+      source for the **Napster** + **Tidal** links (the two long-tail providers we actually want).
+      Candidate approaches: **direct keyed clients** per provider (mirror the Deezer/Apple client
+      pattern, match by artist+name): Tidal API (OAuth client-credentials, has search) and Napster/
+      RhapsodyAPI (apikey, has search). Or other aggregators (Songwhip, MusicBrainz streaming
+      relations). Decide keyed-direct vs aggregator; keep the `SongLink(provider)` store + `embedUrl`
+      plumbing (it's provider-agnostic). Odesli can stay as a keyed fallback if a key ever arrives.
 
 ## Search page restructure (raised mid-commit-sweep; UI polish)
 
