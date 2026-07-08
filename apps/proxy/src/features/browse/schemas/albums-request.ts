@@ -1,6 +1,12 @@
 import { makeSortSchema } from "@fretwork/contract";
 import { z } from "zod";
-import { page, pageSize, search } from "./list-params.js";
+import {
+  page,
+  pageSize,
+  requiredAuthors,
+  requiredInstruments,
+  search,
+} from "./list-params.js";
 
 export const ALBUM_ORDER_FIELDS = ["songCount", "year", "popularity", "name"] as const;
 export type AlbumOrderField = (typeof ALBUM_ORDER_FIELDS)[number];
@@ -12,6 +18,8 @@ export const albumsRequestSchema = z.object({
   page,
   pageSize,
   search,
+  requiredInstruments,
+  requiredAuthors,
   sort: makeSortSchema(ALBUM_ORDER_FIELDS, [{ field: "songCount", dir: "desc" }]),
   artistId: z.string().min(1).optional(),
 });

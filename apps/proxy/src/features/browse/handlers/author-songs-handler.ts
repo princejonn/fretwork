@@ -39,11 +39,7 @@ export const authorSongsHandler: ServerHandler<
 
   // This author's songs (EXISTS over ChartAuthor) AND — when set — the opinionated required filter,
   // combined into one predicate so the params line up.
-  const required = await resolveRequiredFilter(
-    ctx.proteus,
-    requiredInstruments,
-    requiredAuthors,
-  );
+  const required = resolveRequiredFilter(requiredInstruments, requiredAuthors);
   const where = andFragments(
     {
       sql:

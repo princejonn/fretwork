@@ -10,6 +10,43 @@ worklog). Keep it current — same reflex as committing.
 
 ## In-flight features
 
+- **Opinionated browse: settings → browse/search** (big multi-phase feature on branch
+  `spike/chart-preview`). Rule: **search stays pure** (settings never filter it — only pre-seed some
+  facets on load); **browse gets opinionated** (required instruments/authors filter what's shown).
+  Design locked with the PO: within instruments = AND, required authors = **ANY**, across the two =
+  AND; **same-chart** qualifying (ONE chart covers every required instrument AND its primary author ∈
+  required set); **accurate filtered counts** + **filtered sort** on dimension lists.
+  - ✅ **Phase 1** — `AuthorPref.required` (ANY) = top signal in `chartScore` (platform) + settings
+    author "required" toggle + help text. (commit `a5f9f91`)
+  - ✅ **Phase 2a — songs lists** — genre/album/author songs filter to the same-chart predicate
+    (`buildRequiredSongFilter`); cached findPaginated fast-path when no requirement. (commit `0cb75b2`)
+  - ✅ **Caching** — `useCache("1d","public")` on ALL browse/read routes (prod-only, no-op in dev), so
+    the complex required-filter queries (which bypass proteus's repo cache) serve from the response
+    cache. (commit `9ee1fbe`)
+  - ✅ **Phase 2b — dimension lists + accurate counts** — DONE. genres/artists/albums + the
+    genre-artists / genre-albums / artist-genres cross lists filter to the qualifying set with accurate
+    recomputed counts + filtered sort via `runRequiredDimensionQuery` (raw JOIN+GROUP through
+    `source.client()` — proteus qb can't do a computed-count ORDER BY / raw JOIN). Two queries run
+    SEQUENTIALLY + `client.release()` (single PoolClient — concurrent `Promise.all` deadlocks). Cross
+    lists pass a song-level `scope` (`s.genre_id` / `s.artist_id`); albums pass a dimension `scope`
+    (`d.artist_id`) for `/artists/:id/albums`. Verified on the real DB: genres 76ms, artists 143ms,
+    genre-artists (scoped) 28ms. Unit tests in `required-filter.test.ts`.
+  - ✅ **Denormalisation (the fast path)** — `Chart.instrumentKeys` / `difficultyKeys` / `issueCodes`
+    `text[]` (GIN) + `Chart.primaryAuthorId` (indexed), rebuilt at ingest by `refresh-chart-facets.ts`
+    (hooked into workers.ts `loaded>0` + run-load + run-refresh). Browse predicate is now one indexed
+    row test (`c.instrument_keys @> $req AND c.primary_author_id = ANY($auth)`); search's
+    instruments/difficulties/issues filters use the same GIN arrays (`@>` all / `&&` any). Backfilled
+    on the 93k-chart dev DB. **⚠️ proteus `synchronize` HANGS adding columns on a large DB** (>10min,
+    no progress) — had to add the columns via manual `ALTER TABLE … ADD COLUMN` + `CREATE INDEX … USING
+gin` (13s total). Flag to the lindorm maintainer; see findings log.
+  - ⬜ **Phase 3 — client wiring** — browse hooks/controls pass the required settings as query params;
+    search pre-seeds instruments + difficulties from settings on first load (no URL params).
+- ✅ **PROTECT ENRICHMENT FROM INGEST OVERWRITE** — DONE. Audited `workers/enrich/*`: the only enriched
+  field the chart-load upsert could clobber is `Song.artUrl` (album cover propagated onto every
+  song); marked `@ReadOnly("upsert")` so a re-load fills new songs on INSERT but never overwrites the
+  enriched cover on conflict. `Album.artUrl` + `Artist.artistImageUrl` are already safe
+  (`findOneOrSave`, never re-written); `SongLink` is its own entity (untouched by the chart upsert).
+
 - **Static CDN `/cdn/*`** — ✅ route built + verified: `routes/cdn.ts` = `useStatic({ root:
 resolve(config.cdn.rootDir), maxAge: "7d", visibility: "public" })`. Root is **configured**
   (`config.cdn.rootDir`, default `assets/cdn`, env `CDN__ROOT_DIR`); `resolve()` handles relative

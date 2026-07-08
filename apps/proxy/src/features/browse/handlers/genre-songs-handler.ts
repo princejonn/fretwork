@@ -27,11 +27,7 @@ export const genreSongsHandler: ServerHandler<
   const { genreId, page, pageSize, sort, requiredInstruments, requiredAuthors } =
     ctx.data;
   const orderBy = buildOrder(sort);
-  const required = await resolveRequiredFilter(
-    ctx.proteus,
-    requiredInstruments,
-    requiredAuthors,
-  );
+  const required = resolveRequiredFilter(requiredInstruments, requiredAuthors);
 
   let songs: Song[];
   let pagination: Omit<SongsResponse, "data">;

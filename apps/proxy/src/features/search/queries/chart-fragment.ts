@@ -43,36 +43,21 @@ export const buildChartFragment = (
   const resolve = (values: string[], map: Map<string, string>): string[] =>
     values.map((k) => map.get(k)).filter((v): v is string => v != null);
 
+  // Instruments/difficulties/issues filter against the denormalized GIN arrays on Chart (config keys
+  // / codes stored verbatim, so no key->id resolve): `all` → `@>` containment, `any` → `&&` overlap.
+  // One indexed op each, vs an EXISTS-per-value through the junction tables.
   if (req.instruments) {
-    const ids = resolve(req.instruments.values, keys.instrument);
-    if (ids.length === 0) {
-      parts.push("false"); // all-unknown instruments -> no chart matches
-    } else if (req.instruments.mode === "all") {
-      for (const id of ids)
-        parts.push(
-          `EXISTS (SELECT 1 FROM "ChartInstrument" ci WHERE ci.chart_id = ${alias}.id AND ci.instrument_id = ${ph(id)})`,
-        );
-    } else {
-      parts.push(
-        `EXISTS (SELECT 1 FROM "ChartInstrument" ci WHERE ci.chart_id = ${alias}.id AND ci.instrument_id IN (${inList(ids)}))`,
-      );
-    }
+    const arr = req.instruments.values.map(ph).join(", ");
+    parts.push(
+      `${alias}.instrument_keys ${req.instruments.mode === "all" ? "@>" : "&&"} ARRAY[${arr}]::text[]`,
+    );
   }
 
   if (req.difficulties) {
-    const ids = resolve(req.difficulties.values, keys.difficulty);
-    if (ids.length === 0) {
-      parts.push("false"); // all-unknown difficulties -> no chart matches
-    } else if (req.difficulties.mode === "all") {
-      for (const id of ids)
-        parts.push(
-          `EXISTS (SELECT 1 FROM "ChartDifficulty" cd WHERE cd.chart_id = ${alias}.id AND cd.difficulty_id = ${ph(id)})`,
-        );
-    } else {
-      parts.push(
-        `EXISTS (SELECT 1 FROM "ChartDifficulty" cd WHERE cd.chart_id = ${alias}.id AND cd.difficulty_id IN (${inList(ids)}))`,
-      );
-    }
+    const arr = req.difficulties.values.map(ph).join(", ");
+    parts.push(
+      `${alias}.difficulty_keys ${req.difficulties.mode === "all" ? "@>" : "&&"} ARRAY[${arr}]::text[]`,
+    );
   }
 
   if (req.flags) {
@@ -82,21 +67,13 @@ export const buildChartFragment = (
     }
   }
 
-  // Chart problems (ChartIssue relation). Codes are stored verbatim, so no key->id resolve; `all`
-  // requires every code, `any` requires one of them. `hasIssues` is the coarse clean/dirty check
-  // against the denormalized issue_count column (no subquery needed).
+  // Chart problems: `all` requires every code, `any` one of them — against the denormalized
+  // `issue_codes` array. `hasIssues` is the coarse clean/dirty check against the `issue_count` column.
   if (req.issues) {
-    const codes = req.issues.values;
-    if (req.issues.mode === "all") {
-      for (const code of codes)
-        parts.push(
-          `EXISTS (SELECT 1 FROM "ChartIssue" cis WHERE cis.chart_id = ${alias}.id AND cis.code = ${ph(code)})`,
-        );
-    } else {
-      parts.push(
-        `EXISTS (SELECT 1 FROM "ChartIssue" cis WHERE cis.chart_id = ${alias}.id AND cis.code IN (${inList(codes)}))`,
-      );
-    }
+    const arr = req.issues.values.map(ph).join(", ");
+    parts.push(
+      `${alias}.issue_codes ${req.issues.mode === "all" ? "@>" : "&&"} ARRAY[${arr}]::text[]`,
+    );
   }
   if (isBoolean(req.hasIssues))
     parts.push(`${alias}.issue_count ${req.hasIssues ? ">" : "="} 0`);

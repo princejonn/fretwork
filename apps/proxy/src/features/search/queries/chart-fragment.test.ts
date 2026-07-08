@@ -27,61 +27,63 @@ describe("buildChartFragment", () => {
     ).toBeNull();
   });
 
-  it("instruments (any) -> EXISTS over ChartInstrument with resolved ids", () => {
+  // instruments/difficulties/issues filter the denormalized GIN arrays on Chart (config keys / codes
+  // stored verbatim → no key->id resolve): `any` → `&&` overlap, `all` → `@>` containment.
+  it("instruments (any) -> && overlap on instrument_keys (keys, not ids)", () => {
     expect(
       buildChartFragment(req({ instruments: { values: ["guitar"] } }), keys, "c"),
     ).toEqual({
-      sql: 'EXISTS (SELECT 1 FROM "ChartInstrument" ci WHERE ci.chart_id = c.id AND ci.instrument_id IN ($1))',
-      params: ["ins_g"],
+      sql: "c.instrument_keys && ARRAY[$1]::text[]",
+      params: ["guitar"],
     });
   });
 
-  it("instruments (all) -> one EXISTS per instrument, AND'd", () => {
-    const frag = buildChartFragment(
-      req({ instruments: { values: ["guitar", "drums"], mode: "all" } }),
-      keys,
-      "c",
-    );
-    expect(frag?.params).toEqual(["ins_g", "ins_d"]);
-    expect(frag?.sql).toContain("ci.instrument_id = $1");
-    expect(frag?.sql).toContain("ci.instrument_id = $2");
-    expect(frag?.sql).toContain(" AND ");
-  });
-
-  it("all-unknown instruments -> false (no chart matches)", () => {
+  it("instruments (all) -> @> containment on instrument_keys", () => {
     expect(
-      buildChartFragment(req({ instruments: { values: ["nope"] } }), keys, "c"),
+      buildChartFragment(
+        req({ instruments: { values: ["guitar", "drums"], mode: "all" } }),
+        keys,
+        "c",
+      ),
     ).toEqual({
-      sql: "false",
-      params: [],
+      sql: "c.instrument_keys @> ARRAY[$1, $2]::text[]",
+      params: ["guitar", "drums"],
     });
   });
 
-  it("difficulties (any) -> EXISTS over ChartDifficulty with resolved ids", () => {
+  it("difficulties (any) -> && overlap on difficulty_keys", () => {
     expect(
       buildChartFragment(req({ difficulties: { values: ["expert"] } }), keys, "c"),
     ).toEqual({
-      sql: 'EXISTS (SELECT 1 FROM "ChartDifficulty" cd WHERE cd.chart_id = c.id AND cd.difficulty_id IN ($1))',
-      params: ["dif_x"],
+      sql: "c.difficulty_keys && ARRAY[$1]::text[]",
+      params: ["expert"],
     });
   });
 
-  it("difficulties (all) -> one EXISTS per difficulty, AND'd", () => {
-    const frag = buildChartFragment(
-      req({ difficulties: { values: ["expert", "hard"], mode: "all" } }),
-      keys,
-      "t0",
-    );
-    expect(frag?.params).toEqual(["dif_x", "dif_h"]);
-    expect(frag?.sql).toContain("cd.difficulty_id = $1");
-    expect(frag?.sql).toContain("cd.difficulty_id = $2");
-    expect(frag?.sql).toContain(" AND ");
+  it("difficulties (all) -> @> containment on difficulty_keys (honours the alias)", () => {
+    expect(
+      buildChartFragment(
+        req({ difficulties: { values: ["expert", "hard"], mode: "all" } }),
+        keys,
+        "t0",
+      ),
+    ).toEqual({
+      sql: "t0.difficulty_keys @> ARRAY[$1, $2]::text[]",
+      params: ["expert", "hard"],
+    });
   });
 
-  it("all-unknown difficulties -> false (no chart matches)", () => {
+  it("issues -> containment/overlap on issue_codes", () => {
     expect(
-      buildChartFragment(req({ difficulties: { values: ["nope"] } }), keys, "c"),
-    ).toEqual({ sql: "false", params: [] });
+      buildChartFragment(
+        req({ issues: { values: ["badSustainGap", "invalidChart"], mode: "all" } }),
+        keys,
+        "c",
+      ),
+    ).toEqual({
+      sql: "c.issue_codes @> ARRAY[$1, $2]::text[]",
+      params: ["badSustainGap", "invalidChart"],
+    });
   });
 
   it("flags -> column equality on the alias", () => {

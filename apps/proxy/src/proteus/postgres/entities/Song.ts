@@ -8,6 +8,7 @@ import {
   Nullable,
   OneToMany,
   PrimaryKeyField,
+  ReadOnly,
   RelationId,
   Unique,
 } from "@lindorm/proteus";
@@ -68,6 +69,11 @@ export class Song extends BaseEntity {
   @Field("integer")
   yearNum!: number | null;
 
+  // Enrichment OWNS this: enrich/workers.ts propagates the album cover (Deezer/Apple) onto every song
+  // of the album. Song is upserted on every re-load, so mark it readonly-on-upsert — new songs get
+  // the enchor art on INSERT, but a re-load never overwrites the enriched cover back to enchor.
+  // (Album/Artist art are safe already — they're `findOneOrSave`, never re-written.)
+  @ReadOnly("upsert")
   @Nullable()
   @Field("url")
   artUrl!: string | null;

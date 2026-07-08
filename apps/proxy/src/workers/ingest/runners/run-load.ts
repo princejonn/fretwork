@@ -4,6 +4,7 @@ import { logger } from "../../../logger/index.js";
 import { source } from "../../../proteus/postgres/source.js";
 import { seedLookups } from "../seed-lookups.js";
 import { loadCharts } from "../loader.js";
+import { refreshChartFacets } from "../refresh-chart-facets.js";
 import { refreshCounts } from "../refresh-counts.js";
 import { toChartInput, type ChartInput, type EnchorRow } from "../transform.js";
 
@@ -39,6 +40,7 @@ await seedLookups(source);
 const startedAt = Date.now();
 const result = await loadCharts(source, inputs);
 await refreshCounts(source);
+await refreshChartFacets(source);
 // Setlists are built separately + idempotently (run-setlists), over loaded data.
 logger.info("loaded", {
   ...result,

@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { dir, page, pageSize } from "./list-params.js";
+import {
+  dir,
+  page,
+  pageSize,
+  requiredAuthors,
+  requiredInstruments,
+} from "./list-params.js";
 
 /**
  * `GET /v1/genres/:genreId/albums` — albums with ≥1 song in the genre. Ordered
@@ -11,5 +17,7 @@ export const genreAlbumsRequestSchema = z.object({
   page,
   pageSize,
   dir,
+  requiredInstruments,
+  requiredAuthors,
 });
 export type GenreAlbumsRequest = z.infer<typeof genreAlbumsRequestSchema>;

@@ -7,6 +7,7 @@ import type { PoolClient } from "pg";
 import { createEnchorClient } from "./enchor/enchor-client.js";
 import { ingestConfig } from "./ingest-config.js";
 import { loadCharts } from "./loader.js";
+import { refreshChartFacets } from "./refresh-chart-facets.js";
 import { refreshCounts } from "./refresh-counts.js";
 import { type ScanPage, scanByCursor } from "./scan.js";
 import { seedLookups } from "./seed-lookups.js";
@@ -154,6 +155,7 @@ export const createIngestWorker = (deps: IngestWorkerDeps): LindormWorker =>
       // a mid-rebuild failure rolls back to the prior setlists rather than serving a wiped layer.
       if (loaded > 0) {
         await refreshCounts(deps.source);
+        await refreshChartFacets(deps.source);
         try {
           await deps.source.transaction((tx) => buildSetlists(tx));
         } catch (error) {

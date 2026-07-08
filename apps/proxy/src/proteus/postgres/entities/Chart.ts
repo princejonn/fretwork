@@ -85,6 +85,34 @@ export class Chart extends BaseEntity {
   @Field("string")
   genreId!: string | null;
 
+  // Denormalised chart facets (rebuilt at ingest from the ChartInstrument / ChartDifficulty /
+  // ChartAuthor / ChartIssue junctions by refresh-chart-facets), so the hot filters — browse's
+  // required-settings filter AND search's chart-fragment — become one GIN `@>` containment test /
+  // indexed lookup instead of per-row EXISTS joins through the junctions.
+  //   instrumentKeys  — the chart's instrument config keys (browse + search instrument filter)
+  //   difficultyKeys  — the difficulty tiers it charts, across instruments (search difficulty filter)
+  //   issueCodes      — the chart's problem codes (search issue filter)
+  //   primaryAuthorId — its position-0 author (browse required-author + the download pick)
+  @Index({ using: "gin" })
+  @Default([])
+  @Field("array", { arrayType: "string" })
+  instrumentKeys!: string[];
+
+  @Index({ using: "gin" })
+  @Default([])
+  @Field("array", { arrayType: "string" })
+  difficultyKeys!: string[];
+
+  @Index({ using: "gin" })
+  @Default([])
+  @Field("array", { arrayType: "string" })
+  issueCodes!: string[];
+
+  @Nullable()
+  @Index()
+  @Field("string")
+  primaryAuthorId!: string | null;
+
   // lookups by FK id (labels via /config)
   @Index()
   @Field("string")
