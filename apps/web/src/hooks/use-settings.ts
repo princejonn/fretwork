@@ -1,6 +1,6 @@
 import type { Settings, SettingsStore } from "@fretwork/platform";
 import { useCallback, useSyncExternalStore } from "react";
-import { browserSettingsStore } from "./platform/browser-settings-store";
+import { browserSettingsStore } from "../platform/browser-settings-store";
 
 /**
  * Reactive access to the user's local {@link Settings}. Reads via `useSyncExternalStore` (so any

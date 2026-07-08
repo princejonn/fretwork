@@ -5,7 +5,7 @@ import {
   parseSortString,
   serializeSortTerms,
   type SortTerm,
-} from "./sort";
+} from "@fretwork/core";
 
 /** Per-page choices for the browse/search lists: 20-step bumps up to 200 (at the server cap). Round increments read cleanly; the song grid is responsive (1 / 2 / 3 cols), so no
  *  single size tiles every layout — round beats "divisible". The client owns page size (sent on

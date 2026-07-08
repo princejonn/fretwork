@@ -8,8 +8,8 @@ import {
 } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { activeLetter } from "../letter";
-import { PAGE_SIZE_OPTIONS, useBrowseControls } from "../useBrowseControls";
+import { activeLetter } from "@fretwork/core";
+import { PAGE_SIZE_OPTIONS, useBrowseControls } from "../hooks/useBrowseControls";
 
 export const ArtistsPage = () => {
   const { t } = useTranslation();

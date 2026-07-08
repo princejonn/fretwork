@@ -12,8 +12,8 @@ import { Avatar, Box, IconButton, Link, Typography } from "@mui/material";
 import { Fragment, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
-import { buildChartRows } from "../chart-rows";
-import { useSettings } from "../use-settings";
+import { buildChartRows } from "../utils/chart-rows";
+import { useSettings } from "../hooks/use-settings";
 
 export const SongDetailPage = () => {
   const { t } = useTranslation();

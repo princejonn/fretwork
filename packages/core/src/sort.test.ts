@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cycleSortTerms, type SortTerm } from "./sort";
+import { cycleSortTerms, type SortTerm } from "./sort.js";
 
 const terms = (...t: SortTerm[]) => t;
 

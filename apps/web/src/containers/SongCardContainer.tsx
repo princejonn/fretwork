@@ -1,7 +1,7 @@
 import type { ChartLike } from "@fretwork/platform";
 import { SongCard, usePlayer } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
-import { useSongCardChart } from "../use-song-card-chart";
+import { useSongCardChart } from "../hooks/use-song-card-chart";
 
 export interface SongCardContainerProps {
   id: string;

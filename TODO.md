@@ -61,7 +61,9 @@ ON in production.yml, OFF in dev/test). Feed URLs still in `ingest-config.ts`.
       pattern, match by artist+name): Tidal API (OAuth client-credentials, has search) and Napster/
       RhapsodyAPI (apikey, has search). Or other aggregators (Songwhip, MusicBrainz streaming
       relations). Decide keyed-direct vs aggregator; keep the `SongLink(provider)` store + `embedUrl`
-      plumbing (it's provider-agnostic). Odesli can stay as a keyed fallback if a key ever arrives.
+      plumbing (it's provider-agnostic). **Do NOT remove Odesli** — keep the client + wiring; its rate
+      limit may calm down in a month or two, so we re-enable it then (it fills the widest long-tail).
+      Discussion pending with the user on the direct-client approach.
 
 ## ✅ DONE — React types & context conventions (user feedback)
 
@@ -72,16 +74,18 @@ providers, `ApiClientProvider`, `Shell`, `AppTheme`, `AppShell`/`BrowseRow`/`Son
 context (null default + throwing hook). Convention documented in CLAUDE.md ("React types & context
 conventions").
 
-## Tidy web/src structure — hooks folder + share into packages (user feedback)
+## ✅ DONE — Tidy web/src structure (hooks folder + share into packages)
 
-- [ ] Loose hooks/modules sit at the top of `apps/web/src/` (`use-song-card-chart.ts`, `use-settings`,
-      `useBrowseControls`, `useSearchControls`, `chart-rows.ts`, `sort.ts`, `search-url.ts`, …). Move
-      hooks into `apps/web/src/hooks/` (and other modules into sensible folders).
-- [ ] **Anything reusable by the Electron app must live in a package, not `apps/web/src`.** Pick the
-      right home: platform-agnostic logic → `packages/api-client` / `packages/platform` / a shared
-      package; presentational → `packages/ui`. e.g. `chart-rows.ts` + `use-song-card-chart` (the chart
-      pick → card binding) are desktop-relevant → likely `packages/platform` (logic) + a shared hook.
-      Audit each app-src module: web-only (routing/DOM) stays; shared lifts to a package.
+- Global client utils lifted to **`packages/core`** (Electron-reusable): `sort`, `letter`,
+  `group-sections` (core gained a `@fretwork/contract` dep for `sort`; resolves via workspace symlink,
+  no lock change — like the `@lindorm` file: manifests).
+- Web **hooks → `apps/web/src/hooks/`**: `use-settings`, `use-song-card-chart`, `useBrowseControls`,
+  `useSearchControls`, `nav`. Web **utils → `apps/web/src/utils/`**: `search-url`, `chart-rows`
+  (+ test). `web/src` top-level is now just `App`/`config`/`main`/`vite-env`.
+- **Still web-local (ui-coupled, lift when desktop lands):** `chart-rows` + `use-song-card-chart`
+  produce `@fretwork/ui` view-model types, so they can't sit in `core`/`platform` (no ui dep). When
+  desktop arrives, extract to a shared ui-consuming package. The pure pick logic already lives in
+  `platform`.
 
 ## Search page restructure (raised mid-commit-sweep; UI polish)
 

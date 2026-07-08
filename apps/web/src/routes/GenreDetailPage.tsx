@@ -15,7 +15,7 @@ import { Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { SongCardContainer } from "../containers/SongCardContainer";
-import { searchUrl } from "../search-url";
+import { searchUrl } from "../utils/search-url";
 
 export const GenreDetailPage = () => {
   const { t } = useTranslation();

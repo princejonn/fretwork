@@ -3,7 +3,7 @@ import { BrowseRow, CollageCard, CoverCard } from "@fretwork/ui";
 import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { groupSections } from "../group-sections";
+import { groupSections } from "@fretwork/core";
 
 // The setlists catalog: franchise sections (Guitar Hero → Rock Band → Other → Community) the API
 // returns pre-sorted. Small + curated, so we pull the lot (250) with no paging / A–Z / sort.

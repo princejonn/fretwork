@@ -2,7 +2,7 @@ import { useConfig } from "@fretwork/api-client";
 import type { ChartLike } from "@fretwork/platform";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { downloadCardChart, type SongCardChartData } from "./chart-rows";
+import { downloadCardChart, type SongCardChartData } from "../utils/chart-rows";
 import { useSettings } from "./use-settings";
 
 export interface SongCardChartBinding extends SongCardChartData {

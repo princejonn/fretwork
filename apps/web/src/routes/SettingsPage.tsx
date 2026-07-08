@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSettings } from "../use-settings";
+import { useSettings } from "../hooks/use-settings";
 
 export const SettingsPage = () => {
   const { t } = useTranslation();

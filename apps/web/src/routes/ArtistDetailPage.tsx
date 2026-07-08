@@ -3,7 +3,7 @@ import { Breadcrumbs, BrowseRow, DetailHeader, MediaCard } from "@fretwork/ui";
 import { Box, Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
-import { searchUrl } from "../search-url";
+import { searchUrl } from "../utils/search-url";
 
 export const ArtistDetailPage = () => {
   const { t } = useTranslation();

@@ -6,7 +6,7 @@ import {
   parseSortString,
   serializeSortTerms,
   type SortTerm,
-} from "./sort";
+} from "@fretwork/core";
 import { DEFAULT_PAGE_SIZE } from "./useBrowseControls";
 
 export interface SearchControls {

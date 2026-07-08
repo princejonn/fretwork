@@ -24,8 +24,12 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { PAGE_SIZE_OPTIONS } from "../useBrowseControls";
-import { useSearchControls, type RangeKey, type TextFacet } from "../useSearchControls";
+import { PAGE_SIZE_OPTIONS } from "../hooks/useBrowseControls";
+import {
+  useSearchControls,
+  type RangeKey,
+  type TextFacet,
+} from "../hooks/useSearchControls";
 
 const TEXT_FACETS: readonly TextFacet[] = ["artist", "album", "genre", "author"];
 const RANGE_FACETS: ReadonlyArray<{ key: RangeKey; step?: number }> = [

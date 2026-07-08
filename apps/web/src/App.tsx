@@ -5,7 +5,7 @@ import { BrowserRouter, Route, Routes, useLocation, useNavigate } from "react-ro
 import { LanguageSwitcherContainer } from "./containers/LanguageSwitcherContainer";
 import { MiniPlayerContainer } from "./containers/MiniPlayerContainer";
 import { ThemeModeSwitcherContainer } from "./containers/ThemeModeSwitcherContainer";
-import { useNavItems } from "./nav";
+import { useNavItems } from "./hooks/nav";
 import { PlayerProviderContainer } from "./player/PlayerProviderContainer";
 import { ApiProvider } from "./providers/ApiProvider";
 import { QueryProvider } from "./providers/QueryProvider";
