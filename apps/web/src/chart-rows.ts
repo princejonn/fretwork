@@ -36,8 +36,6 @@ export const downloadCardChart = <T extends ChartLike>(
     settings.instruments.filter((i) => i.required).map((i) => i.key),
   );
   const wantedKeys = new Set(settings.instruments.map((i) => i.key));
-  const tiers = new Set<string>();
-  for (const i of best.instruments) for (const d of i.difficulties) tiers.add(d);
   return {
     instruments: best.instruments.map((i) => ({
       key: i.instrument,
@@ -48,10 +46,23 @@ export const downloadCardChart = <T extends ChartLike>(
         : wantedKeys.has(i.instrument)
           ? ("preferred" as const)
           : undefined,
+      difficulties: i.difficulties,
+      rating: i.rating ?? null,
     })),
-    difficulty: orderDifficulties([...tiers]),
+    difficulty: badgeDifficulty(best, requiredKeys),
   };
 };
+
+/**
+ * The aggregate difficulty-badge tiers for a chart — the union of its instruments' charted tiers
+ * (canonical order). Only computed when the user has a *required* instrument to calculate against
+ * (the badge answers "what can I play on my instrument?"); with no required instrument it's `[]`, so
+ * the card row / chart-table hides the badge. The per-instrument breakdown always rides the popover.
+ */
+const badgeDifficulty = (chart: ChartLike, requiredKeys: Set<string>): string[] =>
+  requiredKeys.size === 0
+    ? []
+    : orderDifficulties([...new Set(chart.instruments.flatMap((i) => i.difficulties))]);
 
 /**
  * Turn a song's charts into {@link ChartTableRow}s under the user's settings.
@@ -107,7 +118,10 @@ export const buildChartRows = (
         : wantedKeys.has(i.instrument)
           ? ("preferred" as const)
           : undefined,
+      difficulties: i.difficulties,
+      rating: i.rating ?? null,
     })),
+    difficulties: badgeDifficulty(chart, requiredKeys),
     issues: chart.issues.map((iss) => ({
       code: iss.code,
       count: iss.count,

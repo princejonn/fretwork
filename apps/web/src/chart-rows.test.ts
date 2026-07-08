@@ -169,6 +169,10 @@ describe("downloadCardChart", () => {
     );
     expect(cardInstruments.map((i) => i.key)).toEqual(["guitar", "drums"]);
     expect(cardInstruments.find((i) => i.key === "guitar")?.highlight).toBe("match");
+    // per-instrument difficulty + intensity carried through for the popover
+    const guitar = cardInstruments.find((i) => i.key === "guitar");
+    expect(guitar?.difficulties).toEqual(["hard", "expert"]);
+    expect(guitar?.rating).toBe(3); // factory default intensity
     // union across the chart's instruments, ordered easy→expert
     expect(difficulty).toEqual(["easy", "medium", "hard", "expert"]);
   });

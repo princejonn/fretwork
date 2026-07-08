@@ -52,6 +52,9 @@ export const SongCardContainer = ({
       instruments={instruments}
       difficulty={difficulty}
       difficultyLabel={difficultyLabel}
+      instrumentsLabel={t("song.instruments", {
+        defaultValue: "Instrument difficulty and intensity",
+      })}
       playable={hasPreview}
       playState={isCurrent ? state : "idle"}
       progress={isCurrent ? progress : 0}
