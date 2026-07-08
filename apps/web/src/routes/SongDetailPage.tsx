@@ -151,19 +151,21 @@ export const SongDetailPage = () => {
                 </Fragment>
               ))}
             </Box>
-            <Box sx={{ mt: 2 }}>
-              {/* Big chunky action buttons; the MiniPlayer shows now-playing + progress. Download/
-                  Subscribe light up on Electron / Phase 2. */}
-              <SongActions
-                onPreview={s.hasPreview ? () => player.play(songId) : undefined}
-                previewActive={isPlaying && player.state === "playing"}
-                previewLoading={isPlaying && player.state === "loading"}
-                onView={canView && pinned ? () => chartPlayer.open(pinned.id) : undefined}
-                // TODO: "Play this next" — the personal reminder/queue (device-local v1, then Phase-2
-                // sync). No-op placeholder for now; the button just needs to exist.
-                onRemind={() => {}}
-              />
-            </Box>
+            {s.hasPreview || (canView && pinned) ? (
+              <Box sx={{ mt: 2 }}>
+                {/* Big chunky action buttons; the MiniPlayer shows now-playing + progress. Remind +
+                    Subscribe are auth-gated (Phase 2) — prepared in the family + Storybook, but not
+                    shown on public web yet; Download is Electron-only. */}
+                <SongActions
+                  onPreview={s.hasPreview ? () => player.play(songId) : undefined}
+                  previewActive={isPlaying && player.state === "playing"}
+                  previewLoading={isPlaying && player.state === "loading"}
+                  onView={
+                    canView && pinned ? () => chartPlayer.open(pinned.id) : undefined
+                  }
+                />
+              </Box>
+            ) : null}
           </>
         ) : null}
       </DetailHeader>
