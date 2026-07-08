@@ -129,6 +129,10 @@ Rule added to CLAUDE.md.
 - [ ] **`SearchPage` layout is unstructured + some controls are misaligned.** Rework the search
       page structure/spacing so the filter controls, sort, and results grid align cleanly (it grew
       organically as filters were added). Audit against the other pages' layout conventions. UI-only.
+- [ ] **Search history.** Save each executed search's filter state to localStorage (device-local v1),
+      keeping the most recent ~50 (dedup identical searches). Offer the history on the search page —
+      selecting an entry re-populates the filters + re-runs. Phase 2: move the history onto the `User`
+      (last ~50 searches) so it syncs across devices, same as the other per-user settings.
 
 ## ✅ DONE — Full i18n sweep (2026-07-08)
 
