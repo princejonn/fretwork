@@ -29,37 +29,18 @@ resolve(config.cdn.rootDir), maxAge: "7d", visibility: "public" })`. Root is **c
       `ChartTable` `onDownload?` / `onSubscribe?`). Wire `onDownload` in Electron; wire `onSubscribe`
       (+ the song-detail header song-level action on the pinned chart) once Phase-2 users/subscription land.
 
-## ✅ DONE (uncommitted) — difficulty on cards + settings "require" filter
+## Fortnite Festival: no standalone worker + the daily rotation can go stale
 
-Built + fully verified (typecheck/lint/test/storybook green), NOT yet committed.
-
-- Per-instrument difficulty tiers now flow on every chart DTO (`chartInstrumentSchema` +
-  `songCardChartSchema` gained `difficulties[]`; `DIFFICULTY_ORDER` constant); `loadSongCardData` +
-  `projectSongs` load `ChartDifficulty` and attach canonical E→M→H→X tiers per instrument.
-- `SongCard` shows an aggregate `DifficultyBadge` ("EMHX"/"HX"/"X") for the picked chart; the
-  `SongCardContainer` now takes `charts` and derives instruments + difficulty via `useSongCardChart`
-  (`downloadCardChart`); all pages pass `charts={…}`.
-- `Settings.requiredDifficulties` + a "Required difficulties" chip section on `SettingsPage` with
-  explanatory copy. **Semantics** (per user): required difficulties must be charted **on every
-  required instrument** (`satisfiesRequired`); with no required instrument it's a no-op (UI warns).
-
-## ✅ DONE (uncommitted) — intensity popover + ChartTable difficulty + uniform card height
-
-Built + fully verified (26/26 turbo, storybook green), NOT yet committed. Sits on top of the
-difficulty commit above.
-
-- **Per-instrument intensity** flows on the narrow chart (`songCardChartSchema` instruments gained
-  `rating`; `loadSongCardData` attaches `ChartInstrument.rating`). Shared `IntensityMeter` (pip
-  meter, "?" when null) + `InstrumentDetailTable` (aligned instrument · difficulty · intensity grid).
-- **SongCard**: instruments row is a button → popover with the `InstrumentDetailTable`. Aggregate
-  difficulty badge stays on the row but is **gated** — only shown when the user has a required
-  instrument to calculate against (`downloadCardChart` → `[]` otherwise). Popover always shows all.
-- **ChartTable**: aggregate difficulty badge cell (left of problems, same gating) **and** the
-  instruments cell opens the same per-instrument popover. `ChartTableRow` gained `difficulties[]`;
-  `ChartTableInstrument` gained `difficulties[]` + `rating`.
-- **Uniform card height**: `SongCard` reserves the instruments-row height on every card (even empty)
-  and the row no longer wraps → all cards the same height. _(Eyeball on the live grid; the reserved
-  minHeight/px may want a small tweak.)_
+- The festival feeds ARE fetched — but by the **enchor ingest worker** (`WORKER__ENABLED`), not a
+  dedicated worker. `workers/ingest/workers.ts` fetches `festival.sparkUrl` (Epic spark-tracks) +
+  `festival.mirrorUrl` (FNFestival mirror) then runs `buildFestival`; config lives in
+  `workers/ingest/ingest-config.ts` (`festival.sparkUrl`/`mirrorUrl`, env `INGEST__FESTIVAL__SPARK_URL`
+  / `INGEST__FESTIVAL__MIRROR_URL`) — NOT the main `config.ts`, which is why it isn't obvious.
+- [ ] **Gap**: that rebuild only fires when the ingest cycle loaded new/changed enchor charts
+      (`loaded > 0`). The Fortnite **daily free rotation** changes daily independent of enchor, so on
+      quiet days it goes stale. Decide: a dedicated festival worker on its own daily-ish cadence, OR
+      decouple the festival refresh from `loaded > 0` so it runs every ingest cycle regardless. (The
+      backfill also needs `WORKER__ENABLED=true` running for any of this to happen at all.)
 
 ## Enrichment: Odesli keyless is unusable for bulk (finding, 2026-07-08)
 
