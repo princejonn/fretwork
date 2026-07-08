@@ -28,10 +28,15 @@ const odesliClient = createOdesliClient({
   apiKey: config.enrichment.odesli.apiKey,
 });
 
-// Per-request spacing (proactive throttle under each provider's burst limit): Deezer is generous
-// (~50/5s), Apple is the tight one (~20/min undocumented) so it's paced far slower. Odesli's public
-// limit is ~10/min — paced at 10s (6/min) for headroom, since it soft-throttles by IP.
-const SPACING = { deezer: 200, apple: 3_500, odesli: 10_000 } as const;
+// Per-request spacing (proactive throttle). Deezer + Apple run at ~80% of their burst limits for fast
+// bulk enrichment: Deezer ~50/5s → 125ms (8/s); Apple ~20/min → 3.75s (16/min). Odesli is a different
+// beast — KEYLESS it 429s far below its nominal ~10/min: observed paced at 8/min it 429'd
+// continuously overnight, tripping the 15min→6hr backoff (odesliCooldownMs) and enriching almost
+// nothing. Slower pacing doesn't rescue it (the ceiling behaves like a volume cap, not a simple
+// rate) — the real fix is an API key (ENRICHMENT__ODESLI__API_KEY); leave Odesli disabled keyless for
+// bulk. Value kept conservative regardless. Batches never overlap (the worker waits `interval` after
+// each run completes), so this per-request rate is the only limiter that matters.
+const SPACING = { deezer: 125, apple: 3_750, odesli: 10_000 } as const;
 const ATTEMPT_CAP = 5; // stop retrying an `error` row after this many tries
 
 // A provider album cover replaces the enchor default on the song's album (and its sibling songs),
