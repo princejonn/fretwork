@@ -102,16 +102,16 @@ conventions").
       provide a paginating mock `findPaginated` so the harness doesn't hand-roll it. Per the @lindorm
       STOP/flag rule I've NOT touched proteus — decide upstream, then the fixture drops its `paginate`.
 
-## Route folder structure: collapse `[param].ts` + `[param]/` into `[param]/index.ts` (user feedback)
+## ✅ DONE — Route folder structure: `[param].ts` → `[param]/index.ts`
 
-- [ ] Where a route has BOTH a `[albumId].ts` file AND a `[albumId]/` folder (e.g. for
-      `/albums/:id` + `/albums/:id/songs`), move the `[albumId].ts` to `[albumId]/index.ts` inside the
-      folder — one home per param. Apply to **all** such routes (albums, artists, genres, setlists,
-      authors, …). `songs/[songId]` is already done this way — mirror it everywhere.
+Collapsed all 4 (`albums`/`authors`/`genres`/`setlists`); `artists`/`songs` were already correct.
+Route-scan test confirms mounts unchanged (`[param]/index.ts` = `/v1/…/:param`).
 
-## Feature utils → `features/<feature>/utils/` (user feedback)
+## ✅ DONE — Feature utils → `features/<feature>/utils/`
 
-- [ ] Cross-handler utils sit loose at the top of a feature folder — move them under
+_(kept below for the audit-other-features note.)_
+
+- [x] Cross-handler utils sit loose at the top of a feature folder — moved them under
       `features/<feature>/utils/`. `features/browse/` is the offender: `build-order`, `escape-like`,
       `name-filter`, `setlist-cover-tiles`, `setlist-series`, `song-card-data` (+ their tests) →
       `features/browse/utils/`. Audit every feature; `search`/`stats` already group by kind
