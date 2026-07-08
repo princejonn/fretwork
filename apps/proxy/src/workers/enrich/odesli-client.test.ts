@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { parseOdesliLinks, type OdesliResponse } from "./odesli-client.js";
 
 // Modeled on a real /v1-alpha.1/links response: a mix of whitelisted (tidal/spotify/youtube/
-// napster/soundcloud) and non-whitelisted (amazon/pandora/anghami/deezer) platforms.
+// soundcloud) and non-whitelisted (napster/amazon/pandora/anghami/deezer) platforms — napster is
+// present in the feed but dropped (the service shut down), like the other non-whitelisted ones.
 const response: OdesliResponse = {
   linksByPlatform: {
     deezer: {
@@ -57,13 +58,13 @@ describe("parseOdesliLinks", () => {
     const links = parseOdesliLinks(response);
 
     expect(links.map((l) => l.provider).sort()).toEqual([
-      "napster",
       "soundcloud",
       "spotify",
       "tidal",
       "youtube",
     ]);
-    // deezer/amazon/pandora/anghami are excluded (direct-owned or out of scope)
+    // napster (dropped) + deezer/amazon/pandora/anghami are excluded (dead / direct-owned / scope)
+    expect(links.some((l) => l.provider === "napster")).toBe(false);
     expect(links.some((l) => l.provider === "deezer")).toBe(false);
     expect(links.some((l) => l.provider === "amazonMusic")).toBe(false);
 

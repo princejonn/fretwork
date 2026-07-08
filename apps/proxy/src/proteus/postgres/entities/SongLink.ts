@@ -15,7 +15,7 @@ import { Song } from "./Song.js";
 
 /**
  * An external music-service link for a song — one row per (song, provider), written by the
- * enrichment workers (Deezer + Apple directly; Tidal/Spotify/YouTube/Napster/SoundCloud via the
+ * enrichment workers (Deezer + Apple directly; Tidal/Spotify/YouTube/SoundCloud via the
  * Odesli aggregator). A `no_match`/`error` row still exists so each worker knows it already tried
  * this song (its staleness cursor); only `status === "matched"` rows carry a `url` the client shows.
  * The Odesli worker also writes a sentinel `provider === "odesli"` row (url null) as its per-song

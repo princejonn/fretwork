@@ -53,17 +53,28 @@ ON in production.yml, OFF in dev/test). Feed URLs still in `ingest-config.ts`.
   (`ENRICHMENT__ODESLI__API_KEY`, free from developers@song.link). Left disabled keyless. Deezer +
   Apple at 80% pacing ran fine overnight.
 
-## Replace Odesli for Napster + Tidal links (Odesli is useless keyless)
+## Direct provider clients to replace Odesli's role (Odesli kept, disabled)
 
-- [ ] Odesli enriched ~nothing overnight (77 links total) and keyless is a dead end. Find a better
-      source for the **Napster** + **Tidal** links (the two long-tail providers we actually want).
-      Candidate approaches: **direct keyed clients** per provider (mirror the Deezer/Apple client
-      pattern, match by artist+name): Tidal API (OAuth client-credentials, has search) and Napster/
-      RhapsodyAPI (apikey, has search). Or other aggregators (Songwhip, MusicBrainz streaming
-      relations). Decide keyed-direct vs aggregator; keep the `SongLink(provider)` store + `embedUrl`
-      plumbing (it's provider-agnostic). **Do NOT remove Odesli** — keep the client + wiring; its rate
-      limit may calm down in a month or two, so we re-enable it then (it fills the widest long-tail).
-      Discussion pending with the user on the direct-client approach.
+Decisions made 2026-07-08 (grounded in live API checks):
+
+- ✅ **Napster DROPPED** — the service shut down (~Jan 2026, pivoted to AI); a Napster link is dead.
+  Removed from `DISPLAY_PROVIDERS` + `ODESLI_PROVIDERS`; 72 dead `napster` `SongLink` rows deleted.
+- ❌ **SoundCloud skipped** — its API needs a paid/Artist-Pro-gated app registration. Stays an
+  Odesli-sourced (link-only) provider for now.
+- [ ] ⏸ **Tidal direct client — BLOCKED on the app registration.** Live-tested: token endpoint
+      `POST https://auth.tidal.com/v1/oauth2/token` (HTTP Basic client_id:secret, `grant_type=
+client_credentials`) + the creds in `.env` (`ENRICHMENT__TIDAL__CLIENT_ID/CLIENT_SECRET`) are valid
+      (client recognised), BUT it returns `unauthorized_client` — _"Grant type client_credentials is not
+      allowed for this client"_ (sub_status 1002). The app must have **client-credentials enabled** on
+      the TIDAL developer portal (or be a catalog-type app). **Nothing to fix in code — needs the portal
+      toggle.** Once unblocked: build `createTidalClient` (client-credentials token cache + `searchResults`
+      by artist+name → `SongLink(provider=tidal)` + Tidal embed via embed-url.ts), a gated
+      `enrichment.tidal.{enabled,interval,batchSize,clientId,clientSecret}` config + worker in
+      `buildEnrichWorkers`, then remove `tidal` from `ODESLI_PROVIDERS`.
+- **Odesli KEPT** (disabled): now narrowed to `tidal`/`spotify`/`youtube`/`soundcloud`; once the direct
+  Tidal client lands it fills only spotify/youtube/soundcloud. Re-enable when its rate limit calms
+  (a month or two) — it's the widest long-tail net.
+  Discussion pending with the user on the direct-client approach.
 
 ## ✅ DONE — React types & context conventions (user feedback)
 

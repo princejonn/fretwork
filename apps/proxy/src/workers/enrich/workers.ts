@@ -360,7 +360,7 @@ const readOdesliBatch = async (
 };
 
 /** Odesli fan-out: one lookup per song seeds the long-tail providers (Tidal/Spotify/YouTube/
- *  Napster/SoundCloud) we have no direct client for — link-only (no embed/preview). The `odesli`
+ *  SoundCloud) we have no direct client for — link-only (no embed/preview). The `odesli`
  *  sentinel row is the per-song cursor; found provider rows are terminal until the sentinel restales
  *  and we re-query. A miss just leaves fewer rows — never throws the batch. */
 export const enrichOdesliSongs = async (

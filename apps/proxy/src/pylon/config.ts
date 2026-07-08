@@ -107,7 +107,7 @@ export const config = configuration(
             batchSize: z.number().default(100),
           })
           .prefault({}),
-        // Odesli/song.link aggregator — fills long-tail links (Tidal/Spotify/YouTube/Napster/
+        // Odesli/song.link aggregator — fills long-tail links (Tidal/Spotify/YouTube/
         // SoundCloud) we have no direct client for, seeded off a matched Apple/Deezer link. Best-
         // effort (coverage varies): a miss isn't terminal — `ttlDays` re-queries months later.
         odesli: z

@@ -204,7 +204,7 @@ export const projectSongs = async (
   const authorOfficial = new Map(authors.map((c) => [c.id, c.isOfficial]));
 
   // Matched external-service links per song (direct: Deezer/Apple/iTunes; via Odesli: Tidal/
-  // Spotify/YouTube/Napster/SoundCloud), with computed embeds where a provider offers one.
+  // Spotify/YouTube/SoundCloud), with computed embeds where a provider offers one.
   const linksBySong = new Map<string, SongLinkDto[]>();
   // Preview clips are served by /v1/songs/:id/preview, not embedded here — just flag existence.
   const hasPreviewBySong = new Set<string>();

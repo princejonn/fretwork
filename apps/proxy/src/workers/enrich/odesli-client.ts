@@ -4,14 +4,9 @@ import { isCacheHit } from "./cache-hit.js";
 import type { EnrichClientOptions } from "./deezer-client.js";
 
 /** Odesli platform keys → SongLink.provider (names are 1:1). Coverage is best-effort: any subset of
- *  these may be present on a given track, seed-dependent. */
-export const ODESLI_PROVIDERS = [
-  "tidal",
-  "spotify",
-  "youtube",
-  "napster",
-  "soundcloud",
-] as const;
+ *  these may be present on a given track, seed-dependent. (Napster dropped 2026-07 — the service
+ *  shut down. `tidal` stays until its direct keyed client lands, then it moves off Odesli too.) */
+export const ODESLI_PROVIDERS = ["tidal", "spotify", "youtube", "soundcloud"] as const;
 
 type PlatformLink = { url?: string; entityUniqueId?: string };
 export type OdesliResponse = {
