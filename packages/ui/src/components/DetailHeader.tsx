@@ -39,7 +39,10 @@ export const DetailHeader = ({
     spacing={3}
     sx={{ mb: 5, alignItems: { sm: "flex-end" } }}
   >
-    <Box sx={{ position: "relative", flexShrink: 0 }}>
+    {/* Pin to the art's width: without it the column layout's default `align-items: stretch` (xs)
+        stretches this box full-width, so the bottom-right overlay anchors to the page edge, not the
+        art. */}
+    <Box sx={{ position: "relative", flexShrink: 0, width: SIZE }}>
       {loading ? (
         <Skeleton
           variant="rounded"
