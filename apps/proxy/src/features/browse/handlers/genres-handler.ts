@@ -14,8 +14,7 @@ export const genresHandler: ServerHandler<
   typeof genresRequestSchema,
   GenresResponse
 > = async (ctx) => {
-  const proteus = ctx.proteus;
-  if (!proteus)
+  if (!ctx.proteus)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
@@ -24,7 +23,7 @@ export const genresHandler: ServerHandler<
   const orderBy = buildOrder(sort);
   const criteria = search ? nameFilter(search) : {};
 
-  const { data, ...pagination } = await proteus
+  const { data, ...pagination } = await ctx.proteus
     .repository(Genre)
     .findPaginated(criteria, { order: orderBy, page, pageSize });
 

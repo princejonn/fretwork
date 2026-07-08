@@ -117,12 +117,12 @@ _(kept below for the audit-other-features note.)_
       `features/browse/utils/`. Audit every feature; `search`/`stats` already group by kind
       (handlers/queries/schemas). Update CLAUDE.md's feature-folder convention to name `utils/`.
 
-## Handlers: use `ctx.proteus.<method>` directly (user feedback)
+## ✅ DONE — Handlers use `ctx.proteus.<method>` directly
 
-- [ ] Handlers do `const proteus = ctx.proteus; …; proteus.repository(…)` — drop the local, use
-      `ctx.proteus` directly. Keep the `if (!ctx.proteus) throw` guard (still needed); verify TS
-      narrows `ctx.proteus` after the guard (if it doesn't across the awaits, that's the only reason
-      for the local — otherwise remove it everywhere in `features/*/handlers/`).
+Dropped `const proteus = ctx.proteus` in all 24 handlers → `ctx.proteus.…` inline (TS narrows
+`ctx.proteus` non-null across the awaits after the `if (!ctx.proteus) throw` guard — verified). Swept
+the whole tree: proteus was the only aliased capability (no `ctx.logger`/`aegis`/`amphora` aliases).
+Rule added to CLAUDE.md.
 
 ## Search page restructure (raised mid-commit-sweep; UI polish)
 

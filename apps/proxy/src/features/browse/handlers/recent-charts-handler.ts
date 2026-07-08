@@ -15,15 +15,14 @@ export const recentChartsHandler: ServerHandler<
   typeof recentChartsRequestSchema,
   RecentChartsResponse
 > = async (ctx) => {
-  const proteus = ctx.proteus;
-  if (!proteus)
+  if (!ctx.proteus)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
 
   const { page, pageSize } = ctx.data;
 
-  const { data: charts, ...pagination } = await proteus
+  const { data: charts, ...pagination } = await ctx.proteus
     .repository(Chart)
     .findPaginated(
       {},
@@ -32,7 +31,7 @@ export const recentChartsHandler: ServerHandler<
 
   const chartIds = charts.map((chart) => chart.id);
   const links = chartIds.length
-    ? await proteus
+    ? await ctx.proteus
         .repository(ChartAuthor)
         .find({ chartId: { $in: chartIds } }, { relations: ["author"] })
     : [];
@@ -52,7 +51,7 @@ export const recentChartsHandler: ServerHandler<
   }
 
   const card = await loadSongCardData(
-    proteus,
+    ctx.proteus,
     charts.map((c) => c.song.id),
   );
 

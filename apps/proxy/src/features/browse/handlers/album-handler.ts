@@ -8,21 +8,20 @@ import { albumRequestSchema } from "../schemas/album-request.js";
 export const albumHandler: ServerHandler<typeof albumRequestSchema, BrowseAlbum> = async (
   ctx,
 ) => {
-  const proteus = ctx.proteus;
-  if (!proteus)
+  if (!ctx.proteus)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
 
   const { albumId } = ctx.data;
-  const album = await proteus.repository(Album).findOne({ id: albumId });
+  const album = await ctx.proteus.repository(Album).findOne({ id: albumId });
   if (!album) {
     throw new NotFoundError("Album not found", {
       code: "album_not_found",
       data: { albumId },
     });
   }
-  const artist = await proteus.repository(Artist).findOne({ id: album.artistId });
+  const artist = await ctx.proteus.repository(Artist).findOne({ id: album.artistId });
 
   return {
     body: {

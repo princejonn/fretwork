@@ -14,8 +14,7 @@ export const albumSongsHandler: ServerHandler<
   typeof albumSongsRequestSchema,
   SongsResponse
 > = async (ctx) => {
-  const proteus = ctx.proteus;
-  if (!proteus)
+  if (!ctx.proteus)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
@@ -23,7 +22,7 @@ export const albumSongsHandler: ServerHandler<
   const { albumId, page, pageSize, sort } = ctx.data;
   const orderBy = buildOrder(sort);
 
-  const { data: songs, ...pagination } = await proteus
+  const { data: songs, ...pagination } = await ctx.proteus
     .repository(Song)
     .findPaginated(
       { albumId, chartCount: { $gt: 0 } },
@@ -31,7 +30,7 @@ export const albumSongsHandler: ServerHandler<
     );
 
   const card = await loadSongCardData(
-    proteus,
+    ctx.proteus,
     songs.map((s) => s.id),
   );
 

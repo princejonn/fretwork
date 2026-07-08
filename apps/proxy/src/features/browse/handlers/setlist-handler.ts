@@ -19,14 +19,13 @@ export const setlistHandler: ServerHandler<
   typeof setlistRequestSchema,
   SetlistDetail
 > = async (ctx) => {
-  const proteus = ctx.proteus;
-  if (!proteus)
+  if (!ctx.proteus)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
 
   const { setlistId } = ctx.data;
-  const setlist = await proteus.repository(Setlist).findOne({ id: setlistId });
+  const setlist = await ctx.proteus.repository(Setlist).findOne({ id: setlistId });
   if (!setlist) {
     throw new NotFoundError("Setlist not found", {
       code: "setlist_not_found",
@@ -35,9 +34,9 @@ export const setlistHandler: ServerHandler<
   }
 
   const [categories, roles, children] = await Promise.all([
-    proteus.repository(SetlistCategory).find({}),
-    proteus.repository(SetlistRole).find({}),
-    proteus
+    ctx.proteus.repository(SetlistCategory).find({}),
+    ctx.proteus.repository(SetlistRole).find({}),
+    ctx.proteus
       .repository(Setlist)
       .find({ parentId: setlist.id }, { order: { displayOrder: "ASC", id: "ASC" } }),
   ]);
@@ -59,7 +58,7 @@ export const setlistHandler: ServerHandler<
   // Collage tiles for the detail header, only when there's no curated box art.
   const tiles = setlist.artUrl
     ? []
-    : ((await fetchCoverTiles(proteus, [setlist.id])).get(setlist.id) ?? []);
+    : ((await fetchCoverTiles(ctx.proteus, [setlist.id])).get(setlist.id) ?? []);
 
   return {
     body: {

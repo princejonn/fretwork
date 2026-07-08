@@ -21,8 +21,7 @@ const byDisplayOrder = <T extends { displayOrder: number }>(rows: T[]): T[] =>
  * nothing). Returns clean DTOs (no lindorm ids / version / timestamps).
  */
 export const configHandler: ServerHandler = async (ctx) => {
-  const proteus = ctx.proteus;
-  if (!proteus)
+  if (!ctx.proteus)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
@@ -38,14 +37,14 @@ export const configHandler: ServerHandler = async (ctx) => {
     flags,
     sortOptions,
   ] = await Promise.all([
-    proteus.repository(Instrument).find({}).then(byDisplayOrder),
-    proteus.repository(Difficulty).find({}).then(byDisplayOrder),
-    proteus.repository(DrumType).find({}).then(byDisplayOrder),
-    proteus.repository(Variant).find({}).then(byDisplayOrder),
-    proteus.repository(SetlistRole).find({}).then(byDisplayOrder),
-    proteus.repository(SetlistCategory).find({}).then(byDisplayOrder),
-    proteus.repository(FilterFlag).find({}).then(byDisplayOrder),
-    proteus.repository(SortOption).find({}).then(byDisplayOrder),
+    ctx.proteus.repository(Instrument).find({}).then(byDisplayOrder),
+    ctx.proteus.repository(Difficulty).find({}).then(byDisplayOrder),
+    ctx.proteus.repository(DrumType).find({}).then(byDisplayOrder),
+    ctx.proteus.repository(Variant).find({}).then(byDisplayOrder),
+    ctx.proteus.repository(SetlistRole).find({}).then(byDisplayOrder),
+    ctx.proteus.repository(SetlistCategory).find({}).then(byDisplayOrder),
+    ctx.proteus.repository(FilterFlag).find({}).then(byDisplayOrder),
+    ctx.proteus.repository(SortOption).find({}).then(byDisplayOrder),
   ]);
 
   const body: ConfigResponse = {

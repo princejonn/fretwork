@@ -10,14 +10,13 @@ export const songPreviewHandler: ServerHandler<
   typeof songRequestSchema,
   SongPreviewResponse
 > = async (ctx) => {
-  const proteus = ctx.proteus;
-  if (!proteus)
+  if (!ctx.proteus)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
 
   const { songId } = ctx.data;
-  const preview = await songPreviewById(proteus, songId);
+  const preview = await songPreviewById(ctx.proteus, songId);
   if (!preview) {
     throw new NotFoundError("Song preview not found", {
       code: "song_preview_not_found",

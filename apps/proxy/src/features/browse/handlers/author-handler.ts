@@ -9,14 +9,13 @@ export const authorHandler: ServerHandler<
   typeof authorRequestSchema,
   BrowseAuthor
 > = async (ctx) => {
-  const proteus = ctx.proteus;
-  if (!proteus)
+  if (!ctx.proteus)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
 
   const { authorId } = ctx.data;
-  const author = await proteus.repository(Author).findOne({ id: authorId });
+  const author = await ctx.proteus.repository(Author).findOne({ id: authorId });
   if (!author) {
     throw new NotFoundError("Author not found", {
       code: "author_not_found",

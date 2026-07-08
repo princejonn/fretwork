@@ -13,13 +13,12 @@ const MIN_CHARTS = 10;
  * dedicated path (not `/v1/authors/all`, which would collide with the `:authorId` route).
  */
 export const allAuthorsHandler: ServerHandler = async (ctx) => {
-  const proteus = ctx.proteus;
-  if (!proteus)
+  if (!ctx.proteus)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
 
-  const authors = await proteus
+  const authors = await ctx.proteus
     .repository(Author)
     .find(
       { chartCount: { $gte: MIN_CHARTS } },

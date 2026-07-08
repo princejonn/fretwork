@@ -31,6 +31,10 @@ A caching proxy over `api.enchor.us` for Clone Hero chart search/download — th
 - TypeScript ESM, zod 4, Node ≥24, vitest. ORM: `@lindorm/proteus`; HTTP framework:
   `@lindorm/pylon` (Koa). `@lindorm/*` are registry-installed at `^` (not `file:` links).
 - Prefer `@lindorm/is` over `typeof`, `@lindorm/utils` over hand-rolling; one util per file.
+- Don't alias `ctx`'s injected capabilities to locals — use `ctx.proteus.…` / `ctx.logger.…` /
+  `ctx.aegis` / `ctx.amphora` inline (no `const proteus = ctx.proteus`). Keep the
+  `if (!ctx.proteus) throw` guard — TS narrows `ctx.proteus` non-null across the awaits. Destructuring
+  the request payload/state IS fine: `const { a, b } = ctx.data` / `const { e } = ctx.state`.
 - Tests: use the `@lindorm/<pkg>/mocks/vitest` factories (`createMockLogger`, `createMockProteusSession`,
   …) — every `@lindorm` package ships mocks; don't hand-roll them.
 - Test placement: **co-locate `*.test.ts` next to the code** — a route's full-stack test lives beside

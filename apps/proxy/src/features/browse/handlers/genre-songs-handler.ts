@@ -15,8 +15,7 @@ export const genreSongsHandler: ServerHandler<
   typeof genreSongsRequestSchema,
   SongsResponse
 > = async (ctx) => {
-  const proteus = ctx.proteus;
-  if (!proteus)
+  if (!ctx.proteus)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
@@ -24,13 +23,13 @@ export const genreSongsHandler: ServerHandler<
   const { genreId, page, pageSize, sort } = ctx.data;
   const orderBy = buildOrder(sort);
 
-  const { data: songs, ...pagination } = await proteus.repository(Song).findPaginated(
+  const { data: songs, ...pagination } = await ctx.proteus.repository(Song).findPaginated(
     { genreId, chartCount: { $gt: 0 } }, // exclude orphan (0-chart) songs
     { order: orderBy, relations: ["album"], page, pageSize },
   );
 
   const card = await loadSongCardData(
-    proteus,
+    ctx.proteus,
     songs.map((s) => s.id),
   );
 

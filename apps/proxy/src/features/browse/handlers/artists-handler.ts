@@ -15,8 +15,7 @@ export const artistsHandler: ServerHandler<
   typeof artistsRequestSchema,
   ArtistsResponse
 > = async (ctx) => {
-  const proteus = ctx.proteus;
-  if (!proteus)
+  if (!ctx.proteus)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
@@ -25,7 +24,7 @@ export const artistsHandler: ServerHandler<
   const orderBy = buildOrder(sort);
   const criteria = search ? nameFilter(search) : {};
 
-  const { data, ...pagination } = await proteus
+  const { data, ...pagination } = await ctx.proteus
     .repository(Artist)
     .findPaginated(criteria, { order: orderBy, page, pageSize });
 

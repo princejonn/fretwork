@@ -24,15 +24,14 @@ export const setlistSongsHandler: ServerHandler<
   typeof setlistSongsRequestSchema,
   SetlistSongsResponse
 > = async (ctx) => {
-  const proteus = ctx.proteus;
-  if (!proteus)
+  if (!ctx.proteus)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
 
   const { setlistId, page, pageSize, sort } = ctx.data;
 
-  const setlist = await proteus.repository(Setlist).findOne({ id: setlistId });
+  const setlist = await ctx.proteus.repository(Setlist).findOne({ id: setlistId });
   if (!setlist) {
     throw new NotFoundError("Setlist not found", {
       code: "setlist_not_found",
@@ -41,17 +40,17 @@ export const setlistSongsHandler: ServerHandler<
   }
 
   // Memberships live on children/leaves. A parent → its children; otherwise itself.
-  const children = await proteus.repository(Setlist).find({ parentId: setlist.id });
+  const children = await ctx.proteus.repository(Setlist).find({ parentId: setlist.id });
   const targets = children.length ? children : [setlist];
 
-  const roles = await proteus.repository(SetlistRole).find({});
+  const roles = await ctx.proteus.repository(SetlistRole).find({});
   const roleKey = new Map(roles.map((r) => [r.id, r.key]));
   const roleOf = new Map(
     targets.map((t) => [t.id, t.roleId ? (roleKey.get(t.roleId) ?? null) : null]),
   );
 
   const orderBy = buildOrder(sort);
-  const { data: members, ...pagination } = await proteus
+  const { data: members, ...pagination } = await ctx.proteus
     .repository(SetlistSong)
     .findPaginated(
       { setlistId: { $in: targets.map((t) => t.id) } },
@@ -63,12 +62,12 @@ export const setlistSongsHandler: ServerHandler<
     members.map((m) => m.song?.albumId ?? null).filter(nonNull),
   );
   const albums = albumIds.length
-    ? await proteus.repository(Album).find({ id: { $in: albumIds } })
+    ? await ctx.proteus.repository(Album).find({ id: { $in: albumIds } })
     : [];
   const albumName = new Map(albums.map((a) => [a.id, a.name]));
 
   const card = await loadSongCardData(
-    proteus,
+    ctx.proteus,
     members.map((m) => m.songId).filter(nonNull),
   );
 
