@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MediaCard } from "./MediaCard";
 
 const meta = {
-  title: "Components/MediaCard",
+  title: "Cards/MediaCard",
   component: MediaCard,
   parameters: { layout: "centered" },
   // Cards are grid tiles — constrain the width so the story reads like the app.

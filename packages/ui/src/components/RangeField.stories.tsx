@@ -3,7 +3,7 @@ import { useState } from "react";
 import { RangeField } from "./RangeField";
 
 const meta = {
-  title: "Components/RangeField",
+  title: "Inputs/RangeField",
   component: RangeField,
   parameters: { layout: "centered" },
   args: { label: "Year", min: null, max: null, onChange: () => undefined },

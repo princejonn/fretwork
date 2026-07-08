@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ListenSection } from "./ListenSection";
 
 const meta = {
-  title: "Components/ListenSection",
+  title: "Media/ListenSection",
   component: ListenSection,
   parameters: { layout: "padded" },
   // ~1000px = the detail page's content width, so the lg two-up embed layout is visible on a wide

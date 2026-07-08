@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MiniPlayer } from "./MiniPlayer";
 
 const meta = {
-  title: "Components/MiniPlayer",
+  title: "Media/MiniPlayer",
   component: MiniPlayer,
   parameters: { layout: "fullscreen" },
   args: {

@@ -19,7 +19,7 @@ const cycle = (value: SortValue[], field: string): SortValue[] => {
 };
 
 const meta = {
-  title: "Components/SortButtons",
+  title: "Inputs/SortButtons",
   component: SortButtons,
   parameters: { layout: "padded" },
   args: { options, value: [], onCycle: () => undefined },

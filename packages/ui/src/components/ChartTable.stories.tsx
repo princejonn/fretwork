@@ -52,7 +52,7 @@ const rows: ChartTableRow[] = [
 ];
 
 const meta = {
-  title: "Components/ChartTable",
+  title: "Chart/ChartTable",
   component: ChartTable,
   parameters: { layout: "padded" },
   args: { rows },

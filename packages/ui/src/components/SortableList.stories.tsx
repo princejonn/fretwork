@@ -25,7 +25,7 @@ const Demo = () => {
 };
 
 const meta: Meta = {
-  title: "Components/SortableList",
+  title: "Inputs/SortableList",
   parameters: { layout: "centered" },
 };
 export default meta;

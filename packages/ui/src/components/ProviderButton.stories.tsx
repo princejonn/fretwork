@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ProviderButton } from "./ProviderButton";
 
 const meta = {
-  title: "Components/ProviderButton",
+  title: "Media/ProviderButton",
   component: ProviderButton,
   parameters: { layout: "centered" },
   args: { provider: "appleMusic", url: "https://music.apple.com/x" },

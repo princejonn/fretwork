@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PlayButton } from "./PlayButton";
 
 const meta = {
-  title: "Components/PlayButton",
+  title: "Actions/PlayButton",
   component: PlayButton,
   parameters: { layout: "centered" },
   args: { onToggle: () => undefined, label: "Play preview" },

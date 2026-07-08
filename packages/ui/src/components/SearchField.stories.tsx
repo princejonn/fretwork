@@ -3,7 +3,7 @@ import { useState } from "react";
 import { SearchField } from "./SearchField";
 
 const meta = {
-  title: "Components/SearchField",
+  title: "Inputs/SearchField",
   component: SearchField,
   // Dummy args satisfy the required props; the interactive render owns real state.
   args: { value: "", onChange: () => undefined },

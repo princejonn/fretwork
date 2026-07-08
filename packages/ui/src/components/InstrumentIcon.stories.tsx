@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { InstrumentIcon } from "./InstrumentIcon";
 
 const meta = {
-  title: "Components/InstrumentIcon",
+  title: "Chart/InstrumentIcon",
   component: InstrumentIcon,
   parameters: { layout: "centered" },
   args: { label: "Guitar" },

@@ -37,7 +37,7 @@ const INSTRUMENTS: SongCardInstrument[] = [
 ];
 
 const meta = {
-  title: "Components/SongCard",
+  title: "Cards/SongCard",
   component: SongCard,
   // The card is a horizontal row — frame it near the real desktop tile width (grid is 1/2/3 cols).
   decorators: [

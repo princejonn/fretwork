@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { EmbedPlayer } from "./EmbedPlayer";
 
 const meta = {
-  title: "Components/EmbedPlayer",
+  title: "Media/EmbedPlayer",
   component: EmbedPlayer,
   parameters: { layout: "padded" },
   decorators: [

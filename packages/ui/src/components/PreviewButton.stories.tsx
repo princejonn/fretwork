@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PreviewButton } from "./PreviewButton";
 
 const meta = {
-  title: "Components/PreviewButton",
+  title: "Actions/PreviewButton",
   component: PreviewButton,
   parameters: { layout: "centered" },
   args: { onClick: () => {} },

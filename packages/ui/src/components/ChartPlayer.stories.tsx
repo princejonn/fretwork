@@ -5,7 +5,7 @@ import { ChartPlayer } from "./ChartPlayer";
 // Modal is the large ~70% view; Mini is the bottom-right corner. In the app the two morph into each
 // other with playback intact; here each mode is its own story.
 const meta = {
-  title: "Components/ChartPlayer",
+  title: "Media/ChartPlayer",
   component: ChartPlayer,
   parameters: { layout: "fullscreen" },
   args: {

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { FilterSelect } from "./FilterSelect";
 
 const meta = {
-  title: "Components/FilterSelect",
+  title: "Inputs/FilterSelect",
   component: FilterSelect,
 } satisfies Meta<typeof FilterSelect>;
 

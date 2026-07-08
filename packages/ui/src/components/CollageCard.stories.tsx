@@ -5,7 +5,7 @@ import { CollageCard } from "./CollageCard";
 const seed = (n: string) => `https://picsum.photos/seed/${n}/100/100`;
 
 const meta = {
-  title: "Components/CollageCard",
+  title: "Cards/CollageCard",
   component: CollageCard,
   parameters: { layout: "centered" },
   // A horizontal row — give it a list-width container.

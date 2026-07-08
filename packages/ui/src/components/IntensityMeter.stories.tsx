@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { IntensityMeter } from "./IntensityMeter";
 
 const meta = {
-  title: "Components/IntensityMeter",
+  title: "Chart/IntensityMeter",
   component: IntensityMeter,
   args: { value: 4, label: "Intensity 4 / 6" },
 } satisfies Meta<typeof IntensityMeter>;

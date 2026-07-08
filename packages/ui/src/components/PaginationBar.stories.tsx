@@ -3,7 +3,7 @@ import { useState } from "react";
 import { PaginationBar } from "./PaginationBar";
 
 const meta = {
-  title: "Components/PaginationBar",
+  title: "Layout/PaginationBar",
   component: PaginationBar,
 } satisfies Meta<typeof PaginationBar>;
 

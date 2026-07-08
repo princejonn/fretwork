@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SubscribeButton } from "./SubscribeButton";
 
 const meta = {
-  title: "Components/SubscribeButton",
+  title: "Actions/SubscribeButton",
   component: SubscribeButton,
   parameters: { layout: "centered" },
   args: { onClick: () => {} },

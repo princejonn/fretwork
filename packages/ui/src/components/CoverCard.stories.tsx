@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CoverCard } from "./CoverCard";
 
 const meta = {
-  title: "Components/CoverCard",
+  title: "Cards/CoverCard",
   component: CoverCard,
   parameters: { layout: "centered" },
   decorators: [

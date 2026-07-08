@@ -5,7 +5,7 @@ import { CoverCollage } from "./CoverCollage";
 const seed = (n: string) => `https://picsum.photos/seed/${n}/200/200`;
 
 const meta = {
-  title: "Components/CoverCollage",
+  title: "Cards/CoverCollage",
   component: CoverCollage,
   parameters: { layout: "centered" },
   // The collage fills its parent — give the story a fixed, clipped tile.

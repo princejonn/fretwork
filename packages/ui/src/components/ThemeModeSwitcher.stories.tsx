@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ThemeModeSwitcher } from "./ThemeModeSwitcher";
 
 const meta = {
-  title: "Components/ThemeModeSwitcher",
+  title: "Settings/ThemeModeSwitcher",
   component: ThemeModeSwitcher,
   parameters: { layout: "centered" },
   args: { onChange: () => {} },

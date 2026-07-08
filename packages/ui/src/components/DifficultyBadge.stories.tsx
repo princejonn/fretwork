@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DifficultyBadge } from "./DifficultyBadge";
 
 const meta = {
-  title: "Components/DifficultyBadge",
+  title: "Chart/DifficultyBadge",
   component: DifficultyBadge,
   args: {
     difficulties: ["easy", "medium", "hard", "expert"],

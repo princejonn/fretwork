@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DownloadButton } from "./DownloadButton";
 
 const meta = {
-  title: "Components/DownloadButton",
+  title: "Actions/DownloadButton",
   component: DownloadButton,
   parameters: { layout: "centered" },
   args: { onClick: () => {} },

@@ -12,7 +12,7 @@ const cards = Array.from({ length: 6 }, (_, i) => (
 ));
 
 const meta = {
-  title: "Components/BrowseRow",
+  title: "Layout/BrowseRow",
   component: BrowseRow,
   args: { title: "Popular artists" },
 } satisfies Meta<typeof BrowseRow>;

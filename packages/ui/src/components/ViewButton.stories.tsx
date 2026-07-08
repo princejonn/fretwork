@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ViewButton } from "./ViewButton";
 
 const meta = {
-  title: "Components/ViewButton",
+  title: "Actions/ViewButton",
   component: ViewButton,
   parameters: { layout: "centered" },
   args: { onClick: () => {} },

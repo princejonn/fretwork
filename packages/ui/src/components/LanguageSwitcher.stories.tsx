@@ -10,7 +10,7 @@ const languages = [
 ];
 
 const meta = {
-  title: "Components/LanguageSwitcher",
+  title: "Settings/LanguageSwitcher",
   component: LanguageSwitcher,
   args: { languages, current: "en-GB", onChange: () => undefined },
 } satisfies Meta<typeof LanguageSwitcher>;

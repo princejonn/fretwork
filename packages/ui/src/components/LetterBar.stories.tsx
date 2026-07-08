@@ -3,7 +3,7 @@ import { useState } from "react";
 import { LetterBar } from "./LetterBar";
 
 const meta = {
-  title: "Components/LetterBar",
+  title: "Layout/LetterBar",
   component: LetterBar,
   parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof LetterBar>;

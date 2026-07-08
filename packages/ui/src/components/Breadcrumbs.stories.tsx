@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Breadcrumbs } from "./Breadcrumbs";
 
 const meta = {
-  title: "Components/Breadcrumbs",
+  title: "Layout/Breadcrumbs",
   component: Breadcrumbs,
   args: { onNavigate: () => undefined },
 } satisfies Meta<typeof Breadcrumbs>;

@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DetailHeader } from "./DetailHeader";
 
 const meta = {
-  title: "Components/DetailHeader",
+  title: "Layout/DetailHeader",
   component: DetailHeader,
   parameters: { layout: "padded" },
   args: { title: "Absolution", subtitle: "14 songs" },

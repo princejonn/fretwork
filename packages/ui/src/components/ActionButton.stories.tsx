@@ -5,7 +5,7 @@ import { ActionButton } from "./ActionButton";
 // The base of the song-action button family — big, chunky, solid, one colour per action. The
 // Preview/View/Download/Subscribe buttons are thin wrappers over this.
 const meta = {
-  title: "Components/ActionButton",
+  title: "Actions/ActionButton",
   component: ActionButton,
   parameters: { layout: "centered" },
   args: {

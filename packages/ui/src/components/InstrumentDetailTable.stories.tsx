@@ -5,7 +5,7 @@ import { InstrumentDetailTable } from "./InstrumentDetailTable";
 const icon = (k: string) => `https://static.enchor.us/instrument-${k}.png`;
 
 const meta = {
-  title: "Components/InstrumentDetailTable",
+  title: "Chart/InstrumentDetailTable",
   component: InstrumentDetailTable,
   // Frame it like the popover it lives in.
   decorators: [

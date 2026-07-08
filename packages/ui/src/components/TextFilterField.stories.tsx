@@ -3,7 +3,7 @@ import { useState } from "react";
 import { TextFilterField } from "./TextFilterField";
 
 const meta = {
-  title: "Components/TextFilterField",
+  title: "Inputs/TextFilterField",
   component: TextFilterField,
   parameters: { layout: "centered" },
   args: {

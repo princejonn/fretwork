@@ -12,7 +12,7 @@ const CARDS = Array.from({ length: 8 }, (_, i) => ({
 }));
 
 const meta = {
-  title: "Components/SongGrid",
+  title: "Layout/SongGrid",
   component: SongGrid,
   parameters: { layout: "fullscreen" },
   // children come from `render`; satisfy the required prop for the meta type.

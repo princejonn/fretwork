@@ -4,7 +4,7 @@ import { SongActions } from "./SongActions";
 // The song-detail header action row. Each button is a member of the chunky solid family, one colour
 // per action: Preview (primary) · View (blue) · Download (green) / Subscribe (amber).
 const meta = {
-  title: "Components/SongActions",
+  title: "Actions/SongActions",
   component: SongActions,
   parameters: { layout: "padded" },
   args: {
