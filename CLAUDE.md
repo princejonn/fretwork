@@ -249,10 +249,12 @@ workers.ts` from config) so the pure `odesli-client` test imports without pylon 
   `.tmp/docs/enrichment-plan.md`) → **client** (web-first — `.tmp/docs/client-plan.md`) → cache
   search/browse → setlist/DLC ingestion → users (OIDC IdP).
 - Backlog:
-  - **Responsive-pages audit (pre-deploy)** — some pages don't lay out well on phone widths; the
-    song-detail **ChartTable** is the known offender (wide fixed table). Fine to defer during dev, but
-    before deploy sweep EVERY page for mobile layout. (Author/instrument highlighting on song cards —
-    beyond the song-detail table — can ride this same pass.)
+  - **Responsive-pages audit — DONE (2026-07-08).** Swept every page for phone layout; all responsive
+    (grid `SONG_CARD_COLUMNS` xs:1/md:2/lg:3, `DetailHeader` stacks `{xs:"column",sm:"row"}`, filter
+    rows `flexWrap`, `minWidth:0` throughout). The **ChartTable** (the known wide-table offender) now
+    renders stacked cards below `sm` and the table (in a `TableContainer`) at `sm`+ — the pattern to
+    reuse if another dense table appears. (Author/instrument highlighting on song cards, if wanted, is
+    a separate follow-up — not a layout issue.)
   - **"Play this next" list** — a personal reminder/queue the user builds while mobile ("out and
     about"), to play later. v1 can be device-local (localStorage web / local store desktop, no auth);
     cross-device add-on-phone-play-on-desktop needs sync → rides Phase 2 (OIDC IdP + per-user data).

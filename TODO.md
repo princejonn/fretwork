@@ -160,8 +160,20 @@ help sentences flagged) — a native-speaker review pass is the only follow-up.
       schema-valid (the schema wants a string or `{field,dir}[]`). Fix = parse each request through
       `searchRequestSchema` + correct the `over` shapes. Left untouched (out of scope for the leanness
       change; my feature was verified via a throwaway real-DB script instead).
-- [ ] **Pre-deploy responsive-pages audit** (also in CLAUDE.md backlog) — ChartTable is the known
-      phone-width offender.
+- [x] **Responsive-pages audit** — DONE. Swept every page: the grid (`SONG_CARD_COLUMNS` xs:1/md:2/
+      lg:3), `DetailHeader` (`direction={{xs:"column",sm:"row"}}`), and the search/filter rows
+      (`flexWrap`) are all responsive; `minWidth:0` flex hygiene is used throughout. The sole offender
+      was the song page's **ChartTable** — the five-column table overflowed phone widths. Fixed: below
+      `sm` it renders a stacked card per chart (icons wrap, fields stack, difficulty + problems on a
+      footer row, pinned accent kept); at `sm`+ it's the table, now wrapped in a `TableContainer` so a
+      wide row scrolls the table, not the page. Mobile layout covered by unit tests (forced media
+      query) + a `Mobile` Storybook story.
+
+## Tests → in-memory drivers (once proteus is trusted)
+
+- [ ] **Switch the test suite off Postgres/Redis onto the `@lindorm` in-memory drivers.** Once we have
+      more confidence in proteus, tests won't need composed pg/redis — so `docker:up` stops being a
+      test prerequisite. Heads-up from the PO (2026-07-08); do it when proteus confidence is there.
 
 (Longer-horizon backlog — multi-country enrichment, "play this next", users/OIDC IdP — lives in CLAUDE.md.)
 
