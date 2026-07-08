@@ -9,7 +9,7 @@ import { albumSongsHandler } from "./album-songs-handler.js";
 
 // The narrow song-card data (charts + preview flag) has its own unit test (song-card-data.test.ts);
 // here it's stubbed empty so the handler's own projection/ordering/scoping is what's under test.
-vi.mock("../song-card-data.js", () => ({
+vi.mock("../utils/song-card-data.js", () => ({
   loadSongCardData: vi
     .fn()
     .mockResolvedValue({ chartsBySong: new Map(), hasPreview: new Set() }),

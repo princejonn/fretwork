@@ -34,8 +34,9 @@ A caching proxy over `api.enchor.us` for Clone Hero chart search/download — th
 - Tests: use the `@lindorm/<pkg>/mocks/vitest` factories (`createMockLogger`, `createMockProteusSession`,
   …) — every `@lindorm` package ships mocks; don't hand-roll them.
 - Contract schemas are camelCase; snake_case wire is handled by pylon/conduit middleware.
-- Route features under `src/features/*` (group by kind: `handlers/`, `query/`); workers under
-  `src/workers/*`; cross-feature utils in `src/utils/*`.
+- Route features under `src/features/*` (group by kind: `handlers/`, `queries/`, `schemas/`,
+  `utils/`). A feature's own utils live in `features/<feature>/utils/` — never loose in the feature
+  root. Workers under `src/workers/*`; cross-feature utils in `src/utils/*`.
 - Verify `@lindorm` APIs from the local monorepo source, not READMEs.
 - Stay on `main` unless told otherwise. (General commit hygiene — no attribution, commit only when
   asked — lives in the global `~/.claude/CLAUDE.md`.)

@@ -3,7 +3,7 @@ import { InternalServerError } from "@lindorm/errors";
 import { Chart, ChartAuthor } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
 import { recentChartsRequestSchema } from "../schemas/recent-charts-request.js";
-import { loadSongCardData } from "../song-card-data.js";
+import { loadSongCardData } from "../utils/song-card-data.js";
 
 /**
  * `GET /v1/charts/recent` — the newest-updated charts ("what's new"). The Song is

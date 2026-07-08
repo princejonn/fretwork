@@ -1,9 +1,9 @@
 import type { AuthorsResponse } from "@fretwork/contract";
-import { buildOrder } from "../build-order.js";
+import { buildOrder } from "../utils/build-order.js";
 import { InternalServerError } from "@lindorm/errors";
 import { Author } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
-import { nameFilter } from "../name-filter.js";
+import { nameFilter } from "../utils/name-filter.js";
 import { authorsRequestSchema } from "../schemas/authors-request.js";
 
 /**

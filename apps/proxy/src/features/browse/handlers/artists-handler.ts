@@ -1,7 +1,7 @@
 import type { ArtistsResponse } from "@fretwork/contract";
-import { buildOrder } from "../build-order.js";
+import { buildOrder } from "../utils/build-order.js";
 import { InternalServerError } from "@lindorm/errors";
-import { nameFilter } from "../name-filter.js";
+import { nameFilter } from "../utils/name-filter.js";
 import { artistsRequestSchema } from "../schemas/artists-request.js";
 import { Artist } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";

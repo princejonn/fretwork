@@ -1,5 +1,5 @@
 import type { SetlistSongItem, SetlistSongsResponse } from "@fretwork/contract";
-import { buildOrder } from "../build-order.js";
+import { buildOrder } from "../utils/build-order.js";
 import { InternalServerError, NotFoundError } from "@lindorm/errors";
 import { uniq } from "@lindorm/utils";
 import {
@@ -10,7 +10,7 @@ import {
 } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
 import { setlistSongsRequestSchema } from "../schemas/setlist-songs-request.js";
-import { loadSongCardData } from "../song-card-data.js";
+import { loadSongCardData } from "../utils/song-card-data.js";
 
 /**
  * `GET /v1/setlists/:setlistId/songs` — the setlist's tracklist. A parent unions

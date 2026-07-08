@@ -1,7 +1,7 @@
 import type { GenresResponse } from "@fretwork/contract";
-import { buildOrder } from "../build-order.js";
+import { buildOrder } from "../utils/build-order.js";
 import { InternalServerError } from "@lindorm/errors";
-import { nameFilter } from "../name-filter.js";
+import { nameFilter } from "../utils/name-filter.js";
 import { genresRequestSchema } from "../schemas/genres-request.js";
 import { Genre } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";

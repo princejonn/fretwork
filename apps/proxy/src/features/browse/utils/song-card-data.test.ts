@@ -13,7 +13,7 @@ import {
   Difficulty,
   Instrument,
   SongLink,
-} from "../../proteus/postgres/entities/index.js";
+} from "../../../proteus/postgres/entities/index.js";
 import { loadSongCardData } from "./song-card-data.js";
 
 type Rows = Record<string, unknown[]>;

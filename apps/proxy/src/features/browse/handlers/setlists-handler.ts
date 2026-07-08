@@ -1,5 +1,5 @@
 import type { BrowseSetlist, SetlistsResponse } from "@fretwork/contract";
-import { buildOrder } from "../build-order.js";
+import { buildOrder } from "../utils/build-order.js";
 import { InternalServerError } from "@lindorm/errors";
 import {
   Setlist,
@@ -7,9 +7,13 @@ import {
   SetlistRole,
 } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
-import { nameFilter } from "../name-filter.js";
-import { fetchCoverTiles } from "../setlist-cover-tiles.js";
-import { setlistSeries, seriesRank, type SetlistSeries } from "../setlist-series.js";
+import { nameFilter } from "../utils/name-filter.js";
+import { fetchCoverTiles } from "../utils/setlist-cover-tiles.js";
+import {
+  setlistSeries,
+  seriesRank,
+  type SetlistSeries,
+} from "../utils/setlist-series.js";
 import { setlistsRequestSchema } from "../schemas/setlists-request.js";
 
 /**

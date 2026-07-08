@@ -1,10 +1,10 @@
 import type { BrowseSong, SongsResponse } from "@fretwork/contract";
-import { buildOrder } from "../build-order.js";
+import { buildOrder } from "../utils/build-order.js";
 import { InternalServerError } from "@lindorm/errors";
 import { Song } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
 import { albumSongsRequestSchema } from "../schemas/album-songs-request.js";
-import { loadSongCardData } from "../song-card-data.js";
+import { loadSongCardData } from "../utils/song-card-data.js";
 
 /**
  * `GET /v1/albums/:albumId/songs` — songs on this album. `Song.albumId` is a real column, so this is

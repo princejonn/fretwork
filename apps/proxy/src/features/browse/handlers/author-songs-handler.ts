@@ -1,11 +1,11 @@
 import type { BrowseSong, SongsResponse } from "@fretwork/contract";
-import { buildOrder } from "../build-order.js";
+import { buildOrder } from "../utils/build-order.js";
 import { InternalServerError, NotFoundError } from "@lindorm/errors";
 import { uniq } from "@lindorm/utils";
 import { Album, Author, Song } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
 import { authorSongsRequestSchema } from "../schemas/author-songs-request.js";
-import { loadSongCardData } from "../song-card-data.js";
+import { loadSongCardData } from "../utils/song-card-data.js";
 
 /**
  * `GET /v1/authors/:authorId/songs` — the distinct songs this author has charted.

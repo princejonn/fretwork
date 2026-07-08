@@ -1,8 +1,8 @@
 import type { AlbumsResponse } from "@fretwork/contract";
 import { InternalServerError } from "@lindorm/errors";
 import { uniq } from "@lindorm/utils";
-import { buildOrder } from "../build-order.js";
-import { nameFilter } from "../name-filter.js";
+import { buildOrder } from "../utils/build-order.js";
+import { nameFilter } from "../utils/name-filter.js";
 import { albumsRequestSchema } from "../schemas/albums-request.js";
 import { Album, Artist } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";

@@ -13,8 +13,8 @@ import {
   ChartInstrument,
   ChartIssue,
   SongLink,
-} from "../../proteus/postgres/entities/index.js";
-import { loadLookups } from "../search/queries/project-songs.js";
+} from "../../../proteus/postgres/entities/index.js";
+import { loadLookups } from "../../search/queries/project-songs.js";
 
 export interface SongCardData {
   /** songId → its narrow charts (for the card's settings-based instrument pick). */
