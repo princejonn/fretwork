@@ -9,22 +9,30 @@ const INSTRUMENTS: SongCardInstrument[] = [
     label: "Guitar",
     iconUrl: "https://static.enchor.us/instrument-guitar.png",
     highlight: "match",
+    difficulties: ["easy", "medium", "hard", "expert"],
+    rating: 6,
   },
   {
     key: "bass",
     label: "Bass",
     iconUrl: "https://static.enchor.us/instrument-bass.png",
     highlight: "preferred",
+    difficulties: ["hard", "expert"],
+    rating: 4,
   },
   {
     key: "drums",
     label: "Drums",
     iconUrl: "https://static.enchor.us/instrument-drums.png",
+    difficulties: ["expert"],
+    rating: 5,
   },
   {
     key: "vocals",
     label: "Vocals",
     iconUrl: "https://static.enchor.us/instrument-vocals.png",
+    difficulties: ["easy", "medium", "hard", "expert"],
+    rating: null,
   },
 ];
 
@@ -46,6 +54,7 @@ const meta = {
     instruments: INSTRUMENTS,
     difficulty: ["easy", "medium", "hard", "expert"],
     difficultyLabel: "Difficulties: Easy, Medium, Hard, Expert",
+    instrumentsLabel: "Instrument difficulty and intensity",
     playable: true,
     playState: "idle",
     playLabel: "Play",

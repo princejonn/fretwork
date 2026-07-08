@@ -18,7 +18,9 @@ import {
 } from "@mui/material";
 import { Fragment, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { DifficultyBadge } from "./DifficultyBadge";
 import { DownloadButton } from "./DownloadButton";
+import { InstrumentDetailTable } from "./InstrumentDetailTable";
 import { HIGHLIGHT_COLOR, InstrumentIcon, type HighlightKind } from "./InstrumentIcon";
 import { SubscribeButton } from "./SubscribeButton";
 
@@ -30,6 +32,10 @@ export interface ChartTableInstrument {
   label: string;
   /** Ring the icon: `match` (green, required) / `preferred` (purple, on the user's list). */
   highlight?: HighlightKind;
+  /** Charted difficulty tiers for this instrument (config keys) — the per-instrument popover. */
+  difficulties?: string[];
+  /** enchor `diff_*` intensity (0–6, null = unknown) — the per-instrument popover. */
+  rating?: number | null;
 }
 
 export interface ChartTableAuthor {
@@ -56,6 +62,9 @@ export interface ChartTableRow {
    *  author so multiple charts by the same author (one per game) are distinguishable. */
   source?: string | null;
   instruments: ChartTableInstrument[];
+  /** The chart's difficulty coverage (config keys, aggregated across its instruments) — a compact
+   *  "EMHX" badge shown left of the problems cell. */
+  difficulties?: string[];
   issues: ChartTableIssue[];
   /** The pinned chart: the single one we'd auto-download under the user's settings. Green download
    *  button + a pinned-row accent; the ChartTable lifts it into its "Pinned" section. */
@@ -77,6 +86,49 @@ const SEVERITY = {
   warning: { rank: 1, color: "warning.main", Icon: WarningAmberIcon },
   info: { rank: 2, color: "info.main", Icon: InfoOutlinedIcon },
 } as const;
+
+/** A chart's instrument icons; click → a popover with each instrument's difficulty + intensity
+ *  (instrument · difficulty · intensity table). */
+const InstrumentCell = ({ instruments }: { instruments: ChartTableInstrument[] }) => {
+  const { t } = useTranslation();
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  if (instruments.length === 0) return null;
+  return (
+    <>
+      <ButtonBase
+        onClick={(e: MouseEvent<HTMLElement>) => setAnchor(e.currentTarget)}
+        aria-label={t("song.instruments", {
+          defaultValue: "Instrument difficulty and intensity",
+        })}
+        sx={{
+          display: "flex",
+          gap: 0.75,
+          alignItems: "center",
+          borderRadius: 1,
+          p: 0.25,
+        }}
+      >
+        {instruments.map((inst) => (
+          <InstrumentIcon
+            key={inst.key}
+            iconUrl={inst.iconUrl}
+            label={inst.label}
+            highlight={inst.highlight}
+          />
+        ))}
+      </ButtonBase>
+      <Popover
+        open={Boolean(anchor)}
+        anchorEl={anchor}
+        onClose={() => setAnchor(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+        transformOrigin={{ vertical: "top", horizontal: "left" }}
+      >
+        <InstrumentDetailTable instruments={instruments} />
+      </Popover>
+    </>
+  );
+};
 
 /** One chart's problems: an icon + count per severity level present (error/warning/info), click → a
  *  popover breaking every code down. Renders nothing when the chart is clean. */
@@ -187,20 +239,7 @@ const ChartRow = ({
       }
     >
       <TableCell sx={{ width: "1%", whiteSpace: "nowrap" }}>
-        <Stack
-          direction="row"
-          spacing={0.75}
-          sx={{ alignItems: "center" }}
-        >
-          {row.instruments.map((inst) => (
-            <InstrumentIcon
-              key={inst.key}
-              iconUrl={inst.iconUrl}
-              label={inst.label}
-              highlight={inst.highlight}
-            />
-          ))}
-        </Stack>
+        <InstrumentCell instruments={row.instruments} />
       </TableCell>
       <TableCell sx={{ width: "100%" }}>
         <Typography
@@ -228,6 +267,11 @@ const ChartRow = ({
           >
             {row.source}
           </Typography>
+        ) : null}
+      </TableCell>
+      <TableCell sx={{ width: "1%", whiteSpace: "nowrap" }}>
+        {row.difficulties && row.difficulties.length > 0 ? (
+          <DifficultyBadge difficulties={row.difficulties} />
         ) : null}
       </TableCell>
       <TableCell sx={{ width: "1%", whiteSpace: "nowrap" }}>
@@ -261,7 +305,7 @@ const ChartRow = ({
 const SectionRow = ({ label }: { label: string }) => (
   <TableRow>
     <TableCell
-      colSpan={4}
+      colSpan={5}
       sx={{ border: 0, pt: 2, pb: 0.5 }}
     >
       <Typography

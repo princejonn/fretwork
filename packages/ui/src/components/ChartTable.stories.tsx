@@ -2,12 +2,22 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ChartTable, type ChartTableRow } from "./ChartTable";
 import type { HighlightKind } from "./InstrumentIcon";
 
-const inst = (key: string, label: string, highlight?: HighlightKind) => ({
+const inst = (
+  key: string,
+  label: string,
+  highlight: HighlightKind | undefined,
+  difficulties: string[],
+  rating: number | null,
+) => ({
   key,
   label,
   iconUrl: `https://static.enchor.us/instrument-${key}.png`,
   highlight,
+  difficulties,
+  rating,
 });
+
+const ALL = ["easy", "medium", "hard", "expert"];
 
 const rows: ChartTableRow[] = [
   {
@@ -16,10 +26,12 @@ const rows: ChartTableRow[] = [
     source: "Rock Band 3",
     authors: [{ name: "Harmonix", highlight: "match" }],
     instruments: [
-      inst("guitar", "Guitar", "match"),
-      inst("drums", "Drums", "match"),
-      inst("vocals", "Vocals", "preferred"),
+      inst("guitar", "Guitar", "match", ALL, 6),
+      inst("drums", "Drums", "match", ["hard", "expert"], 5),
+      inst("vocals", "Vocals", "preferred", ALL, null),
     ],
+    // aggregate badge (shown because the user has a required instrument to calculate against)
+    difficulties: ALL,
     issues: [
       { code: "badSustainGap", count: 17, severity: "info" },
       { code: "missingValue", count: 2, severity: "warning" },
@@ -30,7 +42,11 @@ const rows: ChartTableRow[] = [
     id: "c2",
     source: "Clone Hero Community",
     authors: [{ name: "SomeCharter", highlight: "preferred" }, { name: "AnotherOne" }],
-    instruments: [inst("guitar", "Guitar", "match"), inst("bass", "Bass")],
+    instruments: [
+      inst("guitar", "Guitar", "match", ["expert"], 4),
+      inst("bass", "Bass", undefined, ["hard", "expert"], 3),
+    ],
+    difficulties: ["expert"],
     issues: [],
   },
 ];

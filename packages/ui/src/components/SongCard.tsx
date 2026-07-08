@@ -5,12 +5,14 @@ import {
   ButtonBase,
   Card,
   Checkbox,
+  Popover,
   Stack,
   Tooltip,
   Typography,
 } from "@mui/material";
-import type { MouseEvent } from "react";
+import { useState, type MouseEvent } from "react";
 import { DifficultyBadge } from "./DifficultyBadge";
+import { InstrumentDetailTable } from "./InstrumentDetailTable";
 import { InstrumentIcon, type HighlightKind } from "./InstrumentIcon";
 import { PlayButton, type PlayButtonState } from "./PlayButton";
 
@@ -20,6 +22,11 @@ export interface SongCardInstrument {
   iconUrl?: string | null;
   label: string;
   highlight?: HighlightKind;
+  /** Charted difficulty tiers for THIS instrument (config keys) — the per-instrument breakdown in
+   *  the intensity popover. */
+  difficulties?: string[];
+  /** enchor `diff_*` intensity for this instrument (0–6, null = unknown) — the popover pip meter. */
+  rating?: number | null;
 }
 
 export interface SongCardProps {
@@ -35,6 +42,8 @@ export interface SongCardProps {
   difficulty?: string[];
   /** Accessible label / tooltip for the difficulty badge (e.g. "Difficulties: Hard, Expert"). */
   difficultyLabel?: string;
+  /** Accessible label for the instruments row, which opens the per-instrument intensity popover. */
+  instrumentsLabel?: string;
   /** This song's playback state in the app-wide player (`idle` when it isn't the current track). */
   playState?: PlayButtonState;
   /** Playback position 0–100 (only meaningful while this song is playing). */
@@ -68,6 +77,7 @@ export const SongCard = ({
   instruments,
   difficulty,
   difficultyLabel,
+  instrumentsLabel,
   playState = "idle",
   progress = 0,
   playable = false,
@@ -83,6 +93,9 @@ export const SongCard = ({
   inLibraryLabel,
 }: SongCardProps) => {
   const active = playState !== "idle";
+  const [instrumentsAnchor, setInstrumentsAnchor] = useState<HTMLElement | null>(null);
+  const hasInstruments = Boolean(instruments && instruments.length > 0);
+  const hasDifficulty = Boolean(difficulty && difficulty.length > 0);
   return (
     <Card
       elevation={0}
@@ -158,20 +171,19 @@ export const SongCard = ({
           ) : null}
         </Box>
 
-        <ButtonBase
-          onClick={onOpen}
-          sx={{
-            flexGrow: 1,
-            minWidth: 0,
-            justifyContent: "flex-start",
-            textAlign: "left",
-            px: 0.5,
-            py: 0.5,
-            borderRadius: 1,
-            opacity: inLibrary ? 0.5 : 1,
-          }}
-        >
-          <Box sx={{ minWidth: 0 }}>
+        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+          <ButtonBase
+            onClick={onOpen}
+            sx={{
+              display: "block",
+              width: "100%",
+              textAlign: "left",
+              px: 0.5,
+              py: 0.5,
+              borderRadius: 1,
+              opacity: inLibrary ? 0.5 : 1,
+            }}
+          >
             <Typography
               variant="subtitle2"
               noWrap
@@ -189,12 +201,29 @@ export const SongCard = ({
                 {subtitle}
               </Typography>
             ) : null}
-            {(instruments && instruments.length > 0) ||
-            (difficulty && difficulty.length > 0) ? (
-              <Stack
-                direction="row"
-                spacing={0.25}
-                sx={{ alignItems: "center", mt: 0.5, flexWrap: "wrap" }}
+          </ButtonBase>
+
+          {/* Instruments row — a separate control (not nested in the open-song button): clicking it
+              opens the per-instrument difficulty + intensity popover. The row's height is RESERVED
+              on every card (even when empty) + never wraps, so all cards stay the same height. */}
+          <Box sx={{ minHeight: 24, mt: 0.25, mx: 0.5 }}>
+            {hasInstruments ? (
+              <ButtonBase
+                onClick={(e: MouseEvent<HTMLElement>) =>
+                  setInstrumentsAnchor(e.currentTarget)
+                }
+                aria-label={instrumentsLabel}
+                sx={{
+                  display: "flex",
+                  gap: 0.25,
+                  alignItems: "center",
+                  flexWrap: "nowrap",
+                  overflow: "hidden",
+                  maxWidth: "100%",
+                  px: 0.25,
+                  borderRadius: 1,
+                  opacity: inLibrary ? 0.5 : 1,
+                }}
               >
                 {(instruments ?? []).map((inst) => (
                   <InstrumentIcon
@@ -205,18 +234,25 @@ export const SongCard = ({
                     size={16}
                   />
                 ))}
-                {difficulty && difficulty.length > 0 ? (
-                  <Box sx={{ pl: 0.5 }}>
+                {hasDifficulty ? (
+                  <Box sx={{ pl: 0.5, flexShrink: 0 }}>
                     <DifficultyBadge
-                      difficulties={difficulty}
+                      difficulties={difficulty ?? []}
                       label={difficultyLabel}
                     />
                   </Box>
                 ) : null}
-              </Stack>
+              </ButtonBase>
+            ) : hasDifficulty ? (
+              <Box sx={{ opacity: inLibrary ? 0.5 : 1 }}>
+                <DifficultyBadge
+                  difficulties={difficulty ?? []}
+                  label={difficultyLabel}
+                />
+              </Box>
             ) : null}
           </Box>
-        </ButtonBase>
+        </Box>
 
         {inLibrary ? (
           <Tooltip title={inLibraryLabel ?? ""}>
@@ -246,6 +282,17 @@ export const SongCard = ({
           />
         ) : null}
       </Stack>
+
+      {/* Per-instrument breakdown: instrument · difficulty · intensity, in an aligned little table. */}
+      <Popover
+        open={Boolean(instrumentsAnchor)}
+        anchorEl={instrumentsAnchor}
+        onClose={() => setInstrumentsAnchor(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+        transformOrigin={{ vertical: "top", horizontal: "left" }}
+      >
+        <InstrumentDetailTable instruments={instruments ?? []} />
+      </Popover>
     </Card>
   );
 };

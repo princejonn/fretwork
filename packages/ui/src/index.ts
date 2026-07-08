@@ -25,6 +25,12 @@ export { CollageCard, type CollageCardProps } from "./components/CollageCard";
 export { CoverCard, type CoverCardProps } from "./components/CoverCard";
 export { CoverCollage, type CoverCollageProps } from "./components/CoverCollage";
 export { DifficultyBadge, type DifficultyBadgeProps } from "./components/DifficultyBadge";
+export { IntensityMeter, type IntensityMeterProps } from "./components/IntensityMeter";
+export {
+  InstrumentDetailTable,
+  type InstrumentDetail,
+  type InstrumentDetailTableProps,
+} from "./components/InstrumentDetailTable";
 export { DetailHeader, type DetailHeaderProps } from "./components/DetailHeader";
 export { EmbedPlayer, type EmbedPlayerProps } from "./components/EmbedPlayer";
 export {

@@ -73,6 +73,37 @@ describe("SongCard", () => {
     expect(screen.getByText("HX")).toBeInTheDocument();
   });
 
+  it("opens a per-instrument intensity popover when the instruments row is clicked", () => {
+    wrap({
+      instruments: [
+        {
+          key: "guitar",
+          label: "Guitar",
+          iconUrl: "g.png",
+          difficulties: ["hard", "expert"],
+          rating: 5,
+        },
+        {
+          key: "drums",
+          label: "Drums",
+          iconUrl: "d.png",
+          difficulties: ["expert"],
+          rating: null,
+        },
+      ],
+      instrumentsLabel: "Instrument difficulty and intensity",
+    });
+    // popover content is not mounted until the row is clicked
+    expect(screen.queryByText("Guitar")).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Instrument difficulty and intensity" }),
+    );
+    // each instrument row shows its label + its own difficulty badge in the popover
+    expect(screen.getByText("Guitar")).toBeInTheDocument();
+    expect(screen.getByText("Drums")).toBeInTheDocument();
+    expect(screen.getByText("HX")).toBeInTheDocument(); // guitar's per-instrument tiers
+  });
+
   it("replaces the checkbox with an in-library badge when owned", () => {
     wrap({
       selectable: true,

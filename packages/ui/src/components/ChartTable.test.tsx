@@ -74,6 +74,47 @@ describe("ChartTable", () => {
     expect(screen.getByText("invalidChart")).toBeInTheDocument();
   });
 
+  it("shows the aggregate difficulty badge (left of the problems cell) when set", () => {
+    wrap([row({ difficulties: ["hard", "expert"] })]);
+    expect(screen.getByText("HX")).toBeInTheDocument();
+  });
+
+  it("has no difficulty badge when difficulties are absent (no required instrument to calculate)", () => {
+    wrap([row({ difficulties: [] })]);
+    expect(screen.queryByText(/^[EMHX]+$/)).not.toBeInTheDocument();
+  });
+
+  it("opens a per-instrument difficulty + intensity popover from the instruments cell", () => {
+    wrap([
+      row({
+        instruments: [
+          {
+            key: "guitar",
+            label: "Guitar",
+            iconUrl: "g.png",
+            difficulties: ["hard", "expert"],
+            rating: 5,
+          },
+          {
+            key: "drums",
+            label: "Drums",
+            iconUrl: "d.png",
+            difficulties: ["expert"],
+            rating: null,
+          },
+        ],
+      }),
+    ]);
+    // labels live only in the popover (the row shows icons)
+    expect(screen.queryByText("Guitar")).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Instrument difficulty and intensity" }),
+    );
+    expect(screen.getByText("Guitar")).toBeInTheDocument();
+    expect(screen.getByText("Drums")).toBeInTheDocument();
+    expect(screen.getByText("HX")).toBeInTheDocument(); // guitar's per-instrument tiers
+  });
+
   it("fires onDownload with the chart id", () => {
     const onDownload = vi.fn();
     wrap([row({ id: "c9" })], onDownload);
