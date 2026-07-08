@@ -114,6 +114,14 @@ conventions").
       folder — one home per param. Apply to **all** such routes (albums, artists, genres, setlists,
       authors, …). `songs/[songId]` is already done this way — mirror it everywhere.
 
+## Feature utils → `features/<feature>/utils/` (user feedback)
+
+- [ ] Cross-handler utils sit loose at the top of a feature folder — move them under
+      `features/<feature>/utils/`. `features/browse/` is the offender: `build-order`, `escape-like`,
+      `name-filter`, `setlist-cover-tiles`, `setlist-series`, `song-card-data` (+ their tests) →
+      `features/browse/utils/`. Audit every feature; `search`/`stats` already group by kind
+      (handlers/queries/schemas). Update CLAUDE.md's feature-folder convention to name `utils/`.
+
 ## Search page restructure (raised mid-commit-sweep; UI polish)
 
 - [ ] **`SearchPage` layout is unstructured + some controls are misaligned.** Rework the search
