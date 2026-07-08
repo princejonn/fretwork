@@ -43,7 +43,7 @@ const makeCtx = (over: {
   );
   proteus.queryBuilder.mockReturnValue(qb as never);
   const data = authorSongsRequestSchema.parse({ authorId: "aut_1", ...over.data });
-  return { ctx: { data, proteus } as never, qb, authorRepo };
+  return { ctx: { data, db: proteus } as never, qb, authorRepo };
 };
 
 describe("authorSongsHandler", () => {

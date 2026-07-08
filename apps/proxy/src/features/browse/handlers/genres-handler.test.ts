@@ -19,7 +19,7 @@ const page = (data: unknown[]) => ({
 const makeCtx = (data: unknown, repo: ReturnType<typeof createMockRepository>) => {
   const proteus = createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
-  return { data: genresRequestSchema.parse(data), proteus } as never;
+  return { data: genresRequestSchema.parse(data), db: proteus } as never;
 };
 
 describe("genresHandler", () => {
@@ -81,7 +81,7 @@ describe("genresHandler", () => {
   });
 
   it("throws when no proteus source is configured", async () => {
-    const ctx = { data: genresRequestSchema.parse({}), proteus: undefined } as never;
+    const ctx = { data: genresRequestSchema.parse({}), db: undefined } as never;
     await expect(genresHandler(ctx)).rejects.toThrow(/proteus/i);
   });
 });

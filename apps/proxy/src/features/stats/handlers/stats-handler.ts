@@ -17,21 +17,21 @@ export const statsHandler: ServerHandler<
   typeof statsRequestSchema,
   CatalogStats
 > = async (ctx) => {
-  if (!ctx.proteus)
+  if (!ctx.db)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
 
   const [songs, charts, authors, officialAuthors, artists, albums, genres, setlists] =
     await Promise.all([
-      ctx.proteus.repository(Song).count({ chartCount: { $gt: 0 } }), // exclude orphan songs
-      ctx.proteus.repository(Chart).count({}),
-      ctx.proteus.repository(Author).count({}),
-      ctx.proteus.repository(Author).count({ isOfficial: true }),
-      ctx.proteus.repository(Artist).count({}),
-      ctx.proteus.repository(Album).count({}),
-      ctx.proteus.repository(Genre).count({}),
-      ctx.proteus.repository(Setlist).count({}),
+      ctx.db.repository(Song).count({ chartCount: { $gt: 0 } }), // exclude orphan songs
+      ctx.db.repository(Chart).count({}),
+      ctx.db.repository(Author).count({}),
+      ctx.db.repository(Author).count({ isOfficial: true }),
+      ctx.db.repository(Artist).count({}),
+      ctx.db.repository(Album).count({}),
+      ctx.db.repository(Genre).count({}),
+      ctx.db.repository(Setlist).count({}),
     ]);
 
   return {

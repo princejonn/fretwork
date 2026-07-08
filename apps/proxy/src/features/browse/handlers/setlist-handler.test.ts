@@ -33,7 +33,7 @@ const makeCtx = (
     }),
     release: vi.fn(),
   } as never);
-  return { data: setlistRequestSchema.parse({ setlistId }), proteus } as never;
+  return { data: setlistRequestSchema.parse({ setlistId }), db: proteus } as never;
 };
 
 const lookups = () => {
@@ -158,7 +158,7 @@ describe("setlistHandler", () => {
   });
 
   it("throws when no proteus source is configured", async () => {
-    const ctx = { data: { setlistId: "stl_rb3" }, proteus: undefined } as never;
+    const ctx = { data: { setlistId: "stl_rb3" }, db: undefined } as never;
     await expect(setlistHandler(ctx)).rejects.toThrow(/proteus/i);
   });
 });

@@ -15,7 +15,7 @@ export const authorsHandler: ServerHandler<
   typeof authorsRequestSchema,
   AuthorsResponse
 > = async (ctx) => {
-  if (!ctx.proteus)
+  if (!ctx.db)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
@@ -27,7 +27,7 @@ export const authorsHandler: ServerHandler<
     ...(search ? nameFilter(search) : {}),
   };
 
-  const { data, ...pagination } = await ctx.proteus
+  const { data, ...pagination } = await ctx.db
     .repository(Author)
     .findPaginated(criteria, { order: orderBy, page, pageSize });
 

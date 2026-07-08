@@ -25,7 +25,7 @@ export const artistsHandler: ServerHandler<
   typeof artistsRequestSchema,
   ArtistsResponse
 > = async (ctx) => {
-  if (!ctx.proteus)
+  if (!ctx.db)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
@@ -34,7 +34,7 @@ export const artistsHandler: ServerHandler<
 
   if (requiredInstruments.length > 0 || requiredAuthors.length > 0) {
     const term = sort[0] ?? { field: "songCount", dir: "desc" as const };
-    const { rows, total } = await runRequiredDimensionQuery(ctx.proteus, {
+    const { rows, total } = await runRequiredDimensionQuery(ctx.db, {
       table: "Artist",
       songFk: "artist_id",
       columns: ["art_url", "artist_image_url"],
@@ -71,7 +71,7 @@ export const artistsHandler: ServerHandler<
   const orderBy = buildOrder(sort);
   const criteria = search ? nameFilter(search) : {};
 
-  const { data, ...pagination } = await ctx.proteus
+  const { data, ...pagination } = await ctx.db
     .repository(Artist)
     .findPaginated(criteria, { order: orderBy, page, pageSize });
 

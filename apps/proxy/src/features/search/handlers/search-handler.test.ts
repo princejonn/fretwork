@@ -27,7 +27,7 @@ describe("searchHandler", () => {
 
     const data = searchRequestSchema.parse({ page: 2, pageSize: 10, query: "metallica" });
     const logger = createMockLogger();
-    const result = await searchHandler({ data, proteus, logger } as never);
+    const result = await searchHandler({ data, db: proteus, logger } as never);
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(searchResponseSchema.safeParse(result.body).success).toBe(true);
@@ -41,7 +41,7 @@ describe("searchHandler", () => {
 
   it("throws when no proteus source is configured", async () => {
     const data = searchRequestSchema.parse({});
-    await expect(searchHandler({ data, proteus: undefined } as never)).rejects.toThrow(
+    await expect(searchHandler({ data, db: undefined } as never)).rejects.toThrow(
       /proteus/i,
     );
   });

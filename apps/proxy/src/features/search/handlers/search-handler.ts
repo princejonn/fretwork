@@ -13,12 +13,12 @@ export const searchHandler: ServerHandler<
   typeof searchRequestSchema,
   SearchResponse
 > = async (ctx) => {
-  if (!ctx.proteus)
+  if (!ctx.db)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
 
-  const body = await searchSongs(ctx.proteus, ctx.data);
+  const body = await searchSongs(ctx.db, ctx.data);
 
   // Path + status are already logged; add the *why* — the query shape and what it
   // matched — so an unexpected result set is diagnosable without replaying it.

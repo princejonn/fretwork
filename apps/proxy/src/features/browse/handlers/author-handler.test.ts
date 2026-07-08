@@ -10,7 +10,7 @@ import { authorHandler } from "./author-handler.js";
 const makeCtx = (authorId: string, repo: ReturnType<typeof createMockRepository>) => {
   const proteus = createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
-  return { data: authorRequestSchema.parse({ authorId }), proteus } as never;
+  return { data: authorRequestSchema.parse({ authorId }), db: proteus } as never;
 };
 
 describe("authorHandler", () => {

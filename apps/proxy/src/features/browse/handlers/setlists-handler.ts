@@ -26,7 +26,7 @@ export const setlistsHandler: ServerHandler<
   typeof setlistsRequestSchema,
   SetlistsResponse
 > = async (ctx) => {
-  if (!ctx.proteus)
+  if (!ctx.db)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
@@ -35,8 +35,8 @@ export const setlistsHandler: ServerHandler<
   const orderBy = buildOrder(sort);
 
   const [categories, roles] = await Promise.all([
-    ctx.proteus.repository(SetlistCategory).find({}),
-    ctx.proteus.repository(SetlistRole).find({}),
+    ctx.db.repository(SetlistCategory).find({}),
+    ctx.db.repository(SetlistRole).find({}),
   ]);
   const categoryKey = new Map(categories.map((c) => [c.id, c.key]));
   const categoryIdByKey = new Map(categories.map((c) => [c.key, c.id]));
@@ -56,13 +56,13 @@ export const setlistsHandler: ServerHandler<
     ...(search ? nameFilter(search) : {}),
   };
 
-  const { data, ...pagination } = await ctx.proteus
+  const { data, ...pagination } = await ctx.db
     .repository(Setlist)
     .findPaginated(criteria, { order: orderBy, page, pageSize });
 
   // Collage tiles for the coverless (non-box-art) setlists on this page.
   const tiles = await fetchCoverTiles(
-    ctx.proteus,
+    ctx.db,
     data.filter((s) => !s.artUrl).map((s) => s.id),
   );
 

@@ -8,7 +8,7 @@ import { songHandler } from "./song-handler.js";
 const makeCtx = (songId: string, repo: ReturnType<typeof createMockRepository>) => {
   const proteus = createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
-  return { data: { songId }, proteus } as never;
+  return { data: { songId }, db: proteus } as never;
 };
 
 describe("songHandler", () => {
@@ -25,7 +25,7 @@ describe("songHandler", () => {
   });
 
   it("throws when no proteus source is configured", async () => {
-    const ctx = { data: { songId: "x" }, proteus: undefined } as never;
+    const ctx = { data: { songId: "x" }, db: undefined } as never;
     await expect(songHandler(ctx)).rejects.toThrow(/proteus/i);
   });
 });

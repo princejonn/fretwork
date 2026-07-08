@@ -8,7 +8,7 @@ import { Song, SongLink } from "../../../proteus/postgres/entities/index.js";
 import { songRequestSchema } from "../schemas/song-request.js";
 import { songPreviewHandler } from "./song-preview-handler.js";
 
-const makeCtx = (over: { song?: unknown; links?: unknown[]; proteus?: null }) => {
+const makeCtx = (over: { song?: unknown; links?: unknown[]; db?: null }) => {
   const songRepo = createMockRepository();
   songRepo.findOne.mockResolvedValue((over.song ?? null) as never);
   const linkRepo = createMockRepository();
@@ -19,7 +19,7 @@ const makeCtx = (over: { song?: unknown; links?: unknown[]; proteus?: null }) =>
   );
   return {
     data: songRequestSchema.parse({ songId: "sng_1" }),
-    proteus: over.proteus === null ? undefined : proteus,
+    db: over.db === null ? undefined : proteus,
   } as never;
 };
 
@@ -67,8 +67,6 @@ describe("songPreviewHandler", () => {
   });
 
   it("throws when no proteus source is configured", async () => {
-    await expect(songPreviewHandler(makeCtx({ proteus: null }))).rejects.toThrow(
-      /proteus/i,
-    );
+    await expect(songPreviewHandler(makeCtx({ db: null }))).rejects.toThrow(/proteus/i);
   });
 });

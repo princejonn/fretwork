@@ -11,13 +11,13 @@ export const chartPreviewHandler: ServerHandler<
   typeof chartRequestSchema,
   ChartPreviewResponse
 > = async (ctx) => {
-  if (!ctx.proteus)
+  if (!ctx.db)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
 
   const { chartId } = ctx.data;
-  const preview = await chartPreviewById(ctx.proteus, chartId);
+  const preview = await chartPreviewById(ctx.db, chartId);
   if (!preview) {
     throw new NotFoundError("Chart preview not found", {
       code: "chart_preview_not_found",

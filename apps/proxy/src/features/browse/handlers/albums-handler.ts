@@ -27,7 +27,7 @@ export const albumsHandler: ServerHandler<
   typeof albumsRequestSchema,
   AlbumsResponse
 > = async (ctx) => {
-  if (!ctx.proteus)
+  if (!ctx.db)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
@@ -41,7 +41,7 @@ export const albumsHandler: ServerHandler<
   let pagination: Omit<AlbumsResponse, "data">;
   if (requiredInstruments.length > 0 || requiredAuthors.length > 0) {
     const term = sort[0] ?? { field: "songCount", dir: "desc" as const };
-    const { rows, total } = await runRequiredDimensionQuery(ctx.proteus, {
+    const { rows, total } = await runRequiredDimensionQuery(ctx.db, {
       table: "Album",
       songFk: "album_id",
       columns: ["artist_id", "year", "art_url"],
@@ -75,7 +75,7 @@ export const albumsHandler: ServerHandler<
       ...(artistId ? { artistId } : {}),
       ...(search ? nameFilter(search) : {}),
     };
-    const { data, ...rest } = await ctx.proteus
+    const { data, ...rest } = await ctx.db
       .repository(Album)
       .findPaginated(criteria, { order: orderBy, page, pageSize });
     albums = data;
@@ -85,7 +85,7 @@ export const albumsHandler: ServerHandler<
   // Batch-load the artist names for this page (album cards + breadcrumb link).
   const artistIds = uniq(albums.map((album) => album.artistId));
   const artists = artistIds.length
-    ? await ctx.proteus.repository(Artist).find({ id: { $in: artistIds } })
+    ? await ctx.db.repository(Artist).find({ id: { $in: artistIds } })
     : [];
   const artistName = new Map(artists.map((artist) => [artist.id, artist.name]));
 

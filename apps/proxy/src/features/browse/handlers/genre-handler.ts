@@ -8,13 +8,13 @@ import { genreRequestSchema } from "../schemas/genre-request.js";
 export const genreHandler: ServerHandler<typeof genreRequestSchema, BrowseGenre> = async (
   ctx,
 ) => {
-  if (!ctx.proteus)
+  if (!ctx.db)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
 
   const { genreId } = ctx.data;
-  const genre = await ctx.proteus.repository(Genre).findOne({ id: genreId });
+  const genre = await ctx.db.repository(Genre).findOne({ id: genreId });
   if (!genre) {
     throw new NotFoundError("Genre not found", {
       code: "genre_not_found",

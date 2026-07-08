@@ -41,10 +41,10 @@ export const pylon = new Pylon({
   environment: config.nodeEnv,
   port: config.server.port,
   routes: join(import.meta.dirname, "..", "routes"),
-  proteus: proteusSource,
+  db: proteusSource,
   // Shared ephemeral (redis) source: backs rate limit and the response cache
-  // (useCache). Each feature resolves its source as <feature>.keyValue ?? keyValue.
-  keyValue: keyValueSource,
+  // (useCache). Each feature resolves its source as <feature>.kv ?? kv.
+  kv: keyValueSource,
   // Response cache — production only. Outside prod pylon's `useCache` no-ops (X-Pylon-Cache: DISABLED)
   // instead of throwing, so a long TTL never masks a handler/data change in dev. Routes use plain
   // `useCache(ttl, scope)` — the old per-route `prodCache` skip wrapper is gone.

@@ -10,7 +10,7 @@ import { genreHandler } from "./genre-handler.js";
 const makeCtx = (genreId: string, repo: ReturnType<typeof createMockRepository>) => {
   const proteus = createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
-  return { data: genreRequestSchema.parse({ genreId }), proteus } as never;
+  return { data: genreRequestSchema.parse({ genreId }), db: proteus } as never;
 };
 
 describe("genreHandler", () => {
@@ -50,7 +50,7 @@ describe("genreHandler", () => {
   });
 
   it("throws when no proteus source is configured", async () => {
-    const ctx = { data: { genreId: "gnr_1" }, proteus: undefined } as never;
+    const ctx = { data: { genreId: "gnr_1" }, db: undefined } as never;
     await expect(genreHandler(ctx)).rejects.toThrow(/proteus/i);
   });
 });

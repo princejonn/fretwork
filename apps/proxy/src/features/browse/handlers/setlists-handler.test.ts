@@ -42,7 +42,7 @@ const makeCtx = (
     }),
     release: vi.fn(),
   } as never);
-  return { data: setlistsRequestSchema.parse(data), proteus } as never;
+  return { data: setlistsRequestSchema.parse(data), db: proteus } as never;
 };
 
 const lookups = () => {
@@ -182,7 +182,7 @@ describe("setlistsHandler", () => {
   });
 
   it("throws when no proteus source is configured", async () => {
-    const ctx = { data: setlistsRequestSchema.parse({}), proteus: undefined } as never;
+    const ctx = { data: setlistsRequestSchema.parse({}), db: undefined } as never;
     await expect(setlistsHandler(ctx)).rejects.toThrow(/proteus/i);
   });
 });

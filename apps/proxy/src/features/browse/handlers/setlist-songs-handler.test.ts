@@ -46,7 +46,7 @@ const makeCtx = (setlistId: string, repos: Repos) => {
     if (entity === Album) return repos.album;
     throw new Error("unexpected entity");
   });
-  return { data: setlistSongsRequestSchema.parse({ setlistId }), proteus } as never;
+  return { data: setlistSongsRequestSchema.parse({ setlistId }), db: proteus } as never;
 };
 
 const base = (): Repos => {
@@ -205,7 +205,7 @@ describe("setlistSongsHandler", () => {
   it("throws when no proteus source is configured", async () => {
     const ctx = {
       data: setlistSongsRequestSchema.parse({ setlistId: "stl_rb3" }),
-      proteus: undefined,
+      db: undefined,
     } as never;
     await expect(setlistSongsHandler(ctx)).rejects.toThrow(/proteus/i);
   });

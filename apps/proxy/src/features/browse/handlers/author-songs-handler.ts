@@ -19,7 +19,7 @@ export const authorSongsHandler: ServerHandler<
   typeof authorSongsRequestSchema,
   SongsResponse
 > = async (ctx) => {
-  if (!ctx.proteus)
+  if (!ctx.db)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
@@ -27,7 +27,7 @@ export const authorSongsHandler: ServerHandler<
   const { authorId, page, pageSize, sort, requiredInstruments, requiredAuthors } =
     ctx.data;
 
-  const author = await ctx.proteus.repository(Author).findOne({ id: authorId });
+  const author = await ctx.db.repository(Author).findOne({ id: authorId });
   if (!author) {
     throw new NotFoundError("Author not found", {
       code: "author_not_found",
@@ -51,7 +51,7 @@ export const authorSongsHandler: ServerHandler<
     required,
   )!;
 
-  const [songs, total] = await ctx.proteus
+  const [songs, total] = await ctx.db
     .queryBuilder(Song)
     .whereRaw(frag(where))
     .orderBy(orderBy)
@@ -64,12 +64,12 @@ export const authorSongsHandler: ServerHandler<
   const nonNull = (v: string | null): v is string => v != null;
   const albumIds = uniq<string>(songs.map((s) => s.albumId).filter(nonNull));
   const albums = albumIds.length
-    ? await ctx.proteus.repository(Album).find({ id: { $in: albumIds } })
+    ? await ctx.db.repository(Album).find({ id: { $in: albumIds } })
     : [];
   const albumName = new Map(albums.map((a) => [a.id, a.name]));
 
   const card = await loadSongCardData(
-    ctx.proteus,
+    ctx.db,
     songs.map((s) => s.id),
   );
 

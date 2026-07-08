@@ -1,6 +1,6 @@
 // proteus entities for the Postgres system of record. The source globs this
 // directory, so every entity file is loaded; this index re-exports them for app
-// code (e.g. `ctx.proteus.repository(Chart)`).
+// code (e.g. `ctx.db.repository(Chart)`).
 export * from "./BaseEntity.js";
 export * from "./LookupEntity.js";
 

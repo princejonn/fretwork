@@ -10,7 +10,7 @@ import { artistHandler } from "./artist-handler.js";
 const makeCtx = (artistId: string, repo: ReturnType<typeof createMockRepository>) => {
   const proteus = createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
-  return { data: artistRequestSchema.parse({ artistId }), proteus } as never;
+  return { data: artistRequestSchema.parse({ artistId }), db: proteus } as never;
 };
 
 describe("artistHandler", () => {
@@ -52,7 +52,7 @@ describe("artistHandler", () => {
   });
 
   it("throws when no proteus source is configured", async () => {
-    const ctx = { data: { artistId: "art_1" }, proteus: undefined } as never;
+    const ctx = { data: { artistId: "art_1" }, db: undefined } as never;
     await expect(artistHandler(ctx)).rejects.toThrow(/proteus/i);
   });
 });

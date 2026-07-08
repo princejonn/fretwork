@@ -9,13 +9,13 @@ import { songRequestSchema } from "../schemas/song-request.js";
 export const songHandler: ServerHandler<typeof songRequestSchema, SongDetail> = async (
   ctx,
 ) => {
-  if (!ctx.proteus)
+  if (!ctx.db)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
 
   const { songId } = ctx.data;
-  const song = await songById(ctx.proteus, songId);
+  const song = await songById(ctx.db, songId);
   if (!song) {
     throw new NotFoundError("Song not found", {
       code: "song_not_found",

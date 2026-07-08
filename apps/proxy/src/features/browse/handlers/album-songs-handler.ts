@@ -17,7 +17,7 @@ export const albumSongsHandler: ServerHandler<
   typeof albumSongsRequestSchema,
   SongsResponse
 > = async (ctx) => {
-  if (!ctx.proteus)
+  if (!ctx.db)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
@@ -30,7 +30,7 @@ export const albumSongsHandler: ServerHandler<
   let songs: Song[];
   let pagination: Omit<SongsResponse, "data">;
   if (required) {
-    const [rows, total] = await ctx.proteus
+    const [rows, total] = await ctx.db
       .queryBuilder(Song)
       .where({ albumId, chartCount: { $gt: 0 } })
       .whereRaw(frag(required))
@@ -47,7 +47,7 @@ export const albumSongsHandler: ServerHandler<
       hasMore: page * pageSize < total,
     };
   } else {
-    const { data, ...rest } = await ctx.proteus
+    const { data, ...rest } = await ctx.db
       .repository(Song)
       .findPaginated(
         { albumId, chartCount: { $gt: 0 } },
@@ -58,11 +58,11 @@ export const albumSongsHandler: ServerHandler<
   }
 
   // Every row is on this album, so its name is the same — fetch it once.
-  const album = await ctx.proteus.repository(Album).findOne({ id: albumId });
+  const album = await ctx.db.repository(Album).findOne({ id: albumId });
   const albumName = album?.name ?? null;
 
   const card = await loadSongCardData(
-    ctx.proteus,
+    ctx.db,
     songs.map((s) => s.id),
   );
 

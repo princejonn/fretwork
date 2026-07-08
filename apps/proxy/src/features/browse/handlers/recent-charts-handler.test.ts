@@ -33,7 +33,7 @@ const makeCtx = (charts: unknown[], links: unknown[]) => {
   proteus.repository.mockImplementation((e: unknown) =>
     e === Chart ? chartRepo : e === ChartAuthor ? linkRepo : chartRepo,
   );
-  return { ctx: { data: { page: 1, pageSize: 50 }, proteus } as never, chartRepo };
+  return { ctx: { data: { page: 1, pageSize: 50 }, db: proteus } as never, chartRepo };
 };
 
 describe("recentChartsHandler", () => {

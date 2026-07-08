@@ -16,7 +16,7 @@ export const artistGenresHandler: ServerHandler<
   typeof artistGenresRequestSchema,
   GenresResponse
 > = async (ctx) => {
-  if (!ctx.proteus)
+  if (!ctx.db)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
@@ -25,7 +25,7 @@ export const artistGenresHandler: ServerHandler<
     ctx.data;
 
   if (requiredInstruments.length > 0 || requiredAuthors.length > 0) {
-    const { rows, total } = await runRequiredDimensionQuery(ctx.proteus, {
+    const { rows, total } = await runRequiredDimensionQuery(ctx.db, {
       table: "Genre",
       songFk: "genre_id",
       columns: ["art_url"],
@@ -58,7 +58,7 @@ export const artistGenresHandler: ServerHandler<
     };
   }
 
-  const { data: links, ...pagination } = await ctx.proteus
+  const { data: links, ...pagination } = await ctx.db
     .repository(GenreArtist)
     .findPaginated(
       { artistId },
@@ -66,9 +66,7 @@ export const artistGenresHandler: ServerHandler<
     );
 
   const genres = links.length
-    ? await ctx.proteus
-        .repository(Genre)
-        .find({ id: { $in: links.map((l) => l.genreId) } })
+    ? await ctx.db.repository(Genre).find({ id: { $in: links.map((l) => l.genreId) } })
     : [];
   const byId = new Map(genres.map((g) => [g.id, g]));
 

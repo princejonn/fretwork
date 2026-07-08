@@ -19,7 +19,7 @@ export const genreSongsHandler: ServerHandler<
   typeof genreSongsRequestSchema,
   SongsResponse
 > = async (ctx) => {
-  if (!ctx.proteus)
+  if (!ctx.db)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
@@ -32,7 +32,7 @@ export const genreSongsHandler: ServerHandler<
   let songs: Song[];
   let pagination: Omit<SongsResponse, "data">;
   if (required) {
-    const [rows, total] = await ctx.proteus
+    const [rows, total] = await ctx.db
       .queryBuilder(Song)
       .where({ genreId, chartCount: { $gt: 0 } })
       .whereRaw(frag(required))
@@ -49,7 +49,7 @@ export const genreSongsHandler: ServerHandler<
       hasMore: page * pageSize < total,
     };
   } else {
-    const { data, ...rest } = await ctx.proteus.repository(Song).findPaginated(
+    const { data, ...rest } = await ctx.db.repository(Song).findPaginated(
       { genreId, chartCount: { $gt: 0 } }, // exclude orphan (0-chart) songs
       { order: orderBy, page, pageSize },
     );
@@ -60,12 +60,12 @@ export const genreSongsHandler: ServerHandler<
   const nonNull = (v: string | null): v is string => v != null;
   const albumIds = uniq<string>(songs.map((s) => s.albumId).filter(nonNull));
   const albums = albumIds.length
-    ? await ctx.proteus.repository(Album).find({ id: { $in: albumIds } })
+    ? await ctx.db.repository(Album).find({ id: { $in: albumIds } })
     : [];
   const albumName = new Map(albums.map((a) => [a.id, a.name]));
 
   const card = await loadSongCardData(
-    ctx.proteus,
+    ctx.db,
     songs.map((s) => s.id),
   );
 

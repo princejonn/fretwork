@@ -28,7 +28,7 @@ const page = (data: unknown[], over: Record<string, unknown> = {}) => ({
 const makeCtx = (data: unknown, repo: ReturnType<typeof createMockRepository>) => {
   const proteus = createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
-  return { data: genreSongsRequestSchema.parse(data), proteus } as never;
+  return { data: genreSongsRequestSchema.parse(data), db: proteus } as never;
 };
 
 const song = (over: Record<string, unknown> = {}) => ({
@@ -95,7 +95,7 @@ describe("genreSongsHandler", () => {
   it("throws when no proteus source is configured", async () => {
     const ctx = {
       data: genreSongsRequestSchema.parse({ genreId: "gnr_1" }),
-      proteus: undefined,
+      db: undefined,
     } as never;
     await expect(genreSongsHandler(ctx)).rejects.toThrow(/proteus/i);
   });

@@ -9,13 +9,13 @@ export const artistHandler: ServerHandler<
   typeof artistRequestSchema,
   BrowseArtist
 > = async (ctx) => {
-  if (!ctx.proteus)
+  if (!ctx.db)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
 
   const { artistId } = ctx.data;
-  const artist = await ctx.proteus.repository(Artist).findOne({ id: artistId });
+  const artist = await ctx.db.repository(Artist).findOne({ id: artistId });
   if (!artist) {
     throw new NotFoundError("Artist not found", {
       code: "artist_not_found",

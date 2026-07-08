@@ -35,7 +35,7 @@ interface CtxOver {
   song?: unknown;
   instruments?: unknown[];
   difficulties?: unknown[];
-  proteus?: null;
+  db?: null;
 }
 
 const makeCtx = (over: CtxOver) => {
@@ -62,7 +62,7 @@ const makeCtx = (over: CtxOver) => {
   );
   return {
     data: chartRequestSchema.parse({ chartId: "cht_1" }),
-    proteus: over.proteus === null ? undefined : proteus,
+    db: over.db === null ? undefined : proteus,
   } as never;
 };
 
@@ -128,8 +128,6 @@ describe("chartPreviewHandler", () => {
   });
 
   it("throws when no proteus source is configured", async () => {
-    await expect(chartPreviewHandler(makeCtx({ proteus: null }))).rejects.toThrow(
-      /proteus/i,
-    );
+    await expect(chartPreviewHandler(makeCtx({ db: null }))).rejects.toThrow(/proteus/i);
   });
 });

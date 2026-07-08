@@ -39,7 +39,7 @@ describe("statsHandler", () => {
     const proteus = createMockProteusSession();
     proteus.repository.mockImplementation((e: unknown) => repoFor(e));
 
-    const result = await statsHandler({ proteus } as never);
+    const result = await statsHandler({ db: proteus } as never);
     if (!result?.body) throw new Error("no body");
 
     expect(result.body).toEqual({
@@ -56,8 +56,6 @@ describe("statsHandler", () => {
   });
 
   it("throws when no proteus source is configured", async () => {
-    await expect(statsHandler({ proteus: undefined } as never)).rejects.toThrow(
-      /proteus/i,
-    );
+    await expect(statsHandler({ db: undefined } as never)).rejects.toThrow(/proteus/i);
   });
 });

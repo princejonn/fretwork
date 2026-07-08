@@ -10,7 +10,7 @@ import { albumHandler } from "./album-handler.js";
 const makeCtx = (albumId: string, repo: ReturnType<typeof createMockRepository>) => {
   const proteus = createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
-  return { data: albumRequestSchema.parse({ albumId }), proteus } as never;
+  return { data: albumRequestSchema.parse({ albumId }), db: proteus } as never;
 };
 
 describe("albumHandler", () => {
@@ -57,7 +57,7 @@ describe("albumHandler", () => {
   });
 
   it("throws when no proteus source is configured", async () => {
-    const ctx = { data: { albumId: "alb_1" }, proteus: undefined } as never;
+    const ctx = { data: { albumId: "alb_1" }, db: undefined } as never;
     await expect(albumHandler(ctx)).rejects.toThrow(/proteus/i);
   });
 });

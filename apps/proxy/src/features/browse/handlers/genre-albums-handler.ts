@@ -27,7 +27,7 @@ export const genreAlbumsHandler: ServerHandler<
   typeof genreAlbumsRequestSchema,
   AlbumsResponse
 > = async (ctx) => {
-  if (!ctx.proteus)
+  if (!ctx.db)
     throw new InternalServerError("Proteus source not configured", {
       code: "proteus_not_configured",
     });
@@ -37,7 +37,7 @@ export const genreAlbumsHandler: ServerHandler<
   let rows: Row[];
   let pagination: Omit<AlbumsResponse, "data">;
   if (requiredInstruments.length > 0 || requiredAuthors.length > 0) {
-    const { rows: raw, total } = await runRequiredDimensionQuery(ctx.proteus, {
+    const { rows: raw, total } = await runRequiredDimensionQuery(ctx.db, {
       table: "Album",
       songFk: "album_id",
       columns: ["artist_id", "year", "art_url"],
@@ -65,20 +65,16 @@ export const genreAlbumsHandler: ServerHandler<
       hasMore: page * pageSize < total,
     };
   } else {
-    const { data: links, ...rest } = await ctx.proteus
-      .repository(GenreAlbum)
-      .findPaginated(
-        { genreId },
-        {
-          order: { songCount: dir === "asc" ? "ASC" : "DESC", id: "ASC" },
-          page,
-          pageSize,
-        },
-      );
+    const { data: links, ...rest } = await ctx.db.repository(GenreAlbum).findPaginated(
+      { genreId },
+      {
+        order: { songCount: dir === "asc" ? "ASC" : "DESC", id: "ASC" },
+        page,
+        pageSize,
+      },
+    );
     const albums = links.length
-      ? await ctx.proteus
-          .repository(Album)
-          .find({ id: { $in: links.map((l) => l.albumId) } })
+      ? await ctx.db.repository(Album).find({ id: { $in: links.map((l) => l.albumId) } })
       : [];
     const byId = new Map(albums.map((a) => [a.id, a]));
     rows = links.map((link) => {
@@ -97,7 +93,7 @@ export const genreAlbumsHandler: ServerHandler<
 
   const artistIds = uniq(rows.map((r) => r.artistId).filter(Boolean));
   const artists = artistIds.length
-    ? await ctx.proteus.repository(Artist).find({ id: { $in: artistIds } })
+    ? await ctx.db.repository(Artist).find({ id: { $in: artistIds } })
     : [];
   const artistName = new Map(artists.map((a) => [a.id, a.name]));
 

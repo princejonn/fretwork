@@ -20,7 +20,7 @@ const page = (data: unknown[], over: Record<string, unknown> = {}) => ({
 const makeCtx = (data: unknown, repo: ReturnType<typeof createMockRepository>) => {
   const proteus = createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
-  return { data: artistsRequestSchema.parse(data), proteus } as never;
+  return { data: artistsRequestSchema.parse(data), db: proteus } as never;
 };
 
 describe("artistsHandler", () => {
@@ -97,7 +97,7 @@ describe("artistsHandler", () => {
   });
 
   it("throws when no proteus source is configured", async () => {
-    const ctx = { data: artistsRequestSchema.parse({}), proteus: undefined } as never;
+    const ctx = { data: artistsRequestSchema.parse({}), db: undefined } as never;
     await expect(artistsHandler(ctx)).rejects.toThrow(/proteus/i);
   });
 });

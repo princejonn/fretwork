@@ -8,7 +8,7 @@ import { allAuthorsHandler } from "./all-authors-handler.js";
 const makeCtx = (repo: ReturnType<typeof createMockRepository>) => {
   const proteus = createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
-  return { data: undefined, proteus } as never;
+  return { data: undefined, db: proteus } as never;
 };
 
 describe("allAuthorsHandler", () => {
@@ -33,7 +33,7 @@ describe("allAuthorsHandler", () => {
   });
 
   it("throws when no proteus source is configured", async () => {
-    const ctx = { data: undefined, proteus: undefined } as never;
+    const ctx = { data: undefined, db: undefined } as never;
     await expect(allAuthorsHandler(ctx)).rejects.toThrow(/proteus/i);
   });
 });

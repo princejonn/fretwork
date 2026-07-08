@@ -70,7 +70,7 @@ export const createTestPylon = async (rows: BrowseRows = {}): Promise<Pylon> => 
     environment: "test",
     port: 0,
     routes: join(import.meta.dirname, "..", "routes"),
-    proteus: proteus,
+    db: proteus,
   });
 
   await pylon.start();
