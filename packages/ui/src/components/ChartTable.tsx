@@ -1,9 +1,11 @@
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlineRounded";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import SmartDisplayOutlinedIcon from "@mui/icons-material/SmartDisplayOutlined";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import {
   Box,
   ButtonBase,
+  IconButton,
   List,
   ListItem,
   ListItemIcon,
@@ -81,6 +83,16 @@ export interface ChartTableProps {
    *  given, download wins (in Electron the download button also covers subscribe). */
   onDownload?: (chartId: string) => void;
   onSubscribe?: (chartId: string) => void;
+  /** Open the chart-preview player for a chart ("Watch"). Shown per row when provided (public web).
+   *  `target` renders a specific instrument (the intensity popover's per-instrument view); omit it
+   *  for the settings-picked default. */
+  onWatch?: (
+    chartId: string,
+    target?: { instrument: string; difficulty?: string },
+  ) => void;
+  watchLabel?: string;
+  /** Label for the per-instrument "view" button in the intensity popover. */
+  viewLabel?: string;
 }
 
 // Icon + colour per severity; `rank` orders the badges most-severe first.
@@ -96,9 +108,18 @@ const SEVERITY = {
 const InstrumentCell = ({
   instruments,
   wrap = false,
+  chartId,
+  onWatch,
+  viewLabel,
 }: {
   instruments: ChartTableInstrument[];
   wrap?: boolean;
+  chartId: string;
+  onWatch?: (
+    chartId: string,
+    target?: { instrument: string; difficulty?: string },
+  ) => void;
+  viewLabel?: string;
 }) => {
   const { t } = useTranslation();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -135,7 +156,11 @@ const InstrumentCell = ({
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
         transformOrigin={{ vertical: "top", horizontal: "left" }}
       >
-        <InstrumentDetailTable instruments={instruments} />
+        <InstrumentDetailTable
+          instruments={instruments}
+          onView={onWatch ? (instrument) => onWatch(chartId, { instrument }) : undefined}
+          viewLabel={viewLabel}
+        />
       </Popover>
     </>
   );
@@ -242,6 +267,27 @@ const AuthorNames = ({ authors }: { authors: ChartTableAuthor[] }) => (
   </>
 );
 
+/** "Watch" — opens the chart-preview player for this chart. Rendered per row when `onWatch` is set
+ *  (public web); available regardless of download/subscribe. */
+const WatchButton = ({
+  chartId,
+  onWatch,
+  label,
+}: {
+  chartId: string;
+  onWatch: (chartId: string) => void;
+  label?: string;
+}) => (
+  <IconButton
+    size="small"
+    color="primary"
+    onClick={() => onWatch(chartId)}
+    aria-label={label}
+  >
+    <SmartDisplayOutlinedIcon fontSize="small" />
+  </IconButton>
+);
+
 /** The row/card's primary action, chosen by the caller's capabilities: download (Electron) wins over
  *  subscribe (web, Phase 2); neither given → nothing (current public web). */
 const ChartAction = ({
@@ -271,10 +317,19 @@ const ChartAction = ({
  *  download button only renders when `onDownload` is provided (desktop); web is browse-only. */
 const ChartRow = ({
   row,
+  onWatch,
+  watchLabel,
+  viewLabel,
   onDownload,
   onSubscribe,
 }: {
   row: ChartTableRow;
+  onWatch?: (
+    chartId: string,
+    target?: { instrument: string; difficulty?: string },
+  ) => void;
+  watchLabel?: string;
+  viewLabel?: string;
   onDownload?: (chartId: string) => void;
   onSubscribe?: (chartId: string) => void;
 }) => {
@@ -293,7 +348,12 @@ const ChartRow = ({
       }
     >
       <TableCell sx={{ width: "1%", whiteSpace: "nowrap" }}>
-        <InstrumentCell instruments={row.instruments} />
+        <InstrumentCell
+          instruments={row.instruments}
+          chartId={row.id}
+          onWatch={onWatch}
+          viewLabel={viewLabel}
+        />
       </TableCell>
       <TableCell sx={{ width: "100%" }}>
         <Typography
@@ -321,6 +381,18 @@ const ChartRow = ({
           <IssueCell issues={row.issues} />
         </Box>
       </TableCell>
+      {onWatch ? (
+        <TableCell
+          align="right"
+          sx={{ width: "1%", whiteSpace: "nowrap" }}
+        >
+          <WatchButton
+            chartId={row.id}
+            onWatch={onWatch}
+            label={watchLabel}
+          />
+        </TableCell>
+      ) : null}
       {onDownload || onSubscribe ? (
         <TableCell
           align="right"
@@ -342,10 +414,19 @@ const ChartRow = ({
  *  row. `highlighted` draws the same green pinned accent as the table row. */
 const ChartCard = ({
   row,
+  onWatch,
+  watchLabel,
+  viewLabel,
   onDownload,
   onSubscribe,
 }: {
   row: ChartTableRow;
+  onWatch?: (
+    chartId: string,
+    target?: { instrument: string; difficulty?: string },
+  ) => void;
+  watchLabel?: string;
+  viewLabel?: string;
   onDownload?: (chartId: string) => void;
   onSubscribe?: (chartId: string) => void;
 }) => (
@@ -370,15 +451,29 @@ const ChartCard = ({
         <InstrumentCell
           instruments={row.instruments}
           wrap
+          chartId={row.id}
+          onWatch={onWatch}
+          viewLabel={viewLabel}
         />
       </Box>
-      <Box sx={{ flexShrink: 0 }}>
+      <Stack
+        direction="row"
+        spacing={0.5}
+        sx={{ flexShrink: 0, alignItems: "center" }}
+      >
+        {onWatch ? (
+          <WatchButton
+            chartId={row.id}
+            onWatch={onWatch}
+            label={watchLabel}
+          />
+        ) : null}
         <ChartAction
           row={row}
           onDownload={onDownload}
           onSubscribe={onSubscribe}
         />
-      </Box>
+      </Stack>
     </Stack>
     <Typography
       variant="body2"
@@ -425,7 +520,7 @@ const SectionLabel = ({ label }: { label: string }) => (
 const SectionRow = ({ label }: { label: string }) => (
   <TableRow>
     <TableCell
-      colSpan={5}
+      colSpan={6}
       sx={{ border: 0, pt: 2, pb: 0.5 }}
     >
       <SectionLabel label={label} />
@@ -441,7 +536,14 @@ const SectionRow = ({ label }: { label: string }) => (
  *  Responsive: the five-column table can't fit a phone, so below `sm` it renders as a stacked list of
  *  cards instead (icons wrap, fields stack). At `sm`+ it's the table, wrapped in a `TableContainer`
  *  so a very wide row scrolls the table rather than the whole page. */
-export const ChartTable = ({ rows, onDownload, onSubscribe }: ChartTableProps) => {
+export const ChartTable = ({
+  rows,
+  onWatch,
+  watchLabel,
+  viewLabel,
+  onDownload,
+  onSubscribe,
+}: ChartTableProps) => {
   const { t } = useTranslation();
   const theme = useTheme();
   const stacked = useMediaQuery(theme.breakpoints.down("sm"));
@@ -453,6 +555,9 @@ export const ChartTable = ({ rows, onDownload, onSubscribe }: ChartTableProps) =
       <ChartCard
         key={row.id}
         row={row}
+        onWatch={onWatch}
+        watchLabel={watchLabel}
+        viewLabel={viewLabel}
         onDownload={onDownload}
         onSubscribe={onSubscribe}
       />
@@ -479,6 +584,9 @@ export const ChartTable = ({ rows, onDownload, onSubscribe }: ChartTableProps) =
     <ChartRow
       key={row.id}
       row={row}
+      onWatch={onWatch}
+      watchLabel={watchLabel}
+      viewLabel={viewLabel}
       onDownload={onDownload}
       onSubscribe={onSubscribe}
     />

@@ -200,7 +200,12 @@
     "dark": "Scuro"
   },
   "player": {
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "watch": "Guarda",
+    "view": "Visualizza",
+    "expand": "Espandi",
+    "collapse": "Riduci",
+    "previewError": "Impossibile caricare l’anteprima"
   },
   "a11y": {
     "openNav": "Apri navigazione",
@@ -211,7 +216,7 @@
   "settings": {
     "instruments": {
       "title": "Strumenti",
-      "help": "Gli strumenti che suoni, in ordine di priorità. Attiva “richiesto” per vedere solo i brani con un chart per quello strumento."
+      "help": "Gli strumenti che suoni, in ordine di priorità — questo ordine sceglie il chart da scaricare automaticamente e quale strumento viene riprodotto nell’anteprima. Attiva «richiesto» per vedere solo i brani con chart per quello strumento."
     },
     "required": "Richiesto",
     "remove": "Rimuovi",

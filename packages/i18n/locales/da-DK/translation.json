@@ -200,7 +200,12 @@
     "dark": "Mørk"
   },
   "player": {
-    "close": "Luk"
+    "close": "Luk",
+    "watch": "Se",
+    "view": "Vis",
+    "expand": "Udvid",
+    "collapse": "Minimér",
+    "previewError": "Forhåndsvisning kunne ikke indlæses"
   },
   "a11y": {
     "openNav": "Åbn navigation",
@@ -211,7 +216,7 @@
   "settings": {
     "instruments": {
       "title": "Instrumenter",
-      "help": "De instrumenter, du spiller, i prioriteret rækkefølge. Slå “påkrævet” til for kun at se sange, der er charted til det instrument."
+      "help": "De instrumenter du spiller, i prioriteret rækkefølge — rækkefølgen vælger det chart, der hentes automatisk, og hvilket instruments chart der afspilles i forhåndsvisningen. Slå “påkrævet” til for kun at se sange med chart til det instrument."
     },
     "required": "Påkrævet",
     "remove": "Fjern",

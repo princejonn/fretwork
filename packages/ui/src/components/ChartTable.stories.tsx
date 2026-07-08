@@ -69,3 +69,9 @@ export const Subscribe: Story = { args: { onSubscribe: () => {} } };
 
 /** Current public web: no download, no subscription yet → no action button at all. */
 export const NoAction: Story = {};
+
+/** A "Watch" button per row opens the chart-preview player; the intensity popover also gets a
+ *  per-instrument "view" button (click the instrument icons). */
+export const Watch: Story = {
+  args: { onWatch: () => {}, watchLabel: "Watch", viewLabel: "View this instrument" },
+};

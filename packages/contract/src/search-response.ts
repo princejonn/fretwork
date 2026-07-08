@@ -74,6 +74,28 @@ export const songPreviewResponseSchema = z.object({
 });
 export type SongPreviewResponse = z.infer<typeof songPreviewResponseSchema>;
 
+/** One playable instrument in a chart preview: the config key + the difficulty tiers it charts
+ *  (`easy`/`medium`/`hard`/`expert`). Only instruments the chart-preview renderer supports are
+ *  returned (vocals has no highway, so it's excluded). */
+export const chartPreviewInstrumentSchema = z.object({
+  instrument: z.string(),
+  difficulties: z.array(z.string()),
+});
+
+/** `GET /v1/charts/:chartId/preview` — the lean payload the chart-preview player needs: the `.sng`
+ *  URL to render (our `downloadUrl` — the renderer ignores the video track) + song title/art for the
+ *  player chrome + the playable instruments. The client picks WHICH instrument/difficulty to render
+ *  from the user's settings priority (settings live only on the client). 404 when the chart is
+ *  unknown or has no player-supported instrument. */
+export const chartPreviewResponseSchema = z.object({
+  sngUrl: z.string(),
+  title: z.string(),
+  subtitle: z.string().nullable(), // artist credit
+  imageUrl: z.string().nullable(), // album art
+  instruments: z.array(chartPreviewInstrumentSchema),
+});
+export type ChartPreviewResponse = z.infer<typeof chartPreviewResponseSchema>;
+
 /** The song-level fields shared by a search result and the full song detail — everything but the
  *  nested `charts`, which differ (search carries the narrow card chart, detail the full chart). */
 const songBaseShape = {

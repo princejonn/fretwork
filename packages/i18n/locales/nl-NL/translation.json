@@ -200,7 +200,12 @@
     "dark": "Donker"
   },
   "player": {
-    "close": "Sluiten"
+    "close": "Sluiten",
+    "watch": "Bekijken",
+    "view": "Weergeven",
+    "expand": "Vergroten",
+    "collapse": "Verkleinen",
+    "previewError": "Voorbeeld kon niet worden geladen"
   },
   "a11y": {
     "openNav": "Navigatie openen",
@@ -211,7 +216,7 @@
   "settings": {
     "instruments": {
       "title": "Instrumenten",
-      "help": "De instrumenten die je speelt, op volgorde van prioriteit. Zet “vereist” aan om alleen nummers te zien met een chart voor dat instrument."
+      "help": "De instrumenten die je speelt, op prioriteitsvolgorde — deze volgorde kiest de automatisch gedownloade chart en welk instrument in het voorbeeld wordt afgespeeld. Zet “vereist” aan om alleen nummers met een chart voor dat instrument te zien."
     },
     "required": "Vereist",
     "remove": "Verwijderen",

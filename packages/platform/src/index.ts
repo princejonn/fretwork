@@ -18,3 +18,7 @@ export {
   chartScore,
   type ChartLike,
 } from "./pick-best-chart";
+export {
+  pickPreviewInstrument,
+  type PreviewInstrumentOption,
+} from "./pick-preview-instrument";

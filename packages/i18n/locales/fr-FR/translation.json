@@ -200,7 +200,12 @@
     "dark": "Sombre"
   },
   "player": {
-    "close": "Fermer"
+    "close": "Fermer",
+    "watch": "Regarder",
+    "view": "Voir",
+    "expand": "Agrandir",
+    "collapse": "Réduire",
+    "previewError": "Échec du chargement de l’aperçu"
   },
   "a11y": {
     "openNav": "Ouvrir la navigation",
@@ -211,7 +216,7 @@
   "settings": {
     "instruments": {
       "title": "Instruments",
-      "help": "Les instruments que tu joues, par ordre de priorité. Active « requis » pour ne voir que les morceaux ayant un chart pour cet instrument."
+      "help": "Les instruments que tu joues, par ordre de priorité — cet ordre choisit le chart téléchargé automatiquement et l’instrument dont le chart est joué dans l’aperçu. Active « requis » pour ne voir que les morceaux ayant un chart pour cet instrument."
     },
     "required": "Requis",
     "remove": "Supprimer",

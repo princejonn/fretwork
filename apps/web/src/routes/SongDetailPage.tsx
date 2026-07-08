@@ -5,6 +5,7 @@ import {
   DetailHeader,
   ListenSection,
   PlayButton,
+  useChartPlayer,
   usePlayer,
   type ChartTableRow,
 } from "@fretwork/ui";
@@ -23,6 +24,7 @@ export const SongDetailPage = () => {
   const config = useConfig();
   const { settings } = useSettings();
   const player = usePlayer();
+  const chartPlayer = useChartPlayer();
   const s = song.data;
 
   // instrument key → config entry (label + icon url), for the chart table's icons.
@@ -171,7 +173,12 @@ export const SongDetailPage = () => {
           {/* No action button on public web: download is Electron-only, Subscribe rides Phase 2
               (users). ChartTable + DownloadButton/SubscribeButton are ready — a desktop/authed
               container wires one when the capability exists. */}
-          <ChartTable rows={chartRows} />
+          <ChartTable
+            rows={chartRows}
+            onWatch={(chartId, target) => chartPlayer.open(chartId, target)}
+            watchLabel={t("player.watch")}
+            viewLabel={t("player.view")}
+          />
 
           <ListenSection
             links={s.links}

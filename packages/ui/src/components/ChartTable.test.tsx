@@ -137,6 +137,50 @@ describe("ChartTable", () => {
     expect(onDownload).toHaveBeenCalledWith("c9");
   });
 
+  it("fires onWatch with the chart id from the row-level Watch button", () => {
+    const onWatch = vi.fn();
+    render(
+      <ThemeProvider theme={theme}>
+        <ChartTable
+          rows={[row({ id: "c7" })]}
+          onWatch={onWatch}
+          watchLabel="Watch"
+        />
+      </ThemeProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Watch" }));
+    expect(onWatch).toHaveBeenCalledWith("c7"); // no target → settings-picked default
+  });
+
+  it("fires onWatch with a specific instrument from the popover's per-instrument view button", () => {
+    const onWatch = vi.fn();
+    render(
+      <ThemeProvider theme={theme}>
+        <ChartTable
+          rows={[
+            row({
+              id: "c7",
+              instruments: [
+                { key: "drums", label: "Drums", iconUrl: "d.png" },
+                { key: "vocals", label: "Vocals", iconUrl: "v.png" }, // no highway → no view button
+              ],
+            }),
+          ]}
+          onWatch={onWatch}
+          viewLabel="View"
+        />
+      </ThemeProvider>,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Instrument difficulty and intensity" }),
+    );
+    // one view button (drums); vocals is excluded
+    const viewButtons = screen.getAllByRole("button", { name: "View" });
+    expect(viewButtons).toHaveLength(1);
+    fireEvent.click(viewButtons[0]);
+    expect(onWatch).toHaveBeenCalledWith("c7", { instrument: "drums" });
+  });
+
   it("renders a stacked card layout (no table) on phone-width screens", () => {
     forcePhoneWidth();
     const onDownload = vi.fn();

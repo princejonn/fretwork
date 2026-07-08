@@ -200,7 +200,12 @@
     "dark": "Oscuro"
   },
   "player": {
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "watch": "Ver",
+    "view": "Ver",
+    "expand": "Ampliar",
+    "collapse": "Minimizar",
+    "previewError": "No se pudo cargar la vista previa"
   },
   "a11y": {
     "openNav": "Abrir navegación",
@@ -211,7 +216,7 @@
   "settings": {
     "instruments": {
       "title": "Instrumentos",
-      "help": "Los instrumentos que tocas, por orden de prioridad. Activa “obligatorio” para ver solo canciones con chart para ese instrumento."
+      "help": "Los instrumentos que tocas, por orden de prioridad — este orden elige el chart que se descarga automáticamente y qué instrumento se reproduce en la vista previa. Activa «obligatorio» para ver solo canciones con chart para ese instrumento."
     },
     "required": "Obligatorio",
     "remove": "Quitar",

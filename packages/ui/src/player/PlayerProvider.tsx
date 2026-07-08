@@ -9,6 +9,7 @@ import {
   type PropsWithChildren,
 } from "react";
 import type { PlayButtonState } from "../components/PlayButton";
+import { useMediaExclusivity } from "./MediaExclusivity";
 
 /** What the player needs to play + display a track (a song's 30s preview). Resolved from a song id
  *  by the injected {@link PlayerProviderProps.loadTrack}. */
@@ -75,11 +76,20 @@ export const PlayerProvider: FC<PlayerProviderProps> = ({ loadTrack, children })
   const audioRef = useRef<HTMLAudioElement | null>(null);
   // Mirror of the current track so the callbacks stay stable across progress ticks.
   const currentRef = useRef<PlayerTrack | null>(null);
+  const { claim, release } = useMediaExclusivity();
 
   const patch = useCallback(
     (next: Partial<PlayerState>) => setState((prev) => ({ ...prev, ...next })),
     [],
   );
+
+  // Stop + clear this player (dismisses the MiniPlayer). Stable identity — doubles as this player's
+  // "release" with the exclusivity coordinator, so starting the chart player closes it.
+  const stopSelf = useCallback(() => {
+    audioRef.current?.pause();
+    currentRef.current = null;
+    setState(initialState);
+  }, []);
 
   // Create the element once, wiring the state machine. Browser-only (called from handlers).
   const getAudio = useCallback((): HTMLAudioElement => {
@@ -101,13 +111,14 @@ export const PlayerProvider: FC<PlayerProviderProps> = ({ loadTrack, children })
 
   const start = useCallback(
     (audio: HTMLAudioElement) => {
+      claim(stopSelf); // becoming the active player → stop the chart player if it's up
       patch({ state: "loading" });
       void audio
         .play()
         .then(() => patch({ state: "playing" }))
         .catch(() => patch({ state: "idle" }));
     },
-    [patch],
+    [claim, stopSelf, patch],
   );
 
   const play = useCallback(
@@ -140,10 +151,9 @@ export const PlayerProvider: FC<PlayerProviderProps> = ({ loadTrack, children })
   }, [play]);
 
   const close = useCallback(() => {
-    audioRef.current?.pause();
-    currentRef.current = null;
-    setState(initialState);
-  }, []);
+    stopSelf();
+    release(stopSelf); // give up the exclusivity claim
+  }, [stopSelf, release]);
 
   const value = useMemo<PlayerContextValue>(
     () => ({ ...state, play, toggle, close }),

@@ -200,7 +200,12 @@
     "dark": "Mörkt"
   },
   "player": {
-    "close": "Stäng"
+    "close": "Stäng",
+    "watch": "Titta",
+    "view": "Visa",
+    "expand": "Förstora",
+    "collapse": "Förminska",
+    "previewError": "Det gick inte att läsa in förhandsvisningen"
   },
   "a11y": {
     "openNav": "Öppna navigering",
@@ -211,7 +216,7 @@
   "settings": {
     "instruments": {
       "title": "Instrument",
-      "help": "Instrumenten du spelar, i prioritetsordning. Slå på “obligatorisk” för att bara se låtar som är chartade för det instrumentet."
+      "help": "Instrumenten du spelar, i prioritetsordning — ordningen väljer chartet som laddas ner automatiskt och vilket instruments chart som spelas i förhandsvisningen. Aktivera ”obligatorisk” för att bara se låtar med chart för det instrumentet."
     },
     "required": "Obligatorisk",
     "remove": "Ta bort",

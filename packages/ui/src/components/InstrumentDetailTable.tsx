@@ -1,8 +1,13 @@
-import { Box, Typography } from "@mui/material";
+import SmartDisplayOutlinedIcon from "@mui/icons-material/SmartDisplayOutlined";
+import { Box, IconButton, Typography } from "@mui/material";
 import { Fragment } from "react";
 import { DifficultyBadge } from "./DifficultyBadge";
 import { InstrumentIcon } from "./InstrumentIcon";
 import { IntensityMeter } from "./IntensityMeter";
+
+// Instrument keys the chart-preview renderer can't draw a highway for → no per-instrument "view".
+// Mirrors the proxy's UNPLAYABLE_INSTRUMENTS; kept local so `ui` stays contract-agnostic.
+const NON_PREVIEWABLE = new Set(["vocals"]);
 
 /** One instrument's per-instrument detail row: icon + label, its charted difficulty tiers, and its
  *  intensity. */
@@ -18,15 +23,23 @@ export interface InstrumentDetail {
 
 export interface InstrumentDetailTableProps {
   instruments: InstrumentDetail[];
+  /** When provided, adds a per-instrument "view" button (opens the chart player for that instrument)
+   *  — shown only for renderer-supported instruments. Omit it to render a plain detail table. */
+  onView?: (instrument: string) => void;
+  viewLabel?: string;
 }
 
-/** A compact aligned table — one row per instrument, columns: instrument · difficulty · intensity.
- *  The shared body of the song-card and chart-table instrument popovers. Presentational. */
-export const InstrumentDetailTable = ({ instruments }: InstrumentDetailTableProps) => (
+/** A compact aligned table — one row per instrument, columns: instrument · difficulty · intensity
+ *  (· view). The shared body of the song-card and chart-table instrument popovers. Presentational. */
+export const InstrumentDetailTable = ({
+  instruments,
+  onView,
+  viewLabel,
+}: InstrumentDetailTableProps) => (
   <Box
     sx={{
       display: "grid",
-      gridTemplateColumns: "auto 1fr auto auto",
+      gridTemplateColumns: onView ? "auto 1fr auto auto auto" : "auto 1fr auto auto",
       alignItems: "center",
       columnGap: 1.5,
       rowGap: 0.75,
@@ -52,6 +65,20 @@ export const InstrumentDetailTable = ({ instruments }: InstrumentDetailTableProp
           <span />
         )}
         <IntensityMeter value={inst.rating ?? null} />
+        {onView ? (
+          NON_PREVIEWABLE.has(inst.key) ? (
+            <span />
+          ) : (
+            <IconButton
+              size="small"
+              color="primary"
+              onClick={() => onView(inst.key)}
+              aria-label={viewLabel}
+            >
+              <SmartDisplayOutlinedIcon fontSize="small" />
+            </IconButton>
+          )
+        ) : null}
       </Fragment>
     ))}
   </Box>

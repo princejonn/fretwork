@@ -1,11 +1,13 @@
-import { AppShell, AppTheme } from "@fretwork/ui";
+import { AppShell, AppTheme, MediaExclusivityProvider } from "@fretwork/ui";
 import { Stack } from "@mui/material";
 import type { FC, PropsWithChildren } from "react";
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { ChartPlayerContainer } from "./containers/ChartPlayerContainer";
 import { LanguageSwitcherContainer } from "./containers/LanguageSwitcherContainer";
 import { MiniPlayerContainer } from "./containers/MiniPlayerContainer";
 import { ThemeModeSwitcherContainer } from "./containers/ThemeModeSwitcherContainer";
 import { useNavItems } from "./hooks/nav";
+import { ChartPlayerProviderContainer } from "./player/ChartPlayerProviderContainer";
 import { PlayerProviderContainer } from "./player/PlayerProviderContainer";
 import { ApiProvider } from "./providers/ApiProvider";
 import { QueryProvider } from "./providers/QueryProvider";
@@ -43,14 +45,24 @@ const Shell: FC<PropsWithChildren> = ({ children }) => {
       >
         {children}
       </AppShell>
-      {/* Fixed bottom-right, rendered outside <Routes> so it survives navigation. */}
+      {/* Fixed overlays, rendered outside <Routes> so they survive navigation. The audio MiniPlayer
+          and the chart player are mutually exclusive (media-exclusivity coordinator). */}
       <MiniPlayerContainer />
+      <ChartPlayerContainer />
     </>
   );
 };
 
 // Global providers, outermost first. Each is children-only so CombineProviders can flatten them.
-const providers = [AppTheme, QueryProvider, ApiProvider, PlayerProviderContainer];
+// MediaExclusivityProvider wraps BOTH players so they coordinate (only one plays at a time).
+const providers = [
+  AppTheme,
+  QueryProvider,
+  ApiProvider,
+  MediaExclusivityProvider,
+  PlayerProviderContainer,
+  ChartPlayerProviderContainer,
+];
 
 export const App = () => (
   <CombineProviders providers={providers}>

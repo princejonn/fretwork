@@ -200,7 +200,12 @@
     "dark": "Dark"
   },
   "player": {
-    "close": "Close"
+    "close": "Close",
+    "watch": "Watch",
+    "view": "View",
+    "expand": "Expand",
+    "collapse": "Minimize",
+    "previewError": "Preview failed to load"
   },
   "a11y": {
     "openNav": "Open navigation",
@@ -211,7 +216,7 @@
   "settings": {
     "instruments": {
       "title": "Instruments",
-      "help": "The instruments you play, in priority order. Toggle “required” to only see songs charted for that instrument."
+      "help": "The instruments you play, in priority order — this order picks the chart to auto-download and which instrument’s chart plays in a preview. Toggle “required” to only see songs charted for that instrument."
     },
     "required": "Required",
     "remove": "Remove",

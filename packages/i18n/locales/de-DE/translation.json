@@ -200,7 +200,12 @@
     "dark": "Dunkel"
   },
   "player": {
-    "close": "Schließen"
+    "close": "Schließen",
+    "watch": "Ansehen",
+    "view": "Ansehen",
+    "expand": "Vergrößern",
+    "collapse": "Verkleinern",
+    "previewError": "Vorschau konnte nicht geladen werden"
   },
   "a11y": {
     "openNav": "Navigation öffnen",
@@ -211,7 +216,7 @@
   "settings": {
     "instruments": {
       "title": "Instrumente",
-      "help": "Die Instrumente, die du spielst, in Prioritätsreihenfolge. Aktiviere „erforderlich“, um nur Songs zu sehen, die für dieses Instrument gechartet sind."
+      "help": "Die Instrumente, die du spielst, in Prioritätsreihenfolge — diese Reihenfolge bestimmt das automatisch heruntergeladene Chart und welches Instrument in der Vorschau abgespielt wird. Aktiviere „erforderlich“, um nur Songs mit Chart für dieses Instrument zu sehen."
     },
     "required": "Erforderlich",
     "remove": "Entfernen",

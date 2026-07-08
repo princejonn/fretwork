@@ -200,7 +200,12 @@
     "dark": "Tumma"
   },
   "player": {
-    "close": "Sulje"
+    "close": "Sulje",
+    "watch": "Katso",
+    "view": "Näytä",
+    "expand": "Suurenna",
+    "collapse": "Pienennä",
+    "previewError": "Esikatselun lataus epäonnistui"
   },
   "a11y": {
     "openNav": "Avaa navigointi",
@@ -211,7 +216,7 @@
   "settings": {
     "instruments": {
       "title": "Soittimet",
-      "help": "Soittimet, joita soitat, tärkeysjärjestyksessä. Ota “pakollinen” käyttöön nähdäksesi vain kappaleet, joille on chartattu kyseinen soitin."
+      "help": "Soittamasi instrumentit tärkeysjärjestyksessä — järjestys valitsee automaattisesti ladattavan chartin ja sen, minkä instrumentin chart soi esikatselussa. Ota käyttöön ”vaadittu” nähdäksesi vain kappaleet, joissa on chart kyseiselle instrumentille."
     },
     "required": "Pakollinen",
     "remove": "Poista",
