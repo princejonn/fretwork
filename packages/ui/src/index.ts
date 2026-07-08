@@ -27,6 +27,7 @@ export {
 export { DownloadButton, type DownloadButtonProps } from "./components/DownloadButton";
 export { SubscribeButton, type SubscribeButtonProps } from "./components/SubscribeButton";
 export { ViewButton, type ViewButtonProps } from "./components/ViewButton";
+export { RemindButton, type RemindButtonProps } from "./components/RemindButton";
 export { SongActions, type SongActionsProps } from "./components/SongActions";
 export { CollageCard, type CollageCardProps } from "./components/CollageCard";
 export { CoverCard, type CoverCardProps } from "./components/CoverCard";

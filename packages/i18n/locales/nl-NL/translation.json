@@ -112,7 +112,8 @@
     "inLibrary": "In je bibliotheek",
     "subscribe": "Abonneren",
     "instruments": "Moeilijkheid en intensiteit van het instrument",
-    "difficulties": "Moeilijkheidsgraden: {{list}}"
+    "difficulties": "Moeilijkheidsgraden: {{list}}",
+    "remind": "Herinner mij"
   },
   "issueGroup": {
     "folder": "Bestanden",

@@ -112,7 +112,8 @@
     "inLibrary": "I biblioteket",
     "subscribe": "Abonnér",
     "instruments": "Instrumentets sværhedsgrad og intensitet",
-    "difficulties": "Sværhedsgrader: {{list}}"
+    "difficulties": "Sværhedsgrader: {{list}}",
+    "remind": "Påmind mig"
   },
   "issueGroup": {
     "folder": "Filer",

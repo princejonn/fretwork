@@ -112,7 +112,8 @@
     "inLibrary": "Nella tua libreria",
     "subscribe": "Abbonati",
     "instruments": "Difficoltà e intensità dello strumento",
-    "difficulties": "Difficoltà: {{list}}"
+    "difficulties": "Difficoltà: {{list}}",
+    "remind": "Ricordamelo"
   },
   "issueGroup": {
     "folder": "File",

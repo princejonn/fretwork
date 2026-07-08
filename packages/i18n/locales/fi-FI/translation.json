@@ -112,7 +112,8 @@
     "inLibrary": "Kirjastossasi",
     "subscribe": "Tilaa",
     "instruments": "Soittimen vaikeus ja intensiteetti",
-    "difficulties": "Vaikeustasot: {{list}}"
+    "difficulties": "Vaikeustasot: {{list}}",
+    "remind": "Muistuta minua"
   },
   "issueGroup": {
     "folder": "Tiedostot",

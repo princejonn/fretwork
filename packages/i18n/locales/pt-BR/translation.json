@@ -112,7 +112,8 @@
     "inLibrary": "Na sua biblioteca",
     "subscribe": "Assinar",
     "instruments": "Dificuldade e intensidade do instrumento",
-    "difficulties": "Dificuldades: {{list}}"
+    "difficulties": "Dificuldades: {{list}}",
+    "remind": "Lembrar-me"
   },
   "issueGroup": {
     "folder": "Arquivos",
