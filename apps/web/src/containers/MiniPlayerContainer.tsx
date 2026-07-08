@@ -18,9 +18,9 @@ export const MiniPlayerContainer = () => {
       progress={progress}
       onToggle={toggle}
       onClose={close}
-      playLabel={t("listen.play", { defaultValue: "Play" })}
-      pauseLabel={t("listen.pause", { defaultValue: "Pause" })}
-      closeLabel={t("player.close", { defaultValue: "Close" })}
+      playLabel={t("listen.play")}
+      pauseLabel={t("listen.pause")}
+      closeLabel={t("player.close")}
     />
   );
 };

@@ -6,7 +6,8 @@
     "artists": "Artister",
     "albums": "Album",
     "setlists": "Låtlistor",
-    "festival": "Festival"
+    "festival": "Festival",
+    "settings": "Inställningar"
   },
   "home": {
     "recent": "Nyligen uppdaterade",
@@ -110,7 +111,9 @@
     "listen": "Lyssna",
     "select": "Välj för nedladdning",
     "inLibrary": "I ditt bibliotek",
-    "subscribe": "Prenumerera"
+    "subscribe": "Prenumerera",
+    "instruments": "Instrumentets svårighetsgrad och intensitet",
+    "difficulties": "Svårighetsgrader: {{list}}"
   },
   "issueGroup": {
     "folder": "Filer",
@@ -199,5 +202,33 @@
   },
   "player": {
     "close": "Stäng"
+  },
+  "a11y": {
+    "openNav": "Öppna navigering",
+    "clearFilter": "Rensa filter",
+    "breadcrumb": "Brödsmulor",
+    "dragReorder": "Dra för att ändra ordning"
+  },
+  "settings": {
+    "instruments": {
+      "title": "Instrument",
+      "help": "Instrumenten du spelar, i prioritetsordning. Slå på “obligatorisk” för att bara se låtar som är chartade för det instrumentet."
+    },
+    "required": "Obligatorisk",
+    "remove": "Ta bort",
+    "difficulties": {
+      "title": "Obligatoriska svårighetsgrader",
+      "help": "Svårighetsgraderna du behöver chartade. Ett chart räknas bara när vart och ett av dina obligatoriska instrument är chartat på varje grad du väljer här — så att kräva “Hard” döljer en låt vars obligatoriska instrument bara finns på expert (du skulle inte kunna spela den på Hard). Detta gäller endast tillsammans med ett obligatoriskt instrument ovan.",
+      "noInstrument": "Markera ett instrument som “obligatoriskt” ovan för att detta ska gälla — svårighetsgrader kontrolleras på dina obligatoriska instrument."
+    },
+    "authors": {
+      "title": "Prioritering av upphovspersoner",
+      "official": "Officiell",
+      "community": "Community",
+      "search": "Lägg till en charter…",
+      "chartCount_one": "{{count, number}} chart",
+      "chartCount_other": "{{count, number}} charts",
+      "help": "Sök efter charters och lägg till dem; dra för att ange ordningen vi föredrar vid nedladdning."
+    }
   }
 }

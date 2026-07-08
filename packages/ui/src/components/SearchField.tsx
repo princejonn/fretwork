@@ -31,7 +31,7 @@ export const SearchField = ({ value, onChange, placeholder }: SearchFieldProps) 
           endAdornment: value ? (
             <InputAdornment position="end">
               <IconButton
-                aria-label="clear filter"
+                aria-label={t("a11y.clearFilter")}
                 size="small"
                 onClick={() => onChange("")}
               >

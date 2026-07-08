@@ -6,7 +6,8 @@
     "artists": "Artistes",
     "albums": "Albums",
     "setlists": "Setlists",
-    "festival": "Festival"
+    "festival": "Festival",
+    "settings": "Paramètres"
   },
   "home": {
     "recent": "Récemment mis à jour",
@@ -110,7 +111,9 @@
     "listen": "Écouter",
     "select": "Sélectionner pour le téléchargement",
     "inLibrary": "Dans votre bibliothèque",
-    "subscribe": "S'abonner"
+    "subscribe": "S'abonner",
+    "instruments": "Difficulté et intensité de l’instrument",
+    "difficulties": "Difficultés : {{list}}"
   },
   "issueGroup": {
     "folder": "Fichiers",
@@ -199,5 +202,33 @@
   },
   "player": {
     "close": "Fermer"
+  },
+  "a11y": {
+    "openNav": "Ouvrir la navigation",
+    "clearFilter": "Effacer le filtre",
+    "breadcrumb": "Fil d’Ariane",
+    "dragReorder": "Glisser pour réordonner"
+  },
+  "settings": {
+    "instruments": {
+      "title": "Instruments",
+      "help": "Les instruments que tu joues, par ordre de priorité. Active « requis » pour ne voir que les morceaux ayant un chart pour cet instrument."
+    },
+    "required": "Requis",
+    "remove": "Supprimer",
+    "difficulties": {
+      "title": "Difficultés requises",
+      "help": "Les niveaux de difficulté qu’il te faut chartés. Un chart n’est valable que si chacun de tes instruments requis est charté à chaque niveau choisi ici — exiger « Hard » masque donc un morceau dont l’instrument requis n’existe qu’en expert (tu ne pourrais pas le jouer en Hard). Cela ne s’applique qu’avec un instrument requis ci-dessus.",
+      "noInstrument": "Marque un instrument comme « requis » ci-dessus pour que cela s’applique — les difficultés sont vérifiées sur tes instruments requis."
+    },
+    "authors": {
+      "title": "Priorité des auteurs",
+      "official": "Officiel",
+      "community": "Communauté",
+      "search": "Ajouter un charter…",
+      "chartCount_one": "{{count, number}} chart",
+      "chartCount_other": "{{count, number}} charts",
+      "help": "Recherche des charters et ajoute-les ; fais glisser pour définir l’ordre préféré au téléchargement."
+    }
   }
 }

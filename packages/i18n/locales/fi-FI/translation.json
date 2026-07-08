@@ -6,7 +6,8 @@
     "artists": "Artistit",
     "albums": "Albumit",
     "setlists": "Settilistat",
-    "festival": "Festivaali"
+    "festival": "Festivaali",
+    "settings": "Asetukset"
   },
   "home": {
     "recent": "Äskettäin päivitetyt",
@@ -110,7 +111,9 @@
     "listen": "Kuuntele",
     "select": "Valitse ladattavaksi",
     "inLibrary": "Kirjastossasi",
-    "subscribe": "Tilaa"
+    "subscribe": "Tilaa",
+    "instruments": "Soittimen vaikeus ja intensiteetti",
+    "difficulties": "Vaikeustasot: {{list}}"
   },
   "issueGroup": {
     "folder": "Tiedostot",
@@ -199,5 +202,33 @@
   },
   "player": {
     "close": "Sulje"
+  },
+  "a11y": {
+    "openNav": "Avaa navigointi",
+    "clearFilter": "Tyhjennä suodatin",
+    "breadcrumb": "Murupolku",
+    "dragReorder": "Järjestä vetämällä"
+  },
+  "settings": {
+    "instruments": {
+      "title": "Soittimet",
+      "help": "Soittimet, joita soitat, tärkeysjärjestyksessä. Ota “pakollinen” käyttöön nähdäksesi vain kappaleet, joille on chartattu kyseinen soitin."
+    },
+    "required": "Pakollinen",
+    "remove": "Poista",
+    "difficulties": {
+      "title": "Vaaditut vaikeustasot",
+      "help": "Vaikeustasot, jotka tarvitset chartattuna. Chart kelpaa vain, kun jokainen pakollisista soittimistasi on chartattu jokaisella tässä valitsemallasi tasolla — joten “Hard”-vaatimus piilottaa kappaleen, jonka pakollinen soitin on vain expertillä (et voisi soittaa sitä Hardilla). Tämä pätee vain yhdessä yllä olevan pakollisen soittimen kanssa.",
+      "noInstrument": "Merkitse jokin soitin “pakolliseksi” yllä, jotta tämä tulee voimaan — vaikeustasot tarkistetaan pakollisista soittimistasi."
+    },
+    "authors": {
+      "title": "Tekijöiden tärkeysjärjestys",
+      "official": "Virallinen",
+      "community": "Yhteisö",
+      "search": "Lisää charter…",
+      "chartCount_one": "{{count, number}} chart",
+      "chartCount_other": "{{count, number}} chartia",
+      "help": "Etsi chartaajia ja lisää heidät; järjestä vetämällä se järjestys, jota suosimme ladattaessa."
+    }
   }
 }

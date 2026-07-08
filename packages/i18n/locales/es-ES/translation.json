@@ -6,7 +6,8 @@
     "artists": "Artistas",
     "albums": "Álbumes",
     "setlists": "Setlists",
-    "festival": "Festival"
+    "festival": "Festival",
+    "settings": "Ajustes"
   },
   "home": {
     "recent": "Actualizado recientemente",
@@ -110,7 +111,9 @@
     "listen": "Escuchar",
     "select": "Seleccionar para descargar",
     "inLibrary": "En tu biblioteca",
-    "subscribe": "Suscribirse"
+    "subscribe": "Suscribirse",
+    "instruments": "Dificultad e intensidad del instrumento",
+    "difficulties": "Dificultades: {{list}}"
   },
   "issueGroup": {
     "folder": "Archivos",
@@ -199,5 +202,33 @@
   },
   "player": {
     "close": "Cerrar"
+  },
+  "a11y": {
+    "openNav": "Abrir navegación",
+    "clearFilter": "Borrar filtro",
+    "breadcrumb": "Ruta de navegación",
+    "dragReorder": "Arrastra para reordenar"
+  },
+  "settings": {
+    "instruments": {
+      "title": "Instrumentos",
+      "help": "Los instrumentos que tocas, por orden de prioridad. Activa “obligatorio” para ver solo canciones con chart para ese instrumento."
+    },
+    "required": "Obligatorio",
+    "remove": "Quitar",
+    "difficulties": {
+      "title": "Dificultades obligatorias",
+      "help": "Los niveles de dificultad que necesitas con chart. Un chart solo cuenta cuando cada uno de tus instrumentos obligatorios tiene cada nivel que elijas aquí — así, exigir “Hard” oculta una canción cuyo instrumento obligatorio solo está en experto (no podrías tocarla en Hard). Esto solo se aplica junto con un instrumento obligatorio de arriba.",
+      "noInstrument": "Marca un instrumento como “obligatorio” arriba para que esto surta efecto — las dificultades se comprueban en tus instrumentos obligatorios."
+    },
+    "authors": {
+      "title": "Prioridad de autores",
+      "official": "Oficial",
+      "community": "Comunidad",
+      "search": "Añadir un charter…",
+      "chartCount_one": "{{count, number}} chart",
+      "chartCount_other": "{{count, number}} charts",
+      "help": "Busca charters y añádelos; arrastra para fijar el orden que preferimos al descargar."
+    }
   }
 }

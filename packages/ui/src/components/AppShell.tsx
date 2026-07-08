@@ -15,6 +15,7 @@ import {
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useState, type FC, type PropsWithChildren, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { logoFontFamily } from "../theme/theme";
 
 export interface NavItem {
@@ -57,6 +58,7 @@ export const AppShell: FC<AppShellProps> = ({
   sidebarFooter,
   children,
 }) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -117,7 +119,7 @@ export const AppShell: FC<AppShellProps> = ({
             <Toolbar>
               <IconButton
                 edge="start"
-                aria-label="open navigation"
+                aria-label={t("a11y.openNav")}
                 onClick={() => setMobileOpen(true)}
               >
                 <MenuIcon />

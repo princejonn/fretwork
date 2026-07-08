@@ -27,6 +27,6 @@ describe("SortableList", () => {
     expect(screen.getByText("A")).toBeInTheDocument();
     expect(screen.getByText("B")).toBeInTheDocument();
     expect(screen.getByText("C")).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: "drag to reorder" })).toHaveLength(3);
+    expect(screen.getAllByRole("button", { name: "Drag to reorder" })).toHaveLength(3);
   });
 });

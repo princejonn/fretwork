@@ -6,7 +6,8 @@
     "artists": "Künstler",
     "albums": "Alben",
     "setlists": "Setlists",
-    "festival": "Festival"
+    "festival": "Festival",
+    "settings": "Einstellungen"
   },
   "home": {
     "recent": "Kürzlich aktualisiert",
@@ -110,7 +111,9 @@
     "listen": "Anhören",
     "select": "Zum Download auswählen",
     "inLibrary": "In der Bibliothek",
-    "subscribe": "Abonnieren"
+    "subscribe": "Abonnieren",
+    "instruments": "Schwierigkeit und Intensität des Instruments",
+    "difficulties": "Schwierigkeitsgrade: {{list}}"
   },
   "issueGroup": {
     "folder": "Dateien",
@@ -199,5 +202,33 @@
   },
   "player": {
     "close": "Schließen"
+  },
+  "a11y": {
+    "openNav": "Navigation öffnen",
+    "clearFilter": "Filter löschen",
+    "breadcrumb": "Brotkrümel",
+    "dragReorder": "Zum Umsortieren ziehen"
+  },
+  "settings": {
+    "instruments": {
+      "title": "Instrumente",
+      "help": "Die Instrumente, die du spielst, in Prioritätsreihenfolge. Aktiviere „erforderlich“, um nur Songs zu sehen, die für dieses Instrument gechartet sind."
+    },
+    "required": "Erforderlich",
+    "remove": "Entfernen",
+    "difficulties": {
+      "title": "Erforderliche Schwierigkeitsgrade",
+      "help": "Die Schwierigkeitsstufen, die du gechartet brauchst. Ein Chart zählt nur, wenn jedes deiner erforderlichen Instrumente jede hier gewählte Stufe chartet — bei „Hard“ wird also ein Song ausgeblendet, dessen erforderliches Instrument nur auf Expert vorliegt (du könntest ihn nicht auf Hard spielen). Das gilt nur zusammen mit einem erforderlichen Instrument oben.",
+      "noInstrument": "Markiere oben ein Instrument als „erforderlich“, damit dies wirkt — Schwierigkeitsgrade werden bei deinen erforderlichen Instrumenten geprüft."
+    },
+    "authors": {
+      "title": "Autoren-Priorität",
+      "official": "Offiziell",
+      "community": "Community",
+      "search": "Charter hinzufügen…",
+      "chartCount_one": "{{count, number}} Chart",
+      "chartCount_other": "{{count, number}} Charts",
+      "help": "Suche nach Chartern und füge sie hinzu; ziehe, um die Reihenfolge festzulegen, die wir beim Download bevorzugen."
+    }
   }
 }

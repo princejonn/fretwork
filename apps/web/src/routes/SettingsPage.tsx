@@ -79,7 +79,7 @@ export const SettingsPage = () => {
         variant="h4"
         sx={{ mb: 4, fontWeight: 700 }}
       >
-        {t("nav.settings", { defaultValue: "Settings" })}
+        {t("nav.settings")}
       </Typography>
 
       {/* Instruments */}
@@ -87,17 +87,14 @@ export const SettingsPage = () => {
         variant="h6"
         sx={{ fontWeight: 700 }}
       >
-        {t("settings.instruments.title", { defaultValue: "Instruments" })}
+        {t("settings.instruments.title")}
       </Typography>
       <Typography
         variant="body2"
         color="text.secondary"
         sx={{ mb: 2 }}
       >
-        {t("settings.instruments.help", {
-          defaultValue:
-            "The instruments you play, in priority order. Toggle “required” to only see songs charted for that instrument.",
-        })}
+        {t("settings.instruments.help")}
       </Typography>
       {available.length > 0 ? (
         <Stack
@@ -143,11 +140,11 @@ export const SettingsPage = () => {
                     onChange={() => toggleRequired(item.key)}
                   />
                 }
-                label={t("settings.required", { defaultValue: "Required" })}
+                label={t("settings.required")}
               />
               <IconButton
                 size="small"
-                aria-label={t("settings.remove", { defaultValue: "Remove" })}
+                aria-label={t("settings.remove")}
                 onClick={() => removeInstrument(item.key)}
               >
                 <CloseIcon fontSize="small" />
@@ -162,17 +159,14 @@ export const SettingsPage = () => {
         variant="h6"
         sx={{ fontWeight: 700, mt: 5 }}
       >
-        {t("settings.difficulties.title", { defaultValue: "Required difficulties" })}
+        {t("settings.difficulties.title")}
       </Typography>
       <Typography
         variant="body2"
         color="text.secondary"
         sx={{ mb: 2 }}
       >
-        {t("settings.difficulties.help", {
-          defaultValue:
-            "Difficulty tiers you need charted. A chart only qualifies when every one of your required instruments charts each tier you pick here — so requiring “Hard” hides a song whose required instrument is expert-only (you couldn’t play it on Hard). This applies only alongside a required instrument above.",
-        })}
+        {t("settings.difficulties.help")}
       </Typography>
       <Stack
         direction="row"
@@ -197,10 +191,7 @@ export const SettingsPage = () => {
           color="warning.main"
           sx={{ display: "block", mt: 1 }}
         >
-          {t("settings.difficulties.noInstrument", {
-            defaultValue:
-              "Mark an instrument “required” above for this to take effect — difficulties are checked on your required instruments.",
-          })}
+          {t("settings.difficulties.noInstrument")}
         </Typography>
       ) : null}
 
@@ -209,26 +200,21 @@ export const SettingsPage = () => {
         variant="h6"
         sx={{ fontWeight: 700, mt: 5 }}
       >
-        {t("settings.authors.title", { defaultValue: "Author priority" })}
+        {t("settings.authors.title")}
       </Typography>
       <Typography
         variant="body2"
         color="text.secondary"
         sx={{ mb: 2 }}
       >
-        {t("settings.authors.help", {
-          defaultValue:
-            "Search for charters and add them; drag to set the order we prefer when downloading.",
-        })}
+        {t("settings.authors.help")}
       </Typography>
       <Autocomplete
         options={authorOptions}
         getOptionLabel={(o) => o.name}
         getOptionKey={(o) => o.id}
         groupBy={(o) =>
-          o.isOfficial
-            ? t("settings.authors.official", { defaultValue: "Official" })
-            : t("settings.authors.community", { defaultValue: "Community" })
+          o.isOfficial ? t("settings.authors.official") : t("settings.authors.community")
         }
         loading={authorsQuery.isFetching}
         value={null}
@@ -265,7 +251,6 @@ export const SettingsPage = () => {
                 >
                   {t("settings.authors.chartCount", {
                     count: o.chartCount,
-                    defaultValue: "{{count}} charts",
                   })}
                 </Typography>
               </Box>
@@ -275,7 +260,7 @@ export const SettingsPage = () => {
         renderInput={(params) => (
           <TextField
             {...params}
-            label={t("settings.authors.search", { defaultValue: "Add a charter…" })}
+            label={t("settings.authors.search")}
           />
         )}
         sx={{ mb: 2 }}
@@ -292,7 +277,7 @@ export const SettingsPage = () => {
             <Typography sx={{ flex: 1, minWidth: 0 }}>{a.name}</Typography>
             <IconButton
               size="small"
-              aria-label={t("settings.remove", { defaultValue: "Remove" })}
+              aria-label={t("settings.remove")}
               onClick={() => removeAuthor(a.id)}
             >
               <CloseIcon fontSize="small" />

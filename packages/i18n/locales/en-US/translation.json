@@ -6,7 +6,8 @@
     "artists": "Artists",
     "albums": "Albums",
     "setlists": "Setlists",
-    "festival": "Festival"
+    "festival": "Festival",
+    "settings": "Settings"
   },
   "home": {
     "recent": "Recently updated",
@@ -110,7 +111,9 @@
     "listen": "Listen",
     "select": "Select for download",
     "inLibrary": "In your library",
-    "subscribe": "Subscribe"
+    "subscribe": "Subscribe",
+    "instruments": "Instrument difficulty and intensity",
+    "difficulties": "Difficulties: {{list}}"
   },
   "issueGroup": {
     "folder": "Files",
@@ -199,5 +202,33 @@
   },
   "player": {
     "close": "Close"
+  },
+  "a11y": {
+    "openNav": "Open navigation",
+    "clearFilter": "Clear filter",
+    "breadcrumb": "Breadcrumb",
+    "dragReorder": "Drag to reorder"
+  },
+  "settings": {
+    "instruments": {
+      "title": "Instruments",
+      "help": "The instruments you play, in priority order. Toggle “required” to only see songs charted for that instrument."
+    },
+    "required": "Required",
+    "remove": "Remove",
+    "difficulties": {
+      "title": "Required difficulties",
+      "help": "Difficulty tiers you need charted. A chart only qualifies when every one of your required instruments charts each tier you pick here — so requiring “Hard” hides a song whose required instrument is expert-only (you couldn’t play it on Hard). This applies only alongside a required instrument above.",
+      "noInstrument": "Mark an instrument “required” above for this to take effect — difficulties are checked on your required instruments."
+    },
+    "authors": {
+      "title": "Author priority",
+      "official": "Official",
+      "community": "Community",
+      "search": "Add a charter…",
+      "chartCount_one": "{{count, number}} chart",
+      "chartCount_other": "{{count, number}} charts",
+      "help": "Search for charters and add them; drag to set the order we prefer when downloading."
+    }
   }
 }

@@ -97,9 +97,7 @@ const InstrumentCell = ({ instruments }: { instruments: ChartTableInstrument[] }
     <>
       <ButtonBase
         onClick={(e: MouseEvent<HTMLElement>) => setAnchor(e.currentTarget)}
-        aria-label={t("song.instruments", {
-          defaultValue: "Instrument difficulty and intensity",
-        })}
+        aria-label={t("song.instruments")}
         sx={{
           display: "flex",
           gap: 0.75,
@@ -340,11 +338,9 @@ export const ChartTable = ({ rows, onDownload, onSubscribe }: ChartTableProps) =
       <TableBody>
         {pinned.length > 0 && (
           <>
-            <SectionRow label={t("song.pinnedCharts", { defaultValue: "Pinned" })} />
+            <SectionRow label={t("song.pinnedCharts")} />
             {pinned.map(renderRow)}
-            {rest.length > 0 && (
-              <SectionRow label={t("song.allCharts", { defaultValue: "All charts" })} />
-            )}
+            {rest.length > 0 && <SectionRow label={t("song.allCharts")} />}
           </>
         )}
         {rest.map(renderRow)}

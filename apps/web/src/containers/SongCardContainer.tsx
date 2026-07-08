@@ -52,22 +52,20 @@ export const SongCardContainer = ({
       instruments={instruments}
       difficulty={difficulty}
       difficultyLabel={difficultyLabel}
-      instrumentsLabel={t("song.instruments", {
-        defaultValue: "Instrument difficulty and intensity",
-      })}
+      instrumentsLabel={t("song.instruments")}
       playable={hasPreview}
       playState={isCurrent ? state : "idle"}
       progress={isCurrent ? progress : 0}
       onOpen={onOpen}
       onToggle={hasPreview ? () => play(id) : undefined}
-      playLabel={t("listen.play", { defaultValue: "Play" })}
-      pauseLabel={t("listen.pause", { defaultValue: "Pause" })}
+      playLabel={t("listen.play")}
+      pauseLabel={t("listen.pause")}
       selectable={selectable}
       selected={selected}
       onSelectChange={onSelectChange}
-      selectLabel={t("song.select", { defaultValue: "Select for download" })}
+      selectLabel={t("song.select")}
       inLibrary={inLibrary}
-      inLibraryLabel={t("song.inLibrary", { defaultValue: "In your library" })}
+      inLibraryLabel={t("song.inLibrary")}
     />
   );
 };

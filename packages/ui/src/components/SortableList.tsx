@@ -18,6 +18,7 @@ import { CSS } from "@dnd-kit/utilities";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import { Box, IconButton, Stack } from "@mui/material";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 export interface SortableListItem {
   /** Stable id — the drag key. */
@@ -33,6 +34,7 @@ export interface SortableListProps<T extends SortableListItem> {
 }
 
 const Row = ({ id, children }: { id: string; children: ReactNode }) => {
+  const { t } = useTranslation();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id });
   return (
@@ -53,7 +55,7 @@ const Row = ({ id, children }: { id: string; children: ReactNode }) => {
     >
       <IconButton
         size="small"
-        aria-label="drag to reorder"
+        aria-label={t("a11y.dragReorder")}
         {...attributes}
         {...listeners}
         sx={{ cursor: "grab", touchAction: "none" }}

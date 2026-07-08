@@ -26,7 +26,7 @@ export const useNavItems = (): NavEntry[] => {
     { label: t("nav.genres"), path: "/genres", icon: <CategoryIcon /> },
     { divider: true },
     {
-      label: t("nav.settings", { defaultValue: "Settings" }),
+      label: t("nav.settings"),
       path: "/settings",
       icon: <SettingsIcon />,
     },

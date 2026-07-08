@@ -6,7 +6,8 @@
     "artists": "Artisti",
     "albums": "Album",
     "setlists": "Setlist",
-    "festival": "Festival"
+    "festival": "Festival",
+    "settings": "Impostazioni"
   },
   "home": {
     "recent": "Aggiornati di recente",
@@ -110,7 +111,9 @@
     "listen": "Ascolta",
     "select": "Seleziona per il download",
     "inLibrary": "Nella tua libreria",
-    "subscribe": "Abbonati"
+    "subscribe": "Abbonati",
+    "instruments": "Difficoltà e intensità dello strumento",
+    "difficulties": "Difficoltà: {{list}}"
   },
   "issueGroup": {
     "folder": "File",
@@ -199,5 +202,33 @@
   },
   "player": {
     "close": "Chiudi"
+  },
+  "a11y": {
+    "openNav": "Apri navigazione",
+    "clearFilter": "Cancella filtro",
+    "breadcrumb": "Breadcrumb",
+    "dragReorder": "Trascina per riordinare"
+  },
+  "settings": {
+    "instruments": {
+      "title": "Strumenti",
+      "help": "Gli strumenti che suoni, in ordine di priorità. Attiva “richiesto” per vedere solo i brani con un chart per quello strumento."
+    },
+    "required": "Richiesto",
+    "remove": "Rimuovi",
+    "difficulties": {
+      "title": "Difficoltà richieste",
+      "help": "I livelli di difficoltà che ti servono con chart. Un chart è valido solo se ognuno dei tuoi strumenti richiesti ha ogni livello che scegli qui — quindi richiedere “Hard” nasconde un brano il cui strumento richiesto è solo su expert (non potresti suonarlo in Hard). Vale solo insieme a uno strumento richiesto qui sopra.",
+      "noInstrument": "Contrassegna sopra uno strumento come “richiesto” perché questo abbia effetto — le difficoltà vengono verificate sui tuoi strumenti richiesti."
+    },
+    "authors": {
+      "title": "Priorità autori",
+      "official": "Ufficiale",
+      "community": "Comunità",
+      "search": "Aggiungi un charter…",
+      "chartCount_one": "{{count, number}} chart",
+      "chartCount_other": "{{count, number}} chart",
+      "help": "Cerca i charter e aggiungili; trascina per impostare l’ordine che preferiamo durante il download."
+    }
   }
 }

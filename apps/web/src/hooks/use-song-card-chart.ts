@@ -35,7 +35,6 @@ export const useSongCardChart = () => {
         ...data,
         difficultyLabel: data.difficulty.length
           ? t("song.difficulties", {
-              defaultValue: "Difficulties: {{list}}",
               list: data.difficulty.map((d) => difficultyLabels.get(d) ?? d).join(", "),
             })
           : undefined,

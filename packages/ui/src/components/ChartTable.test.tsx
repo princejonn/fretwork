@@ -69,9 +69,9 @@ describe("ChartTable", () => {
     expect(screen.getByText("17")).toBeInTheDocument();
     expect(screen.getByText("1")).toBeInTheDocument();
     fireEvent.click(screen.getByText("17"));
-    // popover lists each code (i18n falls back to the raw code in tests)
-    expect(screen.getByText("badSustainGap")).toBeInTheDocument();
-    expect(screen.getByText("invalidChart")).toBeInTheDocument();
+    // popover lists each code, i18n-translated to its human label (issue.<code>)
+    expect(screen.getByText("Sustain gap")).toBeInTheDocument();
+    expect(screen.getByText("Invalid chart")).toBeInTheDocument();
   });
 
   it("shows the aggregate difficulty badge (left of the problems cell) when set", () => {

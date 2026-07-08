@@ -6,7 +6,8 @@
     "artists": "Kunstnere",
     "albums": "Album",
     "setlists": "Sætlister",
-    "festival": "Festival"
+    "festival": "Festival",
+    "settings": "Indstillinger"
   },
   "home": {
     "recent": "Senest opdateret",
@@ -110,7 +111,9 @@
     "listen": "Lyt",
     "select": "Vælg til download",
     "inLibrary": "I biblioteket",
-    "subscribe": "Abonnér"
+    "subscribe": "Abonnér",
+    "instruments": "Instrumentets sværhedsgrad og intensitet",
+    "difficulties": "Sværhedsgrader: {{list}}"
   },
   "issueGroup": {
     "folder": "Filer",
@@ -199,5 +202,33 @@
   },
   "player": {
     "close": "Luk"
+  },
+  "a11y": {
+    "openNav": "Åbn navigation",
+    "clearFilter": "Ryd filter",
+    "breadcrumb": "Brødkrumme",
+    "dragReorder": "Træk for at omarrangere"
+  },
+  "settings": {
+    "instruments": {
+      "title": "Instrumenter",
+      "help": "De instrumenter, du spiller, i prioriteret rækkefølge. Slå “påkrævet” til for kun at se sange, der er charted til det instrument."
+    },
+    "required": "Påkrævet",
+    "remove": "Fjern",
+    "difficulties": {
+      "title": "Påkrævede sværhedsgrader",
+      "help": "De sværhedsgrader, du skal have charted. Et chart tæller kun med, når hvert af dine påkrævede instrumenter har hver sværhedsgrad, du vælger her — så hvis du kræver “Hard”, skjules en sang, hvis påkrævede instrument kun findes på expert (du kunne ikke spille den på Hard). Dette gælder kun sammen med et påkrævet instrument ovenfor.",
+      "noInstrument": "Marker et instrument som “påkrævet” ovenfor, for at dette træder i kraft — sværhedsgrader tjekkes på dine påkrævede instrumenter."
+    },
+    "authors": {
+      "title": "Prioritering af forfattere",
+      "official": "Officiel",
+      "community": "Fællesskab",
+      "search": "Tilføj en charter…",
+      "chartCount_one": "{{count, number}} chart",
+      "chartCount_other": "{{count, number}} charts",
+      "help": "Søg efter charters og tilføj dem; træk for at bestemme den rækkefølge, vi foretrækker ved download."
+    }
   }
 }

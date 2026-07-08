@@ -6,7 +6,8 @@
     "artists": "Artister",
     "albums": "Album",
     "setlists": "Spillelister",
-    "festival": "Festival"
+    "festival": "Festival",
+    "settings": "Innstillinger"
   },
   "home": {
     "recent": "Nylig oppdatert",
@@ -110,7 +111,9 @@
     "listen": "Lytt",
     "select": "Velg for nedlasting",
     "inLibrary": "I biblioteket ditt",
-    "subscribe": "Abonner"
+    "subscribe": "Abonner",
+    "instruments": "Instrumentets vanskelighetsgrad og intensitet",
+    "difficulties": "Vanskelighetsgrader: {{list}}"
   },
   "issueGroup": {
     "folder": "Filer",
@@ -199,5 +202,33 @@
   },
   "player": {
     "close": "Lukk"
+  },
+  "a11y": {
+    "openNav": "Åpne navigasjon",
+    "clearFilter": "Tøm filter",
+    "breadcrumb": "Brødsmuler",
+    "dragReorder": "Dra for å endre rekkefølge"
+  },
+  "settings": {
+    "instruments": {
+      "title": "Instrumenter",
+      "help": "Instrumentene du spiller, i prioritert rekkefølge. Slå på “påkrevd” for kun å se sanger som er charted for det instrumentet."
+    },
+    "required": "Påkrevd",
+    "remove": "Fjern",
+    "difficulties": {
+      "title": "Påkrevde vanskelighetsgrader",
+      "help": "Vanskelighetsgradene du trenger charted. Et chart teller bare når hvert av dine påkrevde instrumenter er charted på hver grad du velger her — så å kreve “Hard” skjuler en sang hvis påkrevde instrument bare finnes på expert (du kunne ikke spilt den på Hard). Dette gjelder bare sammen med et påkrevd instrument over.",
+      "noInstrument": "Merk et instrument som “påkrevd” over for at dette skal tre i kraft — vanskelighetsgrader sjekkes på dine påkrevde instrumenter."
+    },
+    "authors": {
+      "title": "Prioritering av forfattere",
+      "official": "Offisiell",
+      "community": "Fellesskap",
+      "search": "Legg til en charter…",
+      "chartCount_one": "{{count, number}} chart",
+      "chartCount_other": "{{count, number}} charts",
+      "help": "Søk etter charters og legg dem til; dra for å angi rekkefølgen vi foretrekker ved nedlasting."
+    }
   }
 }

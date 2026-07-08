@@ -29,7 +29,7 @@ export const SubscribeButton = ({
       startIcon={<WorkspacePremiumIcon />}
       onClick={onClick}
     >
-      {t("song.subscribe", { defaultValue: "Subscribe" })}
+      {t("song.subscribe")}
     </Button>
   );
 };

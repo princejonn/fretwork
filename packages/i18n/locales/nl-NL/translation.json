@@ -6,7 +6,8 @@
     "artists": "Artiesten",
     "albums": "Albums",
     "setlists": "Setlists",
-    "festival": "Festival"
+    "festival": "Festival",
+    "settings": "Instellingen"
   },
   "home": {
     "recent": "Onlangs bijgewerkt",
@@ -110,7 +111,9 @@
     "listen": "Beluisteren",
     "select": "Selecteren om te downloaden",
     "inLibrary": "In je bibliotheek",
-    "subscribe": "Abonneren"
+    "subscribe": "Abonneren",
+    "instruments": "Moeilijkheid en intensiteit van het instrument",
+    "difficulties": "Moeilijkheidsgraden: {{list}}"
   },
   "issueGroup": {
     "folder": "Bestanden",
@@ -199,5 +202,33 @@
   },
   "player": {
     "close": "Sluiten"
+  },
+  "a11y": {
+    "openNav": "Navigatie openen",
+    "clearFilter": "Filter wissen",
+    "breadcrumb": "Kruimelpad",
+    "dragReorder": "Sleep om te herordenen"
+  },
+  "settings": {
+    "instruments": {
+      "title": "Instrumenten",
+      "help": "De instrumenten die je speelt, op volgorde van prioriteit. Zet “vereist” aan om alleen nummers te zien met een chart voor dat instrument."
+    },
+    "required": "Vereist",
+    "remove": "Verwijderen",
+    "difficulties": {
+      "title": "Vereiste moeilijkheidsgraden",
+      "help": "De moeilijkheidsgraden die je gechart nodig hebt. Een chart telt alleen als elk van je vereiste instrumenten elke graad heeft die je hier kiest — dus “Hard” vereisen verbergt een nummer waarvan het vereiste instrument alleen op expert staat (je zou het niet op Hard kunnen spelen). Dit geldt alleen samen met een vereist instrument hierboven.",
+      "noInstrument": "Markeer hierboven een instrument als “vereist” om dit te laten werken — moeilijkheidsgraden worden op je vereiste instrumenten gecontroleerd."
+    },
+    "authors": {
+      "title": "Auteursprioriteit",
+      "official": "Officieel",
+      "community": "Community",
+      "search": "Charter toevoegen…",
+      "chartCount_one": "{{count, number}} chart",
+      "chartCount_other": "{{count, number}} charts",
+      "help": "Zoek naar charters en voeg ze toe; sleep om de volgorde in te stellen die we bij het downloaden verkiezen."
+    }
   }
 }

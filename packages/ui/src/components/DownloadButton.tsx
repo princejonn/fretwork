@@ -28,7 +28,7 @@ export const DownloadButton = ({
       startIcon={<DownloadIcon />}
       onClick={onClick}
     >
-      {t("song.download", { defaultValue: "Download" })}
+      {t("song.download")}
     </Button>
   );
 };
