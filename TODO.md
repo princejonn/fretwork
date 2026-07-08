@@ -167,7 +167,7 @@ help sentences flagged) — a native-speaker review pass is the only follow-up.
       `sm` it renders a stacked card per chart (icons wrap, fields stack, difficulty + problems on a
       footer row, pinned accent kept); at `sm`+ it's the table, now wrapped in a `TableContainer` so a
       wide row scrolls the table, not the page. Mobile layout covered by unit tests (forced media
-      query) + a `Mobile` Storybook story.
+      query); eyeball other breakpoints via Storybook's viewport toolbar (no per-viewport stories).
 
 ## Tests → in-memory drivers (once proteus is trusted)
 

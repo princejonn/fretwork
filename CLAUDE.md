@@ -86,6 +86,10 @@ already committed.)
 
 - **Co-locate stories + tests.** A component's `*.stories.tsx` and `*.test.tsx` live in the SAME dir
   as the component — never a separate `__tests__`/`stories` folder (the `.storybook/` config dir aside).
+- **No per-viewport stories.** Stories vary by _props/state_ (loading/empty/error/variant), not by
+  screen size — check responsiveness by flipping any story with Storybook's built-in viewport toolbar.
+  Responsive behaviour that has logic (e.g. a `useMediaQuery` layout switch) gets a unit test that
+  forces the media query, not a `Mobile` story.
 - **Dumb (presentational) → `packages/ui`.** Props in, callbacks out. Internal _UI_ state is fine
   (drawer open, hover, a controlled input). **No `api-client` hooks, no `platform`, no IO/fetch.**
   `useTranslation` (i18n) IS allowed — it's presentational, not IO. Components default their own

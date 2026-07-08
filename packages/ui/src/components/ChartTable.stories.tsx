@@ -69,10 +69,3 @@ export const Subscribe: Story = { args: { onSubscribe: () => {} } };
 
 /** Current public web: no download, no subscription yet → no action button at all. */
 export const NoAction: Story = {};
-
-/** Phone width: the five-column table can't fit, so each chart renders as a stacked card (icons wrap,
- *  fields stack, difficulty + problems on a footer row). Pinned keeps its green accent. */
-export const Mobile: Story = {
-  args: { onDownload: () => {} },
-  globals: { viewport: { value: "mobile1", isRotated: false } },
-};
