@@ -14,7 +14,7 @@ import {
   useMediaQuery,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { useState, type ReactNode } from "react";
+import { useState, type FC, type PropsWithChildren, type ReactNode } from "react";
 import { logoFontFamily } from "../theme/theme";
 
 export interface NavItem {
@@ -26,13 +26,12 @@ export interface NavItem {
 /** A nav list entry — a link or a group divider. */
 export type NavEntry = NavItem | { divider: true };
 
-export interface AppShellProps {
+export interface AppShellProps extends PropsWithChildren {
   navItems: NavEntry[];
   activePath?: string;
   onNavigate?: (path: string) => void;
   /** Pinned to the bottom of the sidebar (e.g. a language switcher). */
   sidebarFooter?: ReactNode;
-  children: ReactNode;
 }
 
 const DRAWER_WIDTH = 240;
@@ -51,13 +50,13 @@ const Wordmark = () => (
  * mobile. Nav items + active state are injected (the app wires them to the router) so `ui` stays
  * router-agnostic.
  */
-export const AppShell = ({
+export const AppShell: FC<AppShellProps> = ({
   navItems,
   activePath,
   onNavigate,
   sidebarFooter,
   children,
-}: AppShellProps) => {
+}) => {
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
   const [mobileOpen, setMobileOpen] = useState(false);

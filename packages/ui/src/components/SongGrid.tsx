@@ -1,9 +1,7 @@
 import { Box } from "@mui/material";
-import type { ReactNode } from "react";
+import type { FC, PropsWithChildren } from "react";
 
-export interface SongGridProps {
-  children: ReactNode;
-}
+export type SongGridProps = PropsWithChildren;
 
 /**
  * Column count per breakpoint for the horizontal song cards — the ONE place to tune song-card
@@ -21,7 +19,7 @@ export const toGridColumns = (
 
 /** Responsive grid for the horizontal song cards ({@link SONG_CARD_COLUMNS}). Only the current
  *  page's tiles mount (pagination is page-based), so this stays light even on huge lists. */
-export const SongGrid = ({ children }: SongGridProps) => (
+export const SongGrid: FC<SongGridProps> = ({ children }) => (
   <Box
     sx={{
       display: "grid",

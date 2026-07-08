@@ -1,8 +1,9 @@
 import { Alert, Box, Skeleton, Typography } from "@mui/material";
-import { Children, type ReactNode } from "react";
+import { Children, type FC, type PropsWithChildren, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-export interface BrowseRowProps {
+/** The tiles (e.g. MediaCards) ride `children` (via PropsWithChildren). */
+export interface BrowseRowProps extends PropsWithChildren {
   /** Optional row heading. Omit on a page that supplies its own title (e.g. BrowsePage). */
   title?: string;
   /** Optional element beside the title (e.g. a "See all →" link). */
@@ -21,19 +22,11 @@ export interface BrowseRowProps {
   /** Fixed column count per breakpoint (e.g. `{ xs: 1, md: 2 }` for wide song cards). Overrides the
    *  auto-fill `minColWidth` layout when set. */
   columns?: Partial<Record<"xs" | "sm" | "md" | "lg" | "xl", number>>;
-  /** The tiles (e.g. MediaCards), when loaded. */
-  children?: ReactNode;
 }
 
-const Grid = ({
-  children,
-  minColWidth = 150,
-  columns,
-}: {
-  children: ReactNode;
-  minColWidth?: number;
-  columns?: BrowseRowProps["columns"];
-}) => (
+const Grid: FC<
+  PropsWithChildren<{ minColWidth?: number; columns?: BrowseRowProps["columns"] }>
+> = ({ children, minColWidth = 150, columns }) => (
   <Box
     sx={{
       display: "grid",
@@ -54,7 +47,7 @@ const Grid = ({
  * container feeds it the query status + the cards; it owns how each state looks. Presentational — no
  * data access, so all four states are Storybook stories.
  */
-export const BrowseRow = ({
+export const BrowseRow: FC<BrowseRowProps> = ({
   title,
   action,
   loading = false,
@@ -65,7 +58,7 @@ export const BrowseRow = ({
   minColWidth,
   columns,
   children,
-}: BrowseRowProps) => {
+}) => {
   const { t } = useTranslation();
   const isEmpty = !loading && !error && Children.count(children) === 0;
 

@@ -1,6 +1,6 @@
 import { AppShell, AppTheme } from "@fretwork/ui";
 import { Stack } from "@mui/material";
-import type { ReactNode } from "react";
+import type { FC, PropsWithChildren } from "react";
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { LanguageSwitcherContainer } from "./containers/LanguageSwitcherContainer";
 import { MiniPlayerContainer } from "./containers/MiniPlayerContainer";
@@ -24,7 +24,7 @@ import { SettingsPage } from "./routes/SettingsPage";
 import { SongDetailPage } from "./routes/SongDetailPage";
 import { CombineProviders } from "./utils/combine-providers";
 
-const Shell = ({ children }: { children: ReactNode }) => {
+const Shell: FC<PropsWithChildren> = ({ children }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const navItems = useNavItems();

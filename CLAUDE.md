@@ -104,6 +104,20 @@ already committed.)
   (`lower(name) LIKE 'x%'`), mutually exclusive with text search, reusing the numeric pagination over
   the subset — NOT a letter→page jump (that mapping is the iffy part we're avoiding).
 
+## React types & context conventions
+
+- **Components that take children use `FC<PropsWithChildren>`** — never hand-type
+  `({ children }: { children: ReactNode })`. With extra props: `FC<PropsWithChildren<{ … }>>`, or an
+  `interface Props extends PropsWithChildren { … }` + `FC<Props>`. `ReactNode` stays only for real
+  ReactNode _value_ props (e.g. `action`, `sidebarFooter`, `icon`), not for `children`.
+- **Stateful contexts follow the tripadmin pattern** (`../_osprey/tripadmin-react` `AuthContextProvider`
+  is the reference; `ui/PlayerProvider` is ours): split `ContextState` + `ContextFunctions` →
+  `ContextValue`; an `initialState`; `createContext<ContextValue>({ ...initialState, fn: () =>
+Promise.reject("Context has not been initialised") })` with rejecting/throwing default stubs; one
+  `useState<ContextState>`; `useMemo` the value; a `useX()` = `useContext` hook. A **pure
+  dependency-injection context** (inject a client, no state — e.g. `api-client`'s `ApiClientProvider`)
+  skips the state machinery: `createContext<T | null>(null)` + a hook that throws when null.
+
 ## Deploy
 
 - Target: **Podman + Caddy** (reverse proxy, TLS) on a **Hetzner** box, DNS via **Gandi**.

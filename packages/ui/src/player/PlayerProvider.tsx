@@ -5,7 +5,8 @@ import {
   useMemo,
   useRef,
   useState,
-  type ReactNode,
+  type FC,
+  type PropsWithChildren,
 } from "react";
 import type { PlayButtonState } from "../components/PlayButton";
 
@@ -44,11 +45,10 @@ interface PlayerFunctions {
 
 export type PlayerContextValue = PlayerState & PlayerFunctions;
 
-export interface PlayerProviderProps {
+export interface PlayerProviderProps extends PropsWithChildren {
   /** Resolve a song id to a playable track (title/art/preview/provider), or null when it has no
    *  preview. Injected by the app so `ui` stays free of the api client — the player just needs an id. */
   loadTrack: (songId: string) => Promise<PlayerTrack | null>;
-  children: ReactNode;
 }
 
 const initialState: PlayerState = { current: null, state: "idle", progress: 0 };
@@ -70,7 +70,7 @@ const PlayerContext = createContext<PlayerContextValue>({
  * pass a **song id** — the injected `loadTrack` fetches what the player needs. Follows the app's
  * context pattern: a single {@link PlayerState} object + memoised {@link PlayerFunctions}.
  */
-export const PlayerProvider = ({ loadTrack, children }: PlayerProviderProps) => {
+export const PlayerProvider: FC<PlayerProviderProps> = ({ loadTrack, children }) => {
   const [state, setState] = useState<PlayerState>(initialState);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   // Mirror of the current track so the callbacks stay stable across progress ticks.

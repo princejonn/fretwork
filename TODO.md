@@ -63,20 +63,25 @@ ON in production.yml, OFF in dev/test). Feed URLs still in `ingest-config.ts`.
       relations). Decide keyed-direct vs aggregator; keep the `SongLink(provider)` store + `embedUrl`
       plumbing (it's provider-agnostic). Odesli can stay as a keyed fallback if a key ever arrives.
 
-## React provider/context conventions — fix violations (user feedback)
+## ✅ DONE — React types & context conventions (user feedback)
 
-Two conventions to apply everywhere + document in CLAUDE.md:
+All children-taking components now use `FC<PropsWithChildren>` (Api/Query/Player-container/Combine
+providers, `ApiClientProvider`, `Shell`, `AppTheme`, `AppShell`/`BrowseRow`/`SongGrid`,
+`PlayerProvider`). `ReactNode` kept only for real value props (action/sidebarFooter/icon).
+`PlayerProvider` already followed the tripadmin state pattern; `ApiClientProvider` is a pure DI
+context (null default + throwing hook). Convention documented in CLAUDE.md ("React types & context
+conventions").
 
-- [ ] **Provider/wrapper children typing: use `FC<PropsWithChildren>`**, not
-      `({ children }: { children: ReactNode })`. Fix `apps/web/src/providers/ApiProvider.tsx`,
-      `PlayerProviderContainer.tsx`, `CombineProviders`, and audit all provider/wrapper components
-      (`QueryProvider` already correct = the reference).
-- [ ] **Build real contexts the tripadmin way** (`_osprey/tripadmin-react` `AuthContextProvider` is
-      the reference): split `ContextState` + `ContextFunctions` → `ContextValue`; an `initialState`;
-      `createContext<ContextValue>({ ...initialState, fn: () => Promise.reject("Context has not been
-    initialised") })` default with rejecting/throwing stubs; single `useState<ContextState>`;
-      `useMemo` the value; `useContext` hook. `ui`'s `PlayerProvider` already follows this — verify +
-      apply to any other context. Then add the convention to CLAUDE.md's client component section.
+## Tidy web/src structure — hooks folder + share into packages (user feedback)
+
+- [ ] Loose hooks/modules sit at the top of `apps/web/src/` (`use-song-card-chart.ts`, `use-settings`,
+      `useBrowseControls`, `useSearchControls`, `chart-rows.ts`, `sort.ts`, `search-url.ts`, …). Move
+      hooks into `apps/web/src/hooks/` (and other modules into sensible folders).
+- [ ] **Anything reusable by the Electron app must live in a package, not `apps/web/src`.** Pick the
+      right home: platform-agnostic logic → `packages/api-client` / `packages/platform` / a shared
+      package; presentational → `packages/ui`. e.g. `chart-rows.ts` + `use-song-card-chart` (the chart
+      pick → card binding) are desktop-relevant → likely `packages/platform` (logic) + a shared hook.
+      Audit each app-src module: web-only (routing/DOM) stays; shared lifts to a package.
 
 ## Search page restructure (raised mid-commit-sweep; UI polish)
 

@@ -2,12 +2,12 @@ import { useApiClient } from "@fretwork/api-client";
 import type { SongPreviewResponse } from "@fretwork/contract";
 import { PlayerProvider, type PlayerTrack } from "@fretwork/ui";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, type ReactNode } from "react";
+import { useCallback, type FC, type PropsWithChildren } from "react";
 
 /** Wires the app-wide {@link PlayerProvider} to the API: resolves a song id to a playable track via
  *  the lean `GET /v1/songs/:id/preview` endpoint (cached). Keeps `ui` free of the api client — the
  *  player just needs an id, this supplies the "load it" capability. */
-export const PlayerProviderContainer = ({ children }: { children: ReactNode }) => {
+export const PlayerProviderContainer: FC<PropsWithChildren> = ({ children }) => {
   const client = useApiClient();
   const queryClient = useQueryClient();
 
