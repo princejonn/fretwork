@@ -1,8 +1,21 @@
 import { ThemeProvider } from "@mui/material/styles";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { theme } from "../theme/theme";
 import { ChartTable, type ChartTableRow } from "./ChartTable";
+
+/** Force MUI's `useMediaQuery` to report a phone width (the `down("sm")` query matches). */
+const forcePhoneWidth = () =>
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: true,
+    media: query,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
+  }));
 
 const row = (over: Partial<ChartTableRow> = {}): ChartTableRow => ({
   id: "c1",
@@ -23,6 +36,8 @@ const wrap = (rows: ChartTableRow[], onDownload = vi.fn()) =>
   );
 
 describe("ChartTable", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   it("renders the instrument icons + author, and nothing in the issues cell when clean", () => {
     const { container } = wrap([row()]);
     expect(screen.getByText("Harmonix")).toBeInTheDocument();
@@ -120,5 +135,28 @@ describe("ChartTable", () => {
     wrap([row({ id: "c9" })], onDownload);
     fireEvent.click(screen.getByRole("button", { name: /download/i }));
     expect(onDownload).toHaveBeenCalledWith("c9");
+  });
+
+  it("renders a stacked card layout (no table) on phone-width screens", () => {
+    forcePhoneWidth();
+    const onDownload = vi.fn();
+    const { container } = wrap(
+      [row({ id: "c9", source: "Rock Band 3", difficulties: ["expert"] })],
+      onDownload,
+    );
+    // the five-column table is dropped for stacked cards, but the same content + action remain
+    expect(container.querySelector("table")).not.toBeInTheDocument();
+    expect(screen.getByText("Harmonix")).toBeInTheDocument();
+    expect(screen.getByText("Rock Band 3")).toBeInTheDocument();
+    expect(screen.getByText("X")).toBeInTheDocument(); // difficulty badge
+    fireEvent.click(screen.getByRole("button", { name: /download/i }));
+    expect(onDownload).toHaveBeenCalledWith("c9");
+  });
+
+  it("keeps the pinned accent on the card layout", () => {
+    forcePhoneWidth();
+    const { container } = wrap([row({ highlighted: true })]);
+    expect(container.querySelector("table")).not.toBeInTheDocument();
+    expect(container.querySelector('[data-highlighted="true"]')).toBeInTheDocument();
   });
 });

@@ -13,9 +13,12 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableRow,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import { Fragment, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { DifficultyBadge } from "./DifficultyBadge";
@@ -88,8 +91,15 @@ const SEVERITY = {
 } as const;
 
 /** A chart's instrument icons; click → a popover with each instrument's difficulty + intensity
- *  (instrument · difficulty · intensity table). */
-const InstrumentCell = ({ instruments }: { instruments: ChartTableInstrument[] }) => {
+ *  (instrument · difficulty · intensity table). `wrap` lets the icon row flow onto multiple lines
+ *  (the stacked phone layout) instead of a fixed single row. */
+const InstrumentCell = ({
+  instruments,
+  wrap = false,
+}: {
+  instruments: ChartTableInstrument[];
+  wrap?: boolean;
+}) => {
   const { t } = useTranslation();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   if (instruments.length === 0) return null;
@@ -100,8 +110,10 @@ const InstrumentCell = ({ instruments }: { instruments: ChartTableInstrument[] }
         aria-label={t("song.instruments")}
         sx={{
           display: "flex",
+          flexWrap: wrap ? "wrap" : "nowrap",
           gap: 0.75,
           alignItems: "center",
+          justifyContent: "flex-start",
           borderRadius: 1,
           p: 0.25,
         }}
@@ -211,6 +223,49 @@ const IssueCell = ({ issues }: { issues: ChartTableIssue[] }) => {
   );
 };
 
+/** A chart's author credits, comma-joined, each name highlightable (top-priority green / preferred
+ *  purple). Shared by the table row and the stacked card. */
+const AuthorNames = ({ authors }: { authors: ChartTableAuthor[] }) => (
+  <>
+    {authors.map((author, i) => (
+      <Fragment key={i}>
+        {i > 0 ? ", " : null}
+        <Box
+          component="span"
+          sx={{ color: author.highlight ? HIGHLIGHT_COLOR[author.highlight] : "inherit" }}
+        >
+          {author.name}
+        </Box>
+      </Fragment>
+    ))}
+  </>
+);
+
+/** The row/card's primary action, chosen by the caller's capabilities: download (Electron) wins over
+ *  subscribe (web, Phase 2); neither given → nothing (current public web). */
+const ChartAction = ({
+  row,
+  onDownload,
+  onSubscribe,
+}: {
+  row: ChartTableRow;
+  onDownload?: (chartId: string) => void;
+  onSubscribe?: (chartId: string) => void;
+}) => {
+  if (!onDownload && !onSubscribe) return null;
+  return onDownload ? (
+    <DownloadButton
+      onClick={() => onDownload(row.id)}
+      color={row.highlighted ? "success" : "primary"}
+    />
+  ) : (
+    <SubscribeButton
+      onClick={() => onSubscribe!(row.id)}
+      color={row.highlighted ? "success" : "primary"}
+    />
+  );
+};
+
 /** One chart row. `highlighted` (a pinned stand-out chart) draws the green accent + download. The
  *  download button only renders when `onDownload` is provided (desktop); web is browse-only. */
 const ChartRow = ({
@@ -244,19 +299,7 @@ const ChartRow = ({
           variant="body2"
           sx={{ fontWeight: 600 }}
         >
-          {row.authors.map((author, i) => (
-            <Fragment key={i}>
-              {i > 0 ? ", " : null}
-              <Box
-                component="span"
-                sx={{
-                  color: author.highlight ? HIGHLIGHT_COLOR[author.highlight] : "inherit",
-                }}
-              >
-                {author.name}
-              </Box>
-            </Fragment>
-          ))}
+          <AuthorNames authors={row.authors} />
         </Typography>
         {row.source ? (
           <Typography
@@ -282,48 +325,149 @@ const ChartRow = ({
           align="right"
           sx={{ width: "1%", whiteSpace: "nowrap" }}
         >
-          {onDownload ? (
-            <DownloadButton
-              onClick={() => onDownload(row.id)}
-              color={row.highlighted ? "success" : "primary"}
-            />
-          ) : (
-            <SubscribeButton
-              onClick={() => onSubscribe!(row.id)}
-              color={row.highlighted ? "success" : "primary"}
-            />
-          )}
+          <ChartAction
+            row={row}
+            onDownload={onDownload}
+            onSubscribe={onSubscribe}
+          />
         </TableCell>
       ) : null}
     </TableRow>
   );
 };
 
-/** A full-width caption row heading a chart group ("Pinned" / "All charts"). */
+/** One chart as a stacked CARD — the phone layout (narrow screens can't fit the 5-column table).
+ *  Icons wrap, author + source stack, and the difficulty badge / problems / action sit on a footer
+ *  row. `highlighted` draws the same green pinned accent as the table row. */
+const ChartCard = ({
+  row,
+  onDownload,
+  onSubscribe,
+}: {
+  row: ChartTableRow;
+  onDownload?: (chartId: string) => void;
+  onSubscribe?: (chartId: string) => void;
+}) => (
+  <Box
+    data-highlighted={row.highlighted || undefined}
+    sx={{
+      p: 1.5,
+      borderRadius: 2,
+      border: 1,
+      borderColor: "divider",
+      ...(row.highlighted && {
+        borderColor: "success.main",
+        borderLeft: (theme) => `5px solid ${theme.palette.success.main}`,
+      }),
+    }}
+  >
+    <Stack
+      direction="row"
+      sx={{ alignItems: "flex-start", justifyContent: "space-between", gap: 1 }}
+    >
+      <InstrumentCell
+        instruments={row.instruments}
+        wrap
+      />
+      <ChartAction
+        row={row}
+        onDownload={onDownload}
+        onSubscribe={onSubscribe}
+      />
+    </Stack>
+    <Typography
+      variant="body2"
+      sx={{ fontWeight: 600, mt: 1 }}
+    >
+      <AuthorNames authors={row.authors} />
+    </Typography>
+    {row.source ? (
+      <Typography
+        variant="caption"
+        sx={{ color: "text.secondary", display: "block" }}
+      >
+        {row.source}
+      </Typography>
+    ) : null}
+    {(row.difficulties && row.difficulties.length > 0) || row.issues.length > 0 ? (
+      <Stack
+        direction="row"
+        spacing={1.5}
+        sx={{ mt: 1, alignItems: "center" }}
+      >
+        {row.difficulties && row.difficulties.length > 0 ? (
+          <DifficultyBadge difficulties={row.difficulties} />
+        ) : null}
+        <IssueCell issues={row.issues} />
+      </Stack>
+    ) : null}
+  </Box>
+);
+
+/** The caption heading a chart group ("Pinned" / "All charts"). */
+const SectionLabel = ({ label }: { label: string }) => (
+  <Typography
+    variant="overline"
+    sx={{ color: "text.secondary", fontWeight: 700, letterSpacing: 1 }}
+  >
+    {label}
+  </Typography>
+);
+
+/** A full-width caption row heading a chart group in the table layout. */
 const SectionRow = ({ label }: { label: string }) => (
   <TableRow>
     <TableCell
       colSpan={5}
       sx={{ border: 0, pt: 2, pb: 0.5 }}
     >
-      <Typography
-        variant="overline"
-        sx={{ color: "text.secondary", fontWeight: 700, letterSpacing: 1 }}
-      >
-        {label}
-      </Typography>
+      <SectionLabel label={label} />
     </TableCell>
   </TableRow>
 );
 
-/** A song's charts as a compact table: instrument icons · author (flex) · problems (severity badges
- *  → popover) · download. Presentational — instruments/issues are resolved by the caller. Any
+/** A song's charts: instrument icons · author (flex) · difficulty · problems (severity badges →
+ *  popover) · download. Presentational — instruments/issues are resolved by the caller. Any
  *  `highlighted` rows (the setlist-source match / top-author pick) group under a "Pinned" heading
- *  above the rest, so the stand-out chart to download is unmistakable. */
+ *  above the rest, so the stand-out chart to download is unmistakable.
+ *
+ *  Responsive: the five-column table can't fit a phone, so below `sm` it renders as a stacked list of
+ *  cards instead (icons wrap, fields stack). At `sm`+ it's the table, wrapped in a `TableContainer`
+ *  so a very wide row scrolls the table rather than the whole page. */
 export const ChartTable = ({ rows, onDownload, onSubscribe }: ChartTableProps) => {
   const { t } = useTranslation();
+  const theme = useTheme();
+  const stacked = useMediaQuery(theme.breakpoints.down("sm"));
   const pinned = rows.filter((r) => r.highlighted);
   const rest = rows.filter((r) => !r.highlighted);
+
+  if (stacked) {
+    const renderCard = (row: ChartTableRow) => (
+      <ChartCard
+        key={row.id}
+        row={row}
+        onDownload={onDownload}
+        onSubscribe={onSubscribe}
+      />
+    );
+    return (
+      <Stack spacing={1}>
+        {pinned.length > 0 && (
+          <>
+            <SectionLabel label={t("song.pinnedCharts")} />
+            {pinned.map(renderCard)}
+            {rest.length > 0 && (
+              <Box sx={{ pt: 1 }}>
+                <SectionLabel label={t("song.allCharts")} />
+              </Box>
+            )}
+          </>
+        )}
+        {rest.map(renderCard)}
+      </Stack>
+    );
+  }
+
   const renderRow = (row: ChartTableRow) => (
     <ChartRow
       key={row.id}
@@ -332,19 +476,20 @@ export const ChartTable = ({ rows, onDownload, onSubscribe }: ChartTableProps) =
       onSubscribe={onSubscribe}
     />
   );
-
   return (
-    <Table size="small">
-      <TableBody>
-        {pinned.length > 0 && (
-          <>
-            <SectionRow label={t("song.pinnedCharts")} />
-            {pinned.map(renderRow)}
-            {rest.length > 0 && <SectionRow label={t("song.allCharts")} />}
-          </>
-        )}
-        {rest.map(renderRow)}
-      </TableBody>
-    </Table>
+    <TableContainer>
+      <Table size="small">
+        <TableBody>
+          {pinned.length > 0 && (
+            <>
+              <SectionRow label={t("song.pinnedCharts")} />
+              {pinned.map(renderRow)}
+              {rest.length > 0 && <SectionRow label={t("song.allCharts")} />}
+            </>
+          )}
+          {rest.map(renderRow)}
+        </TableBody>
+      </Table>
+    </TableContainer>
   );
 };
