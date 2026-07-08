@@ -9,12 +9,14 @@ import { z } from "zod";
  */
 export const songCardChartSchema = z.object({
   /** Charted instruments (keys resolved to icons via `/config`), each with the difficulty tiers it
-   *  charts (config keys easy/medium/hard/expert; canonical order in {@link DIFFICULTY_ORDER}) — for
-   *  the card's difficulty badge + the per-instrument difficulty require in the chart pick. */
+   *  charts (config keys easy/medium/hard/expert; canonical order in {@link DIFFICULTY_ORDER}) and
+   *  its intensity `rating` (enchor `diff_*`, 0–6, null = unknown) — for the card's difficulty badge,
+   *  the per-instrument difficulty require in the chart pick, and the per-instrument intensity popover. */
   instruments: z.array(
     z.object({
       instrument: z.string(),
       difficulties: z.array(z.string()).default([]),
+      rating: z.number().nullable().default(null),
     }),
   ),
   /** Author credits, position-ordered (index 0 = primary). */
