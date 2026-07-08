@@ -130,11 +130,18 @@ Rule added to CLAUDE.md.
       page structure/spacing so the filter controls, sort, and results grid align cleanly (it grew
       organically as filters were added). Audit against the other pages' layout conventions. UI-only.
 
-## Full i18n sweep (backlog)
+## ✅ DONE — Full i18n sweep (2026-07-08)
 
-- [ ] **Do a complete i18n pass over the whole app.** Many strings likely still hardcoded / using
-      `defaultValue` fallbacks; audit every page + component for untranslated copy, ensure every key
-      exists across all 12 locales. Do as a dedicated sweep, not piecemeal.
+Swept all hardcoded frontend copy into `@fretwork/i18n` (commit `44ad0df`): 21 new keys × 12 locales
+(nav/song/settings/a11y), inline English `defaultValue` fallbacks dropped, 4 hardcoded aria-labels
+(open-nav, clear-filter, breadcrumb, drag-reorder) moved to `a11y.*`. Scans confirm zero remaining
+hardcoded aria-label/placeholder/title/text-prop/JSX-text literals (only brand `"Apple Music"` +
+3 dynamic-key fallbacks stay). **Architecture change:** the fallback locale (`en-GB`) is now BUNDLED
+in-memory (`partialBundledLanguages` + `resources`) so the source language is always synchronous — no
+raw-key flash before http-backend loads, and `t()` works with no server in tests. That's what lets
+components use bare `t("key")` (no `defaultValue`). Other 11 locales still http-backend-loaded. All
+12 in sync at 180 keys. Non-English translations of the 21 new keys are best-effort (machine-quality,
+help sentences flagged) — a native-speaker review pass is the only follow-up.
 
 ## Known gaps / optional
 

@@ -126,6 +126,21 @@ Promise.reject("Context has not been initialised") })` with rejecting/throwing d
   dependency-injection context** (inject a client, no state — e.g. `api-client`'s `ApiClientProvider`)
   skips the state machinery: `createContext<T | null>(null)` + a hook that throws when null.
 
+## i18n (`@fretwork/i18n`)
+
+- **All user-facing copy lives in the locale files — use bare `t("key")`, no inline `defaultValue`.**
+  The one exception is a genuinely dynamic key whose value isn't known at author time
+  (`t(\`issue.${code}\`, { defaultValue: code })`, theme mode, provider brand). Brand names (e.g.
+  "Apple Music") aren't translated.
+- **The fallback locale (`en-GB`) is BUNDLED in-memory** (`resources` + `partialBundledLanguages`),
+  the other 11 load over **http-backend** from `/locales/<lng>/translation.json`. So the source
+  language is always synchronous — no raw-key flash before the fetch, and `t()` resolves with no HTTP
+  server (that's why RTL/Storybook render real copy). Add a key = add it to en-GB **and** all 11
+  others (keep them in sync; there's no automatic English fallback into the fetched locales beyond
+  i18next's `fallbackLng`).
+- **12 locales**, plural keys use `_one`/`_other`, interpolation `{{count, number}}` / `{{list}}`.
+  Non-English copy for the recent sweep is machine-quality — a native review pass is outstanding.
+
 ## Deploy
 
 - Target: **Podman + Caddy** (reverse proxy, TLS) on a **Hetzner** box, DNS via **Gandi**.
