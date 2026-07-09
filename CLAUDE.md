@@ -45,8 +45,11 @@ A caching proxy over `api.enchor.us` for Clone Hero chart search/download — th
   `utils/`). A feature's own utils live in `features/<feature>/utils/` — never loose in the feature
   root. Workers under `src/workers/*`; cross-feature utils in `src/utils/*`.
 - Verify `@lindorm` APIs from the local monorepo source, not READMEs.
-- Stay on `main` unless told otherwise. (General commit hygiene — no attribution, commit only when
-  asked — lives in the global `~/.claude/CLAUDE.md`.)
+- **Work on `main`. NEVER create a new branch (or switch to a non-`main` branch) unless the PO
+  explicitly says so.** Commit directly to `main`. If you ever find yourself on another branch,
+  flag it and fast-forward `main` back onto it — don't keep working off `main`. (This overrides the
+  generic "branch first" habit in the global `~/.claude/CLAUDE.md`.) General commit hygiene — no
+  attribution, commit only when asked — still lives in the global file.
 
 ## `@lindorm/*` issues — STOP, report, flag, await
 
