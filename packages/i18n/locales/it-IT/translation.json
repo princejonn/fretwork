@@ -45,7 +45,6 @@
     "asc": "Crescente",
     "desc": "Decrescente",
     "name": "Nome",
-    "songName": "Nome del brano",
     "popularity": "Popolarità",
     "songCount": "Brani",
     "chartCount": "Spartiti",
@@ -53,6 +52,8 @@
     "year": "Anno",
     "displayOrder": "Curato",
     "relevance": "Rilevanza",
+    "by": "Ordina",
+    "clear": "Cancella ordinamento",
     "artist": "Artista",
     "modifiedTime": "Aggiornati di recente"
   },
@@ -168,6 +169,7 @@
   },
   "letter": {
     "jump": "Vai alla lettera",
+    "jumpShort": "Vai a",
     "all": "Tutte"
   },
   "festival": {

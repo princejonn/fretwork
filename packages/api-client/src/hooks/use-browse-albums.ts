@@ -14,6 +14,7 @@ export const useBrowseAlbums = (
       "browse",
       "albums",
       params.search ?? null,
+      params.prefix ?? null,
       params.sort ?? null,
       params.page ?? null,
       params.pageSize ?? null,

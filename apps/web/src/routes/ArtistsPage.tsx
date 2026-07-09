@@ -1,9 +1,10 @@
 import { useBrowseArtists } from "@fretwork/api-client";
 import {
-  BrowsePage,
+  BrowseRow,
   LetterBar,
   MediaCard,
   PaginationBar,
+  SearchLayout,
   SortButtons,
 } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
@@ -24,11 +25,12 @@ export const ArtistsPage = () => {
     sortParam,
     cycleSort,
     selectRelevance,
+    setSort,
     page,
     setPage,
     pageSize,
     setPageSize,
-  } = useBrowseControls([{ field: "name", dir: "asc" }]);
+  } = useBrowseControls("artists");
   const required = useRequiredParams();
   const artists = useBrowseArtists({
     search,
@@ -47,7 +49,7 @@ export const ArtistsPage = () => {
   ];
 
   return (
-    <BrowsePage
+    <SearchLayout
       title={t("nav.artists")}
       search={value}
       onSearchChange={setValue}
@@ -59,6 +61,9 @@ export const ArtistsPage = () => {
           onCycle={cycleSort}
           relevanceLabel={t("sort.relevance")}
           onRelevance={selectRelevance}
+          clearLabel={t("sort.clear")}
+          onSelectSort={setSort}
+          sortLabel={t("sort.by")}
         />
       }
       letterBar={
@@ -67,9 +72,6 @@ export const ArtistsPage = () => {
           onChange={setPrefix}
         />
       }
-      loading={artists.isPending}
-      error={artists.isError}
-      emptyText={search || prefix ? t("browse.noMatches") : undefined}
       footer={
         <PaginationBar
           page={page}
@@ -81,15 +83,21 @@ export const ArtistsPage = () => {
         />
       }
     >
-      {artists.data?.data.map((artist) => (
-        <MediaCard
-          key={artist.id}
-          title={artist.name}
-          subtitle={t("browse.songCount", { count: artist.songCount })}
-          imageUrl={artist.imageUrl ?? artist.artUrl}
-          onClick={() => navigate(`/artists/${artist.id}`)}
-        />
-      ))}
-    </BrowsePage>
+      <BrowseRow
+        loading={artists.isPending}
+        error={artists.isError}
+        emptyText={search || prefix ? t("browse.noMatches") : undefined}
+      >
+        {artists.data?.data.map((artist) => (
+          <MediaCard
+            key={artist.id}
+            title={artist.name}
+            subtitle={t("browse.songCount", { count: artist.songCount })}
+            imageUrl={artist.imageUrl ?? artist.artUrl}
+            onClick={() => navigate(`/artists/${artist.id}`)}
+          />
+        ))}
+      </BrowseRow>
+    </SearchLayout>
   );
 };

@@ -1,9 +1,10 @@
 import { useBrowseGenres } from "@fretwork/api-client";
 import {
-  BrowsePage,
+  BrowseRow,
   LetterBar,
   MediaCard,
   PaginationBar,
+  SearchLayout,
   SortButtons,
 } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
@@ -24,11 +25,12 @@ export const GenresPage = () => {
     sortParam,
     cycleSort,
     selectRelevance,
+    setSort,
     page,
     setPage,
     pageSize,
     setPageSize,
-  } = useBrowseControls([{ field: "name", dir: "asc" }]);
+  } = useBrowseControls("genres");
   const required = useRequiredParams();
   const genres = useBrowseGenres({
     search,
@@ -47,7 +49,7 @@ export const GenresPage = () => {
   ];
 
   return (
-    <BrowsePage
+    <SearchLayout
       title={t("nav.genres")}
       search={value}
       onSearchChange={setValue}
@@ -59,6 +61,9 @@ export const GenresPage = () => {
           onCycle={cycleSort}
           relevanceLabel={t("sort.relevance")}
           onRelevance={selectRelevance}
+          clearLabel={t("sort.clear")}
+          onSelectSort={setSort}
+          sortLabel={t("sort.by")}
         />
       }
       letterBar={
@@ -67,9 +72,6 @@ export const GenresPage = () => {
           onChange={setPrefix}
         />
       }
-      loading={genres.isPending}
-      error={genres.isError}
-      emptyText={search || prefix ? t("browse.noMatches") : undefined}
       footer={
         <PaginationBar
           page={page}
@@ -81,15 +83,21 @@ export const GenresPage = () => {
         />
       }
     >
-      {genres.data?.data.map((genre) => (
-        <MediaCard
-          key={genre.id}
-          title={genre.name}
-          subtitle={t("browse.songCount", { count: genre.songCount })}
-          imageUrl={genre.artUrl}
-          onClick={() => navigate(`/genres/${genre.id}`)}
-        />
-      ))}
-    </BrowsePage>
+      <BrowseRow
+        loading={genres.isPending}
+        error={genres.isError}
+        emptyText={search || prefix ? t("browse.noMatches") : undefined}
+      >
+        {genres.data?.data.map((genre) => (
+          <MediaCard
+            key={genre.id}
+            title={genre.name}
+            subtitle={t("browse.songCount", { count: genre.songCount })}
+            imageUrl={genre.artUrl}
+            onClick={() => navigate(`/genres/${genre.id}`)}
+          />
+        ))}
+      </BrowseRow>
+    </SearchLayout>
   );
 };

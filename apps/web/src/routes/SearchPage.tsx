@@ -4,14 +4,14 @@ import {
   FilterSelect,
   PaginationBar,
   RangeField,
-  SearchField,
+  SearchLayout,
   SongGrid,
   SortButtons,
   type FilterOption,
 } from "@fretwork/ui";
 import { SongCardContainer } from "../containers/SongCardContainer";
 import { SuggestFieldContainer } from "../containers/SuggestFieldContainer";
-import { Box, Button, Divider, Stack, Typography } from "@mui/material";
+import { Box, Button, Stack, Typography } from "@mui/material";
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -53,9 +53,9 @@ const FilterGroup: FC<
   </Box>
 );
 
-// Advanced search: a free-text query + all facets (always shown, grouped) over the whole catalog,
-// into song detail. State is URL-backed (shareable); the vocab comes from /config. Sort lives at the
-// bottom of the search box; the results grid follows.
+// Advanced search: the shared SearchLayout frame (hero query on top, sort beneath) — the ONLY thing
+// that sets it apart from the plain list pages is the grouped filter knobs slotted between the two.
+// State is URL-backed (shareable); the vocab comes from /config; results are songs → song detail.
 export const SearchPage = () => {
   const { t } = useTranslation();
   // Dynamic i18n keys (per config key) — the typed t() only accepts literal keys. Second arg is the
@@ -81,174 +81,124 @@ export const SearchPage = () => {
   ): FilterOption[] =>
     (rows ?? []).map((r) => ({ value: r.key, label: tk(`${ns}.${r.key}`, r.label) }));
 
-  // Song results sort by song name or artist name (the two that make sense), plus year/updated/
-  // popularity. Default is name asc (shown highlighted). `name` is the SONG name here, so label it
-  // "Song name" (distinct from the browse lists, where `sort.name` is the entity's own name).
-  const sortOptions = SORT_FIELDS.map((f) => ({
-    value: f,
-    label: tk(f === "name" ? "sort.songName" : `sort.${f}`),
-  }));
+  // Song results sort by name or artist (the two that make sense), plus year/updated/popularity.
+  const sortOptions = SORT_FIELDS.map((f) => ({ value: f, label: tk(`sort.${f}`) }));
   // "Hide problems" — exclude charts with any problem at the chosen severity (error/warning/info).
   const severityOptions: FilterOption[] = ISSUE_SEVERITIES.map((sev) => ({
     value: sev,
     label: tk(`severity.${sev}`),
   }));
 
-  return (
-    <Box sx={{ maxWidth: 1400, mx: "auto" }}>
-      <Typography
-        variant="h4"
-        sx={{ mb: 3, fontWeight: 700 }}
-      >
-        {t("nav.search")}
-      </Typography>
+  // The advanced knobs (grouped, always shown) — the extra "inputs" over a plain list page.
+  const filters = (
+    <Box sx={{ p: { xs: 1.5, sm: 2 }, bgcolor: "background.paper", borderRadius: 2 }}>
+      <Stack spacing={3}>
+        <FilterGroup label={t("search.group.details")}>
+          {SUGGEST_KINDS.map((kind) => (
+            <SuggestFieldContainer
+              key={kind}
+              kind={kind}
+              label={tk(`filter.${kind}`)}
+              value={s.picks[kind]}
+              onChange={(items) => s.setPick(kind, items)}
+              minWidth={200}
+            />
+          ))}
+        </FilterGroup>
 
-      {/* The search box: query + all filters (grouped, always shown) + sort at the bottom. */}
-      <Box
-        sx={{
-          mb: 4,
-          p: { xs: 1.5, sm: 2 },
-          bgcolor: "background.paper",
-          borderRadius: 2,
-        }}
-      >
-        <SearchField
-          value={s.value}
-          onChange={s.setValue}
-          placeholder={t("search.placeholder")}
-          prominent
-        />
-
-        <Stack
-          spacing={3}
-          sx={{ mt: 4 }}
-        >
-          <FilterGroup label={t("search.group.details")}>
-            {SUGGEST_KINDS.map((kind) => (
-              <SuggestFieldContainer
-                key={kind}
-                kind={kind}
-                label={tk(`filter.${kind}`)}
-                value={s.picks[kind]}
-                onChange={(items) => s.setPick(kind, items)}
-                minWidth={200}
-              />
-            ))}
-          </FilterGroup>
-
-          <FilterGroup label={t("search.group.chart")}>
-            <FilterSelect
-              label={t("filter.instruments")}
-              options={vocab("instrument", c?.instruments)}
-              value={s.instruments}
-              onChange={(v) => s.setList("instruments", v)}
-            />
-            <FilterSelect
-              label={t("filter.difficulties")}
-              options={vocab("difficulty", c?.difficulties)}
-              value={s.difficulties}
-              onChange={(v) => s.setList("difficulties", v)}
-            />
-            <FilterSelect
-              label={t("filter.drumType")}
-              options={vocab("drumType", c?.drumTypes)}
-              value={s.drumTypes}
-              onChange={s.setDrumTypes}
-              minWidth={150}
-            />
-            <FilterSelect
-              label={t("filter.flags")}
-              options={vocab("flag", c?.flags)}
-              value={s.flags}
-              onChange={(v) => s.setList("flags", v)}
-            />
-            <FilterSelect
-              label={t("filter.hideProblems")}
-              options={severityOptions}
-              value={s.excludeSeverities}
-              onChange={s.setExcludeSeverities}
-              minWidth={180}
-            />
-            <FilterSelect
-              label={t("filter.setlist")}
-              options={setlistOptions}
-              value={s.setlistIds}
-              onChange={s.setSetlists}
-              minWidth={180}
-            />
-          </FilterGroup>
-
-          <FilterGroup
-            label={t("search.group.ranges")}
-            gap={{ xs: 1.5, sm: 4 }}
-            justify={{ xs: "space-between", sm: "flex-start" }}
-          >
-            {RANGE_FACETS.map(({ key, step }) => (
-              <RangeField
-                key={key}
-                label={tk(`filter.${key}`)}
-                min={s.ranges[key].min}
-                max={s.ranges[key].max}
-                onChange={(min, max) => s.setRange(key, min, max)}
-                step={step}
-              />
-            ))}
-          </FilterGroup>
-        </Stack>
-
-        {/* Sort lives at the bottom of the search box; Clear sits opposite it. */}
-        <Divider sx={{ my: 2 }} />
-        <Stack
-          direction="row"
-          sx={{
-            flexWrap: "wrap",
-            gap: 1,
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <SortButtons
-            options={sortOptions}
-            value={s.sort}
-            onCycle={s.cycleSort}
-            relevanceLabel={t("sort.relevance")}
-            onRelevance={s.selectRelevance}
+        <FilterGroup label={t("search.group.chart")}>
+          <FilterSelect
+            label={t("filter.instruments")}
+            options={vocab("instrument", c?.instruments)}
+            value={s.instruments}
+            onChange={(v) => s.setList("instruments", v)}
           />
-          {s.active && (
-            <Button
-              size="small"
-              onClick={s.clear}
-            >
-              {t("filter.clear")}
-            </Button>
-          )}
-        </Stack>
-      </Box>
+          <FilterSelect
+            label={t("filter.difficulties")}
+            options={vocab("difficulty", c?.difficulties)}
+            value={s.difficulties}
+            onChange={(v) => s.setList("difficulties", v)}
+          />
+          <FilterSelect
+            label={t("filter.drumType")}
+            options={vocab("drumType", c?.drumTypes)}
+            value={s.drumTypes}
+            onChange={s.setDrumTypes}
+            minWidth={150}
+          />
+          <FilterSelect
+            label={t("filter.flags")}
+            options={vocab("flag", c?.flags)}
+            value={s.flags}
+            onChange={(v) => s.setList("flags", v)}
+          />
+          <FilterSelect
+            label={t("filter.hideProblems")}
+            options={severityOptions}
+            value={s.excludeSeverities}
+            onChange={s.setExcludeSeverities}
+            minWidth={180}
+          />
+          <FilterSelect
+            label={t("filter.setlist")}
+            options={setlistOptions}
+            value={s.setlistIds}
+            onChange={s.setSetlists}
+            minWidth={180}
+          />
+        </FilterGroup>
 
-      {!s.active ? (
-        <Typography color="text.secondary">{t("search.prompt")}</Typography>
-      ) : (
-        <>
-          {results.isError ? (
-            <Typography color="error">{t("browse.error")}</Typography>
-          ) : results.data && results.data.data.length === 0 ? (
-            <Typography color="text.secondary">{t("browse.noMatches")}</Typography>
-          ) : (
-            <SongGrid>
-              {results.data?.data.map((song) => (
-                <SongCardContainer
-                  key={song.id}
-                  id={song.id}
-                  title={song.name}
-                  subtitle={[song.artist, song.album].filter(Boolean).join(" · ")}
-                  imageUrl={song.artUrl}
-                  charts={song.charts}
-                  hasPreview={song.hasPreview}
-                  onOpen={() => navigate(`/songs/${song.id}`)}
-                />
-              ))}
-            </SongGrid>
-          )}
+        <FilterGroup
+          label={t("search.group.ranges")}
+          gap={{ xs: 1.5, sm: 4 }}
+          justify={{ xs: "space-between", sm: "flex-start" }}
+        >
+          {RANGE_FACETS.map(({ key, step }) => (
+            <RangeField
+              key={key}
+              label={tk(`filter.${key}`)}
+              min={s.ranges[key].min}
+              max={s.ranges[key].max}
+              onChange={(min, max) => s.setRange(key, min, max)}
+              step={step}
+            />
+          ))}
+        </FilterGroup>
+      </Stack>
+    </Box>
+  );
+
+  return (
+    <SearchLayout
+      title={t("nav.search")}
+      search={s.value}
+      onSearchChange={s.setValue}
+      searchPlaceholder={t("search.placeholder")}
+      filters={filters}
+      sort={
+        <SortButtons
+          options={sortOptions}
+          value={s.sort}
+          onCycle={s.cycleSort}
+          relevanceLabel={t("sort.relevance")}
+          onRelevance={s.selectRelevance}
+          clearLabel={t("sort.clear")}
+          onSelectSort={s.setSort}
+          sortLabel={t("sort.by")}
+        />
+      }
+      sortAction={
+        s.active ? (
+          <Button
+            size="small"
+            onClick={s.clear}
+          >
+            {t("filter.clear")}
+          </Button>
+        ) : undefined
+      }
+      footer={
+        s.active ? (
           <PaginationBar
             page={s.page}
             totalPages={results.data?.totalPages ?? 1}
@@ -257,8 +207,31 @@ export const SearchPage = () => {
             pageSizeOptions={PAGE_SIZE_OPTIONS}
             onPageSizeChange={s.setPageSize}
           />
-        </>
+        ) : undefined
+      }
+    >
+      {!s.active ? (
+        <Typography color="text.secondary">{t("search.prompt")}</Typography>
+      ) : results.isError ? (
+        <Typography color="error">{t("browse.error")}</Typography>
+      ) : results.data && results.data.data.length === 0 ? (
+        <Typography color="text.secondary">{t("browse.noMatches")}</Typography>
+      ) : (
+        <SongGrid>
+          {results.data?.data.map((song) => (
+            <SongCardContainer
+              key={song.id}
+              id={song.id}
+              title={song.name}
+              subtitle={[song.artist, song.album].filter(Boolean).join(" · ")}
+              imageUrl={song.artUrl}
+              charts={song.charts}
+              hasPreview={song.hasPreview}
+              onOpen={() => navigate(`/songs/${song.id}`)}
+            />
+          ))}
+        </SongGrid>
       )}
-    </Box>
+    </SearchLayout>
   );
 };

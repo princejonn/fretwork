@@ -45,7 +45,6 @@
     "asc": "Stigande",
     "desc": "Fallande",
     "name": "Namn",
-    "songName": "Låtnamn",
     "popularity": "Popularitet",
     "songCount": "Låtar",
     "chartCount": "Noter",
@@ -53,6 +52,8 @@
     "year": "År",
     "displayOrder": "Kuraterad",
     "relevance": "Relevans",
+    "by": "Sortera",
+    "clear": "Rensa sortering",
     "artist": "Artist",
     "modifiedTime": "Senast uppdaterad"
   },
@@ -168,6 +169,7 @@
   },
   "letter": {
     "jump": "Hoppa till bokstav",
+    "jumpShort": "Hoppa",
     "all": "Alla"
   },
   "festival": {

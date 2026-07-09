@@ -45,7 +45,6 @@
     "asc": "Stigende",
     "desc": "Synkende",
     "name": "Navn",
-    "songName": "Sangnavn",
     "popularity": "Popularitet",
     "songCount": "Sanger",
     "chartCount": "Noter",
@@ -53,6 +52,8 @@
     "year": "År",
     "displayOrder": "Kuratert",
     "relevance": "Relevans",
+    "by": "Sortér",
+    "clear": "Fjern sortering",
     "artist": "Artist",
     "modifiedTime": "Sist oppdatert"
   },
@@ -168,6 +169,7 @@
   },
   "letter": {
     "jump": "Hopp til bokstav",
+    "jumpShort": "Hopp",
     "all": "Alle"
   },
   "festival": {

@@ -10,9 +10,8 @@ import {
 } from "@fretwork/core";
 import { DEFAULT_PAGE_SIZE } from "./useBrowseControls";
 
-// The resting sort (no query, no explicit `?sort`) — kept visible in the control so users see the order.
-const DEFAULT_SORT: SortTerm[] = [{ field: "name", dir: "asc" }];
-// `?sort=relevance` — the explicit "no field sort" pick; the server then ranks by relevance (chartCount).
+// `?sort=relevance` — the explicit "no field sort" pick (also the default); the server then ranks by
+// relevance (text-match on a query, else chartCount).
 const RELEVANCE_SORT = "relevance";
 
 export interface SearchControls {
@@ -22,12 +21,14 @@ export interface SearchControls {
   /** Debounced query (for the request). */
   search: string;
 
-  /** Ordered multi-sort (first = most primary); defaults to name asc. URL-backed as `?sort=field:dir,…`. */
+  /** Ordered multi-sort (first = most primary); empty = relevance (the default). URL-backed as `?sort=field:dir,…`. */
   sort: SortTerm[];
   /** Cycle one field off → asc → desc → off, promoting it to most-primary. */
   cycleSort: (field: string) => void;
   /** Select relevance (clear field sorts). Auto-applied while a query is active with no explicit sort. */
   selectRelevance: () => void;
+  /** Set the sort to specific terms (empty = relevance) — the compact dropdown's pick. */
+  setSort: (terms: SortTerm[]) => void;
 
   instruments: string[];
   difficulties: string[];
@@ -193,21 +194,12 @@ export const useSearchControls = (
   }, [value, delay, setParams]);
 
   const sortRaw = params.get("sort");
-  // Sort resolution:
-  //   ?sort=relevance    → relevance (empty field sort → server ranks by chartCount)
-  //   ?sort=field:dir,…  → explicit field sort
-  //   absent + a query   → relevance auto-selected (rank the matches, don't alphabetise them)
-  //   absent + no query  → name asc (resting default; the control always shows what we order by)
+  // Sort resolution: an explicit `?sort=field:dir,…` orders by that; anything else — absent, or the
+  // `relevance` sentinel — is relevance (the default). Relevance ([]) + a query = the server's
+  // text-match ranking; relevance + no query = chartCount.
   const sort = useMemo(
-    () =>
-      sortRaw === RELEVANCE_SORT
-        ? []
-        : sortRaw
-          ? parseSortString(sortRaw)
-          : search
-            ? []
-            : DEFAULT_SORT,
-    [sortRaw, search],
+    () => (sortRaw && sortRaw !== RELEVANCE_SORT ? parseSortString(sortRaw) : []),
+    [sortRaw],
   );
   const sortParam = serializeSortTerms(sort);
   const instruments = csv(params, FACET_PARAM.instruments);
@@ -280,6 +272,14 @@ export const useSearchControls = (
 
   const selectRelevance = useCallback(
     () => patch((next) => next.set("sort", RELEVANCE_SORT)),
+    [patch],
+  );
+
+  const setSort = useCallback(
+    (terms: SortTerm[]) =>
+      patch((next) =>
+        next.set("sort", terms.length ? serializeSortTerms(terms) : RELEVANCE_SORT),
+      ),
     [patch],
   );
 
@@ -410,6 +410,7 @@ export const useSearchControls = (
     sort,
     cycleSort,
     selectRelevance,
+    setSort,
     instruments,
     difficulties,
     flags,

@@ -45,7 +45,6 @@
     "asc": "Ascending",
     "desc": "Descending",
     "name": "Name",
-    "songName": "Song name",
     "popularity": "Popularity",
     "songCount": "Songs",
     "chartCount": "Charts",
@@ -53,6 +52,8 @@
     "year": "Year",
     "displayOrder": "Curated",
     "relevance": "Relevance",
+    "by": "Sort",
+    "clear": "Clear sort",
     "artist": "Artist",
     "modifiedTime": "Recently updated"
   },
@@ -168,6 +169,7 @@
   },
   "letter": {
     "jump": "Jump to letter",
+    "jumpShort": "Jump",
     "all": "All"
   },
   "festival": {

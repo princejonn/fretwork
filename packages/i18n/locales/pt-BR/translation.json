@@ -45,7 +45,6 @@
     "asc": "Crescente",
     "desc": "Decrescente",
     "name": "Nome",
-    "songName": "Nome da música",
     "popularity": "Popularidade",
     "songCount": "Músicas",
     "chartCount": "Partituras",
@@ -53,6 +52,8 @@
     "year": "Ano",
     "displayOrder": "Curado",
     "relevance": "Relevância",
+    "by": "Ordenar",
+    "clear": "Limpar ordenação",
     "artist": "Artista",
     "modifiedTime": "Atualizados recentemente"
   },
@@ -168,6 +169,7 @@
   },
   "letter": {
     "jump": "Ir para a letra",
+    "jumpShort": "Pular",
     "all": "Todas"
   },
   "festival": {

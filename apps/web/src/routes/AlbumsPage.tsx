@@ -1,9 +1,10 @@
 import { useBrowseAlbums } from "@fretwork/api-client";
 import {
-  BrowsePage,
+  BrowseRow,
   LetterBar,
   MediaCard,
   PaginationBar,
+  SearchLayout,
   SortButtons,
 } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
@@ -24,11 +25,12 @@ export const AlbumsPage = () => {
     sortParam,
     cycleSort,
     selectRelevance,
+    setSort,
     page,
     setPage,
     pageSize,
     setPageSize,
-  } = useBrowseControls([{ field: "name", dir: "asc" }]);
+  } = useBrowseControls("albums");
   const required = useRequiredParams();
   const albums = useBrowseAlbums({
     search,
@@ -47,7 +49,7 @@ export const AlbumsPage = () => {
   ];
 
   return (
-    <BrowsePage
+    <SearchLayout
       title={t("nav.albums")}
       search={value}
       onSearchChange={setValue}
@@ -59,6 +61,9 @@ export const AlbumsPage = () => {
           onCycle={cycleSort}
           relevanceLabel={t("sort.relevance")}
           onRelevance={selectRelevance}
+          clearLabel={t("sort.clear")}
+          onSelectSort={setSort}
+          sortLabel={t("sort.by")}
         />
       }
       letterBar={
@@ -67,9 +72,6 @@ export const AlbumsPage = () => {
           onChange={setPrefix}
         />
       }
-      loading={albums.isPending}
-      error={albums.isError}
-      emptyText={search || prefix ? t("browse.noMatches") : undefined}
       footer={
         <PaginationBar
           page={page}
@@ -81,15 +83,21 @@ export const AlbumsPage = () => {
         />
       }
     >
-      {albums.data?.data.map((album) => (
-        <MediaCard
-          key={album.id}
-          title={album.name}
-          subtitle={t("browse.songCount", { count: album.songCount })}
-          imageUrl={album.artUrl}
-          onClick={() => navigate(`/albums/${album.id}`)}
-        />
-      ))}
-    </BrowsePage>
+      <BrowseRow
+        loading={albums.isPending}
+        error={albums.isError}
+        emptyText={search || prefix ? t("browse.noMatches") : undefined}
+      >
+        {albums.data?.data.map((album) => (
+          <MediaCard
+            key={album.id}
+            title={album.name}
+            subtitle={t("browse.songCount", { count: album.songCount })}
+            imageUrl={album.artUrl}
+            onClick={() => navigate(`/albums/${album.id}`)}
+          />
+        ))}
+      </BrowseRow>
+    </SearchLayout>
   );
 };

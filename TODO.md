@@ -172,6 +172,19 @@ Rule added to CLAUDE.md.
 - [ ] **`SearchPage` layout is unstructured + some controls are misaligned.** Rework the search
       page structure/spacing so the filter controls, sort, and results grid align cleanly (it grew
       organically as filters were added). Audit against the other pages' layout conventions. UI-only.
+      _(In progress 2026-07-09: shared `SearchLayout` shell built in `packages/ui` — hero search on
+      top, advanced-filter knobs slot, sort bar beneath; every list page composes it. Storybook:
+      Layout/SearchLayout. Next: wire the 5 pages onto it + query-param search on Festival/Setlists.)_
+- [ ] **Apple-style multi-entity search results (advanced search).** When searching via the hero
+      SearchField, don't return only songs — present SEPARATE result lists per entity type that match
+      the query: **songs, artists, albums, genres** (like Apple Music search). Show ~20 of each (top
+      matches). Each list reuses the relevance name-match we built for browse (exact→prefix→contains→
+      fuzzy over the entity name), so "abc" → the matching artists, albums, genres, plus songs — "it
+      should be pretty obvious what artists to list there." Open questions: (a) how the advanced filter
+      knobs interact — likely they narrow the SONGS list only, with artist/album/genre lists being pure
+      name matches on the query; (b) a combined search endpoint vs parallel calls to the existing
+      search + browse/suggest hooks (which already relevance-rank by name). UI presents grouped sections
+      under `SearchLayout`. Raised 2026-07-09.
 - [ ] **Search history.** Save each executed search's filter state to localStorage (device-local v1),
       keeping the most recent ~50 (dedup identical searches). Offer the history on the search page —
       selecting an entry re-populates the filters + re-runs. Phase 2: move the history onto the `User`

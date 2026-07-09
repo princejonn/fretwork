@@ -9,7 +9,6 @@ export {
   type NavEntry,
 } from "./components/AppShell";
 export { Breadcrumbs, type BreadcrumbsProps, type Crumb } from "./components/Breadcrumbs";
-export { BrowsePage, type BrowsePageProps } from "./components/BrowsePage";
 export { BrowseRow, type BrowseRowProps } from "./components/BrowseRow";
 export {
   ChartTable,
@@ -110,6 +109,7 @@ export { PaginationBar, type PaginationBarProps } from "./components/PaginationB
 export { RangeField, type RangeFieldProps } from "./components/RangeField";
 export { TextFilterField, type TextFilterFieldProps } from "./components/TextFilterField";
 export { SearchField, type SearchFieldProps } from "./components/SearchField";
+export { SearchLayout, type SearchLayoutProps } from "./components/SearchLayout";
 export {
   SuggestField,
   type SuggestFieldProps,

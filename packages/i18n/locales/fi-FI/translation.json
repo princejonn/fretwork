@@ -45,7 +45,6 @@
     "asc": "Nouseva",
     "desc": "Laskeva",
     "name": "Nimi",
-    "songName": "Kappaleen nimi",
     "popularity": "Suosio",
     "songCount": "Kappaleet",
     "chartCount": "Nuotit",
@@ -53,6 +52,8 @@
     "year": "Vuosi",
     "displayOrder": "Kuratoitu",
     "relevance": "Osuvuus",
+    "by": "Lajittele",
+    "clear": "Tyhjennä lajittelu",
     "artist": "Artisti",
     "modifiedTime": "Viimeksi päivitetty"
   },
@@ -168,6 +169,7 @@
   },
   "letter": {
     "jump": "Siirry kirjaimeen",
+    "jumpShort": "Hyppää",
     "all": "Kaikki"
   },
   "festival": {

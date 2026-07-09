@@ -45,7 +45,6 @@
     "asc": "Oplopend",
     "desc": "Aflopend",
     "name": "Naam",
-    "songName": "Songnaam",
     "popularity": "Populariteit",
     "songCount": "Nummers",
     "chartCount": "Noten",
@@ -53,6 +52,8 @@
     "year": "Jaar",
     "displayOrder": "Samengesteld",
     "relevance": "Relevantie",
+    "by": "Sorteren",
+    "clear": "Sortering wissen",
     "artist": "Artiest",
     "modifiedTime": "Onlangs bijgewerkt"
   },
@@ -168,6 +169,7 @@
   },
   "letter": {
     "jump": "Ga naar letter",
+    "jumpShort": "Spring",
     "all": "Alle"
   },
   "festival": {

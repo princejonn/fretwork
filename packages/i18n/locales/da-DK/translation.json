@@ -45,7 +45,6 @@
     "asc": "Stigende",
     "desc": "Faldende",
     "name": "Navn",
-    "songName": "Sangnavn",
     "popularity": "Popularitet",
     "songCount": "Sange",
     "chartCount": "Noder",
@@ -53,6 +52,8 @@
     "year": "År",
     "displayOrder": "Kurateret",
     "relevance": "Relevans",
+    "by": "Sortér",
+    "clear": "Ryd sortering",
     "artist": "Kunstner",
     "modifiedTime": "Senest opdateret"
   },
@@ -168,6 +169,7 @@
   },
   "letter": {
     "jump": "Hop til bogstav",
+    "jumpShort": "Hop",
     "all": "Alle"
   },
   "festival": {

@@ -32,10 +32,11 @@ export const LetterBar = ({ value, onChange }: LetterBarProps) => {
         size="small"
         sx={{ minWidth: 120 }}
       >
-        <InputLabel id="letter-bar-label">{t("letter.jump")}</InputLabel>
+        {/* Short label ("Jump") on the compact inline variant; the rail keeps the full aria below. */}
+        <InputLabel id="letter-bar-label">{t("letter.jumpShort")}</InputLabel>
         <Select
           labelId="letter-bar-label"
-          label={t("letter.jump")}
+          label={t("letter.jumpShort")}
           value={value ?? ""}
           onChange={(event) => onChange(event.target.value || null)}
         >
