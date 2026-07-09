@@ -11,6 +11,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useState, type MouseEvent } from "react";
+import { authorFontFamily } from "../theme/theme";
 import { DifficultyBadge } from "./DifficultyBadge";
 import { InstrumentDetailTable } from "./InstrumentDetailTable";
 import { InstrumentIcon, type HighlightKind } from "./InstrumentIcon";
@@ -29,6 +30,14 @@ export interface SongCardInstrument {
   rating?: number | null;
 }
 
+/** The auto-picked chart's author credit for the card's featured-author line. */
+export interface SongCardAuthor {
+  /** Primary author (position 0) of the picked chart — the displayed name (clipped if long). */
+  name: string;
+  /** Every credited author of that chart, primary first — shown unclipped in the popover. */
+  authors: string[];
+}
+
 export interface SongCardProps {
   title: string;
   subtitle?: string | null;
@@ -44,6 +53,13 @@ export interface SongCardProps {
   difficultyLabel?: string;
   /** Accessible label for the instruments row, which opens the per-instrument intensity popover. */
   instrumentsLabel?: string;
+  /** The auto-picked chart's author, shown as a featured accent line (Limelight, soft EMHX gray) to
+   *  the right of the difficulty badge. Undefined → no author line. */
+  author?: SongCardAuthor;
+  /** Accessible label for the author line (e.g. "Chart by Neversoft") — opens the author popover. */
+  authorLabel?: string;
+  /** Header for the author popover (e.g. "Chart by"), above the full credited-author list. */
+  authorByLabel?: string;
   /** This song's playback state in the app-wide player (`idle` when it isn't the current track). */
   playState?: PlayButtonState;
   /** Playback position 0–100 (only meaningful while this song is playing). */
@@ -78,6 +94,9 @@ export const SongCard = ({
   difficulty,
   difficultyLabel,
   instrumentsLabel,
+  author,
+  authorLabel,
+  authorByLabel,
   playState = "idle",
   progress = 0,
   playable = false,
@@ -94,6 +113,7 @@ export const SongCard = ({
 }: SongCardProps) => {
   const active = playState !== "idle";
   const [instrumentsAnchor, setInstrumentsAnchor] = useState<HTMLElement | null>(null);
+  const [authorAnchor, setAuthorAnchor] = useState<HTMLElement | null>(null);
   const hasInstruments = Boolean(instruments && instruments.length > 0);
   const hasDifficulty = Boolean(difficulty && difficulty.length > 0);
   return (
@@ -203,11 +223,22 @@ export const SongCard = ({
             ) : null}
           </ButtonBase>
 
-          {/* Instruments row — a separate control (not nested in the open-song button): clicking it
-              opens the per-instrument difficulty + intensity popover. A minimum height is RESERVED on
-              every card (even when empty) so a card with no instruments doesn't collapse; when the
-              icons + badge don't fit the card width they wrap onto another line rather than clip. */}
-          <Box sx={{ minHeight: 24, mt: 0.25, mx: 0.5 }}>
+          {/* Instruments + difficulty, then the featured author to their RIGHT — separate controls
+              (not nested in the open-song button), each opening its own popover: the instruments
+              (per-instrument difficulty + intensity) and the author (Limelight accent → its full
+              credit). A minimum height is RESERVED on every card (even when empty) so a card with no
+              chart doesn't collapse; content wraps rather than clip. */}
+          <Box
+            sx={{
+              minHeight: 24,
+              mt: 0.25,
+              mx: 0.5,
+              display: "flex",
+              alignItems: "center",
+              gap: 0.5,
+              flexWrap: "wrap",
+            }}
+          >
             {hasInstruments ? (
               <ButtonBase
                 onClick={(e: MouseEvent<HTMLElement>) =>
@@ -252,6 +283,37 @@ export const SongCard = ({
                 />
               </Box>
             ) : null}
+            {/* Featured author — to the RIGHT of the instruments + difficulty. */}
+            {author ? (
+              <ButtonBase
+                onClick={(e: MouseEvent<HTMLElement>) => setAuthorAnchor(e.currentTarget)}
+                aria-label={authorLabel}
+                sx={{
+                  maxWidth: "100%",
+                  px: 0.25,
+                  borderRadius: 1,
+                  opacity: inLibrary ? 0.5 : 1,
+                }}
+              >
+                <Box
+                  component="span"
+                  sx={{
+                    fontFamily: authorFontFamily,
+                    fontSize: 13,
+                    lineHeight: "18px",
+                    letterSpacing: "0.02em",
+                    // Always the soft EMHX gray — never the green/purple highlight colours.
+                    color: "text.secondary",
+                    maxWidth: "100%",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {author.name}
+                </Box>
+              </ButtonBase>
+            ) : null}
           </Box>
         </Box>
 
@@ -293,6 +355,46 @@ export const SongCard = ({
         transformOrigin={{ vertical: "top", horizontal: "left" }}
       >
         <InstrumentDetailTable instruments={instruments ?? []} />
+      </Popover>
+
+      {/* Featured author: a "<label>" header + the full credited-author list in the same accent font
+          as the card, unclipped (word-wraps) — so a name clipped on the card is readable here. */}
+      <Popover
+        open={Boolean(authorAnchor)}
+        anchorEl={authorAnchor}
+        onClose={() => setAuthorAnchor(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+        transformOrigin={{ vertical: "top", horizontal: "left" }}
+      >
+        <Box sx={{ p: 1.5, maxWidth: 260 }}>
+          {authorByLabel ? (
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ display: "block", mb: 0.5 }}
+            >
+              {authorByLabel}
+            </Typography>
+          ) : null}
+          <Stack spacing={0.5}>
+            {(author?.authors ?? []).map((name, i) => (
+              <Typography
+                key={`${name}-${i}`}
+                sx={{
+                  fontFamily: authorFontFamily,
+                  fontSize: 15,
+                  lineHeight: 1.4,
+                  letterSpacing: "0.02em",
+                  // Primary author reads clearest; the rest of the credit dims to the EMHX gray.
+                  color: i === 0 ? "text.primary" : "text.secondary",
+                  wordBreak: "break-word",
+                }}
+              >
+                {name}
+              </Typography>
+            ))}
+          </Stack>
+        </Box>
       </Popover>
     </Card>
   );

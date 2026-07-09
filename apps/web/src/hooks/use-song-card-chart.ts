@@ -8,6 +8,10 @@ import { useSettings } from "./use-settings";
 export interface SongCardChartBinding extends SongCardChartData {
   /** Readable tooltip for the difficulty badge (e.g. "Difficulties: Hard, Expert"). */
   difficultyLabel?: string;
+  /** Accessible label for the featured-author line (e.g. "Chart by Neversoft"). */
+  authorLabel?: string;
+  /** Header for the author popover (e.g. "Chart by"). */
+  authorByLabel: string;
 }
 
 /**
@@ -38,6 +42,10 @@ export const useSongCardChart = () => {
               list: data.difficulty.map((d) => difficultyLabels.get(d) ?? d).join(", "),
             })
           : undefined,
+        authorLabel: data.author
+          ? t("song.chartBy", { author: data.author.name })
+          : undefined,
+        authorByLabel: t("song.chartByLabel"),
       };
     },
     [settings, instrumentMap, difficultyLabels, t],

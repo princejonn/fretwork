@@ -5,17 +5,20 @@ import {
   pickBestChart,
   satisfiesRequired,
 } from "@fretwork/platform";
-import type { ChartTableRow, SongCardInstrument } from "@fretwork/ui";
+import type { ChartTableRow, SongCardAuthor, SongCardInstrument } from "@fretwork/ui";
 
 /** Minimal instrument config (label + icon) keyed by instrument key, from `/v1/config`. */
 export type InstrumentInfo = { label: string; iconUrl: string | null };
 
-/** What a song card shows for the chart we'd auto-download: its instruments (tiered) + the difficulty
- *  tiers it covers (union across instruments, canonical order — the "EMHX" badge). */
+/** What a song card shows for the chart we'd auto-download: its instruments (tiered), the difficulty
+ *  tiers it covers (union across instruments, canonical order — the "EMHX" badge), and its author. */
 export interface SongCardChartData {
   instruments: SongCardInstrument[];
   /** Difficulty tier keys the picked chart charts, aggregated across its instruments (E→M→H→X). */
   difficulty: string[];
+  /** The picked chart's author (primary + full credit) — present ONLY when the primary author is one
+   *  of the user's preferred authors (else undefined, to keep the card quiet). */
+  author?: SongCardAuthor;
 }
 
 /**
@@ -50,7 +53,22 @@ export const downloadCardChart = <T extends ChartLike>(
       rating: i.rating ?? null,
     })),
     difficulty: badgeDifficulty(best, requiredKeys),
+    author: cardAuthor(best, settings),
   };
+};
+
+/**
+ * The picked chart's author for the card's featured-author line — but ONLY when its **primary** author
+ * (position 0) is one of the user's preferred authors (`authorPriority`). Otherwise undefined, so the
+ * card stays quiet: we surface the author just when it's a match worth flagging. Carries the display
+ * name + the full credit list (for the popover). Undefined too when the chart has no author.
+ */
+const cardAuthor = (chart: ChartLike, settings: Settings): SongCardAuthor | undefined => {
+  const primary = chart.authors[0];
+  if (!primary) return undefined;
+  const preferred = new Set(settings.authorPriority.map((a) => a.name));
+  if (!preferred.has(primary)) return undefined;
+  return { name: primary, authors: chart.authors };
 };
 
 /**

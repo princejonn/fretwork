@@ -1,7 +1,7 @@
 // @fretwork/ui — the Fretwork design system on MUI. Theme + fonts, the responsive AppShell, and
 // art-forward browse cards. Shared by web + desktop; router-agnostic (nav is injected).
 export { AppTheme } from "./theme/AppTheme";
-export { theme, logoFontFamily } from "./theme/theme";
+export { theme, logoFontFamily, authorFontFamily } from "./theme/theme";
 export {
   AppShell,
   type AppShellProps,
@@ -81,6 +81,7 @@ export {
   SongCard,
   type SongCardProps,
   type SongCardInstrument,
+  type SongCardAuthor,
 } from "./components/SongCard";
 export { SongGrid, SONG_CARD_COLUMNS, type SongGridProps } from "./components/SongGrid";
 export { MiniPlayer, type MiniPlayerProps } from "./components/MiniPlayer";

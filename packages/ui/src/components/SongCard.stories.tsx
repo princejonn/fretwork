@@ -55,6 +55,9 @@ const meta = {
     difficulty: ["easy", "medium", "hard", "expert"],
     difficultyLabel: "Difficulties: Easy, Medium, Hard, Expert",
     instrumentsLabel: "Instrument difficulty and intensity",
+    author: { name: "Neversoft", authors: ["Neversoft"] },
+    authorLabel: "Chart by Neversoft",
+    authorByLabel: "Chart by",
     playable: true,
     playState: "idle",
     playLabel: "Play",
@@ -100,6 +103,32 @@ export const LongText: Story = {
     subtitle: "An Artist With A Long Name · An Equally Long Album Title Here",
   },
 };
+
+// ─── Featured author (Limelight accent, soft EMHX gray; right of the difficulty badge) ──────────
+/** The picked chart's author, shown as the featured accent line. */
+export const Author: Story = {
+  args: {
+    author: { name: "Harmonix", authors: ["Harmonix"] },
+    authorLabel: "Chart by Harmonix",
+  },
+};
+/** A long / multi-author credit: the name clips on the card; clicking it opens the popover with the
+ *  full list (primary first) in the same accent font, word-wrapped. */
+export const AuthorLongName: Story = {
+  args: {
+    author: {
+      name: "TheVeryProlificCommunityCharter123",
+      authors: [
+        "TheVeryProlificCommunityCharter123",
+        "Neversoft (port)",
+        "AnotherContributor",
+      ],
+    },
+    authorLabel: "Chart by TheVeryProlificCommunityCharter123",
+  },
+};
+/** No author on the picked chart → no featured-author line (row still reserves its height). */
+export const NoAuthor: Story = { args: { author: undefined } };
 
 // ─── Bulk-download selection (subscription) ────────────────────────────────────────────────────
 /** Selection mode on → a checkbox in the trailing slot. */

@@ -42,7 +42,8 @@ export const SongCardContainer = ({
   const { current, state, progress, play } = usePlayer();
   const cardChart = useSongCardChart();
   const isCurrent = current?.id === id;
-  const { instruments, difficulty, difficultyLabel } = cardChart(charts ?? []);
+  const { instruments, difficulty, difficultyLabel, author, authorLabel, authorByLabel } =
+    cardChart(charts ?? []);
 
   return (
     <SongCard
@@ -53,6 +54,9 @@ export const SongCardContainer = ({
       difficulty={difficulty}
       difficultyLabel={difficultyLabel}
       instrumentsLabel={t("song.instruments")}
+      author={author}
+      authorLabel={authorLabel}
+      authorByLabel={authorByLabel}
       playable={hasPreview}
       playState={isCurrent ? state : "idle"}
       progress={isCurrent ? progress : 0}

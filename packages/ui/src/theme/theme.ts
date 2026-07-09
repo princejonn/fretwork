@@ -3,6 +3,9 @@ import { createTheme } from "@mui/material/styles";
 /** The Fretwork logo/wordmark face — Protest Strike (loaded via @fontsource in `fonts`). */
 export const logoFontFamily = '"Protest Strike", system-ui, sans-serif';
 
+/** Decorative accent face for the featured chart author on song cards — Limelight (via @fontsource). */
+export const authorFontFamily = '"Limelight", system-ui, sans-serif';
+
 const bodyFontFamily = '"Arimo", "Helvetica Neue", Arial, sans-serif';
 
 /**

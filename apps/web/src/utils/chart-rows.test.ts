@@ -189,3 +189,45 @@ describe("downloadCardChart", () => {
     expect(res).toEqual({ instruments: [], difficulty: [] });
   });
 });
+
+// The featured-author line only surfaces when the picked chart's PRIMARY author is one of the user's
+// preferred authors — otherwise the card stays quiet (undefined).
+describe("downloadCardChart — featured author", () => {
+  const preferNeversoft = settings({ authorPriority: [{ id: "a1", name: "Neversoft" }] });
+
+  it("surfaces the primary author (+ full credit) when it's a preferred author", () => {
+    const { author } = downloadCardChart(
+      [chart({ authors: ["Neversoft", "Helper"] })],
+      preferNeversoft,
+      instruments,
+    );
+    expect(author).toEqual({ name: "Neversoft", authors: ["Neversoft", "Helper"] });
+  });
+
+  it("omits it when the primary author is not preferred", () => {
+    const { author } = downloadCardChart(
+      [chart({ authors: ["Stranger"] })],
+      preferNeversoft,
+      instruments,
+    );
+    expect(author).toBeUndefined();
+  });
+
+  it("omits it when a preferred author is only a SECONDARY credit, not the primary", () => {
+    const { author } = downloadCardChart(
+      [chart({ authors: ["Community", "Neversoft"] })],
+      preferNeversoft,
+      instruments,
+    );
+    expect(author).toBeUndefined();
+  });
+
+  it("omits it when the user has no preferred authors", () => {
+    const { author } = downloadCardChart(
+      [chart({ authors: ["Neversoft"] })],
+      settings(),
+      instruments,
+    );
+    expect(author).toBeUndefined();
+  });
+});
