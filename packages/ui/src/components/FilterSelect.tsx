@@ -38,7 +38,8 @@ export const FilterSelect = ({
   return (
     <FormControl
       size="small"
-      sx={{ minWidth }}
+      // Full width on mobile (matches the suggest facets); compact on ≥sm so the filter row wraps.
+      sx={{ width: { xs: "100%", sm: "auto" }, minWidth: { sm: minWidth } }}
     >
       <InputLabel id={`filter-${label}`}>{label}</InputLabel>
       <Select

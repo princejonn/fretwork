@@ -67,7 +67,6 @@ export const RangeField = ({
           slotProps={{ htmlInput: { step, "aria-label": `${label} ${t("filter.min")}` } }}
           sx={{ width: 96 }}
         />
-        <Typography color="text.secondary">–</Typography>
         <TextField
           size="small"
           type="number"
