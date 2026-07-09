@@ -65,17 +65,27 @@ export const SuggestField = ({
           component="li"
           key={key}
           {...rest}
-          sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}
         >
-          <span>{option.name}</span>
-          <Typography
-            component="span"
-            variant="caption"
-            color="text.secondary"
-            sx={{ flexShrink: 0 }}
+          {/* Inner box owns the layout so `space-between` has full width to push the count right. */}
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "baseline",
+              width: "100%",
+              gap: 2,
+            }}
           >
-            {songsLabel(option.songs)}
-          </Typography>
+            <span>{option.name}</span>
+            <Typography
+              component="span"
+              variant="caption"
+              color="text.secondary"
+              sx={{ flexShrink: 0 }}
+            >
+              {songsLabel(option.songs)}
+            </Typography>
+          </Box>
         </Box>
       );
     }}
