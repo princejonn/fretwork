@@ -3,6 +3,7 @@ import { pickBestChart } from "@fretwork/platform";
 import {
   Breadcrumbs,
   ChartTable,
+  CollageCard,
   DetailHeader,
   ListenSection,
   SongActions,
@@ -193,6 +194,37 @@ export const SongDetailPage = () => {
             links={s.links}
             songLabel={s.name}
           />
+
+          {/* Setlists this song appears in — small collage cards linking to each setlist. Box-art
+              setlists show their cover as a single tile; community/coverless ones show a top-song
+              collage. */}
+          {s.setlists.length > 0 ? (
+            <Box sx={{ mt: 4 }}>
+              <Typography
+                variant="h5"
+                sx={{ fontWeight: 700, mb: 1 }}
+              >
+                {t("song.inSetlists")}
+              </Typography>
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)" },
+                  gap: 1.5,
+                }}
+              >
+                {s.setlists.map((sl) => (
+                  <CollageCard
+                    key={sl.id}
+                    title={sl.name}
+                    subtitle={t("browse.songCount", { count: sl.songCount })}
+                    tiles={sl.artUrl ? [sl.artUrl] : sl.coverTiles}
+                    onClick={() => navigate(`/setlists/${sl.id}`)}
+                  />
+                ))}
+              </Box>
+            </Box>
+          ) : null}
         </>
       )}
     </Box>

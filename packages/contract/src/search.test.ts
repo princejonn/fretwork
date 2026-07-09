@@ -92,7 +92,17 @@ describe("searchResponseSchema", () => {
           artUrl: "https://files.enchor.us/albumart/abc.jpg",
           chartCount: 1,
           totalCharts: 9,
-          setlists: [{ id: "rb1", role: "official" }],
+          setlists: [
+            {
+              id: "rb1",
+              slug: "rock-band",
+              name: "Rock Band",
+              role: "official",
+              artUrl: null,
+              coverTiles: [],
+              songCount: 84,
+            },
+          ],
           links: [],
           // Search results carry the NARROW card chart (instruments + authors + issue severity
           // counts) — no download urls / flags / nps; those ride song detail.
@@ -137,7 +147,17 @@ describe("songDetailSchema", () => {
       artUrl: "https://files.enchor.us/albumart/abc.jpg",
       chartCount: 1,
       totalCharts: 9,
-      setlists: [{ id: "rb1", role: "official" }],
+      setlists: [
+        {
+          id: "rb1",
+          slug: "rock-band",
+          name: "Rock Band",
+          role: "official",
+          artUrl: null,
+          coverTiles: [],
+          songCount: 84,
+        },
+      ],
       links: [],
       charts: [
         {

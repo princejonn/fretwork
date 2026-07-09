@@ -113,7 +113,10 @@
     "subscribe": "Tilaa",
     "instruments": "Soittimen vaikeus ja intensiteetti",
     "difficulties": "Vaikeustasot: {{list}}",
-    "remind": "Muistuta minua"
+    "remind": "Muistuta minua",
+    "chartBy": "Chartin tekijä: {{author}}",
+    "chartByLabel": "Chartin tekijä",
+    "inSetlists": "Setlisteissä"
   },
   "issueGroup": {
     "folder": "Tiedostot",

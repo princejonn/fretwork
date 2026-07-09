@@ -8,7 +8,7 @@ import {
 } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
 import { nameFilter } from "../utils/name-filter.js";
-import { fetchCoverTiles } from "../utils/setlist-cover-tiles.js";
+import { fetchCoverTiles } from "../../../utils/setlist-cover-tiles.js";
 import {
   setlistSeries,
   seriesRank,

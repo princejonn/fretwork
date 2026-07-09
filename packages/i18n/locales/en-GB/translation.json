@@ -113,7 +113,10 @@
     "subscribe": "Subscribe",
     "instruments": "Instrument difficulty and intensity",
     "difficulties": "Difficulties: {{list}}",
-    "remind": "Remind me"
+    "remind": "Remind me",
+    "chartBy": "Chart by {{author}}",
+    "chartByLabel": "Chart by",
+    "inSetlists": "In setlists"
   },
   "issueGroup": {
     "folder": "Files",

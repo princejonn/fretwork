@@ -113,7 +113,10 @@
     "subscribe": "Abbonati",
     "instruments": "Difficoltà e intensità dello strumento",
     "difficulties": "Difficoltà: {{list}}",
-    "remind": "Ricordamelo"
+    "remind": "Ricordamelo",
+    "chartBy": "Chart di {{author}}",
+    "chartByLabel": "Chart di",
+    "inSetlists": "Nelle setlist"
   },
   "issueGroup": {
     "folder": "File",

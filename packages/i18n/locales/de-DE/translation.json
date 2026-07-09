@@ -113,7 +113,10 @@
     "subscribe": "Abonnieren",
     "instruments": "Schwierigkeit und Intensität des Instruments",
     "difficulties": "Schwierigkeitsgrade: {{list}}",
-    "remind": "Erinnere mich"
+    "remind": "Erinnere mich",
+    "chartBy": "Chart von {{author}}",
+    "chartByLabel": "Chart von",
+    "inSetlists": "In Setlists"
   },
   "issueGroup": {
     "folder": "Dateien",

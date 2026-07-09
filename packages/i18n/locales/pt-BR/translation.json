@@ -113,7 +113,10 @@
     "subscribe": "Assinar",
     "instruments": "Dificuldade e intensidade do instrumento",
     "difficulties": "Dificuldades: {{list}}",
-    "remind": "Lembrar-me"
+    "remind": "Lembrar-me",
+    "chartBy": "Chart por {{author}}",
+    "chartByLabel": "Chart por",
+    "inSetlists": "Em setlists"
   },
   "issueGroup": {
     "folder": "Arquivos",

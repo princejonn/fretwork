@@ -113,7 +113,10 @@
     "subscribe": "Prenumerera",
     "instruments": "Instrumentets svårighetsgrad och intensitet",
     "difficulties": "Svårighetsgrader: {{list}}",
-    "remind": "Påminn mig"
+    "remind": "Påminn mig",
+    "chartBy": "Chart av {{author}}",
+    "chartByLabel": "Chart av",
+    "inSetlists": "I setlistor"
   },
   "issueGroup": {
     "folder": "Filer",

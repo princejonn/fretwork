@@ -30,6 +30,7 @@ import {
 import type { Song } from "../../../proteus/postgres/entities/index.js";
 import { embedUrl } from "../../../utils/embed-url.js";
 import { DISPLAY_PROVIDERS } from "../../../utils/providers.js";
+import { fetchCoverTiles } from "../../../utils/setlist-cover-tiles.js";
 import type { SetlistNode } from "./setlist-fragment.js";
 import type { SqlFrag } from "./sql-fragment.js";
 
@@ -310,20 +311,37 @@ export async function projectSongs(
 
   const chartsBySong = groupBy(charts, (c) => c.songId);
 
-  // Song → setlist memberships. Detail only: kept off search results to keep that page lean (the
-  // shared base defaults it to []). `role` is the membership node's role key (base/dlc/…).
+  // Song → setlist memberships, hydrated to what a compact setlist card needs (name + cover + count +
+  // role). Detail only: kept off search results to keep that page lean (the shared base defaults it to
+  // []). Coverless (community) setlists get a top-song cover collage; box-art setlists use artUrl.
   const setlistSongs =
     mode === "detail" && songIds.length
       ? await source.repository(SetlistSong).find({ songId: { $in: songIds } })
       : [];
+  const setlistIds = uniq(setlistSongs.map((ss) => ss.setlistId));
+  const setlistRows = setlistIds.length
+    ? await source.repository(Setlist).find({ id: { $in: setlistIds } })
+    : [];
+  const setlistById = new Map(setlistRows.map((sl) => [sl.id, sl]));
+  const coverlessIds = setlistRows.filter((sl) => !sl.artUrl).map((sl) => sl.id);
+  const tilesBySetlist = coverlessIds.length
+    ? await fetchCoverTiles(source, coverlessIds)
+    : new Map<string, string[]>();
+
   const setlistsBySong = new Map<string, SongDetail["setlists"]>();
   for (const ss of setlistSongs) {
     if (!ss.songId) continue;
-    const roleId = lk.setlistNodes.get(ss.setlistId)?.roleId ?? null;
+    const sl = setlistById.get(ss.setlistId);
+    if (!sl) continue;
     const arr = setlistsBySong.get(ss.songId) ?? [];
     arr.push({
-      id: ss.setlistId,
-      role: roleId ? (lk.setlistRole.get(roleId) ?? "") : "",
+      id: sl.id,
+      slug: sl.slug,
+      name: sl.name,
+      role: sl.roleId ? (lk.setlistRole.get(sl.roleId) ?? null) : null,
+      artUrl: sl.artUrl,
+      coverTiles: sl.artUrl ? [] : (tilesBySetlist.get(sl.id) ?? []),
+      songCount: sl.songCount,
     });
     setlistsBySong.set(ss.songId, arr);
   }

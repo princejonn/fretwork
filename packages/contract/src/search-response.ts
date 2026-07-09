@@ -50,11 +50,19 @@ export const songChartSchema = z.object({
 
 export type SongChart = z.infer<typeof songChartSchema>;
 
-/** A song's membership in a setlist (song-level): `id` = the setlist node the song belongs to (link
- *  to `/setlists/:id`), `role` = that node's role key (e.g. `base` / `dlc` / `ondisc`). */
+/** A song's membership in a setlist (song-level), carrying what a compact setlist card needs. `id`
+ *  links to `/setlists/:id`; `name` is the (leaf) setlist's display name (e.g. "Rock Band 3 — store",
+ *  "Custom Songs Central"); `role` is its role key (`official`/`store`/`track`/…, null for a bare
+ *  parent). Cover: `artUrl` when the setlist has box art, else `coverTiles` (up to 4 top-song covers
+ *  for a collage). `songCount` for the card subtitle. */
 export const songSetlistSchema = z.object({
   id: z.string(),
-  role: z.string(),
+  slug: z.string(),
+  name: z.string(),
+  role: z.string().nullable(),
+  artUrl: z.string().nullable(),
+  coverTiles: z.array(z.string()),
+  songCount: z.number(),
 });
 
 /** An external music-service link for a song (Deezer / Apple Music / iTunes Store), from the

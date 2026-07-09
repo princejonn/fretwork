@@ -6,7 +6,7 @@ import {
   SetlistRole,
 } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
-import { fetchCoverTiles } from "../utils/setlist-cover-tiles.js";
+import { fetchCoverTiles } from "../../../utils/setlist-cover-tiles.js";
 import { setlistSeries } from "../utils/setlist-series.js";
 import { setlistRequestSchema } from "../schemas/setlist-request.js";
 

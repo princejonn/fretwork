@@ -113,7 +113,10 @@
     "subscribe": "Abonneren",
     "instruments": "Moeilijkheid en intensiteit van het instrument",
     "difficulties": "Moeilijkheidsgraden: {{list}}",
-    "remind": "Herinner mij"
+    "remind": "Herinner mij",
+    "chartBy": "Chart door {{author}}",
+    "chartByLabel": "Chart door",
+    "inSetlists": "In setlists"
   },
   "issueGroup": {
     "folder": "Bestanden",
