@@ -17,7 +17,12 @@
   "search": {
     "filter": "Filteren…",
     "placeholder": "Zoek nummers…",
-    "prompt": "Zoek een nummer, artiest of album."
+    "prompt": "Zoek een nummer, artiest of album.",
+    "group": {
+      "chart": "Chart",
+      "details": "Details",
+      "ranges": "Bereiken"
+    }
   },
   "browse": {
     "title": "Bladeren",
@@ -53,10 +58,7 @@
     "instruments": "Instrumenten",
     "difficulties": "Moeilijkheid",
     "flags": "Kenmerken",
-    "issues": "Problemen",
-    "cleanOnly": "Alleen foutloze charts",
     "clear": "Filters wissen",
-    "more": "Meer filters",
     "artist": "Artiest",
     "album": "Album",
     "genre": "Genre",

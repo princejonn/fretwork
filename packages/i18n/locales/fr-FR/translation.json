@@ -17,7 +17,12 @@
   "search": {
     "filter": "Filtrer…",
     "placeholder": "Rechercher des chansons…",
-    "prompt": "Recherchez une chanson, un artiste ou un album."
+    "prompt": "Recherchez une chanson, un artiste ou un album.",
+    "group": {
+      "chart": "Chart",
+      "details": "Détails",
+      "ranges": "Plages"
+    }
   },
   "browse": {
     "title": "Parcourir",
@@ -53,10 +58,7 @@
     "instruments": "Instruments",
     "difficulties": "Difficulté",
     "flags": "Caractéristiques",
-    "issues": "Problèmes",
-    "cleanOnly": "Charts sans problème uniquement",
     "clear": "Effacer les filtres",
-    "more": "Plus de filtres",
     "artist": "Artiste",
     "album": "Album",
     "genre": "Genre",

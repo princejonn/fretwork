@@ -17,7 +17,12 @@
   "search": {
     "filter": "Filtrer…",
     "placeholder": "Søk etter sanger…",
-    "prompt": "Søk etter en sang, artist eller album."
+    "prompt": "Søk etter en sang, artist eller album.",
+    "group": {
+      "chart": "Chart",
+      "details": "Detaljer",
+      "ranges": "Områder"
+    }
   },
   "browse": {
     "title": "Utforsk",
@@ -53,10 +58,7 @@
     "instruments": "Instrumenter",
     "difficulties": "Vanskelighetsgrad",
     "flags": "Egenskaper",
-    "issues": "Problemer",
-    "cleanOnly": "Kun feilfrie charts",
     "clear": "Tøm filtre",
-    "more": "Flere filtre",
     "artist": "Artist",
     "album": "Album",
     "genre": "Sjanger",

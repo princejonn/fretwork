@@ -17,7 +17,12 @@
   "search": {
     "filter": "Suodata…",
     "placeholder": "Hae kappaleita…",
-    "prompt": "Hae kappaletta, artistia tai albumia."
+    "prompt": "Hae kappaletta, artistia tai albumia.",
+    "group": {
+      "chart": "Chart",
+      "details": "Tiedot",
+      "ranges": "Alueet"
+    }
   },
   "browse": {
     "title": "Selaa",
@@ -53,10 +58,7 @@
     "instruments": "Soittimet",
     "difficulties": "Vaikeustaso",
     "flags": "Ominaisuudet",
-    "issues": "Ongelmat",
-    "cleanOnly": "Vain virheettömät chartit",
     "clear": "Tyhjennä suodattimet",
-    "more": "Lisää suodattimia",
     "artist": "Artisti",
     "album": "Albumi",
     "genre": "Genre",

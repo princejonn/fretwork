@@ -17,7 +17,12 @@
   "search": {
     "filter": "Filtrera…",
     "placeholder": "Sök låtar…",
-    "prompt": "Sök efter en låt, artist eller album."
+    "prompt": "Sök efter en låt, artist eller album.",
+    "group": {
+      "chart": "Chart",
+      "details": "Detaljer",
+      "ranges": "Intervall"
+    }
   },
   "browse": {
     "title": "Utforska",
@@ -53,10 +58,7 @@
     "instruments": "Instrument",
     "difficulties": "Svårighetsgrad",
     "flags": "Egenskaper",
-    "issues": "Problem",
-    "cleanOnly": "Endast felfria charts",
     "clear": "Rensa filter",
-    "more": "Fler filter",
     "artist": "Artist",
     "album": "Album",
     "genre": "Genre",

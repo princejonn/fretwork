@@ -11,9 +11,8 @@ import {
   type FilterOption,
 } from "@fretwork/ui";
 import { SongCardContainer } from "../containers/SongCardContainer";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import { Box, Button, Collapse, Stack, Typography } from "@mui/material";
-import { useState } from "react";
+import { Box, Button, Divider, Stack, Typography } from "@mui/material";
+import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { PAGE_SIZE_OPTIONS } from "../hooks/useBrowseControls";
@@ -32,13 +31,32 @@ const RANGE_FACETS: ReadonlyArray<{ key: RangeKey; step?: number }> = [
   { key: "maxNps" },
 ];
 
-// The advanced search: a free-text query + facets (sort, instruments, difficulty, features, issues)
-// over the whole catalog, into song detail. State is URL-backed (shareable); the vocab comes from
-// /config. Text/numeric/setlist facets can layer on later — these cover the core find-charts flow.
+/** A labelled group of filter controls that wrap onto multiple rows as space allows. */
+const FilterGroup: FC<PropsWithChildren<{ label: string }>> = ({ label, children }) => (
+  <Box>
+    <Typography
+      variant="overline"
+      color="text.secondary"
+      sx={{ display: "block", mb: 0.5, lineHeight: 1.6 }}
+    >
+      {label}
+    </Typography>
+    <Stack
+      direction="row"
+      sx={{ flexWrap: "wrap", gap: 1.5, alignItems: "flex-start" }}
+    >
+      {children}
+    </Stack>
+  </Box>
+);
+
+// Advanced search: a free-text query + all facets (always shown, grouped) over the whole catalog,
+// into song detail. State is URL-backed (shareable); the vocab comes from /config. Sort lives at the
+// bottom of the search box; the results grid follows.
 export const SearchPage = () => {
   const { t } = useTranslation();
-  // Dynamic i18n keys (per issue code / config key) — the typed t() only accepts literal keys.
-  // Second arg is the fallback (the proxy's English label) used when a key isn't translated yet.
+  // Dynamic i18n keys (per config key) — the typed t() only accepts literal keys. Second arg is the
+  // fallback (the proxy's English label) used when a key isn't translated yet.
   const tk = t as unknown as (key: string, fallback?: string) => string;
   const navigate = useNavigate();
   const config = useConfig();
@@ -51,17 +69,6 @@ export const SearchPage = () => {
     value: sl.id,
     label: sl.name,
   }));
-
-  // Open the advanced panel on load if any of its facets are already active (shared URL).
-  const moreActive =
-    TEXT_FACETS.some((f) => s.text[f]) ||
-    RANGE_FACETS.some(
-      ({ key }) => s.ranges[key].min != null || s.ranges[key].max != null,
-    ) ||
-    s.setlistIds.length > 0 ||
-    s.drumTypes.length > 0 ||
-    Boolean(s.source);
-  const [more, setMore] = useState(moreActive);
 
   // Translate each config key under its namespace (instrument/difficulty/flag), falling back to the
   // proxy's English label if a translation is missing.
@@ -88,76 +95,68 @@ export const SearchPage = () => {
         {t("nav.search")}
       </Typography>
 
-      <Box sx={{ mb: 2 }}>
+      {/* The search box: query + all filters (grouped, always shown) + sort at the bottom. */}
+      <Box
+        sx={{
+          mb: 4,
+          p: { xs: 1.5, sm: 2 },
+          bgcolor: "background.paper",
+          borderRadius: 2,
+        }}
+      >
         <SearchField
           value={s.value}
           onChange={s.setValue}
           placeholder={t("search.placeholder")}
         />
-      </Box>
 
-      <Stack
-        direction="row"
-        spacing={1}
-        sx={{ mb: 4, flexWrap: "wrap", gap: 1, alignItems: "center" }}
-      >
-        <SortButtons
-          options={sortOptions}
-          value={s.sort}
-          onCycle={s.cycleSort}
-        />
-        <FilterSelect
-          label={t("filter.instruments")}
-          options={vocab("instrument", c?.instruments)}
-          value={s.instruments}
-          onChange={(v) => s.setList("instruments", v)}
-        />
-        <FilterSelect
-          label={t("filter.difficulties")}
-          options={vocab("difficulty", c?.difficulties)}
-          value={s.difficulties}
-          onChange={(v) => s.setList("difficulties", v)}
-        />
-        <FilterSelect
-          label={t("filter.flags")}
-          options={vocab("flag", c?.flags)}
-          value={s.flags}
-          onChange={(v) => s.setList("flags", v)}
-        />
-        <FilterSelect
-          label={t("filter.hideProblems")}
-          options={severityOptions}
-          value={s.excludeSeverities}
-          onChange={s.setExcludeSeverities}
-          minWidth={180}
-        />
-        {s.active && (
-          <Button
-            size="small"
-            onClick={s.clear}
-          >
-            {t("filter.clear")}
-          </Button>
-        )}
-      </Stack>
-
-      <Box sx={{ mb: 4 }}>
-        <Button
-          size="small"
-          onClick={() => setMore((open) => !open)}
-          startIcon={
-            <ExpandMoreIcon
-              sx={{ transform: more ? "rotate(180deg)" : "none", transition: "0.2s" }}
-            />
-          }
+        <Stack
+          spacing={2.5}
+          sx={{ mt: 2.5 }}
         >
-          {t("filter.more")}
-        </Button>
-        <Collapse in={more}>
-          <Stack
-            direction="row"
-            sx={{ mt: 2, flexWrap: "wrap", gap: 2, alignItems: "flex-start" }}
-          >
+          <FilterGroup label={t("search.group.chart")}>
+            <FilterSelect
+              label={t("filter.instruments")}
+              options={vocab("instrument", c?.instruments)}
+              value={s.instruments}
+              onChange={(v) => s.setList("instruments", v)}
+            />
+            <FilterSelect
+              label={t("filter.difficulties")}
+              options={vocab("difficulty", c?.difficulties)}
+              value={s.difficulties}
+              onChange={(v) => s.setList("difficulties", v)}
+            />
+            <FilterSelect
+              label={t("filter.drumType")}
+              options={vocab("drumType", c?.drumTypes)}
+              value={s.drumTypes}
+              onChange={s.setDrumTypes}
+              minWidth={150}
+            />
+            <FilterSelect
+              label={t("filter.flags")}
+              options={vocab("flag", c?.flags)}
+              value={s.flags}
+              onChange={(v) => s.setList("flags", v)}
+            />
+            <FilterSelect
+              label={t("filter.hideProblems")}
+              options={severityOptions}
+              value={s.excludeSeverities}
+              onChange={s.setExcludeSeverities}
+              minWidth={180}
+            />
+            <FilterSelect
+              label={t("filter.setlist")}
+              options={setlistOptions}
+              value={s.setlistIds}
+              onChange={s.setSetlists}
+              minWidth={180}
+            />
+          </FilterGroup>
+
+          <FilterGroup label={t("search.group.details")}>
             {TEXT_FACETS.map((facet) => (
               <TextFilterField
                 key={facet}
@@ -173,6 +172,9 @@ export const SearchPage = () => {
               onCommit={s.setSource}
               minWidth={150}
             />
+          </FilterGroup>
+
+          <FilterGroup label={t("search.group.ranges")}>
             {RANGE_FACETS.map(({ key, step }) => (
               <RangeField
                 key={key}
@@ -183,22 +185,34 @@ export const SearchPage = () => {
                 step={step}
               />
             ))}
-            <FilterSelect
-              label={t("filter.drumType")}
-              options={vocab("drumType", c?.drumTypes)}
-              value={s.drumTypes}
-              onChange={s.setDrumTypes}
-              minWidth={150}
-            />
-            <FilterSelect
-              label={t("filter.setlist")}
-              options={setlistOptions}
-              value={s.setlistIds}
-              onChange={s.setSetlists}
-              minWidth={180}
-            />
-          </Stack>
-        </Collapse>
+          </FilterGroup>
+        </Stack>
+
+        {/* Sort lives at the bottom of the search box; Clear sits opposite it. */}
+        <Divider sx={{ my: 2 }} />
+        <Stack
+          direction="row"
+          sx={{
+            flexWrap: "wrap",
+            gap: 1,
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <SortButtons
+            options={sortOptions}
+            value={s.sort}
+            onCycle={s.cycleSort}
+          />
+          {s.active && (
+            <Button
+              size="small"
+              onClick={s.clear}
+            >
+              {t("filter.clear")}
+            </Button>
+          )}
+        </Stack>
       </Box>
 
       {!s.active ? (

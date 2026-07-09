@@ -17,7 +17,12 @@
   "search": {
     "filter": "Filtrar…",
     "placeholder": "Buscar músicas…",
-    "prompt": "Busque uma música, artista ou álbum."
+    "prompt": "Busque uma música, artista ou álbum.",
+    "group": {
+      "chart": "Chart",
+      "details": "Detalhes",
+      "ranges": "Intervalos"
+    }
   },
   "browse": {
     "title": "Explorar",
@@ -53,10 +58,7 @@
     "instruments": "Instrumentos",
     "difficulties": "Dificuldade",
     "flags": "Recursos",
-    "issues": "Problemas",
-    "cleanOnly": "Apenas charts sem problemas",
     "clear": "Limpar filtros",
-    "more": "Mais filtros",
     "artist": "Artista",
     "album": "Álbum",
     "genre": "Gênero",

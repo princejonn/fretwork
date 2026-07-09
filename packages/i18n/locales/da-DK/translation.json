@@ -17,7 +17,12 @@
   "search": {
     "filter": "Filtrér…",
     "placeholder": "Søg efter sange…",
-    "prompt": "Søg efter en sang, kunstner eller album."
+    "prompt": "Søg efter en sang, kunstner eller album.",
+    "group": {
+      "chart": "Chart",
+      "details": "Detaljer",
+      "ranges": "Intervaller"
+    }
   },
   "browse": {
     "title": "Gennemse",
@@ -53,10 +58,7 @@
     "instruments": "Instrumenter",
     "difficulties": "Sværhedsgrad",
     "flags": "Egenskaber",
-    "issues": "Problemer",
-    "cleanOnly": "Kun fejlfrie charts",
     "clear": "Ryd filtre",
-    "more": "Flere filtre",
     "artist": "Kunstner",
     "album": "Album",
     "genre": "Genre",
