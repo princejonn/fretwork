@@ -9,11 +9,14 @@ import {
   Chip,
   FormControlLabel,
   IconButton,
+  Radio,
+  RadioGroup,
   Stack,
   Switch,
   TextField,
   Typography,
 } from "@mui/material";
+import { DIFFICULTY_ORDER } from "@fretwork/contract";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "../hooks/use-settings";
@@ -40,15 +43,15 @@ export const SettingsPage = () => {
       ),
     );
 
-  const allDifficulties = config.data?.difficulties ?? [];
-  const requiredDifficulties = settings.requiredDifficulties;
+  const preferredDifficulty = settings.preferredDifficulty;
   const hasRequiredInstrument = settings.instruments.some((i) => i.required);
-  const toggleDifficulty = (key: string) =>
-    update({
-      requiredDifficulties: requiredDifficulties.includes(key)
-        ? requiredDifficulties.filter((d) => d !== key)
-        : [...requiredDifficulties, key],
-    });
+  // Radio list, hardest first (Expert → Easy); /config returns them easy→expert.
+  const difficultyRank = new Map<string, number>(
+    DIFFICULTY_ORDER.map((key, i) => [key, i]),
+  );
+  const orderedDifficulties = [...(config.data?.difficulties ?? [])].sort(
+    (a, b) => (difficultyRank.get(b.key) ?? -1) - (difficultyRank.get(a.key) ?? -1),
+  );
 
   const [authorInput, setAuthorInput] = useState("");
   // The complete author list, cached server-side + loaded once; the Autocomplete filters/scrolls it
@@ -174,24 +177,26 @@ export const SettingsPage = () => {
       >
         {t("settings.difficulties.help")}
       </Typography>
-      <Stack
-        direction="row"
-        sx={{ flexWrap: "wrap", gap: 1 }}
+      <RadioGroup
+        value={preferredDifficulty ?? ""}
+        onChange={(e) => update({ preferredDifficulty: e.target.value || null })}
       >
-        {allDifficulties.map((d) => {
-          const selected = requiredDifficulties.includes(d.key);
-          return (
-            <Chip
-              key={d.key}
-              label={d.label}
-              color={selected ? "primary" : "default"}
-              variant={selected ? "filled" : "outlined"}
-              onClick={() => toggleDifficulty(d.key)}
-            />
-          );
-        })}
-      </Stack>
-      {requiredDifficulties.length > 0 && !hasRequiredInstrument ? (
+        {orderedDifficulties.map((d) => (
+          <FormControlLabel
+            key={d.key}
+            value={d.key}
+            control={<Radio />}
+            label={d.label}
+          />
+        ))}
+        {/* Empty value clears the preference (radios can't otherwise deselect). */}
+        <FormControlLabel
+          value=""
+          control={<Radio />}
+          label={t("settings.difficulties.none")}
+        />
+      </RadioGroup>
+      {preferredDifficulty && !hasRequiredInstrument ? (
         <Typography
           variant="caption"
           color="warning.main"

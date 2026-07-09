@@ -225,9 +225,10 @@
     "required": "Vereist",
     "remove": "Verwijderen",
     "difficulties": {
-      "title": "Vereiste moeilijkheidsgraden",
-      "help": "De moeilijkheidsgraden die je gechart nodig hebt. Een chart telt alleen als elk van je vereiste instrumenten elke graad heeft die je hier kiest — dus “Hard” vereisen verbergt een nummer waarvan het vereiste instrument alleen op expert staat (je zou het niet op Hard kunnen spelen). Dit geldt alleen samen met een vereist instrument hierboven.",
-      "noInstrument": "Markeer hierboven een instrument als “vereist” om dit te laten werken — moeilijkheidsgraden worden op je vereiste instrumenten gecontroleerd."
+      "title": "Voorkeursmoeilijkheid",
+      "help": "De moeilijkheidsgraad die je het liefst speelt. Bij het kiezen welke chart te downloaden geven we de voorkeur aan een die deze op je vereiste instrumenten biedt — een hint, geen filter. Geldt alleen samen met een vereist instrument.",
+      "noInstrument": "Markeer hierboven een instrument als “vereist” om dit te laten werken.",
+      "none": "Geen voorkeur"
     },
     "authors": {
       "title": "Auteursprioriteit",

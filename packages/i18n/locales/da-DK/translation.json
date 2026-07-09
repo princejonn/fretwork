@@ -225,9 +225,10 @@
     "required": "Påkrævet",
     "remove": "Fjern",
     "difficulties": {
-      "title": "Påkrævede sværhedsgrader",
-      "help": "De sværhedsgrader, du skal have charted. Et chart tæller kun med, når hvert af dine påkrævede instrumenter har hver sværhedsgrad, du vælger her — så hvis du kræver “Hard”, skjules en sang, hvis påkrævede instrument kun findes på expert (du kunne ikke spille den på Hard). Dette gælder kun sammen med et påkrævet instrument ovenfor.",
-      "noInstrument": "Marker et instrument som “påkrævet” ovenfor, for at dette træder i kraft — sværhedsgrader tjekkes på dine påkrævede instrumenter."
+      "title": "Foretrukken sværhedsgrad",
+      "help": "Den sværhedsgrad du bedst kan lide at spille. Når vi vælger hvilket chart der skal downloades, foretrækker vi et, der tilbyder den på dine påkrævede instrumenter — et vink, ikke et filter. Gælder kun sammen med et påkrævet instrument.",
+      "noInstrument": "Markér et instrument som “påkrævet” ovenfor, for at dette træder i kraft.",
+      "none": "Ingen præference"
     },
     "authors": {
       "title": "Prioritering af forfattere",

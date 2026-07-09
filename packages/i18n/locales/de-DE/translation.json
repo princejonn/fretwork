@@ -225,9 +225,10 @@
     "required": "Erforderlich",
     "remove": "Entfernen",
     "difficulties": {
-      "title": "Erforderliche Schwierigkeitsgrade",
-      "help": "Die Schwierigkeitsstufen, die du gechartet brauchst. Ein Chart zählt nur, wenn jedes deiner erforderlichen Instrumente jede hier gewählte Stufe chartet — bei „Hard“ wird also ein Song ausgeblendet, dessen erforderliches Instrument nur auf Expert vorliegt (du könntest ihn nicht auf Hard spielen). Das gilt nur zusammen mit einem erforderlichen Instrument oben.",
-      "noInstrument": "Markiere oben ein Instrument als „erforderlich“, damit dies wirkt — Schwierigkeitsgrade werden bei deinen erforderlichen Instrumenten geprüft."
+      "title": "Bevorzugter Schwierigkeitsgrad",
+      "help": "Der Schwierigkeitsgrad, den du am liebsten spielst. Bei der Auswahl des herunterzuladenden Charts bevorzugen wir eines, das ihn auf deinen erforderlichen Instrumenten bietet — ein Hinweis, kein Filter. Gilt nur zusammen mit einem erforderlichen Instrument.",
+      "noInstrument": "Markiere oben ein Instrument als „erforderlich“, damit dies wirksam wird.",
+      "none": "Keine Präferenz"
     },
     "authors": {
       "title": "Autoren-Priorität",

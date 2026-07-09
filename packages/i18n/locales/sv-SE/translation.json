@@ -225,9 +225,10 @@
     "required": "Obligatorisk",
     "remove": "Ta bort",
     "difficulties": {
-      "title": "Obligatoriska svårighetsgrader",
-      "help": "Svårighetsgraderna du behöver chartade. Ett chart räknas bara när vart och ett av dina obligatoriska instrument är chartat på varje grad du väljer här — så att kräva “Hard” döljer en låt vars obligatoriska instrument bara finns på expert (du skulle inte kunna spela den på Hard). Detta gäller endast tillsammans med ett obligatoriskt instrument ovan.",
-      "noInstrument": "Markera ett instrument som “obligatoriskt” ovan för att detta ska gälla — svårighetsgrader kontrolleras på dina obligatoriska instrument."
+      "title": "Föredragen svårighetsgrad",
+      "help": "Svårighetsgraden du helst spelar. När vi väljer vilket chart som ska laddas ner föredrar vi ett som erbjuder den på dina obligatoriska instrument — en vink, inte ett filter. Gäller bara tillsammans med ett obligatoriskt instrument.",
+      "noInstrument": "Markera ett instrument som “obligatoriskt” ovan för att detta ska få effekt.",
+      "none": "Ingen preferens"
     },
     "authors": {
       "title": "Prioritering av upphovspersoner",

@@ -35,7 +35,7 @@ const chart = (over: ChartOver = {}): SongChart => {
 const settings = (over: Partial<Settings> = {}): Settings => ({
   instruments: [],
   authorPriority: [],
-  requiredDifficulties: [],
+  preferredDifficulty: null,
   ...over,
 });
 
@@ -63,59 +63,12 @@ describe("satisfiesRequired", () => {
     ).toBe(false);
   });
 
-  it("requires each required difficulty on every required instrument", () => {
+  it("does NOT drop a chart for lacking the preferred difficulty (soft, not a filter)", () => {
     const s = settings({
       instruments: [{ key: "guitar", required: true }],
-      requiredDifficulties: ["hard"],
+      preferredDifficulty: "hard",
     });
-    // guitar charts hard → ok
-    expect(
-      satisfiesRequired(
-        chart({
-          instruments: [{ instrument: "guitar", difficulties: ["hard", "expert"] }],
-        }),
-        s,
-      ),
-    ).toBe(true);
-    // guitar is expert-only → the required "hard" isn't reachable → excluded
-    expect(
-      satisfiesRequired(
-        chart({ instruments: [{ instrument: "guitar", difficulties: ["expert"] }] }),
-        s,
-      ),
-    ).toBe(false);
-    // guitar only easy/medium → still no hard → excluded
-    expect(
-      satisfiesRequired(
-        chart({
-          instruments: [{ instrument: "guitar", difficulties: ["easy", "medium"] }],
-        }),
-        s,
-      ),
-    ).toBe(false);
-  });
-
-  it("checks the difficulty on the required instrument, not some other instrument", () => {
-    const s = settings({
-      instruments: [{ key: "guitar", required: true }],
-      requiredDifficulties: ["hard"],
-    });
-    // drums has hard but the required instrument (guitar) is expert-only → excluded
-    expect(
-      satisfiesRequired(
-        chart({
-          instruments: [
-            { instrument: "guitar", difficulties: ["expert"] },
-            { instrument: "drums", difficulties: ["easy", "medium", "hard", "expert"] },
-          ],
-        }),
-        s,
-      ),
-    ).toBe(false);
-  });
-
-  it("is a no-op difficulty filter when no instrument is required", () => {
-    const s = settings({ requiredDifficulties: ["hard"] }); // no required instruments
+    // guitar is expert-only (no hard) — still a candidate; difficulty only weighs the ranking.
     expect(
       satisfiesRequired(
         chart({ instruments: [{ instrument: "guitar", difficulties: ["expert"] }] }),
@@ -208,6 +161,39 @@ describe("pickBestChart", () => {
       priority,
     );
     expect(primaryWins?.id).toBe("primary");
+  });
+
+  it("prefers a chart that charts the preferred difficulty on the required instrument", () => {
+    const s = settings({
+      instruments: [{ key: "guitar", required: true }],
+      preferredDifficulty: "hard",
+    });
+    const best = pickBestChart(
+      [
+        chart({
+          id: "expertOnly",
+          instruments: [{ instrument: "guitar", difficulties: ["expert"] }],
+        }),
+        chart({
+          id: "hasHard",
+          instruments: [{ instrument: "guitar", difficulties: ["hard", "expert"] }],
+        }),
+      ],
+      s,
+    );
+    expect(best?.id).toBe("hasHard");
+
+    // …but a chart lacking it is still returned when it's the only candidate (soft, not a filter).
+    const sole = pickBestChart(
+      [
+        chart({
+          id: "expertOnly",
+          instruments: [{ instrument: "guitar", difficulties: ["expert"] }],
+        }),
+      ],
+      s,
+    );
+    expect(sole?.id).toBe("expertOnly");
   });
 
   it("prefers wider coverage of wanted instruments over official", () => {

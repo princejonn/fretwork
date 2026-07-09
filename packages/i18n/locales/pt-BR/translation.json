@@ -225,9 +225,10 @@
     "required": "Obrigatório",
     "remove": "Remover",
     "difficulties": {
-      "title": "Dificuldades obrigatórias",
-      "help": "Os níveis de dificuldade que você precisa ter no chart. Um chart só conta quando cada um dos seus instrumentos obrigatórios tem cada nível que você escolher aqui — então exigir “Hard” oculta uma música cujo instrumento obrigatório só existe no expert (você não conseguiria tocá-la no Hard). Isso só se aplica junto com um instrumento obrigatório acima.",
-      "noInstrument": "Marque um instrumento como “obrigatório” acima para que isto tenha efeito — as dificuldades são verificadas nos seus instrumentos obrigatórios."
+      "title": "Dificuldade preferida",
+      "help": "A dificuldade que você prefere tocar. Ao escolher qual chart baixar, preferimos um que a ofereça nos seus instrumentos exigidos — uma sugestão, não um filtro. Só se aplica junto a um instrumento exigido.",
+      "noInstrument": "Marque um instrumento como “exigido” acima para que isto tenha efeito.",
+      "none": "Sem preferência"
     },
     "authors": {
       "title": "Prioridade de autores",

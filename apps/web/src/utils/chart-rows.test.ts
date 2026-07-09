@@ -34,7 +34,7 @@ const chart = (
 const settings = (over: Partial<Settings> = {}): Settings => ({
   instruments: [],
   authorPriority: [],
-  requiredDifficulties: [],
+  preferredDifficulty: null,
   ...over,
 });
 
@@ -177,13 +177,10 @@ describe("downloadCardChart", () => {
     expect(difficulty).toEqual(["easy", "medium", "hard", "expert"]);
   });
 
-  it("is empty when no chart satisfies the required instruments + difficulties", () => {
+  it("is empty when no chart charts the required instrument", () => {
     const res = downloadCardChart(
       [chart({ instruments: [{ instrument: "guitar", difficulties: ["expert"] }] })],
-      settings({
-        instruments: [{ key: "guitar", required: true }],
-        requiredDifficulties: ["hard"], // guitar is expert-only → excluded
-      }),
+      settings({ instruments: [{ key: "drums", required: true }] }), // no chart has drums
       instruments,
     );
     expect(res).toEqual({ instruments: [], difficulty: [] });

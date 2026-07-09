@@ -17,7 +17,7 @@ describe("browserSettingsStore", () => {
     expect(browserSettingsStore.get()).toEqual({
       instruments: [],
       authorPriority: [],
-      requiredDifficulties: [],
+      preferredDifficulty: null,
     });
   });
 
@@ -25,12 +25,12 @@ describe("browserSettingsStore", () => {
     browserSettingsStore.set({
       instruments: [{ key: "guitar", required: true }],
       authorPriority: [{ id: "a1", name: "Harmonix" }],
-      requiredDifficulties: ["hard"],
+      preferredDifficulty: "hard",
     });
     const s = browserSettingsStore.get();
     expect(s.instruments).toEqual([{ key: "guitar", required: true }]);
     expect(s.authorPriority).toEqual([{ id: "a1", name: "Harmonix" }]);
-    expect(s.requiredDifficulties).toEqual(["hard"]);
+    expect(s.preferredDifficulty).toBe("hard");
   });
 
   it("notifies subscribers on set (and stops after unsubscribe)", () => {
@@ -39,14 +39,14 @@ describe("browserSettingsStore", () => {
     browserSettingsStore.set({
       instruments: [],
       authorPriority: [],
-      requiredDifficulties: [],
+      preferredDifficulty: null,
     });
     expect(listener).toHaveBeenCalledTimes(1);
     unsub();
     browserSettingsStore.set({
       instruments: [],
       authorPriority: [],
-      requiredDifficulties: [],
+      preferredDifficulty: null,
     });
     expect(listener).toHaveBeenCalledTimes(1);
   });
@@ -57,6 +57,6 @@ describe("browserSettingsStore", () => {
       JSON.stringify({ authorPriority: [{ id: "x", name: "Y" }] }),
     );
     expect(browserSettingsStore.get().instruments).toEqual([]);
-    expect(browserSettingsStore.get().requiredDifficulties).toEqual([]);
+    expect(browserSettingsStore.get().preferredDifficulty).toBeNull();
   });
 });

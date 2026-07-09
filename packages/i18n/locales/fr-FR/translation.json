@@ -225,9 +225,10 @@
     "required": "Requis",
     "remove": "Supprimer",
     "difficulties": {
-      "title": "Difficultés requises",
-      "help": "Les niveaux de difficulté qu’il te faut chartés. Un chart n’est valable que si chacun de tes instruments requis est charté à chaque niveau choisi ici — exiger « Hard » masque donc un morceau dont l’instrument requis n’existe qu’en expert (tu ne pourrais pas le jouer en Hard). Cela ne s’applique qu’avec un instrument requis ci-dessus.",
-      "noInstrument": "Marque un instrument comme « requis » ci-dessus pour que cela s’applique — les difficultés sont vérifiées sur tes instruments requis."
+      "title": "Difficulté préférée",
+      "help": "La difficulté que vous aimez jouer. Au moment de choisir le chart à télécharger, nous préférons celui qui la propose sur vos instruments requis — une suggestion, pas un filtre. S’applique uniquement avec un instrument requis.",
+      "noInstrument": "Marquez un instrument comme « requis » ci-dessus pour que cela prenne effet.",
+      "none": "Aucune préférence"
     },
     "authors": {
       "title": "Priorité des auteurs",

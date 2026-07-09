@@ -25,16 +25,17 @@ export interface Settings {
   instruments: InstrumentPref[];
   /** Ordered author priority — used to pick the best chart when downloading. */
   authorPriority: AuthorPref[];
-  /** Difficulty tiers (config keys: easy/medium/hard/expert) that must be charted **on every
-   *  required instrument** for a chart to qualify — a hard filter in the chart pick. Only bites
-   *  alongside a required instrument (nothing to apply them to otherwise). */
-  requiredDifficulties: string[];
+  /** The single difficulty tier (config key easy/medium/hard/expert) the user prefers to play, or
+   *  null for no preference. A SOFT signal in the chart pick — a chart that charts this tier on every
+   *  required instrument ranks higher — not a hard filter (you still get a chart if none match). Only
+   *  weighs alongside a required instrument (nothing to apply it to otherwise). */
+  preferredDifficulty: string | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   instruments: [],
   authorPriority: [],
-  requiredDifficulties: [],
+  preferredDifficulty: null,
 };
 
 /**

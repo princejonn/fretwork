@@ -225,9 +225,10 @@
     "required": "Required",
     "remove": "Remove",
     "difficulties": {
-      "title": "Required difficulties",
-      "help": "Difficulty tiers you need charted. A chart only qualifies when every one of your required instruments charts each tier you pick here — so requiring “Hard” hides a song whose required instrument is expert-only (you couldn’t play it on Hard). This applies only alongside a required instrument above.",
-      "noInstrument": "Mark an instrument “required” above for this to take effect — difficulties are checked on your required instruments."
+      "title": "Preferred difficulty",
+      "help": "The difficulty you like to play. When picking which chart to download we prefer one that offers it on your required instruments — a nudge, not a filter. Only applies alongside a required instrument.",
+      "noInstrument": "Mark an instrument “required” above for this to take effect.",
+      "none": "No preference"
     },
     "authors": {
       "title": "Author priority",
