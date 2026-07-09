@@ -56,11 +56,6 @@ export type BrowseAuthor = z.infer<typeof browseAuthorSchema>;
 export const authorsResponseSchema = paginatedSchema(browseAuthorSchema);
 export type AuthorsResponse = Paginated<BrowseAuthor>;
 
-/** The complete author list (unpaginated) for the settings author-priority picker — a small,
- *  bounded set, served flat + cached server-side so the client filters/sorts it locally. */
-export const allAuthorsResponseSchema = z.array(browseAuthorSchema);
-export type AllAuthorsResponse = BrowseAuthor[];
-
 /** One song in a browse list (e.g. a genre's songs) — lightweight, no charts.
  *  The client fetches a song's charts separately when it needs them. */
 export const browseSongSchema = z.object({

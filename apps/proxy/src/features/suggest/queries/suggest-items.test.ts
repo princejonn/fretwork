@@ -33,11 +33,21 @@ describe("suggestItems", () => {
     expect(params).toEqual(["%meta\\%llic%", 5]); // LIKE wildcard in the term is escaped
   });
 
-  it("author ranks by chart_count as its song measure", async () => {
-    const { source, calls } = fakeSource([]);
-    await suggestItems(source, "author", "harmon", 20);
-    expect(calls[0].sql).toContain('FROM "Author"');
-    expect(calls[0].sql).toContain("chart_count AS songs");
+  it("author ranks by chart_count + carries the `official` flag; other kinds omit it", async () => {
+    const author = fakeSource([
+      { id: "aut_1", name: "Harmonix", songs: 2806, official: true },
+    ]);
+    expect(await suggestItems(author.source, "author", "harmon", 20)).toEqual([
+      { id: "aut_1", name: "Harmonix", songs: 2806, official: true },
+    ]);
+    expect(author.calls[0].sql).toContain('FROM "Author"');
+    expect(author.calls[0].sql).toContain("is_official AS official");
+
+    // A non-author row has no `official` column → the key is omitted (not `undefined`).
+    const artist = fakeSource([{ id: "art_1", name: "Metallica", songs: 192 }]);
+    expect(await suggestItems(artist.source, "artist", "meta", 20)).toEqual([
+      { id: "art_1", name: "Metallica", songs: 192 },
+    ]);
   });
 
   it("source has no entity — a live distinct-song count, the pack name as the id", async () => {

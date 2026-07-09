@@ -11,7 +11,8 @@ const QUERIES: Record<SuggestKind, string> = {
   artist: `SELECT id, name, song_count AS songs FROM "Artist" WHERE name ILIKE $1 ORDER BY songs DESC, name ASC LIMIT $2`,
   album: `SELECT id, name, song_count AS songs FROM "Album" WHERE name ILIKE $1 ORDER BY songs DESC, name ASC LIMIT $2`,
   genre: `SELECT id, name, song_count AS songs FROM "Genre" WHERE name ILIKE $1 ORDER BY songs DESC, name ASC LIMIT $2`,
-  author: `SELECT id, name, chart_count AS songs FROM "Author" WHERE name ILIKE $1 ORDER BY songs DESC, name ASC LIMIT $2`,
+  // author carries `official` (studio flag) — the settings picker keeps it for the chart pick.
+  author: `SELECT id, name, chart_count AS songs, is_official AS official FROM "Author" WHERE name ILIKE $1 ORDER BY songs DESC, name ASC LIMIT $2`,
   source: `SELECT source AS id, source AS name, COUNT(DISTINCT song_id)::int AS songs FROM "Chart" WHERE source ILIKE $1 GROUP BY source ORDER BY songs DESC, source ASC LIMIT $2`,
 };
 
@@ -25,11 +26,18 @@ export const suggestItems = async (
 ): Promise<SuggestItem[]> => {
   const client = await source.client<PoolClient>();
   try {
-    const res = await client.query<{ id: string; name: string; songs: number | string }>(
-      QUERIES[kind],
-      [`%${escapeLike(q)}%`, limit],
-    );
-    return res.rows.map((r) => ({ id: r.id, name: r.name, songs: Number(r.songs) }));
+    const res = await client.query<{
+      id: string;
+      name: string;
+      songs: number | string;
+      official?: boolean;
+    }>(QUERIES[kind], [`%${escapeLike(q)}%`, limit]);
+    return res.rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      songs: Number(r.songs),
+      ...(typeof r.official === "boolean" ? { official: r.official } : {}),
+    }));
   } finally {
     client.release();
   }

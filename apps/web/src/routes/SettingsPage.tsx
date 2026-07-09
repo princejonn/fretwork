@@ -1,4 +1,4 @@
-import { useAllAuthors, useConfig } from "@fretwork/api-client";
+import { useConfig, useSuggest } from "@fretwork/api-client";
 import type { InstrumentPref } from "@fretwork/platform";
 import { InstrumentIcon, SortableList } from "@fretwork/ui";
 import AddIcon from "@mui/icons-material/Add";
@@ -16,10 +16,11 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { DIFFICULTY_ORDER } from "@fretwork/contract";
+import { DIFFICULTY_ORDER, type SuggestItem } from "@fretwork/contract";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "../hooks/use-settings";
+import { useDebounced } from "../hooks/use-debounced";
 
 export const SettingsPage = () => {
   const { t } = useTranslation();
@@ -54,23 +55,20 @@ export const SettingsPage = () => {
   );
 
   const [authorInput, setAuthorInput] = useState("");
-  // The complete author list, cached server-side + loaded once; the Autocomplete filters/scrolls it
-  // client-side (no per-keystroke round-trips).
-  const authorsQuery = useAllAuthors();
+  // DB-backed typeahead (≥2 chars, debounced) — same /suggest endpoint the search page uses.
+  const debouncedAuthor = useDebounced(authorInput, 250);
+  const authorsQuery = useSuggest("author", debouncedAuthor);
   const addedAuthorIds = new Set(settings.authorPriority.map((a) => a.id));
-  // Keep chartCount + isOfficial for the option display; official first (Harmonix, Neversoft, …),
-  // then community. groupBy needs the array pre-sorted so the groups stay contiguous.
+  // Drop already-added authors; official first (Harmonix, Neversoft, …) then community — groupBy needs
+  // the array pre-sorted so the groups stay contiguous.
   const authorOptions = (authorsQuery.data ?? [])
     .filter((a) => !addedAuthorIds.has(a.id))
-    .sort(
-      (a, b) =>
-        Number(b.isOfficial) - Number(a.isOfficial) || b.chartCount - a.chartCount,
-    );
-  const addAuthor = (a: { id: string; name: string; isOfficial: boolean }) =>
+    .sort((a, b) => Number(b.official) - Number(a.official) || b.songs - a.songs);
+  const addAuthor = (a: SuggestItem) =>
     update({
       authorPriority: [
         ...settings.authorPriority,
-        { id: a.id, name: a.name, official: a.isOfficial },
+        { id: a.id, name: a.name, official: a.official },
       ],
     });
   const removeAuthor = (id: string) =>
@@ -222,12 +220,18 @@ export const SettingsPage = () => {
       </Typography>
       <Autocomplete
         options={authorOptions}
+        filterOptions={(x) => x}
         getOptionLabel={(o) => o.name}
         getOptionKey={(o) => o.id}
         groupBy={(o) =>
-          o.isOfficial ? t("settings.authors.official") : t("settings.authors.community")
+          o.official ? t("settings.authors.official") : t("settings.authors.community")
         }
-        loading={authorsQuery.isFetching}
+        loading={authorsQuery.isFetching && debouncedAuthor.trim().length >= 2}
+        noOptionsText={
+          debouncedAuthor.trim().length < 2
+            ? t("search.typeToSearch")
+            : t("browse.noMatches")
+        }
         value={null}
         inputValue={authorInput}
         onInputChange={(_, v) => setAuthorInput(v)}
@@ -261,7 +265,7 @@ export const SettingsPage = () => {
                   sx={{ flexShrink: 0 }}
                 >
                   {t("settings.authors.chartCount", {
-                    count: o.chartCount,
+                    count: o.songs,
                   })}
                 </Typography>
               </Box>
