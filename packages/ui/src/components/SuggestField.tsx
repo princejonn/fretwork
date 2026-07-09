@@ -56,8 +56,11 @@ export const SuggestField = ({
     onInputChange={(_, next) => onInputChange(next)}
     options={options}
     loading={loading}
-    // Let the dropdown grow past the compact input; `minWidth` floors it so names breathe.
-    slotProps={{ popper: { style: { minWidth: listMinWidth } } }}
+    // Anchor the dropdown to the input's bottom-left (grow down + right, not from the centre) and let
+    // it grow past the compact input; `minWidth` floors it so names breathe.
+    slotProps={{
+      popper: { placement: "bottom-start", style: { minWidth: listMinWidth } },
+    }}
     // The server already filtered by the typed input — never re-filter client-side.
     filterOptions={(opts) => opts}
     getOptionLabel={(option) => option.name}
@@ -101,6 +104,7 @@ export const SuggestField = ({
         placeholder={value.length === 0 ? placeholder : undefined}
       />
     )}
-    sx={{ minWidth }}
+    // Full width on mobile (input + dropdown span the row); compact on ≥sm so the filter row wraps.
+    sx={{ width: { xs: "100%", sm: "auto" }, minWidth: { sm: minWidth } }}
   />
 );
