@@ -23,7 +23,8 @@
       "details": "Detaljer",
       "ranges": "Intervall"
     },
-    "typeToSearch": "Skriv minst 2 tecken"
+    "typeToSearch": "Skriv minst 2 tecken",
+    "songs": "Låtar"
   },
   "browse": {
     "title": "Utforska",
@@ -222,7 +223,9 @@
     "openNav": "Öppna navigering",
     "clearFilter": "Rensa filter",
     "breadcrumb": "Brödsmulor",
-    "dragReorder": "Dra för att ändra ordning"
+    "dragReorder": "Dra för att ändra ordning",
+    "openSearch": "Öppna sökning",
+    "closeSearch": "Stäng sökning"
   },
   "settings": {
     "instruments": {

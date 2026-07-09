@@ -169,22 +169,30 @@ Rule added to CLAUDE.md.
 
 ## Search page restructure (raised mid-commit-sweep; UI polish)
 
-- [ ] **`SearchPage` layout is unstructured + some controls are misaligned.** Rework the search
-      page structure/spacing so the filter controls, sort, and results grid align cleanly (it grew
-      organically as filters were added). Audit against the other pages' layout conventions. UI-only.
-      _(In progress 2026-07-09: shared `SearchLayout` shell built in `packages/ui` — hero search on
-      top, advanced-filter knobs slot, sort bar beneath; every list page composes it. Storybook:
-      Layout/SearchLayout. Next: wire the 5 pages onto it + query-param search on Festival/Setlists.)_
-- [ ] **Apple-style multi-entity search results (advanced search).** When searching via the hero
-      SearchField, don't return only songs — present SEPARATE result lists per entity type that match
-      the query: **songs, artists, albums, genres** (like Apple Music search). Show ~20 of each (top
-      matches). Each list reuses the relevance name-match we built for browse (exact→prefix→contains→
-      fuzzy over the entity name), so "abc" → the matching artists, albums, genres, plus songs — "it
-      should be pretty obvious what artists to list there." Open questions: (a) how the advanced filter
-      knobs interact — likely they narrow the SONGS list only, with artist/album/genre lists being pure
-      name matches on the query; (b) a combined search endpoint vs parallel calls to the existing
-      search + browse/suggest hooks (which already relevance-rank by name). UI presents grouped sections
-      under `SearchLayout`. Raised 2026-07-09.
+- [x] **`SearchPage` layout + search architecture — DONE (2026-07-09, uncommitted).** Shared
+      `SearchLayout` shell; search reworked into `POST /v1/search/{songs,artists,albums,genres,setlists}`
+      (one endpoint + `useSearch*` hook per entity, all POST bodies, pure); global search bar
+      (`GlobalSearchContainer` in `AppShell.search` — desktop top bar + mobile expand) is the one query
+      input, writes `?q`; multi-entity Search page fans out to the 5 hooks (bare query) / songs-only
+      when filtered; browse simplified to prefix + sort (opinionated required filter kept). See CLAUDE.md
+      "Search & relevance" + the 2026-07-09 worklog. **Follow-ups:** (a) the setlist search route needs a
+      **proxy restart** (tsx-watch misses new route files); (b) **live browser verification** of the
+      global-bar URL sync / mobile expand / multi-entity render; (c) **remove the now-dead `hasQuery`
+      text-search branch** from the browse handlers (artists/genres/albums) + their `search` schema param
+      (no client sends `?search` to browse anymore).
+- [ ] **Collapse the advanced-search knobs by default.** Now that the multi-entity relevance search is
+      strong, the advanced filter card on `/search` no longer needs to be open on arrival — make it a
+      collapsible card/bar (expand/collapse toggle), **collapsed on first search**. The bare query gives
+      the songs+artists+albums+genres+setlists sections; expanding the knobs is the opt-in for a
+      filtered songs-only search. (The card is the `filters` slot passed to `SearchLayout` in
+      `SearchPage`; wrap it in a Collapse + a header toggle. Consider defaulting expanded only when the
+      URL already carries facets — a deep-linked filtered search should open expanded.) Raised 2026-07-09.
+- [ ] **Per-section pagination in multi-entity search (arrow buttons, local state).** Each search
+      section (songs/artists/albums/genres/setlists) caps at 20 (page 1). When an entity has >20
+      matches, let the user page WITHIN that section — prev/next arrow buttons on/beside the section
+      header — kept in **local component state, NOT the URL query string** (the URL stays clean). The
+      `/v1/search/*` endpoints already take `page` in the POST body + return `totalPages`/`hasMore`, so
+      it's: bump that section's local page → refetch just that hook. Raised 2026-07-09.
 - [ ] **Search history.** Save each executed search's filter state to localStorage (device-local v1),
       keeping the most recent ~50 (dedup identical searches). Offer the history on the search page —
       selecting an entry re-populates the filters + re-runs. Phase 2: move the history onto the `User`

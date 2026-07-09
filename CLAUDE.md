@@ -190,23 +190,32 @@ Promise.reject("Context has not been initialised") })` with rejecting/throwing d
 "gin_trgm_ops" })` on the name columns (Song.name/artistCredit, Artist/Genre/Album.name); proteus
   emits `CREATE EXTENSION IF NOT EXISTS pg_trgm` when any index uses a `*_trgm_ops` opclass (no hand
   migration — synchronize does it). **Never edit migrations for this** (protected); it's index-driven.
-- **Search** (`search-songs.ts`): relevance when `sort` is empty AND `query` present → `whereRaw`
-  fuzzy match + `orderByRaw` relevance (skips the plain substring in `buildSongWhere` via
-  `skipQuery`). Empty sort + NO query stays `chartCount DESC`. Explicit field sort → plain
-  substring match + that order (no fuzzy broadening).
-- **Browse** (artists/genres/albums handlers): **three mutually-exclusive name inputs** — `search`
-  (free-text, any length → fuzzy match + relevance rank when no explicit sort, else that sort, via
-  `queryBuilder`), `prefix` (the A–Z **letter bar**, its own `?prefix` param → `name ILIKE 'x%'` via the
-  repository, in the chosen/default order), or neither (full list). Dimension sort schemas fall back to
-  `[]` (empty = "no explicit sort", so the handler ranks by relevance). The required (opinionated-
-  filter) path takes `runRequiredDimensionQuery({ relevanceQuery | prefixSearch })` (splices the shared
-  fragments with `$n` renumbering). Non-relevance default order = `songCount DESC`. The old shared-`?q`
-  letter bar + `PREFIX_MAX_LENGTH` length-gate are GONE — search and the letter bar are separate now.
-- **Client**: relevance is the empty-sort state (`SortButtons` shows a directionless "Relevance"
-  segment); auto-selected when a query is active with no explicit sort, resting default is name asc
-  (`useSearchControls`/`useBrowseControls`). `?sort=relevance` pins it explicitly; both send an empty
-  sort to the server. The letter bar drives `useBrowseControls.setPrefix` → `?prefix` (clears `?q`;
-  typing `?q` clears `?prefix`).
+- **Search is a first-class feature: `POST /v1/search/{songs,artists,albums,genres,setlists}`** (ALL
+  POST — bodies, no query strings, so they can grow). Dimension bodies = `{ query, page, pageSize }`
+  (contract `dimensionSearchRequestSchema`); songs takes the rich `SearchRequest` (filters/ranges/sort).
+  Dimension handlers (`features/search/handlers/search-<entity>-handler.ts`) do relevance name-match
+  (`queryBuilder` + `textMatchWhere` + `relevanceOrder`) and return the **browse DTOs**
+  (`Paginated<BrowseArtist|Album|Genre|Setlist>`). **Pure** — NO settings/required filter (search never
+  honours settings; only pre-seeds the songs facets). Setlist search needs `Setlist.name` trigram index
+  - sets `series: null` (no section grouping). Hooks: `useSearchSongs/Artists/Albums/Genres/Setlists`.
+- **Songs search** (`search-songs.ts`): relevance when `sort` empty AND `query` present → `whereRaw`
+  fuzzy + `orderByRaw` relevance; empty sort + NO query = `chartCount DESC`; explicit field sort = plain
+  substring + that order.
+- **Browse = prefix + opinionated, NO free-text search.** Browse pages + `useBrowseControls` have only
+  the `?prefix` A–Z letter bar + `?sort` + `?page` (search moved to `/v1/search/*`). The **required
+  (settings) filter STAYS** — browse stays opinionated (only artists/etc. satisfying required
+  instruments/authors show; `runRequiredDimensionQuery`). ⚠️ The browse handlers still carry a now-DEAD
+  `hasQuery`/relevance branch (no client sends `?search` to browse anymore) — cleanup pending.
+- **Client — one global search input.** `GlobalSearchContainer` (the ONLY query input) is injected into
+  `AppShell`'s `search` slot: a sticky top bar on desktop, a search-icon-that-expands-a-field in the
+  mobile top bar. It owns the debounce and writes `?q` — in place on `/search` (keeping facets, page→1),
+  else navigates to `/search?q=`. `useSearchControls` READS `?q` (no local input/debounce). The Search
+  page has no own hero (`SearchLayout`'s hero is optional — omit `onSearchChange`).
+- **Multi-entity Search page.** A bare query fans out to the five `useSearch*` hooks → per-entity
+  sections (songs/artists/albums/genres/setlists, ≤20 each) that render as each resolves; empty sections
+  hide. The instant any advanced knob is turned (`useSearchControls.hasFilters`) it collapses to the
+  filtered songs-only grid (+ sort + paging). `SortButtons` relevance is the empty-sort default;
+  `?sort=relevance` pins it.
 
 ## Ingest worker
 

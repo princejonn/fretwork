@@ -16,9 +16,6 @@ export const GenresPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const {
-    value,
-    setValue,
-    search,
     prefix,
     setPrefix,
     sort,
@@ -33,7 +30,6 @@ export const GenresPage = () => {
   } = useBrowseControls("genres");
   const required = useRequiredParams();
   const genres = useBrowseGenres({
-    search,
     prefix: prefix ?? undefined,
     sort: sortParam,
     page,
@@ -51,9 +47,6 @@ export const GenresPage = () => {
   return (
     <SearchLayout
       title={t("nav.genres")}
-      search={value}
-      onSearchChange={setValue}
-      searchPlaceholder={t("browse.filterGenres")}
       sort={
         <SortButtons
           options={sortOptions}
@@ -86,7 +79,7 @@ export const GenresPage = () => {
       <BrowseRow
         loading={genres.isPending}
         error={genres.isError}
-        emptyText={search || prefix ? t("browse.noMatches") : undefined}
+        emptyText={prefix ? t("browse.noMatches") : undefined}
       >
         {genres.data?.data.map((genre) => (
           <MediaCard

@@ -23,7 +23,8 @@
       "details": "Detaljer",
       "ranges": "Områder"
     },
-    "typeToSearch": "Skriv minst 2 tegn"
+    "typeToSearch": "Skriv minst 2 tegn",
+    "songs": "Sanger"
   },
   "browse": {
     "title": "Utforsk",
@@ -222,7 +223,9 @@
     "openNav": "Åpne navigasjon",
     "clearFilter": "Tøm filter",
     "breadcrumb": "Brødsmuler",
-    "dragReorder": "Dra for å endre rekkefølge"
+    "dragReorder": "Dra for å endre rekkefølge",
+    "openSearch": "Åpne søk",
+    "closeSearch": "Lukk søk"
   },
   "settings": {
     "instruments": {

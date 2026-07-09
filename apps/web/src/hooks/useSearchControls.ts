@@ -1,6 +1,6 @@
 import type { SearchRequest } from "@fretwork/contract";
 import type { SuggestOption } from "@fretwork/ui";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   cycleSortTerms,
@@ -8,17 +8,15 @@ import {
   serializeSortTerms,
   type SortTerm,
 } from "@fretwork/core";
-import { DEFAULT_PAGE_SIZE } from "./useBrowseControls";
-
 // `?sort=relevance` — the explicit "no field sort" pick (also the default); the server then ranks by
 // relevance (text-match on a query, else chartCount).
 const RELEVANCE_SORT = "relevance";
+// Search results default to 20 per entity (the multi-entity sections + the songs grid) — small,
+// preview-sized. Changeable via the page-size selector on the songs-only grid.
+const DEFAULT_PAGE_SIZE = 20;
 
 export interface SearchControls {
-  /** Live query input (for the field). */
-  value: string;
-  setValue: (value: string) => void;
-  /** Debounced query (for the request). */
+  /** The committed query (`?q`, written by the global search bar). */
   search: string;
 
   /** Ordered multi-sort (first = most primary); empty = relevance (the default). URL-backed as `?sort=field:dir,…`. */
@@ -54,12 +52,15 @@ export interface SearchControls {
   /** 1-based page, URL-backed. Resets to 1 whenever the query or any facet changes. */
   page: number;
   setPage: (page: number) => void;
-  /** Items per page (`?size=`, default 50). Changing it resets to page 1. */
+  /** Items per page (`?size=`, default 20). Changing it resets to page 1. */
   pageSize: number;
   setPageSize: (size: number) => void;
 
   /** True when a query or any facet is active (gate the request on this). */
   active: boolean;
+  /** True when any advanced facet/filter is turned on — the search collapses to songs-only then
+   *  (the multi-entity artist/album/genre/setlist sections show only for a bare query). */
+  hasFilters: boolean;
   clear: () => void;
   /** The assembled search request (memoised). */
   request: SearchRequest;
@@ -141,17 +142,15 @@ const writePicks = (items: SuggestOption[]): string =>
  * (`?inst`,`?diff`,`?flags`,`?issues`) and `?clean`. Shareable + back/forward-safe, and assembles
  * the contract `SearchRequest`. The page owns the vocab (from `/config`); this owns the state.
  */
-export const useSearchControls = (
-  delay = 300,
-  preseed?: { instruments: string[]; difficulties: string[] },
-): SearchControls => {
+export const useSearchControls = (preseed?: {
+  instruments: string[];
+  difficulties: string[];
+}): SearchControls => {
   const [params, setParams] = useSearchParams();
 
-  const urlQuery = params.get("q") ?? "";
-  const [value, setValue] = useState(urlQuery);
-  const [search, setSearch] = useState(urlQuery);
-  // Skip the page-reset on the first debounce (mount commits the URL's own query unchanged).
-  const firstRun = useRef(true);
+  // The committed query comes from `?q`, written by the global search bar (the one query input). Search
+  // stays pure — this just reads it.
+  const search = params.get("q") ?? "";
 
   // Pre-seed the instrument + difficulty facets from the user's settings — but only on a genuinely
   // fresh visit (URL has no params). A shared/deep-linked URL is respected verbatim, and once seeded
@@ -174,24 +173,6 @@ export const useSearchControls = (
       { replace: true },
     );
   }, [params, preseed, setParams]);
-
-  useEffect(() => {
-    const id = setTimeout(() => {
-      setSearch(value);
-      setParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
-          if (value) next.set("q", value);
-          else next.delete("q");
-          if (!firstRun.current) next.delete("page"); // query changed → back to page 1
-          return next;
-        },
-        { replace: true },
-      );
-      firstRun.current = false;
-    }, delay);
-    return () => clearTimeout(id);
-  }, [value, delay, setParams]);
 
   const sortRaw = params.get("sort");
   // Sort resolution: an explicit `?sort=field:dir,…` orders by that; anything else — absent, or the
@@ -336,8 +317,8 @@ export const useSearchControls = (
     [patch],
   );
 
+  // Clear everything — the query (`?q`, which the global bar mirrors) + all facets.
   const clear = useCallback(() => {
-    setValue("");
     setParams(new URLSearchParams(), { replace: true });
   }, [setParams]);
 
@@ -404,8 +385,6 @@ export const useSearchControls = (
   );
 
   return {
-    value,
-    setValue,
     search,
     sort,
     cycleSort,
@@ -430,6 +409,7 @@ export const useSearchControls = (
     pageSize,
     setPageSize,
     active,
+    hasFilters: hasFacets,
     clear,
     request,
   };

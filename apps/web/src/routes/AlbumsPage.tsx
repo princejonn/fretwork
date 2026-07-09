@@ -16,9 +16,6 @@ export const AlbumsPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const {
-    value,
-    setValue,
-    search,
     prefix,
     setPrefix,
     sort,
@@ -33,7 +30,6 @@ export const AlbumsPage = () => {
   } = useBrowseControls("albums");
   const required = useRequiredParams();
   const albums = useBrowseAlbums({
-    search,
     prefix: prefix ?? undefined,
     sort: sortParam,
     page,
@@ -51,9 +47,6 @@ export const AlbumsPage = () => {
   return (
     <SearchLayout
       title={t("nav.albums")}
-      search={value}
-      onSearchChange={setValue}
-      searchPlaceholder={t("browse.filterAlbums")}
       sort={
         <SortButtons
           options={sortOptions}
@@ -86,7 +79,7 @@ export const AlbumsPage = () => {
       <BrowseRow
         loading={albums.isPending}
         error={albums.isError}
-        emptyText={search || prefix ? t("browse.noMatches") : undefined}
+        emptyText={prefix ? t("browse.noMatches") : undefined}
       >
         {albums.data?.data.map((album) => (
           <MediaCard

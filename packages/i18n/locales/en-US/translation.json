@@ -23,7 +23,8 @@
       "details": "Details",
       "ranges": "Ranges"
     },
-    "typeToSearch": "Type at least 2 characters"
+    "typeToSearch": "Type at least 2 characters",
+    "songs": "Songs"
   },
   "browse": {
     "title": "Browse",
@@ -222,7 +223,9 @@
     "openNav": "Open navigation",
     "clearFilter": "Clear filter",
     "breadcrumb": "Breadcrumb",
-    "dragReorder": "Drag to reorder"
+    "dragReorder": "Drag to reorder",
+    "openSearch": "Open search",
+    "closeSearch": "Close search"
   },
   "settings": {
     "instruments": {

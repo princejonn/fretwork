@@ -6,6 +6,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import { Typography } from "@mui/material";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AppShell, type NavItem } from "./AppShell";
+import { SearchField } from "./SearchField";
 
 const navItems: NavItem[] = [
   { label: "Home", path: "/", icon: <HomeIcon /> },
@@ -37,3 +38,18 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+// The global search slot: a sticky top bar on desktop, an expanding search-icon field on mobile
+// (flip the viewport toolbar to compare). The app injects the real input; here it's a plain SearchField.
+export const WithSearch: Story = {
+  args: {
+    activePath: "/search",
+    search: (
+      <SearchField
+        value=""
+        onChange={() => undefined}
+        placeholder="Search the catalog…"
+      />
+    ),
+  },
+};

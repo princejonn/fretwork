@@ -182,3 +182,19 @@ export const SearchOnly: Story = {
     ),
   },
 };
+
+// The real Search page: NO title and NO hero (searching lives in the global AppShell bar) — just the
+// sort bar over the results.
+export const NoTitleNoHero: Story = {
+  args: {
+    sort: sortBar([{ field: "popularity", dir: "desc" }]),
+    children: grid,
+    footer: (
+      <PaginationBar
+        page={1}
+        totalPages={20}
+        onChange={noop}
+      />
+    ),
+  },
+};

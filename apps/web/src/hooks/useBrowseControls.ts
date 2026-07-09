@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   cycleSortTerms,
@@ -35,14 +35,10 @@ const writeStoredSort = (key: string, terms: SortTerm[]): void => {
 };
 
 export interface BrowseControls {
-  /** Live filter input value (for the field). */
-  value: string;
-  setValue: (value: string) => void;
-  /** Debounced filter value (for the query). */
-  search: string;
-  /** The active A–Z prefix filter (letter bar), or null. Mutually exclusive with the text `search`. */
+  /** The active A–Z prefix filter (letter bar), or null. The only text filter browse has — free-text
+   *  search lives on `/search`. */
   prefix: string | null;
-  /** Set the A–Z prefix filter (letter, or null to clear). Clears the text search. Resets to page 1. */
+  /** Set the A–Z prefix filter (letter, or null to clear). Resets to page 1. */
   setPrefix: (letter: string | null) => void;
   /** Ordered multi-sort (first = most primary); empty = relevance (the default). URL-backed as
    *  `?sort=field:dir,…`; persisted per page in localStorage. */
@@ -55,7 +51,7 @@ export interface BrowseControls {
   selectRelevance: () => void;
   /** Set the sort to specific terms (empty = relevance) — the compact dropdown's pick. Persists. */
   setSort: (terms: SortTerm[]) => void;
-  /** 1-based page, URL-backed. Resets to 1 whenever the query or sort changes. */
+  /** 1-based page, URL-backed. Resets to 1 whenever the prefix or sort changes. */
   page: number;
   setPage: (page: number) => void;
   /** Items per page (`?size=`; {@link DEFAULT_PAGE_SIZE}). Changing it resets to page 1. */
@@ -64,45 +60,20 @@ export interface BrowseControls {
 }
 
 /**
- * URL-backed browse controls: a debounced `?q=` filter, `?prefix=` letter bar, `?sort=`, and `?page=` —
- * shareable, back/forward-safe. `storageKey` names this page's sort preference in localStorage; the
- * sort defaults to **relevance** and, when the URL has no `?sort`, falls back to that stored preference.
- * Basic per-page browsing; advanced search is its own screen.
+ * URL-backed browse controls: the `?prefix=` A–Z letter bar, `?sort=`, and `?page=` — shareable,
+ * back/forward-safe. `storageKey` names this page's sort preference in localStorage; the sort defaults
+ * to **relevance** and, when the URL has no `?sort`, falls back to that stored preference. Browse has
+ * NO free-text search — that lives on `/search` (this keeps the list pages simple: just prefix + sort).
  */
-export const useBrowseControls = (storageKey: string, delay = 300): BrowseControls => {
+export const useBrowseControls = (storageKey: string): BrowseControls => {
   const [params, setParams] = useSearchParams();
 
-  const urlQuery = params.get("q") ?? "";
-  const [value, setValue] = useState(urlQuery);
-  const [search, setSearch] = useState(urlQuery);
-  // Skip the page-reset on the first debounce (mount commits the URL's own query unchanged).
-  const firstRun = useRef(true);
   // This page's persisted sort preference (read once); used only when the URL carries no `?sort`.
   const [storedSort] = useState(() => readStoredSort(storageKey));
 
-  useEffect(() => {
-    const id = setTimeout(() => {
-      setSearch(value);
-      setParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
-          if (value) {
-            next.set("q", value);
-            next.delete("prefix"); // typing search clears the letter filter (mutually exclusive)
-          } else next.delete("q");
-          if (!firstRun.current) next.delete("page"); // query changed → back to page 1
-          return next;
-        },
-        { replace: true },
-      );
-      firstRun.current = false;
-    }, delay);
-    return () => clearTimeout(id);
-  }, [value, delay, setParams]);
-
   const sortRaw = params.get("sort");
   // ?sort=relevance → relevance ([]); a field sort → that; no ?sort → the persisted preference
-  // (relevance by default). Relevance ([]) + a query = the server's text-match ranking.
+  // (relevance by default).
   const sort =
     sortRaw === RELEVANCE_SORT ? [] : sortRaw ? parseSortString(sortRaw) : storedSort;
   const sortParam = serializeSortTerms(sort);
@@ -110,23 +81,18 @@ export const useBrowseControls = (storageKey: string, delay = 300): BrowseContro
   const page = Math.max(1, Number(params.get("page")) || 1);
   const pageSize = Number(params.get("size")) || DEFAULT_PAGE_SIZE;
 
-  // The A–Z letter bar is a prefix filter, mutually exclusive with the text search — so clear `q`
-  // (and the field) when a letter is picked. A click, not typing, so it commits immediately.
-  const setPrefix = (letter: string | null) => {
-    setValue("");
-    setSearch("");
+  // The A–Z letter bar is a prefix filter (a click, not typing, so it commits immediately).
+  const setPrefix = (letter: string | null) =>
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
         if (letter) next.set("prefix", letter);
         else next.delete("prefix");
-        next.delete("q");
         next.delete("page");
         return next;
       },
       { replace: true },
     );
-  };
 
   // Persist the new sort (so the page reopens the same way) and mirror it into the URL (shareable).
   // Relevance ([]) is written as the `?sort=relevance` sentinel so it's explicit, not "unset".
@@ -175,9 +141,6 @@ export const useBrowseControls = (storageKey: string, delay = 300): BrowseContro
     );
 
   return {
-    value,
-    setValue,
-    search,
     prefix,
     setPrefix,
     sort,

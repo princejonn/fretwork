@@ -23,7 +23,8 @@
       "details": "Dettagli",
       "ranges": "Intervalli"
     },
-    "typeToSearch": "Digita almeno 2 caratteri"
+    "typeToSearch": "Digita almeno 2 caratteri",
+    "songs": "Brani"
   },
   "browse": {
     "title": "Esplora",
@@ -222,7 +223,9 @@
     "openNav": "Apri navigazione",
     "clearFilter": "Cancella filtro",
     "breadcrumb": "Breadcrumb",
-    "dragReorder": "Trascina per riordinare"
+    "dragReorder": "Trascina per riordinare",
+    "openSearch": "Apri ricerca",
+    "closeSearch": "Chiudi ricerca"
   },
   "settings": {
     "instruments": {

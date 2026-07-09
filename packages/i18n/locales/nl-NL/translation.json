@@ -23,7 +23,8 @@
       "details": "Details",
       "ranges": "Bereiken"
     },
-    "typeToSearch": "Typ minstens 2 tekens"
+    "typeToSearch": "Typ minstens 2 tekens",
+    "songs": "Nummers"
   },
   "browse": {
     "title": "Bladeren",
@@ -222,7 +223,9 @@
     "openNav": "Navigatie openen",
     "clearFilter": "Filter wissen",
     "breadcrumb": "Kruimelpad",
-    "dragReorder": "Sleep om te herordenen"
+    "dragReorder": "Sleep om te herordenen",
+    "openSearch": "Zoeken openen",
+    "closeSearch": "Zoeken sluiten"
   },
   "settings": {
     "instruments": {

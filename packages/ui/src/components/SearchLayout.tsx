@@ -3,10 +3,12 @@ import type { FC, PropsWithChildren, ReactNode } from "react";
 import { SearchField } from "./SearchField";
 
 export interface SearchLayoutProps extends PropsWithChildren {
-  title: string;
-  /** The hero search value + handler (the page keeps it in the URL, e.g. `?q=`). */
-  search: string;
-  onSearchChange: (value: string) => void;
+  /** Page heading. Omit it (e.g. the Search page — the global bar + results are heading enough). */
+  title?: string;
+  /** The hero search value + handler. Optional — omit `onSearchChange` and no search field renders
+   *  (browse pages have no text search; searching lives on `/search`). */
+  search?: string;
+  onSearchChange?: (value: string) => void;
   searchPlaceholder?: string;
   /** Advanced filter knobs, rendered between the hero search and the sort bar — the ONLY thing that
    *  sets the advanced Search page apart from the plain list pages (which pass nothing here). */
@@ -41,21 +43,25 @@ export const SearchLayout: FC<SearchLayoutProps> = ({
   footer,
 }) => (
   <Box sx={{ maxWidth: 1400, mx: "auto" }}>
-    <Typography
-      variant="h4"
-      sx={{ mb: 3, fontWeight: 700 }}
-    >
-      {title}
-    </Typography>
+    {title ? (
+      <Typography
+        variant="h4"
+        sx={{ mb: 3, fontWeight: 700 }}
+      >
+        {title}
+      </Typography>
+    ) : null}
 
-    <SearchField
-      value={search}
-      onChange={onSearchChange}
-      placeholder={searchPlaceholder}
-      prominent
-    />
+    {onSearchChange ? (
+      <SearchField
+        value={search ?? ""}
+        onChange={onSearchChange}
+        placeholder={searchPlaceholder}
+        prominent
+      />
+    ) : null}
 
-    {filters ? <Box sx={{ mt: 3 }}>{filters}</Box> : null}
+    {filters ? <Box sx={{ mt: filters && onSearchChange ? 3 : 0 }}>{filters}</Box> : null}
 
     {sort || sortAction || letterBar ? (
       <Stack

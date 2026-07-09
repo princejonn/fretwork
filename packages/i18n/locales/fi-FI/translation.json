@@ -23,7 +23,8 @@
       "details": "Tiedot",
       "ranges": "Alueet"
     },
-    "typeToSearch": "Kirjoita vähintään 2 merkkiä"
+    "typeToSearch": "Kirjoita vähintään 2 merkkiä",
+    "songs": "Kappaleet"
   },
   "browse": {
     "title": "Selaa",
@@ -222,7 +223,9 @@
     "openNav": "Avaa navigointi",
     "clearFilter": "Tyhjennä suodatin",
     "breadcrumb": "Murupolku",
-    "dragReorder": "Järjestä vetämällä"
+    "dragReorder": "Järjestä vetämällä",
+    "openSearch": "Avaa haku",
+    "closeSearch": "Sulje haku"
   },
   "settings": {
     "instruments": {

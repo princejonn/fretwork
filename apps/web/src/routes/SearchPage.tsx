@@ -1,10 +1,28 @@
-import { useBrowseSetlists, useConfig, useSearch } from "@fretwork/api-client";
-import { ISSUE_SEVERITIES, SORT_FIELDS, SUGGEST_KINDS } from "@fretwork/contract";
 import {
+  useBrowseSetlists,
+  useConfig,
+  useSearchAlbums,
+  useSearchArtists,
+  useSearchGenres,
+  useSearchSetlists,
+  useSearchSongs,
+} from "@fretwork/api-client";
+import {
+  ISSUE_SEVERITIES,
+  SORT_FIELDS,
+  SUGGEST_KINDS,
+  type SearchSong,
+} from "@fretwork/contract";
+import {
+  BrowseRow,
+  CollageCard,
+  CoverCard,
   FilterSelect,
+  MediaCard,
   PaginationBar,
   RangeField,
   SearchLayout,
+  SONG_CARD_COLUMNS,
   SongGrid,
   SortButtons,
   type FilterOption,
@@ -12,7 +30,7 @@ import {
 import { SongCardContainer } from "../containers/SongCardContainer";
 import { SuggestFieldContainer } from "../containers/SuggestFieldContainer";
 import { Box, Button, Stack, Typography } from "@mui/material";
-import type { FC, PropsWithChildren } from "react";
+import type { FC, PropsWithChildren, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { PAGE_SIZE_OPTIONS } from "../hooks/useBrowseControls";
@@ -26,9 +44,7 @@ const RANGE_FACETS: ReadonlyArray<{ key: RangeKey; step?: number }> = [
   { key: "maxNps" },
 ];
 
-/** A labelled group of filter controls that wrap onto multiple rows as space allows. `gap` overrides
- *  the spacing between controls; `justify` the row distribution (ranges want more room + a mobile
- *  space-between so the min/max pairs don't read as one bunched heap). */
+/** A labelled group of filter controls that wrap onto multiple rows as space allows. */
 const FilterGroup: FC<
   PropsWithChildren<{
     label: string;
@@ -53,37 +69,82 @@ const FilterGroup: FC<
   </Box>
 );
 
-// Advanced search: the shared SearchLayout frame (hero query on top, sort beneath) — the ONLY thing
-// that sets it apart from the plain list pages is the grouped filter knobs slotted between the two.
-// State is URL-backed (shareable); the vocab comes from /config; results are songs → song detail.
+/** One result section (a titled grid). Hidden once it has loaded with no matches, so a bare-query
+ *  search only shows the entities that actually match (Apple-style). */
+const ResultSection: FC<
+  PropsWithChildren<{
+    title: string;
+    result: { isPending: boolean; isError: boolean; data?: { data: unknown[] } };
+    columns?: Partial<Record<"xs" | "sm" | "md" | "lg" | "xl", number>>;
+    minColWidth?: number;
+  }>
+> = ({ title, result, columns, minColWidth, children }) => {
+  const empty =
+    !result.isPending && !result.isError && (result.data?.data.length ?? 0) === 0;
+  if (empty) return null;
+  return (
+    <BrowseRow
+      title={title}
+      columns={columns}
+      minColWidth={minColWidth}
+      loading={result.isPending}
+      error={result.isError}
+    >
+      {children}
+    </BrowseRow>
+  );
+};
+
+// Advanced search over the whole catalog. A bare query fans out to per-entity sections (songs +
+// artists + albums + genres + setlists, each ≤20, rendered as it resolves); the moment any advanced
+// knob is turned it collapses to a filtered songs-only grid (with sort + paging). Search is pure —
+// settings never filter it. State is URL-backed; vocab comes from /config.
 export const SearchPage = () => {
   const { t } = useTranslation();
-  // Dynamic i18n keys (per config key) — the typed t() only accepts literal keys. Second arg is the
-  // fallback (the proxy's English label) used when a key isn't translated yet.
   const tk = t as unknown as (key: string, fallback?: string) => string;
   const navigate = useNavigate();
   const config = useConfig();
   const c = config.data;
 
-  const s = useSearchControls(300, useSearchPreseed());
-  const results = useSearch(s.request, s.active);
-  const setlists = useBrowseSetlists({ pageSize: 200 });
-  const setlistOptions: FilterOption[] = (setlists.data?.data ?? []).map((sl) => ({
+  const s = useSearchControls(useSearchPreseed());
+  const query = s.search;
+  // Multi-entity (songs + artists + albums + genres + setlists) while there's a bare relevance query;
+  // turning any advanced filter OR picking an explicit sort collapses it to the songs-only grid — a
+  // chosen sort means "show me the songs, ordered this way", not the per-entity relevance preview.
+  const multi = Boolean(query) && !s.hasFilters && s.sort.length === 0;
+
+  // Songs: a query-only top-20 preview in multi mode, else the full filtered/sorted/paged search.
+  const songs = useSearchSongs(
+    multi ? { ...s.request, page: 1, pageSize: 20 } : s.request,
+    s.active,
+  );
+  const artists = useSearchArtists(query, multi);
+  const albums = useSearchAlbums(query, multi);
+  const genres = useSearchGenres(query, multi);
+  const setlists = useSearchSetlists(query, multi);
+  // Split like the setlists page: official (a franchise `series` — guitarHero/rockBand/other, box-art
+  // covers) vs community (the "community" series or none, collage tiles). Relevance order preserved.
+  const setlistItems = setlists.data?.data ?? [];
+  const officialSetlists = setlistItems.filter(
+    (sl) => sl.series != null && sl.series !== "community",
+  );
+  const communitySetlists = setlistItems.filter(
+    (sl) => sl.series == null || sl.series === "community",
+  );
+
+  const setlistBrowse = useBrowseSetlists({ pageSize: 200 });
+  const setlistOptions: FilterOption[] = (setlistBrowse.data?.data ?? []).map((sl) => ({
     value: sl.id,
     label: sl.name,
   }));
 
-  // Translate each config key under its namespace (instrument/difficulty/flag), falling back to the
-  // proxy's English label if a translation is missing.
   const vocab = (
     ns: string,
     rows?: Array<{ key: string; label: string }>,
   ): FilterOption[] =>
     (rows ?? []).map((r) => ({ value: r.key, label: tk(`${ns}.${r.key}`, r.label) }));
 
-  // Song results sort by name or artist (the two that make sense), plus year/updated/popularity.
   const sortOptions = SORT_FIELDS.map((f) => ({ value: f, label: tk(`sort.${f}`) }));
-  // "Hide problems" — exclude charts with any problem at the chosen severity (error/warning/info).
   const severityOptions: FilterOption[] = ISSUE_SEVERITIES.map((sev) => ({
     value: sev,
     label: tk(`severity.${sev}`),
@@ -168,13 +229,24 @@ export const SearchPage = () => {
     </Box>
   );
 
+  const songCard = (song: SearchSong): ReactNode => (
+    <SongCardContainer
+      key={song.id}
+      id={song.id}
+      title={song.name}
+      subtitle={[song.artist, song.album].filter(Boolean).join(" · ")}
+      imageUrl={song.artUrl}
+      charts={song.charts}
+      hasPreview={song.hasPreview}
+      onOpen={() => navigate(`/songs/${song.id}`)}
+    />
+  );
+
   return (
     <SearchLayout
-      title={t("nav.search")}
-      search={s.value}
-      onSearchChange={s.setValue}
-      searchPlaceholder={t("search.placeholder")}
       filters={filters}
+      // Always shown: relevance (the default) gives the multi-entity view; picking a field sort
+      // switches to the songs-only grid ordered that way.
       sort={
         <SortButtons
           options={sortOptions}
@@ -198,10 +270,10 @@ export const SearchPage = () => {
         ) : undefined
       }
       footer={
-        s.active ? (
+        !multi && s.active ? (
           <PaginationBar
             page={s.page}
-            totalPages={results.data?.totalPages ?? 1}
+            totalPages={songs.data?.totalPages ?? 1}
             onChange={s.setPage}
             pageSize={s.pageSize}
             pageSizeOptions={PAGE_SIZE_OPTIONS}
@@ -212,25 +284,104 @@ export const SearchPage = () => {
     >
       {!s.active ? (
         <Typography color="text.secondary">{t("search.prompt")}</Typography>
-      ) : results.isError ? (
+      ) : multi ? (
+        <Stack spacing={1}>
+          <ResultSection
+            title={t("search.songs")}
+            result={songs}
+            columns={SONG_CARD_COLUMNS}
+          >
+            {songs.data?.data.map(songCard)}
+          </ResultSection>
+
+          <ResultSection
+            title={t("nav.artists")}
+            result={artists}
+          >
+            {artists.data?.data.map((artist) => (
+              <MediaCard
+                key={artist.id}
+                title={artist.name}
+                subtitle={t("browse.songCount", { count: artist.songCount })}
+                imageUrl={artist.imageUrl ?? artist.artUrl}
+                onClick={() => navigate(`/artists/${artist.id}`)}
+              />
+            ))}
+          </ResultSection>
+
+          <ResultSection
+            title={t("nav.albums")}
+            result={albums}
+          >
+            {albums.data?.data.map((album) => (
+              <MediaCard
+                key={album.id}
+                title={album.name}
+                subtitle={album.artist}
+                imageUrl={album.artUrl}
+                onClick={() => navigate(`/albums/${album.id}`)}
+              />
+            ))}
+          </ResultSection>
+
+          <ResultSection
+            title={t("nav.genres")}
+            result={genres}
+          >
+            {genres.data?.data.map((genre) => (
+              <MediaCard
+                key={genre.id}
+                title={genre.name}
+                subtitle={t("browse.songCount", { count: genre.songCount })}
+                imageUrl={genre.artUrl}
+                onClick={() => navigate(`/genres/${genre.id}`)}
+              />
+            ))}
+          </ResultSection>
+
+          {/* Setlists — official box-art covers first, community collages underneath (mirrors the
+              setlists page). Each row hides when its group has no matches. */}
+          {setlists.isPending || officialSetlists.length > 0 ? (
+            <BrowseRow
+              title={t("nav.setlists")}
+              loading={setlists.isPending}
+              error={setlists.isError}
+            >
+              {officialSetlists.map((setlist) => (
+                <CoverCard
+                  key={setlist.id}
+                  title={setlist.name}
+                  subtitle={t("browse.songCount", { count: setlist.songCount })}
+                  imageUrl={setlist.artUrl}
+                  onClick={() => navigate(`/setlists/${setlist.id}`)}
+                />
+              ))}
+            </BrowseRow>
+          ) : null}
+          {communitySetlists.length > 0 ? (
+            <BrowseRow
+              // Under the same "Setlists" header — titled only if there's no official row above it.
+              title={officialSetlists.length > 0 ? undefined : t("nav.setlists")}
+              minColWidth={300}
+            >
+              {communitySetlists.map((setlist) => (
+                <CollageCard
+                  key={setlist.id}
+                  title={setlist.name}
+                  subtitle={t("browse.songCount", { count: setlist.songCount })}
+                  tiles={setlist.coverTiles}
+                  onClick={() => navigate(`/setlists/${setlist.id}`)}
+                />
+              ))}
+            </BrowseRow>
+          ) : null}
+        </Stack>
+      ) : songs.isError ? (
         <Typography color="error">{t("browse.error")}</Typography>
-      ) : results.data && results.data.data.length === 0 ? (
+      ) : songs.data && songs.data.data.length === 0 ? (
         <Typography color="text.secondary">{t("browse.noMatches")}</Typography>
       ) : (
-        <SongGrid>
-          {results.data?.data.map((song) => (
-            <SongCardContainer
-              key={song.id}
-              id={song.id}
-              title={song.name}
-              subtitle={[song.artist, song.album].filter(Boolean).join(" · ")}
-              imageUrl={song.artUrl}
-              charts={song.charts}
-              hasPreview={song.hasPreview}
-              onOpen={() => navigate(`/songs/${song.id}`)}
-            />
-          ))}
-        </SongGrid>
+        <SongGrid>{songs.data?.data.map(songCard)}</SongGrid>
       )}
     </SearchLayout>
   );

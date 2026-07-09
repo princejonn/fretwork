@@ -54,4 +54,19 @@ describe("AppShell", () => {
     screen.getByText("Search").click();
     expect(onNavigate).toHaveBeenCalledWith("/search");
   });
+
+  it("renders the injected search node (desktop sticky bar)", () => {
+    render(
+      <ThemeProvider theme={theme}>
+        <AppShell
+          navItems={items}
+          activePath="/"
+          search={<div>search-slot</div>}
+        >
+          <div>content</div>
+        </AppShell>
+      </ThemeProvider>,
+    );
+    expect(screen.getByText("search-slot")).toBeInTheDocument();
+  });
 });

@@ -23,7 +23,8 @@
       "details": "Detaljer",
       "ranges": "Intervaller"
     },
-    "typeToSearch": "Skriv mindst 2 tegn"
+    "typeToSearch": "Skriv mindst 2 tegn",
+    "songs": "Sange"
   },
   "browse": {
     "title": "Gennemse",
@@ -222,7 +223,9 @@
     "openNav": "Åbn navigation",
     "clearFilter": "Ryd filter",
     "breadcrumb": "Brødkrumme",
-    "dragReorder": "Træk for at omarrangere"
+    "dragReorder": "Træk for at omarrangere",
+    "openSearch": "Åbn søgning",
+    "closeSearch": "Luk søgning"
   },
   "settings": {
     "instruments": {

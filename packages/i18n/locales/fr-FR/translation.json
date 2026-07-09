@@ -23,7 +23,8 @@
       "details": "Détails",
       "ranges": "Plages"
     },
-    "typeToSearch": "Saisissez au moins 2 caractères"
+    "typeToSearch": "Saisissez au moins 2 caractères",
+    "songs": "Titres"
   },
   "browse": {
     "title": "Parcourir",
@@ -222,7 +223,9 @@
     "openNav": "Ouvrir la navigation",
     "clearFilter": "Effacer le filtre",
     "breadcrumb": "Fil d’Ariane",
-    "dragReorder": "Glisser pour réordonner"
+    "dragReorder": "Glisser pour réordonner",
+    "openSearch": "Ouvrir la recherche",
+    "closeSearch": "Fermer la recherche"
   },
   "settings": {
     "instruments": {

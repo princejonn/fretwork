@@ -104,3 +104,17 @@ export const searchRequestSchema = z.object({
 });
 
 export type SearchRequest = z.infer<typeof searchRequestSchema>;
+
+/**
+ * The body for a dimension search — `POST /v1/search/{artists,albums,genres,setlists}`. A POST like the
+ * song search (so it can grow richer later), but for now just the free-text `query` + paging. Results
+ * are relevance-ranked by name (exact → prefix → contains → fuzzy). **Pure** — no settings/required
+ * filter (that's browse-only); search always shows every match.
+ */
+export const dimensionSearchRequestSchema = z.object({
+  query: z.string().trim().min(1).max(100),
+  page: z.number().int().min(1).default(1),
+  pageSize: z.number().int().min(1).max(200).default(20),
+});
+
+export type DimensionSearchRequest = z.infer<typeof dimensionSearchRequestSchema>;

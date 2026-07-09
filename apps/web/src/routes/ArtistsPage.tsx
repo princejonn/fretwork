@@ -16,9 +16,6 @@ export const ArtistsPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const {
-    value,
-    setValue,
-    search,
     prefix,
     setPrefix,
     sort,
@@ -33,7 +30,6 @@ export const ArtistsPage = () => {
   } = useBrowseControls("artists");
   const required = useRequiredParams();
   const artists = useBrowseArtists({
-    search,
     prefix: prefix ?? undefined,
     sort: sortParam,
     page,
@@ -51,9 +47,6 @@ export const ArtistsPage = () => {
   return (
     <SearchLayout
       title={t("nav.artists")}
-      search={value}
-      onSearchChange={setValue}
-      searchPlaceholder={t("browse.filterArtists")}
       sort={
         <SortButtons
           options={sortOptions}
@@ -86,7 +79,7 @@ export const ArtistsPage = () => {
       <BrowseRow
         loading={artists.isPending}
         error={artists.isError}
-        emptyText={search || prefix ? t("browse.noMatches") : undefined}
+        emptyText={prefix ? t("browse.noMatches") : undefined}
       >
         {artists.data?.data.map((artist) => (
           <MediaCard

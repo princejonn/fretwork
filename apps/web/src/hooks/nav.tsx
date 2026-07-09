@@ -4,19 +4,18 @@ import FestivalIcon from "@mui/icons-material/Festival";
 import HomeIcon from "@mui/icons-material/Home";
 import PersonIcon from "@mui/icons-material/Person";
 import QueueMusicIcon from "@mui/icons-material/QueueMusic";
-import SearchIcon from "@mui/icons-material/Search";
 import SettingsIcon from "@mui/icons-material/Settings";
 import type { NavEntry } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
 
-// Sidebar nav (Spotify-like), labels translated, grouped by dividers: primary (home/search),
-// curated (festival/setlists), the catalog dimensions (artists/albums/genres), then settings.
-// Language stays pinned to the very bottom (the shell's footer).
+// Sidebar nav (Spotify-like), labels translated, grouped by dividers: home, curated
+// (festival/setlists), the catalog dimensions (artists/albums/genres), then settings. Search is NOT a
+// nav item — it's the global search bar in the top bar, always available. Language stays pinned to the
+// very bottom (the shell's footer).
 export const useNavItems = (): NavEntry[] => {
   const { t } = useTranslation();
   return [
     { label: t("nav.home"), path: "/", icon: <HomeIcon /> },
-    { label: t("nav.search"), path: "/search", icon: <SearchIcon /> },
     { divider: true },
     { label: t("nav.festival"), path: "/festival", icon: <FestivalIcon /> },
     { label: t("nav.setlists"), path: "/setlists", icon: <QueueMusicIcon /> },

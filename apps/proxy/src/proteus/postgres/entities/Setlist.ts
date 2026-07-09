@@ -33,6 +33,8 @@ export class Setlist extends BaseEntity {
   @Field("string")
   slug!: string;
 
+  // Trigram GIN index powers relevance setlist search (exact/prefix/contains/fuzzy); auto-enables pg_trgm.
+  @Index({ using: "gin", opclass: "gin_trgm_ops" })
   @Field("string")
   name!: string;
 

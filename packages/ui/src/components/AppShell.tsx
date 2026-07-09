@@ -1,4 +1,6 @@
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import MenuIcon from "@mui/icons-material/Menu";
+import SearchIcon from "@mui/icons-material/Search";
 import {
   AppBar,
   Box,
@@ -31,6 +33,9 @@ export interface AppShellProps extends PropsWithChildren {
   navItems: NavEntry[];
   activePath?: string;
   onNavigate?: (path: string) => void;
+  /** The global search input — a sticky top bar on desktop, an expanding field (behind a search
+   *  icon) in the mobile top bar. Injected by the app so `ui` stays router-agnostic. */
+  search?: ReactNode;
   /** Pinned to the bottom of the sidebar (e.g. a language switcher). */
   sidebarFooter?: ReactNode;
 }
@@ -55,6 +60,7 @@ export const AppShell: FC<AppShellProps> = ({
   navItems,
   activePath,
   onNavigate,
+  search,
   sidebarFooter,
   children,
 }) => {
@@ -62,6 +68,7 @@ export const AppShell: FC<AppShellProps> = ({
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const navButton = (item: NavItem) => (
     <ListItemButton
@@ -117,19 +124,44 @@ export const AppShell: FC<AppShellProps> = ({
             elevation={0}
           >
             <Toolbar>
-              <IconButton
-                edge="start"
-                aria-label={t("a11y.openNav")}
-                onClick={() => setMobileOpen(true)}
-              >
-                <MenuIcon />
-              </IconButton>
-              <Typography
-                sx={{ fontFamily: logoFontFamily, color: "primary.main" }}
-                variant="h6"
-              >
-                Fretwork
-              </Typography>
+              {searchOpen && search ? (
+                <>
+                  <IconButton
+                    edge="start"
+                    aria-label={t("a11y.closeSearch")}
+                    onClick={() => setSearchOpen(false)}
+                  >
+                    <ArrowBackIcon />
+                  </IconButton>
+                  <Box sx={{ flexGrow: 1, ml: 1 }}>{search}</Box>
+                </>
+              ) : (
+                <>
+                  <IconButton
+                    edge="start"
+                    aria-label={t("a11y.openNav")}
+                    onClick={() => setMobileOpen(true)}
+                  >
+                    <MenuIcon />
+                  </IconButton>
+                  <Typography
+                    sx={{ fontFamily: logoFontFamily, color: "primary.main" }}
+                    variant="h6"
+                  >
+                    Fretwork
+                  </Typography>
+                  <Box sx={{ flexGrow: 1 }} />
+                  {search ? (
+                    <IconButton
+                      edge="end"
+                      aria-label={t("a11y.openSearch")}
+                      onClick={() => setSearchOpen(true)}
+                    >
+                      <SearchIcon />
+                    </IconButton>
+                  ) : null}
+                </>
+              )}
             </Toolbar>
           </AppBar>
           <Drawer
@@ -148,10 +180,32 @@ export const AppShell: FC<AppShellProps> = ({
 
       <Box
         component="main"
-        sx={{ flexGrow: 1, p: { xs: 2, md: 3 }, width: "100%" }}
+        sx={{
+          flexGrow: 1,
+          width: "100%",
+          minWidth: 0,
+          display: "flex",
+          flexDirection: "column",
+        }}
       >
+        {isDesktop && search ? (
+          <Box
+            sx={{
+              position: "sticky",
+              top: 0,
+              zIndex: (z) => z.zIndex.appBar,
+              bgcolor: "background.default",
+              borderBottom: 1,
+              borderColor: "divider",
+              px: 3,
+              py: 1.5,
+            }}
+          >
+            {search}
+          </Box>
+        ) : null}
         {!isDesktop && <Toolbar />}
-        {children}
+        <Box sx={{ p: { xs: 2, md: 3 }, flexGrow: 1, minWidth: 0 }}>{children}</Box>
       </Box>
     </Box>
   );

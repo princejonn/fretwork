@@ -3,6 +3,7 @@ import { Stack } from "@mui/material";
 import type { FC, PropsWithChildren } from "react";
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { ChartPlayerContainer } from "./containers/ChartPlayerContainer";
+import { GlobalSearchContainer } from "./containers/GlobalSearchContainer";
 import { LanguageSwitcherContainer } from "./containers/LanguageSwitcherContainer";
 import { MiniPlayerContainer } from "./containers/MiniPlayerContainer";
 import { ThemeModeSwitcherContainer } from "./containers/ThemeModeSwitcherContainer";
@@ -36,6 +37,7 @@ const Shell: FC<PropsWithChildren> = ({ children }) => {
         navItems={navItems}
         activePath={pathname}
         onNavigate={(path) => navigate(path)}
+        search={<GlobalSearchContainer />}
         sidebarFooter={
           <Stack spacing={0.5}>
             <ThemeModeSwitcherContainer />

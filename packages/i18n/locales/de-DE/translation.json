@@ -23,7 +23,8 @@
       "details": "Details",
       "ranges": "Bereiche"
     },
-    "typeToSearch": "Mindestens 2 Zeichen eingeben"
+    "typeToSearch": "Mindestens 2 Zeichen eingeben",
+    "songs": "Songs"
   },
   "browse": {
     "title": "Entdecken",
@@ -222,7 +223,9 @@
     "openNav": "Navigation öffnen",
     "clearFilter": "Filter löschen",
     "breadcrumb": "Brotkrümel",
-    "dragReorder": "Zum Umsortieren ziehen"
+    "dragReorder": "Zum Umsortieren ziehen",
+    "openSearch": "Suche öffnen",
+    "closeSearch": "Suche schließen"
   },
   "settings": {
     "instruments": {

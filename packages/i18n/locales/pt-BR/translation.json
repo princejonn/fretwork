@@ -23,7 +23,8 @@
       "details": "Detalhes",
       "ranges": "Intervalos"
     },
-    "typeToSearch": "Digite pelo menos 2 caracteres"
+    "typeToSearch": "Digite pelo menos 2 caracteres",
+    "songs": "Músicas"
   },
   "browse": {
     "title": "Explorar",
@@ -222,7 +223,9 @@
     "openNav": "Abrir navegação",
     "clearFilter": "Limpar filtro",
     "breadcrumb": "Trilha de navegação",
-    "dragReorder": "Arraste para reordenar"
+    "dragReorder": "Arraste para reordenar",
+    "openSearch": "Abrir busca",
+    "closeSearch": "Fechar busca"
   },
   "settings": {
     "instruments": {
