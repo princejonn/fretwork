@@ -252,6 +252,18 @@ help sentences flagged) — a native-speaker review pass is the only follow-up.
 
 (Longer-horizon backlog — multi-country enrichment, "play this next", users/OIDC IdP — lives in CLAUDE.md.)
 
+## Soundtracks — curated admin collections (future; needs auth)
+
+- [ ] **A "soundtrack" = an admin-curated, ordered collection of catalog songs** (e.g. "Guardians of
+      the Galaxy: Awesome Mix Vol. 1"). Create a soundtrack, add songs to it; browse soundtracks +
+      see their songs, so a user can go "I loved this soundtrack — let me grab those charts."
+      **Admin-only authoring → gated on user login (Phase 2 OIDC IdP)**, so this rides that. But the
+      READ side (browse soundtracks + their songs) should be public + wired into the UI now-ish. - Shape: very close to the existing **Setlist** concept (a named collection of songs with cover
+      art + membership), but _hand-curated by an admin_ rather than derived from enchor packs — so it
+      likely reuses `Setlist`/`SetlistSong` (a new category/role for "soundtrack") + the setlist
+      browse/detail UI, OR a parallel entity if the curation model diverges. Decide when picked up. - Needs: authoring endpoints (create/rename/reorder/add-remove songs) behind admin auth; the
+      song-picker can reuse the **/suggest** typeahead; public browse/detail like setlists.
+
 ---
 
 ## ⏸ PAUSED — Tidal direct client (waiting on TIDAL to grant client-credentials)
