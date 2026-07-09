@@ -14,6 +14,7 @@ export * from "./sort.js";
 export * from "./song-card-chart.js";
 export * from "./search-request.js";
 export * from "./search-response.js";
+export * from "./suggest.js";
 export * from "./browse-response.js";
 export * from "./setlist-response.js";
 export * from "./chart-response.js";

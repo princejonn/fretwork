@@ -1,4 +1,4 @@
-import { escapeLike } from "./escape-like.js";
+import { escapeLike } from "../../../utils/escape-like.js";
 
 /** At/below this length a browse `search` is treated as a PREFIX (`ab` → `ab%`) — autocomplete / A–Z
  *  letter-jump intent, where "starts with" is what people mean; longer text falls back to a general

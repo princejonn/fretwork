@@ -1,7 +1,7 @@
 import type { IProteusSession } from "@lindorm/proteus";
 import type { PoolClient } from "pg";
 import type { SqlFrag } from "../../search/queries/sql-fragment.js";
-import { escapeLike } from "./escape-like.js";
+import { escapeLike } from "../../../utils/escape-like.js";
 
 /**
  * The "required settings" browse predicate as a song-level EXISTS over `t0` (the Song in a
