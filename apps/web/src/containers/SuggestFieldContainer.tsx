@@ -1,7 +1,7 @@
 import { useSuggest } from "@fretwork/api-client";
 import type { SuggestKind } from "@fretwork/contract";
 import { SuggestField, type SuggestOption } from "@fretwork/ui";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDebounced } from "../hooks/use-debounced";
 
@@ -32,17 +32,10 @@ export const SuggestFieldContainer = ({
   const [input, setInput] = useState("");
   const debounced = useDebounced(input, 250);
   const query = useSuggest(kind, debounced);
-  const suggestions = query.data ?? [];
 
-  // Include the selected values so their chips + selected state resolve (they may not be in the
-  // current suggestion page); the server already filtered, so we never re-filter client-side.
-  const options = useMemo(() => {
-    const byId = new Map<string, SuggestOption>();
-    for (const v of value) byId.set(v.id, v);
-    for (const s of suggestions) if (!byId.has(s.id)) byId.set(s.id, s);
-    return [...byId.values()];
-  }, [value, suggestions]);
-
+  // Options are ONLY the fresh suggestions for the current query — never the current selection (for a
+  // multi-select the chips render from `value` on their own, so an already-picked item shouldn't
+  // linger in the list when you search for something new).
   const tooShort = debounced.trim().length < 2;
   return (
     <SuggestField
@@ -50,7 +43,7 @@ export const SuggestFieldContainer = ({
       placeholder={placeholder}
       value={value}
       onChange={onChange}
-      options={options}
+      options={query.data ?? []}
       inputValue={input}
       onInputChange={setInput}
       loading={query.isFetching && !tooShort}
