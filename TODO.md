@@ -176,6 +176,13 @@ Rule added to CLAUDE.md.
       keeping the most recent ~50 (dedup identical searches). Offer the history on the search page —
       selecting an entry re-populates the filters + re-runs. Phase 2: move the history onto the `User`
       (last ~50 searches) so it syncs across devices, same as the other per-user settings.
+- [ ] **Issues filter → simplify to "No <group>" exclusions (by severity/group, not per-code).** The
+      current issues dropdown lists specific codes — nobody wants to FIND charts with a specific error;
+      they want charts WITHOUT problems. Replace with coarse **exclude** options by group/severity:
+      "No errors" / "No warnings" / "No info" (exclude charts that have any problem at that level).
+      Simpler + matches intent. (Server already has `hasIssues` coarse + `issueCount`; may need
+      severity-scoped exclusion — a chart has `issueCount` but severity lives per-code in `ChartIssue`,
+      so excluding "has any warning" needs a severity-aware predicate. Scope when picked up.)
 
 ## ✅ DONE — Full i18n sweep (2026-07-08)
 
