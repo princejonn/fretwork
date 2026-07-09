@@ -37,7 +37,7 @@ const FilterGroup: FC<PropsWithChildren<{ label: string }>> = ({ label, children
     <Typography
       variant="overline"
       color="text.secondary"
-      sx={{ display: "block", mb: 0.5, lineHeight: 1.6 }}
+      sx={{ display: "block", mb: 1, lineHeight: 1.6 }}
     >
       {label}
     </Typography>
@@ -112,9 +112,27 @@ export const SearchPage = () => {
         />
 
         <Stack
-          spacing={2.5}
-          sx={{ mt: 2.5 }}
+          spacing={3}
+          sx={{ mt: 4 }}
         >
+          <FilterGroup label={t("search.group.details")}>
+            {TEXT_FACETS.map((facet) => (
+              <TextFilterField
+                key={facet}
+                label={tk(`filter.${facet}`)}
+                value={s.text[facet]}
+                onCommit={(value) => s.setText(facet, value)}
+                minWidth={150}
+              />
+            ))}
+            <TextFilterField
+              label={t("filter.source")}
+              value={s.source}
+              onCommit={s.setSource}
+              minWidth={150}
+            />
+          </FilterGroup>
+
           <FilterGroup label={t("search.group.chart")}>
             <FilterSelect
               label={t("filter.instruments")}
@@ -154,24 +172,6 @@ export const SearchPage = () => {
               value={s.setlistIds}
               onChange={s.setSetlists}
               minWidth={180}
-            />
-          </FilterGroup>
-
-          <FilterGroup label={t("search.group.details")}>
-            {TEXT_FACETS.map((facet) => (
-              <TextFilterField
-                key={facet}
-                label={tk(`filter.${facet}`)}
-                value={s.text[facet]}
-                onCommit={(value) => s.setText(facet, value)}
-                minWidth={150}
-              />
-            ))}
-            <TextFilterField
-              label={t("filter.source")}
-              value={s.source}
-              onCommit={s.setSource}
-              minWidth={150}
             />
           </FilterGroup>
 
