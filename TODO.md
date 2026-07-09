@@ -184,6 +184,20 @@ Rule added to CLAUDE.md.
       severity-scoped exclusion — a chart has `issueCount` but severity lives per-code in `ChartIssue`,
       so excluding "has any warning" needs a severity-aware predicate. Scope when picked up.)
 
+- [ ] **`pick-best-chart`: consider a weighted-sum instead of the lexicographic tie-break tuple.** The
+      pick compares a fixed-priority score tuple where each criterion is a strict tiebreak for the
+      previous — so a criterion never influences the result unless everything above it ties. Some of
+      the middle criteria (preferred difficulty, wanted-instrument coverage, official, credited-official
+      author) are arguably **peers** — "equally important" — where a weighted sum gives a more honest
+      trade-off (e.g. covering 2 wanted instruments could outweigh a marginally-lower-priority author)
+      instead of the rigid order. Likely shape: keep the STRONG signals strict/dominant (required
+      author, then primary-author priority — the PO explicitly wants a required author to ALWAYS win),
+      then a **weighted sub-score over the peer preferences**, then the cleanliness tiebreakers.
+      Watch-outs: (a) term **scaling** — `authorScore` can be ~20, `instruments.length` ~5, so raw
+      weights get dominated by magnitude, not intent → normalise each term to a common range first;
+      (b) weights are fuzzier + less predictable to tune than a priority list. First decide WHICH
+      criteria are truly peers vs strict-priority (a product call) before implementing.
+
 ## ✅ DONE — Full i18n sweep (2026-07-08)
 
 Swept all hardcoded frontend copy into `@fretwork/i18n` (commit `44ad0df`): 21 new keys × 12 locales
