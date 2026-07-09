@@ -24,10 +24,10 @@ export interface SearchControls {
   instruments: string[];
   difficulties: string[];
   flags: string[];
-  issues: string[];
-  cleanOnly: boolean;
   setList: (key: FacetKey, values: string[]) => void;
-  setCleanOnly: (on: boolean) => void;
+  /** Severities to EXCLUDE — a chart with any problem at these levels is hidden ("No errors / …"). */
+  excludeSeverities: string[];
+  setExcludeSeverities: (values: string[]) => void;
 
   /** Free-text facets (fuzzy "contains"); "" = off. */
   text: Record<TextFacet, string>;
@@ -59,12 +59,11 @@ export interface SearchControls {
   request: SearchRequest;
 }
 
-type FacetKey = "instruments" | "difficulties" | "flags" | "issues";
+type FacetKey = "instruments" | "difficulties" | "flags";
 const FACET_PARAM: Record<FacetKey, string> = {
   instruments: "inst",
   difficulties: "diff",
   flags: "flags",
-  issues: "issues",
 };
 
 export type TextFacet = "artist" | "album" | "genre" | "author";
@@ -171,8 +170,7 @@ export const useSearchControls = (
   const instruments = csv(params, FACET_PARAM.instruments);
   const difficulties = csv(params, FACET_PARAM.difficulties);
   const flags = csv(params, FACET_PARAM.flags);
-  const issues = csv(params, FACET_PARAM.issues);
-  const cleanOnly = params.get("clean") === "1";
+  const excludeSeverities = csv(params, "exclude");
   const text = Object.fromEntries(
     TEXT_FACETS.map((facet) => [facet, params.get(facet) ?? ""]),
   ) as Record<TextFacet, string>;
@@ -247,9 +245,11 @@ export const useSearchControls = (
     [patch],
   );
 
-  const setCleanOnly = useCallback(
-    (on: boolean) =>
-      patch((next) => (on ? next.set("clean", "1") : next.delete("clean"))),
+  const setExcludeSeverities = useCallback(
+    (values: string[]) =>
+      patch((next) =>
+        values.length ? next.set("exclude", values.join(",")) : next.delete("exclude"),
+      ),
     [patch],
   );
 
@@ -304,8 +304,7 @@ export const useSearchControls = (
     instruments.length > 0 ||
     difficulties.length > 0 ||
     flags.length > 0 ||
-    issues.length > 0 ||
-    cleanOnly ||
+    excludeSeverities.length > 0 ||
     hasText ||
     hasRange ||
     setlistIds.length > 0 ||
@@ -324,8 +323,9 @@ export const useSearchControls = (
         ? { values: difficulties, mode: "any" }
         : undefined,
       flags: flags.length ? Object.fromEntries(flags.map((f) => [f, true])) : undefined,
-      issues: issues.length ? { values: issues, mode: "any" } : undefined,
-      hasIssues: cleanOnly ? false : undefined,
+      excludeSeverities: excludeSeverities.length
+        ? (excludeSeverities as SearchRequest["excludeSeverities"])
+        : undefined,
       text: hasText
         ? {
             artist: asText(text.artist),
@@ -349,8 +349,7 @@ export const useSearchControls = (
       instruments.join(","),
       difficulties.join(","),
       flags.join(","),
-      issues.join(","),
-      cleanOnly,
+      excludeSeverities.join(","),
       text.artist,
       text.album,
       text.genre,
@@ -376,10 +375,9 @@ export const useSearchControls = (
     instruments,
     difficulties,
     flags,
-    issues,
-    cleanOnly,
     setList,
-    setCleanOnly,
+    excludeSeverities,
+    setExcludeSeverities,
     text,
     setText,
     ranges,

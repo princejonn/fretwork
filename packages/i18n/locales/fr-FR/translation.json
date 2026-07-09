@@ -69,7 +69,8 @@
     "max": "Max",
     "maxNps": "NPS max",
     "drumType": "Type de batterie",
-    "source": "Source"
+    "source": "Source",
+    "hideProblems": "Masquer les problèmes"
   },
   "instrument": {
     "guitar": "Guitare",
@@ -239,5 +240,10 @@
       "chartCount_other": "{{count, number}} charts",
       "help": "Recherche des charters et ajoute-les ; glisse pour définir l’ordre de priorité de téléchargement. Marques-en comme « requis » — un chart de l’un de tes charters requis l’emporte, et la navigation n’affiche que les morceaux qui en ont un."
     }
+  },
+  "severity": {
+    "error": "Erreurs",
+    "warning": "Avertissements",
+    "info": "Infos"
   }
 }

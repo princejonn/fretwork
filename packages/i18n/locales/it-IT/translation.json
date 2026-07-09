@@ -69,7 +69,8 @@
     "max": "Max",
     "maxNps": "NPS max",
     "drumType": "Tipo di batteria",
-    "source": "Fonte"
+    "source": "Fonte",
+    "hideProblems": "Nascondi problemi"
   },
   "instrument": {
     "guitar": "Chitarra",
@@ -239,5 +240,10 @@
       "chartCount_other": "{{count, number}} chart",
       "help": "Cerca i charter e aggiungili; trascina per impostare l’ordine di priorità di download. Segna quelli «richiesti» — un chart di uno qualsiasi dei tuoi charter richiesti vince la scelta, e sfogliando vedrai solo i brani che ne hanno uno."
     }
+  },
+  "severity": {
+    "error": "Errori",
+    "warning": "Avvisi",
+    "info": "Info"
   }
 }

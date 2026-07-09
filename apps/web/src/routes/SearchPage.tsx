@@ -1,5 +1,5 @@
 import { useBrowseSetlists, useConfig, useSearch } from "@fretwork/api-client";
-import { SORT_FIELDS } from "@fretwork/contract";
+import { ISSUE_SEVERITIES, SORT_FIELDS } from "@fretwork/contract";
 import {
   FilterSelect,
   PaginationBar,
@@ -12,15 +12,7 @@ import {
 } from "@fretwork/ui";
 import { SongCardContainer } from "../containers/SongCardContainer";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import {
-  Box,
-  Button,
-  Checkbox,
-  Collapse,
-  FormControlLabel,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Collapse, Stack, Typography } from "@mui/material";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -81,9 +73,10 @@ export const SearchPage = () => {
 
   // No "relevance" pseudo-field: an empty sort IS relevance (resolved server-side).
   const sortOptions = SORT_FIELDS.map((f) => ({ value: f, label: tk(`sort.${f}`) }));
-  const issueOptions: FilterOption[] = (c?.issueCodes ?? []).map((i) => ({
-    value: i.code,
-    label: tk(`issue.${i.code}`),
+  // "Hide problems" — exclude charts with any problem at the chosen severity (error/warning/info).
+  const severityOptions: FilterOption[] = ISSUE_SEVERITIES.map((sev) => ({
+    value: sev,
+    label: tk(`severity.${sev}`),
   }));
 
   return (
@@ -132,20 +125,11 @@ export const SearchPage = () => {
           onChange={(v) => s.setList("flags", v)}
         />
         <FilterSelect
-          label={t("filter.issues")}
-          options={issueOptions}
-          value={s.issues}
-          onChange={(v) => s.setList("issues", v)}
+          label={t("filter.hideProblems")}
+          options={severityOptions}
+          value={s.excludeSeverities}
+          onChange={s.setExcludeSeverities}
           minWidth={180}
-        />
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={s.cleanOnly}
-              onChange={(e) => s.setCleanOnly(e.target.checked)}
-            />
-          }
-          label={t("filter.cleanOnly")}
         />
         {s.active && (
           <Button

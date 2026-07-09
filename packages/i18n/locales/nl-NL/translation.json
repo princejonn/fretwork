@@ -69,7 +69,8 @@
     "max": "Max",
     "maxNps": "Max NPS",
     "drumType": "Drumtype",
-    "source": "Bron"
+    "source": "Bron",
+    "hideProblems": "Problemen verbergen"
   },
   "instrument": {
     "guitar": "Gitaar",
@@ -239,5 +240,10 @@
       "chartCount_other": "{{count, number}} charts",
       "help": "Zoek charters en voeg ze toe; sleep om de downloadvolgorde te bepalen. Markeer sommige als “vereist” — een chart van een van je vereiste charters wint de keuze, en bij bladeren zie je alleen nummers die er een hebben."
     }
+  },
+  "severity": {
+    "error": "Fouten",
+    "warning": "Waarschuwingen",
+    "info": "Info"
   }
 }

@@ -1,4 +1,5 @@
 import type { SearchRequest } from "@fretwork/contract";
+import { ISSUE_CODE_CONFIG, ISSUE_SEVERITIES } from "@fretwork/contract";
 import { isBoolean } from "@lindorm/is";
 import type { SqlFrag } from "./sql-fragment.js";
 
@@ -43,9 +44,9 @@ export const buildChartFragment = (
   const resolve = (values: string[], map: Map<string, string>): string[] =>
     values.map((k) => map.get(k)).filter((v): v is string => v != null);
 
-  // Instruments/difficulties/issues filter against the denormalized GIN arrays on Chart (config keys
-  // / codes stored verbatim, so no key->id resolve): `all` → `@>` containment, `any` → `&&` overlap.
-  // One indexed op each, vs an EXISTS-per-value through the junction tables.
+  // Instruments/difficulties filter against the denormalized GIN arrays on Chart (config keys stored
+  // verbatim, so no key->id resolve): `all` → `@>` containment, `any` → `&&` overlap. One indexed op
+  // each, vs an EXISTS-per-value through the junction tables.
   if (req.instruments) {
     const arr = req.instruments.values.map(ph).join(", ");
     parts.push(
@@ -67,16 +68,23 @@ export const buildChartFragment = (
     }
   }
 
-  // Chart problems: `all` requires every code, `any` one of them — against the denormalized
-  // `issue_codes` array. `hasIssues` is the coarse clean/dirty check against the `issue_count` column.
-  if (req.issues) {
-    const arr = req.issues.values.map(ph).join(", ");
-    parts.push(
-      `${alias}.issue_codes ${req.issues.mode === "all" ? "@>" : "&&"} ARRAY[${arr}]::text[]`,
-    );
+  // Chart problems: EXCLUDE charts with any problem at the given severities ("No errors / warnings /
+  // info"). All three severities ⇒ clean charts only (a cheap `issue_count = 0`); a subset ⇒ NOT
+  // overlapping that severity's codes on the denormalized `issue_codes` array.
+  if (req.excludeSeverities?.length) {
+    const excluded = new Set<string>(req.excludeSeverities);
+    if (ISSUE_SEVERITIES.every((sev) => excluded.has(sev))) {
+      parts.push(`${alias}.issue_count = 0`);
+    } else {
+      const codes = ISSUE_CODE_CONFIG.filter((c) => excluded.has(c.severity)).map(
+        (c) => c.code,
+      );
+      if (codes.length)
+        parts.push(
+          `NOT (${alias}.issue_codes && ARRAY[${codes.map(ph).join(", ")}]::text[])`,
+        );
+    }
   }
-  if (isBoolean(req.hasIssues))
-    parts.push(`${alias}.issue_count ${req.hasIssues ? ">" : "="} 0`);
 
   if (req.drumType?.length) {
     const ids = resolve(req.drumType, keys.drumType);

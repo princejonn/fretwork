@@ -69,7 +69,8 @@
     "max": "Max",
     "maxNps": "Max NPS",
     "drumType": "Trumtyp",
-    "source": "Källa"
+    "source": "Källa",
+    "hideProblems": "Dölj problem"
   },
   "instrument": {
     "guitar": "Gitarr",
@@ -239,5 +240,10 @@
       "chartCount_other": "{{count, number}} charts",
       "help": "Sök efter chartare och lägg till dem; dra för att ställa in nedladdnings­ordningen. Markera några som ”obligatorisk” — ett chart av någon av dina obligatoriska chartare vinner valet, och när du bläddrar visas bara låtar som har ett."
     }
+  },
+  "severity": {
+    "error": "Fel",
+    "warning": "Varningar",
+    "info": "Info"
   }
 }

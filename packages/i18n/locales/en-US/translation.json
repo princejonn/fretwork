@@ -69,7 +69,8 @@
     "max": "Max",
     "maxNps": "Max NPS",
     "drumType": "Drum type",
-    "source": "Source"
+    "source": "Source",
+    "hideProblems": "Hide problems"
   },
   "instrument": {
     "guitar": "Guitar",
@@ -239,5 +240,10 @@
       "chartCount_other": "{{count, number}} charts",
       "help": "Search for charters and add them; drag to set the download-priority order. Mark any as “required” — a chart by any of your required charters wins the pick, and browsing shows only songs that have one."
     }
+  },
+  "severity": {
+    "error": "Errors",
+    "warning": "Warnings",
+    "info": "Info"
   }
 }

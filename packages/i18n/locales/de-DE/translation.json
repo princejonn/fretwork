@@ -69,7 +69,8 @@
     "max": "Max",
     "maxNps": "Max NPS",
     "drumType": "Schlagzeugtyp",
-    "source": "Quelle"
+    "source": "Quelle",
+    "hideProblems": "Probleme ausblenden"
   },
   "instrument": {
     "guitar": "Gitarre",
@@ -239,5 +240,10 @@
       "chartCount_other": "{{count, number}} Charts",
       "help": "Suche nach Chartern und füge sie hinzu; ziehe, um die Download-Reihenfolge festzulegen. Markiere welche als „erforderlich“ — ein Chart von einem deiner erforderlichen Charter gewinnt die Auswahl, und beim Stöbern werden nur Songs gezeigt, die eines haben."
     }
+  },
+  "severity": {
+    "error": "Fehler",
+    "warning": "Warnungen",
+    "info": "Infos"
   }
 }

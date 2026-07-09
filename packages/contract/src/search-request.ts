@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { flagFilterSchema } from "./flags.js";
+import { ISSUE_SEVERITIES } from "./issues.js";
 import { makeSortSchema } from "./sort.js";
 
 /**
@@ -92,11 +93,10 @@ export const searchRequestSchema = z.object({
 
   flags: flagFilterSchema.optional(),
 
-  // Chart problems (the `ChartIssue` relation). `issues` filters by specific code(s) — `any` = has
-  // one of them, `all` = has every one. `hasIssues` is the coarse tri-state: true = any problem,
-  // false = clean charts only (Chart.issueCount = 0), null/omitted ignores.
-  issues: enumFilterSchema.optional(),
-  hasIssues: z.boolean().nullish(),
+  // Chart problems: exclude charts that have ANY problem at these severities — "No errors / warnings
+  // / info" (people want charts WITHOUT problems, not charts with a specific bug). All three ⇒ clean
+  // charts only. Empty/omitted keeps everything. Maps to a `NOT` over the denormalized `issue_codes`.
+  excludeSeverities: z.array(z.enum(ISSUE_SEVERITIES)).optional(),
 
   md5: z.array(z.string().min(1)).optional(),
   chartHash: z.array(z.string().min(1)).optional(),

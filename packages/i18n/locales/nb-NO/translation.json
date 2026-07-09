@@ -69,7 +69,8 @@
     "max": "Maks",
     "maxNps": "Maks. NPS",
     "drumType": "Trommetype",
-    "source": "Kilde"
+    "source": "Kilde",
+    "hideProblems": "Skjul problemer"
   },
   "instrument": {
     "guitar": "Gitar",
@@ -239,5 +240,10 @@
       "chartCount_other": "{{count, number}} charts",
       "help": "Søk etter chartere og legg dem til; dra for å sette nedlastingsrekkefølgen. Merk noen som «påkrevd» — et chart av en av dine påkrevde chartere vinner valget, og ved blaing vises bare sanger som har et."
     }
+  },
+  "severity": {
+    "error": "Feil",
+    "warning": "Advarsler",
+    "info": "Info"
   }
 }

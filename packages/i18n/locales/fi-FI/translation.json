@@ -69,7 +69,8 @@
     "max": "Maks",
     "maxNps": "Maks. NPS",
     "drumType": "Rumputyyppi",
-    "source": "Lähde"
+    "source": "Lähde",
+    "hideProblems": "Piilota ongelmat"
   },
   "instrument": {
     "guitar": "Kitara",
@@ -239,5 +240,10 @@
       "chartCount_other": "{{count, number}} chartia",
       "help": "Etsi chartaajia ja lisää heidät; järjestä lataus­järjestys vetämällä. Merkitse haluamasi ”vaadituiksi” — jonkin vaaditun chartaajan chart voittaa valinnan, ja selatessa näkyvät vain kappaleet, joilla on sellainen."
     }
+  },
+  "severity": {
+    "error": "Virheet",
+    "warning": "Varoitukset",
+    "info": "Tiedot"
   }
 }

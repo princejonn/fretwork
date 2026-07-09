@@ -1,4 +1,4 @@
-import { searchRequestSchema } from "@fretwork/contract";
+import { ISSUE_CODE_CONFIG, searchRequestSchema } from "@fretwork/contract";
 import { describe, expect, it } from "vitest";
 import {
   buildChartFragment,
@@ -73,17 +73,26 @@ describe("buildChartFragment", () => {
     });
   });
 
-  it("issues -> containment/overlap on issue_codes", () => {
+  // excludeSeverities hides charts with any problem at the given levels. All three ⇒ clean charts
+  // only (issue_count = 0); a subset ⇒ NOT-overlap with that severity's codes on issue_codes.
+  it("excludeSeverities: all three severities -> clean charts only (issue_count = 0)", () => {
     expect(
       buildChartFragment(
-        req({ issues: { values: ["badSustainGap", "invalidChart"], mode: "all" } }),
+        req({ excludeSeverities: ["error", "warning", "info"] }),
         keys,
         "c",
       ),
-    ).toEqual({
-      sql: "c.issue_codes @> ARRAY[$1, $2]::text[]",
-      params: ["badSustainGap", "invalidChart"],
-    });
+    ).toEqual({ sql: "c.issue_count = 0", params: [] });
+  });
+
+  it("excludeSeverities: a subset -> NOT-overlap with that severity's codes", () => {
+    const errorCodes = ISSUE_CODE_CONFIG.filter((c) => c.severity === "error").map(
+      (c) => c.code,
+    );
+    const frag = buildChartFragment(req({ excludeSeverities: ["error"] }), keys, "c");
+    expect(frag?.params).toEqual(errorCodes);
+    const placeholders = errorCodes.map((_, i) => `$${i + 1}`).join(", ");
+    expect(frag?.sql).toBe(`NOT (c.issue_codes && ARRAY[${placeholders}]::text[])`);
   });
 
   it("flags -> column equality on the alias", () => {
