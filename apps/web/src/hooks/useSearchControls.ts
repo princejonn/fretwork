@@ -10,6 +10,11 @@ import {
 } from "@fretwork/core";
 import { DEFAULT_PAGE_SIZE } from "./useBrowseControls";
 
+// The resting sort (no query, no explicit `?sort`) — kept visible in the control so users see the order.
+const DEFAULT_SORT: SortTerm[] = [{ field: "name", dir: "asc" }];
+// `?sort=relevance` — the explicit "no field sort" pick; the server then ranks by relevance (chartCount).
+const RELEVANCE_SORT = "relevance";
+
 export interface SearchControls {
   /** Live query input (for the field). */
   value: string;
@@ -17,10 +22,12 @@ export interface SearchControls {
   /** Debounced query (for the request). */
   search: string;
 
-  /** Ordered multi-sort (first = most primary); empty = relevance. URL-backed as `?sort=field:dir,…`. */
+  /** Ordered multi-sort (first = most primary); defaults to name asc. URL-backed as `?sort=field:dir,…`. */
   sort: SortTerm[];
   /** Cycle one field off → asc → desc → off, promoting it to most-primary. */
   cycleSort: (field: string) => void;
+  /** Select relevance (clear field sorts). Auto-applied while a query is active with no explicit sort. */
+  selectRelevance: () => void;
 
   instruments: string[];
   difficulties: string[];
@@ -186,7 +193,22 @@ export const useSearchControls = (
   }, [value, delay, setParams]);
 
   const sortRaw = params.get("sort");
-  const sort = useMemo(() => (sortRaw ? parseSortString(sortRaw) : []), [sortRaw]);
+  // Sort resolution:
+  //   ?sort=relevance    → relevance (empty field sort → server ranks by chartCount)
+  //   ?sort=field:dir,…  → explicit field sort
+  //   absent + a query   → relevance auto-selected (rank the matches, don't alphabetise them)
+  //   absent + no query  → name asc (resting default; the control always shows what we order by)
+  const sort = useMemo(
+    () =>
+      sortRaw === RELEVANCE_SORT
+        ? []
+        : sortRaw
+          ? parseSortString(sortRaw)
+          : search
+            ? []
+            : DEFAULT_SORT,
+    [sortRaw, search],
+  );
   const sortParam = serializeSortTerms(sort);
   const instruments = csv(params, FACET_PARAM.instruments);
   const difficulties = csv(params, FACET_PARAM.difficulties);
@@ -254,6 +276,11 @@ export const useSearchControls = (
         else next.delete("sort");
       }),
     [patch, sort],
+  );
+
+  const selectRelevance = useCallback(
+    () => patch((next) => next.set("sort", RELEVANCE_SORT)),
+    [patch],
   );
 
   const setList = useCallback(
@@ -334,7 +361,7 @@ export const useSearchControls = (
       page,
       pageSize,
       query: search || undefined,
-      sort, // empty = relevance (resolved server-side)
+      sort, // [] = relevance (server ranks by chartCount); else the field sort
       instruments: instruments.length ? { values: instruments, mode: "any" } : undefined,
       difficulties: difficulties.length
         ? { values: difficulties, mode: "any" }
@@ -382,6 +409,7 @@ export const useSearchControls = (
     search,
     sort,
     cycleSort,
+    selectRelevance,
     instruments,
     difficulties,
     flags,

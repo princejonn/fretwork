@@ -32,10 +32,13 @@ export class Song extends BaseEntity {
   songKey!: string;
 
   // Canonical display identity — resolved per field by a deterministic rule (docs/21 §3c).
+  // Trigram GIN index powers relevance search (exact/prefix/contains/fuzzy); auto-enables pg_trgm.
+  @Index({ using: "gin", opclass: "gin_trgm_ops" })
   @Field("string")
   name!: string;
 
   /** Full artist credit for display, e.g. "Eminem feat. Rihanna". */
+  @Index({ using: "gin", opclass: "gin_trgm_ops" })
   @Field("string")
   artistCredit!: string;
 

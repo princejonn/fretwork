@@ -12,6 +12,8 @@ import {
  *  every request); 100 is the default. */
 export const PAGE_SIZE_OPTIONS = [20, 40, 60, 80, 100, 120, 140, 160, 180, 200];
 export const DEFAULT_PAGE_SIZE = 100;
+// `?sort=relevance` — the explicit "no field sort" pick; the server then applies its default order.
+const RELEVANCE_SORT = "relevance";
 
 export interface BrowseControls {
   /** Live filter input value (for the field). */
@@ -19,14 +21,18 @@ export interface BrowseControls {
   setValue: (value: string) => void;
   /** Debounced filter value (for the query). */
   search: string;
-  /** Commit a query immediately (no debounce) — for the A–Z letter bar. Resets to page 1. */
-  setQuery: (query: string) => void;
+  /** The active A–Z prefix filter (letter bar), or null. Mutually exclusive with the text `search`. */
+  prefix: string | null;
+  /** Set the A–Z prefix filter (letter, or null to clear). Clears the text search. Resets to page 1. */
+  setPrefix: (letter: string | null) => void;
   /** Ordered multi-sort (first = most primary), URL-backed as `?sort=field:dir,…`. */
   sort: SortTerm[];
   /** The serialized `field:dir,…` string to hand to the browse hook. */
   sortParam: string;
   /** Cycle one field off → asc → desc → off, promoting it to most-primary. Resets to page 1. */
   cycleSort: (field: string) => void;
+  /** Select relevance (clear field sorts). Auto-applied while a query is active with no explicit sort. */
+  selectRelevance: () => void;
   /** 1-based page, URL-backed. Resets to 1 whenever the query or sort changes. */
   page: number;
   setPage: (page: number) => void;
@@ -58,8 +64,10 @@ export const useBrowseControls = (
       setParams(
         (prev) => {
           const next = new URLSearchParams(prev);
-          if (value) next.set("q", value);
-          else next.delete("q");
+          if (value) {
+            next.set("q", value);
+            next.delete("prefix"); // typing search clears the letter filter (mutually exclusive)
+          } else next.delete("q");
           if (!firstRun.current) next.delete("page"); // query changed → back to page 1
           return next;
         },
@@ -71,20 +79,32 @@ export const useBrowseControls = (
   }, [value, delay, setParams]);
 
   const sortRaw = params.get("sort");
-  const sort = sortRaw ? parseSortString(sortRaw) : defaultSort;
+  // ?sort=relevance → relevance (no field sort → server default order); absent + a query → relevance
+  // auto-selected (rank the name matches); absent + no query → the resting default (name asc).
+  const sort =
+    sortRaw === RELEVANCE_SORT
+      ? []
+      : sortRaw
+        ? parseSortString(sortRaw)
+        : search
+          ? []
+          : defaultSort;
   const sortParam = serializeSortTerms(sort);
+  const prefix = params.get("prefix");
   const page = Math.max(1, Number(params.get("page")) || 1);
   const pageSize = Number(params.get("size")) || DEFAULT_PAGE_SIZE;
 
-  // Commit a query without waiting for the debounce (the letter bar is a click, not typing).
-  const setQuery = (query: string) => {
-    setValue(query);
-    setSearch(query);
+  // The A–Z letter bar is a prefix filter, mutually exclusive with the text search — so clear `q`
+  // (and the field) when a letter is picked. A click, not typing, so it commits immediately.
+  const setPrefix = (letter: string | null) => {
+    setValue("");
+    setSearch("");
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
-        if (query) next.set("q", query);
-        else next.delete("q");
+        if (letter) next.set("prefix", letter);
+        else next.delete("prefix");
+        next.delete("q");
         next.delete("page");
         return next;
       },
@@ -106,6 +126,17 @@ export const useBrowseControls = (
       { replace: true },
     );
   };
+
+  const selectRelevance = () =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("sort", RELEVANCE_SORT);
+        next.delete("page"); // sort changed → back to page 1
+        return next;
+      },
+      { replace: true },
+    );
 
   const setPage = (nextPage: number) => {
     setParams(
@@ -136,10 +167,12 @@ export const useBrowseControls = (
     value,
     setValue,
     search,
-    setQuery,
+    prefix,
+    setPrefix,
     sort,
     sortParam,
     cycleSort,
+    selectRelevance,
     page,
     setPage,
     pageSize,

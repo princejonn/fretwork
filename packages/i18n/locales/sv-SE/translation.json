@@ -45,6 +45,7 @@
     "asc": "Stigande",
     "desc": "Fallande",
     "name": "Namn",
+    "songName": "Låtnamn",
     "popularity": "Popularitet",
     "songCount": "Låtar",
     "chartCount": "Noter",

@@ -20,6 +20,8 @@ export class Artist extends BaseEntity {
   id!: string;
 
   /** Canonical primary-artist display name (e.g. "Eminem"). */
+  // Trigram GIN index powers relevance browse (exact/prefix/contains/fuzzy); auto-enables pg_trgm.
+  @Index({ using: "gin", opclass: "gin_trgm_ops" })
   @Field("string")
   name!: string;
 

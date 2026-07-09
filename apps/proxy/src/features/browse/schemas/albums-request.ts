@@ -6,6 +6,7 @@ import {
   requiredAuthors,
   requiredInstruments,
   search,
+  prefix,
 } from "./list-params.js";
 
 export const ALBUM_ORDER_FIELDS = ["songCount", "year", "popularity", "name"] as const;
@@ -18,9 +19,12 @@ export const albumsRequestSchema = z.object({
   page,
   pageSize,
   search,
+  prefix,
   requiredInstruments,
   requiredAuthors,
-  sort: makeSortSchema(ALBUM_ORDER_FIELDS, [{ field: "songCount", dir: "desc" }]),
+  // Empty fallback = "no explicit sort": the handler ranks by relevance (when searching) or applies
+  // the default songCount-desc order.
+  sort: makeSortSchema(ALBUM_ORDER_FIELDS, []),
   artistId: z.string().min(1).optional(),
 });
 export type AlbumsRequest = z.infer<typeof albumsRequestSchema>;

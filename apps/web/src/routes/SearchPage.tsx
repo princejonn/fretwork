@@ -81,8 +81,13 @@ export const SearchPage = () => {
   ): FilterOption[] =>
     (rows ?? []).map((r) => ({ value: r.key, label: tk(`${ns}.${r.key}`, r.label) }));
 
-  // No "relevance" pseudo-field: an empty sort IS relevance (resolved server-side).
-  const sortOptions = SORT_FIELDS.map((f) => ({ value: f, label: tk(`sort.${f}`) }));
+  // Song results sort by song name or artist name (the two that make sense), plus year/updated/
+  // popularity. Default is name asc (shown highlighted). `name` is the SONG name here, so label it
+  // "Song name" (distinct from the browse lists, where `sort.name` is the entity's own name).
+  const sortOptions = SORT_FIELDS.map((f) => ({
+    value: f,
+    label: tk(f === "name" ? "sort.songName" : `sort.${f}`),
+  }));
   // "Hide problems" — exclude charts with any problem at the chosen severity (error/warning/info).
   const severityOptions: FilterOption[] = ISSUE_SEVERITIES.map((sev) => ({
     value: sev,
@@ -206,6 +211,8 @@ export const SearchPage = () => {
             options={sortOptions}
             value={s.sort}
             onCycle={s.cycleSort}
+            relevanceLabel={t("sort.relevance")}
+            onRelevance={s.selectRelevance}
           />
           {s.active && (
             <Button

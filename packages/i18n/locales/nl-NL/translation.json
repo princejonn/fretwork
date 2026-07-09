@@ -45,6 +45,7 @@
     "asc": "Oplopend",
     "desc": "Aflopend",
     "name": "Naam",
+    "songName": "Songnaam",
     "popularity": "Populariteit",
     "songCount": "Nummers",
     "chartCount": "Noten",

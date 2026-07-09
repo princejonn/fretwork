@@ -3,7 +3,7 @@ import {
   createMockProteusSession,
   createMockRepository,
 } from "@lindorm/proteus/mocks/vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { genresRequestSchema } from "../schemas/genres-request.js";
 import { genresHandler } from "./genres-handler.js";
 
@@ -56,28 +56,54 @@ describe("genresHandler", () => {
     );
   });
 
-  it("filters by name (case-insensitive contains) when search is given", async () => {
+  // The A–Z letter bar is a `prefix` filter (`x%`) via the repository — distinct from the free-text
+  // `search`, which ranks by relevance (the query-builder test below).
+  it("filters by name prefix (the letter bar) via the repository", async () => {
     const repo = createMockRepository();
     repo.findPaginated.mockResolvedValue(page([]) as never);
 
-    await genresHandler(makeCtx({ search: "met" }, repo));
+    await genresHandler(makeCtx({ prefix: "M" }, repo));
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
-      { name: { $ilike: "%met%" } },
+      { name: { $ilike: "M%" } },
       { order: { songCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
     );
   });
 
-  it("escapes LIKE wildcards in the search so they match literally", async () => {
+  it("escapes LIKE wildcards in the prefix filter so they match literally", async () => {
     const repo = createMockRepository();
     repo.findPaginated.mockResolvedValue(page([]) as never);
 
-    await genresHandler(makeCtx({ search: "50%_off" }, repo));
+    await genresHandler(makeCtx({ prefix: "50%" }, repo));
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
-      { name: { $ilike: "%50\\%\\_off%" } },
+      { name: { $ilike: "50\\%%" } },
       { order: { songCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
     );
+  });
+
+  it("ranks by relevance (raw query builder) for a bare search, not the repository filter", async () => {
+    const repo = createMockRepository();
+    const qb = {
+      whereRaw: vi.fn().mockReturnThis(),
+      orderByRaw: vi.fn().mockReturnThis(),
+      skip: vi.fn().mockReturnThis(),
+      take: vi.fn().mockReturnThis(),
+      getManyAndCount: vi.fn().mockResolvedValue([[], 0]),
+    };
+    const proteus = createMockProteusSession();
+    proteus.repository.mockReturnValue(repo);
+    proteus.queryBuilder.mockReturnValue(qb as never);
+    const ctx = {
+      data: genresRequestSchema.parse({ search: "metal" }),
+      db: proteus,
+    } as never;
+
+    await genresHandler(ctx);
+
+    expect(qb.whereRaw).toHaveBeenCalled();
+    expect(qb.orderByRaw).toHaveBeenCalled();
+    expect(repo.findPaginated).not.toHaveBeenCalled();
   });
 
   it("throws when no proteus source is configured", async () => {

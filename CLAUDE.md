@@ -119,9 +119,9 @@ already committed.)
   tiles are ever mounted). `page`/`pageSize` are URL-backed (`?page`/`?size`), shareable, reset to
   page 1 on any query/sort/facet change; `keepPreviousData` holds the page while the next loads. The
   **client owns pageSize** (25-step options to the server's 250 cap, default 100) — `useBrowseControls`
-  / `useSearchControls` are the URL-state hooks. Planned A–Z bar = a **prefix filter**
-  (`lower(name) LIKE 'x%'`), mutually exclusive with text search, reusing the numeric pagination over
-  the subset — NOT a letter→page jump (that mapping is the iffy part we're avoiding).
+  / `useSearchControls` are the URL-state hooks. The A–Z bar is a **prefix filter** (its own `?prefix`
+  param → `name ILIKE 'x%'`), mutually exclusive with text search (`?q`), reusing the numeric pagination
+  over the subset — NOT a letter→page jump. See "Search & relevance" for the full name-input model.
 
 ## React types & context conventions
 
@@ -176,6 +176,37 @@ Promise.reject("Context has not been initialised") })` with rejecting/throwing d
 - Logging/metrics: pylon/proteus already do request/response + DB logging. Only add
   `.info()/.debug()` in handlers for the WHY. pylon's audit log is for POST/PUT entity changes
   (future admin endpoints), NOT general/automation logging.
+
+## Search & relevance
+
+- **Relevance = "no explicit field sort" over a text query** — ranked by match quality, NOT
+  popularity. Tiers: **exact → prefix → contains → fuzzy (trigram)**, then `similarity()` desc, then a
+  popularity tiebreak (`chart_count`/`song_count`) + stable `id`. Shared helpers in
+  `apps/proxy/src/utils/`: `text-match-where.ts` (the WHERE — substring OR trigram `%`, broadens to
+  typos) + `relevance-order.ts` (the ORDER BY CASE). Both take table-qualified columns (queryBuilder
+  aliases the root as `t0`); search ranks `[name, artist_credit]` (name tier beats artist), browse
+  ranks `[name]`.
+- **Fuzzy needs `pg_trgm`** — enabled automatically by a `@Index({ using: "gin", opclass:
+"gin_trgm_ops" })` on the name columns (Song.name/artistCredit, Artist/Genre/Album.name); proteus
+  emits `CREATE EXTENSION IF NOT EXISTS pg_trgm` when any index uses a `*_trgm_ops` opclass (no hand
+  migration — synchronize does it). **Never edit migrations for this** (protected); it's index-driven.
+- **Search** (`search-songs.ts`): relevance when `sort` is empty AND `query` present → `whereRaw`
+  fuzzy match + `orderByRaw` relevance (skips the plain substring in `buildSongWhere` via
+  `skipQuery`). Empty sort + NO query stays `chartCount DESC`. Explicit field sort → plain
+  substring match + that order (no fuzzy broadening).
+- **Browse** (artists/genres/albums handlers): **three mutually-exclusive name inputs** — `search`
+  (free-text, any length → fuzzy match + relevance rank when no explicit sort, else that sort, via
+  `queryBuilder`), `prefix` (the A–Z **letter bar**, its own `?prefix` param → `name ILIKE 'x%'` via the
+  repository, in the chosen/default order), or neither (full list). Dimension sort schemas fall back to
+  `[]` (empty = "no explicit sort", so the handler ranks by relevance). The required (opinionated-
+  filter) path takes `runRequiredDimensionQuery({ relevanceQuery | prefixSearch })` (splices the shared
+  fragments with `$n` renumbering). Non-relevance default order = `songCount DESC`. The old shared-`?q`
+  letter bar + `PREFIX_MAX_LENGTH` length-gate are GONE — search and the letter bar are separate now.
+- **Client**: relevance is the empty-sort state (`SortButtons` shows a directionless "Relevance"
+  segment); auto-selected when a query is active with no explicit sort, resting default is name asc
+  (`useSearchControls`/`useBrowseControls`). `?sort=relevance` pins it explicitly; both send an empty
+  sort to the server. The letter bar drives `useBrowseControls.setPrefix` → `?prefix` (clears `?q`;
+  typing `?q` clears `?prefix`).
 
 ## Ingest worker
 

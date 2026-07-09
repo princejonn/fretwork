@@ -13,6 +13,8 @@ export interface RequiredParams {
  *  e.g. "festival"); plus the {@link RequiredParams} opinionated filter. */
 export interface BrowseListParams extends RequiredParams {
   search?: string;
+  /** A–Z prefix filter (the letter bar) — `name ILIKE 'x%'`; mutually exclusive with `search`. */
+  prefix?: string;
   sort?: string;
   page?: number;
   pageSize?: number;
@@ -44,9 +46,10 @@ export const requiredKey = ({
 
 /** Conduit query for a browse list request — only includes the params that are set. */
 export const browseQuery = (params: BrowseListParams) => {
-  const { search, sort, page, pageSize, category } = params;
+  const { search, prefix, sort, page, pageSize, category } = params;
   const query: Record<string, string | number> = { ...requiredQuery(params) };
   if (search) query.search = search;
+  if (prefix) query.prefix = prefix;
   if (sort) query.sort = sort;
   if (page && page > 1) query.page = page;
   if (pageSize) query.pageSize = pageSize;

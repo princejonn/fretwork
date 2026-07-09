@@ -7,6 +7,12 @@ import { frag, loadLookups, projectSongs } from "./project-songs.js";
 import { resolveSongOrder } from "./request-support.js";
 import { buildSetlistFragment } from "./setlist-fragment.js";
 import { buildSongWhere } from "./song-where.js";
+import { relevanceOrder } from "../../../utils/relevance-order.js";
+import { textMatchWhere } from "../../../utils/text-match-where.js";
+
+// The song columns a relevance search matches + ranks on (queryBuilder aliases Song as `t0`). Name
+// ranks above artist — a song-name hit beats an artist-name hit.
+const RELEVANCE_COLUMNS = ["t0.name", "t0.artist_credit"];
 
 /**
  * The unified search over Songs, projected to SearchSong with nested charts. queryBuilder selects
@@ -19,7 +25,11 @@ export const searchSongs = async (
   req: SearchRequest,
 ): Promise<Paginated<SearchSong>> => {
   const { page, pageSize } = req;
-  const order = resolveSongOrder(req) as Partial<Record<keyof Song, "ASC" | "DESC">>;
+  const query = req.query ?? "";
+  // Relevance mode: no explicit field sort + a query → fuzzy-match the query and rank by relevance
+  // (exact → prefix → contains → fuzzy). Otherwise the plain substring where + the resolved
+  // field/popularity order (empty sort with no query stays chartCount DESC).
+  const relevance = req.sort.length === 0 && query.length > 0;
 
   const lk = await loadLookups(source);
   const chartKeys = {
@@ -29,7 +39,10 @@ export const searchSongs = async (
   };
 
   // Song page: song-level predicate + a chart-level EXISTS (when chart filters apply).
-  let songQb = source.queryBuilder(Song).where(buildSongWhere(req));
+  let songQb = source
+    .queryBuilder(Song)
+    .where(buildSongWhere(req, { skipQuery: relevance }));
+  if (relevance) songQb = songQb.whereRaw(frag(textMatchWhere(RELEVANCE_COLUMNS, query)));
   const songChartFilter = buildChartFragment(req, chartKeys, "c");
   if (songChartFilter)
     songQb = songQb.whereRaw(frag(songExistsFragment(songChartFilter)));
@@ -43,8 +56,13 @@ export const searchSongs = async (
   );
   if (setlistFrag) songQb = songQb.whereRaw(frag(setlistFrag));
 
-  const [songs, total] = await songQb
-    .orderBy(order)
+  const ordered = relevance
+    ? songQb.orderByRaw(
+        frag(relevanceOrder(RELEVANCE_COLUMNS, query, "t0.chart_count DESC, t0.id ASC")),
+      )
+    : songQb.orderBy(resolveSongOrder(req));
+
+  const [songs, total] = await ordered
     .skip((page - 1) * pageSize)
     .take(pageSize)
     .getManyAndCount();

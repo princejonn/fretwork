@@ -45,6 +45,7 @@
     "asc": "Nouseva",
     "desc": "Laskeva",
     "name": "Nimi",
+    "songName": "Kappaleen nimi",
     "popularity": "Suosio",
     "songCount": "Kappaleet",
     "chartCount": "Nuotit",

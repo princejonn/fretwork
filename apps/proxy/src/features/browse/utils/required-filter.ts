@@ -2,6 +2,16 @@ import type { IProteusSession } from "@lindorm/proteus";
 import type { PoolClient } from "pg";
 import type { SqlFrag } from "../../search/queries/sql-fragment.js";
 import { escapeLike } from "../../../utils/escape-like.js";
+import { relevanceOrder } from "../../../utils/relevance-order.js";
+import { textMatchWhere } from "../../../utils/text-match-where.js";
+
+/** Splice a fragment's SQL into a running query, renumbering its 1-based `$n` placeholders to continue
+ *  after `params` and appending its params. (Same technique as {@link andFragments}.) */
+const spliceFrag = (fragment: SqlFrag, params: unknown[]): string => {
+  const base = params.length;
+  params.push(...fragment.params);
+  return fragment.sql.replace(/\$(\d+)/g, (_, n) => `$${base + Number(n)}`);
+};
 
 /**
  * The "required settings" browse predicate as a song-level EXISTS over `t0` (the Song in a
@@ -85,6 +95,11 @@ export interface RequiredDimensionQuery {
   orderBy: string;
   /** Optional case-insensitive name filter on `d.name`. */
   nameSearch?: string;
+  /** When set, rank by relevance to this query (exact/prefix/contains/fuzzy over `d.name`) and broaden
+   *  the name match to trigram-fuzzy — overrides `prefixSearch`/`nameSearch` + `orderBy`. */
+  relevanceQuery?: string;
+  /** A–Z prefix filter on `d.name` (`x%`, the letter bar); applied when there's no `relevanceQuery`. */
+  prefixSearch?: string;
   /** Optional extra equality scope, on the dimension (`on: "d"`, the default — e.g. albums narrowed
    *  to an artist: `{ column: "artist_id", value: artistId }`) or on the joined Song (`on: "s"` — e.g.
    *  a genre's artists: `{ column: "genre_id", value: genreId, on: "s" }`). */
@@ -116,7 +131,12 @@ export const runRequiredDimensionQuery = async (
   const whereParts: string[] = [];
   if (q.scope)
     whereParts.push(`${q.scope.on ?? "d"}.${q.scope.column} = ${ph(q.scope.value)}`);
-  if (q.nameSearch)
+  // Relevance mode fuzzy-matches the name (trigram); the letter bar is a prefix; else a substring.
+  if (q.relevanceQuery)
+    whereParts.push(spliceFrag(textMatchWhere(["d.name"], q.relevanceQuery), params));
+  else if (q.prefixSearch)
+    whereParts.push(`d.name ILIKE ${ph(`${escapeLike(q.prefixSearch)}%`)}`);
+  else if (q.nameSearch)
     whereParts.push(`d.name ILIKE ${ph(`%${escapeLike(q.nameSearch)}%`)}`);
   const where = whereParts.length ? ` WHERE ${whereParts.join(" AND ")}` : "";
 
@@ -129,9 +149,17 @@ export const runRequiredDimensionQuery = async (
     ...Object.entries(q.counts).map(([alias, expr]) => `${expr} AS ${alias}`),
   ].join(", ");
 
-  // Everything so far (qual + optional name) is shared with the total; LIMIT/OFFSET come after.
+  // Everything so far (qual + optional name) is shared with the total; ORDER/LIMIT/OFFSET come after,
+  // so capture the count BEFORE splicing the relevance order's params. `song_count` is a select alias
+  // present on every dimension query.
   const whereParamCount = params.length;
-  const sql = `SELECT ${selectCols} ${from} GROUP BY d.id ORDER BY ${q.orderBy} LIMIT ${ph(q.pageSize)} OFFSET ${ph((q.page - 1) * q.pageSize)}`;
+  const orderBy = q.relevanceQuery
+    ? spliceFrag(
+        relevanceOrder(["d.name"], q.relevanceQuery, "song_count DESC, d.id ASC"),
+        params,
+      )
+    : q.orderBy;
+  const sql = `SELECT ${selectCols} ${from} GROUP BY d.id ORDER BY ${orderBy} LIMIT ${ph(q.pageSize)} OFFSET ${ph((q.page - 1) * q.pageSize)}`;
   const totalSql = `SELECT COUNT(*)::int AS n FROM (SELECT d.id ${from} GROUP BY d.id) t`;
 
   // `source.client()` hands out ONE pooled client — run the two queries sequentially (concurrent

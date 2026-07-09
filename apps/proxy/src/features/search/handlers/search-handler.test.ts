@@ -19,7 +19,9 @@ describe("searchHandler", () => {
     const proteus = createMockProteusSession();
     proteus.queryBuilder.mockReturnValue({
       where: vi.fn().mockReturnThis(),
+      whereRaw: vi.fn().mockReturnThis(),
       orderBy: vi.fn().mockReturnThis(),
+      orderByRaw: vi.fn().mockReturnThis(),
       skip: vi.fn().mockReturnThis(),
       take: vi.fn().mockReturnThis(),
       getManyAndCount: vi.fn().mockResolvedValue([[], 0]),

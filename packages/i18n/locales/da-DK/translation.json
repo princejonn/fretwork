@@ -45,6 +45,7 @@
     "asc": "Stigende",
     "desc": "Faldende",
     "name": "Navn",
+    "songName": "Sangnavn",
     "popularity": "Popularitet",
     "songCount": "Sange",
     "chartCount": "Noder",

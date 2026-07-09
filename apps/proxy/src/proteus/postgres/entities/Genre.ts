@@ -20,6 +20,8 @@ export class Genre extends BaseEntity {
   id!: string;
 
   /** Display name as credited (first-seen casing). */
+  // Trigram GIN index powers relevance browse (exact/prefix/contains/fuzzy); auto-enables pg_trgm.
+  @Index({ using: "gin", opclass: "gin_trgm_ops" })
   @Field("string")
   name!: string;
 

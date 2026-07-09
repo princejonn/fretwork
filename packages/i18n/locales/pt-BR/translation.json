@@ -45,6 +45,7 @@
     "asc": "Crescente",
     "desc": "Decrescente",
     "name": "Nome",
+    "songName": "Nome da música",
     "popularity": "Popularidade",
     "songCount": "Músicas",
     "chartCount": "Partituras",

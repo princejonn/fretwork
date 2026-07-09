@@ -45,6 +45,7 @@
     "asc": "Crescente",
     "desc": "Decrescente",
     "name": "Nome",
+    "songName": "Nome del brano",
     "popularity": "Popolarità",
     "songCount": "Brani",
     "chartCount": "Spartiti",

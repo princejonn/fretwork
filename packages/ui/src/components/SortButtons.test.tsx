@@ -28,8 +28,9 @@ describe("SortButtons", () => {
       "aria-pressed",
       "true",
     );
-    expect(screen.getByRole("button", { name: /Name/ })).not.toHaveAttribute(
+    expect(screen.getByRole("button", { name: /Name/ })).toHaveAttribute(
       "aria-pressed",
+      "false",
     );
   });
 

@@ -45,6 +45,7 @@
     "asc": "Aufsteigend",
     "desc": "Absteigend",
     "name": "Name",
+    "songName": "Songtitel",
     "popularity": "Beliebtheit",
     "songCount": "Songs",
     "chartCount": "Charts",

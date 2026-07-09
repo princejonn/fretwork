@@ -8,7 +8,6 @@ import {
 } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { activeLetter } from "@fretwork/core";
 import { PAGE_SIZE_OPTIONS, useBrowseControls } from "../hooks/useBrowseControls";
 import { useRequiredParams } from "../hooks/use-required-params";
 
@@ -19,18 +18,21 @@ export const GenresPage = () => {
     value,
     setValue,
     search,
-    setQuery,
+    prefix,
+    setPrefix,
     sort,
     sortParam,
     cycleSort,
+    selectRelevance,
     page,
     setPage,
     pageSize,
     setPageSize,
-  } = useBrowseControls([{ field: "songCount", dir: "desc" }]);
+  } = useBrowseControls([{ field: "name", dir: "asc" }]);
   const required = useRequiredParams();
   const genres = useBrowseGenres({
     search,
+    prefix: prefix ?? undefined,
     sort: sortParam,
     page,
     pageSize,
@@ -55,17 +57,19 @@ export const GenresPage = () => {
           options={sortOptions}
           value={sort}
           onCycle={cycleSort}
+          relevanceLabel={t("sort.relevance")}
+          onRelevance={selectRelevance}
         />
       }
       letterBar={
         <LetterBar
-          value={activeLetter(search)}
-          onChange={(letter) => setQuery(letter ? letter.toLowerCase() : "")}
+          value={prefix}
+          onChange={setPrefix}
         />
       }
       loading={genres.isPending}
       error={genres.isError}
-      emptyText={search ? t("browse.noMatches") : undefined}
+      emptyText={search || prefix ? t("browse.noMatches") : undefined}
       footer={
         <PaginationBar
           page={page}

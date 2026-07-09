@@ -23,6 +23,8 @@ export class Album extends BaseEntity {
   @Generated("lindorm_id", { namespace: "alb" })
   id!: string;
 
+  // Trigram GIN index powers relevance browse (exact/prefix/contains/fuzzy); auto-enables pg_trgm.
+  @Index({ using: "gin", opclass: "gin_trgm_ops" })
   @Field("string")
   name!: string;
 

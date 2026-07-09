@@ -10,6 +10,10 @@ export const dir = z.enum(["asc", "desc"]).default("desc");
 // is treated as "no filter" by the handlers. Advanced querying lives on the dedicated /search.
 export const search = z.string().trim().max(100).optional();
 
+// The A–Z prefix filter (the letter bar) — `name ILIKE 'x%'` (case-insensitive). Separate from `search`
+// (free-text → relevance) and mutually exclusive with it in the UI. Empty/absent → no prefix.
+export const prefix = z.string().trim().max(20).optional();
+
 // Opinionated browse from the user's settings: comma-separated required instrument config keys +
 // required author ids. When set, a list shows only items with ONE chart covering EVERY required
 // instrument AND by one of the required authors. Empty/absent → no requirement. (Search stays pure —
