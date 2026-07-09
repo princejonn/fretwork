@@ -23,4 +23,5 @@ export { useSetlist, useSetlistSongs, useSetlistPreviews } from "./hooks/use-set
 export { useSong } from "./hooks/use-song";
 export { useRecentCharts } from "./hooks/use-recent-charts";
 export { useSearch } from "./hooks/use-search";
+export { useSuggest } from "./hooks/use-suggest";
 export { useConfig } from "./hooks/use-config";

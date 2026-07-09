@@ -111,6 +111,11 @@ export { RangeField, type RangeFieldProps } from "./components/RangeField";
 export { TextFilterField, type TextFilterFieldProps } from "./components/TextFilterField";
 export { SearchField, type SearchFieldProps } from "./components/SearchField";
 export {
+  SuggestField,
+  type SuggestFieldProps,
+  type SuggestOption,
+} from "./components/SuggestField";
+export {
   SortableList,
   type SortableListProps,
   type SortableListItem,
