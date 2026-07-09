@@ -1,4 +1,5 @@
 import type { SearchRequest } from "@fretwork/contract";
+import type { SuggestOption } from "@fretwork/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -29,9 +30,9 @@ export interface SearchControls {
   excludeSeverities: string[];
   setExcludeSeverities: (values: string[]) => void;
 
-  /** Free-text facets (fuzzy "contains"); "" = off. */
-  text: Record<TextFacet, string>;
-  setText: (facet: TextFacet, value: string) => void;
+  /** Id-based entity picks from the /suggest typeahead (artist/album/genre/author/source). */
+  picks: Record<PickFacet, SuggestOption[]>;
+  setPick: (facet: PickFacet, items: SuggestOption[]) => void;
   /** Numeric ranges (null end = open). */
   ranges: Record<RangeKey, Range>;
   setRange: (key: RangeKey, min: number | null, max: number | null) => void;
@@ -41,9 +42,6 @@ export interface SearchControls {
   /** Drum-type keys (4-lane / pro / 5-lane) → req.drumType. */
   drumTypes: string[];
   setDrumTypes: (values: string[]) => void;
-  /** Chart pack / source name (fuzzy contains) → req.source. */
-  source: string;
-  setSource: (value: string) => void;
 
   /** 1-based page, URL-backed. Resets to 1 whenever the query or any facet changes. */
   page: number;
@@ -66,8 +64,15 @@ const FACET_PARAM: Record<FacetKey, string> = {
   flags: "flags",
 };
 
-export type TextFacet = "artist" | "album" | "genre" | "author";
-const TEXT_FACETS: readonly TextFacet[] = ["artist", "album", "genre", "author"];
+export type PickFacet = "artist" | "album" | "genre" | "author" | "source";
+const PICK_PARAM: Record<PickFacet, string> = {
+  artist: "artist",
+  album: "album",
+  genre: "genre",
+  author: "author",
+  source: "src",
+};
+const PICK_FACETS = Object.keys(PICK_PARAM) as PickFacet[];
 
 export type RangeKey = "length" | "year" | "nps" | "maxNps";
 export interface Range {
@@ -104,8 +109,24 @@ const asRange = (range: Range) =>
     ? undefined
     : { min: range.min ?? undefined, max: range.max ?? undefined };
 
-const asText = (value: string) =>
-  value ? [{ value, match: "fuzzy" as const, negate: false }] : undefined;
+// A facet's picks are stored in the URL as a JSON array of [id, name] tuples (robust to any chars in
+// the name), so chips + shareable links survive a reload. `songs` isn't stored (chips show name only).
+const readPicks = (params: URLSearchParams, key: string): SuggestOption[] => {
+  const raw = params.get(key);
+  if (!raw) return [];
+  try {
+    const arr = JSON.parse(raw) as unknown;
+    if (!Array.isArray(arr)) return [];
+    return arr
+      .filter((t): t is [string, string] => Array.isArray(t) && t.length === 2)
+      .map(([id, name]) => ({ id, name, songs: 0 }));
+  } catch {
+    return [];
+  }
+};
+
+const writePicks = (items: SuggestOption[]): string =>
+  items.length ? JSON.stringify(items.map((i) => [i.id, i.name])) : "";
 
 /**
  * URL-backed advanced-search controls: a debounced `?q=` plus `?sort=field:dir,…`, the facet lists
@@ -171,9 +192,9 @@ export const useSearchControls = (
   const difficulties = csv(params, FACET_PARAM.difficulties);
   const flags = csv(params, FACET_PARAM.flags);
   const excludeSeverities = csv(params, "exclude");
-  const text = Object.fromEntries(
-    TEXT_FACETS.map((facet) => [facet, params.get(facet) ?? ""]),
-  ) as Record<TextFacet, string>;
+  const picks = Object.fromEntries(
+    PICK_FACETS.map((facet) => [facet, readPicks(params, PICK_PARAM[facet])]),
+  ) as Record<PickFacet, SuggestOption[]>;
   const ranges = Object.fromEntries(
     (Object.keys(RANGE_PARAM) as RangeKey[]).map((key) => [
       key,
@@ -182,7 +203,6 @@ export const useSearchControls = (
   ) as Record<RangeKey, Range>;
   const setlistIds = csv(params, "setlist");
   const drumTypes = csv(params, "drum");
-  const source = params.get("src") ?? "";
   const page = Math.max(1, Number(params.get("page")) || 1);
   const pageSize = Number(params.get("size")) || DEFAULT_PAGE_SIZE;
 
@@ -253,9 +273,13 @@ export const useSearchControls = (
     [patch],
   );
 
-  const setText = useCallback(
-    (facet: TextFacet, value: string) =>
-      patch((next) => (value ? next.set(facet, value) : next.delete(facet))),
+  const setPick = useCallback(
+    (facet: PickFacet, items: SuggestOption[]) =>
+      patch((next) => {
+        const serialized = writePicks(items);
+        if (serialized) next.set(PICK_PARAM[facet], serialized);
+        else next.delete(PICK_PARAM[facet]);
+      }),
     [patch],
   );
 
@@ -285,18 +309,12 @@ export const useSearchControls = (
     [patch],
   );
 
-  const setSource = useCallback(
-    (value: string) =>
-      patch((next) => (value ? next.set("src", value) : next.delete("src"))),
-    [patch],
-  );
-
   const clear = useCallback(() => {
     setValue("");
     setParams(new URLSearchParams(), { replace: true });
   }, [setParams]);
 
-  const hasText = TEXT_FACETS.some((facet) => text[facet]);
+  const hasPicks = PICK_FACETS.some((facet) => picks[facet].length > 0);
   const hasRange = (Object.keys(ranges) as RangeKey[]).some(
     (key) => ranges[key].min != null || ranges[key].max != null,
   );
@@ -305,11 +323,10 @@ export const useSearchControls = (
     difficulties.length > 0 ||
     flags.length > 0 ||
     excludeSeverities.length > 0 ||
-    hasText ||
+    hasPicks ||
     hasRange ||
     setlistIds.length > 0 ||
-    drumTypes.length > 0 ||
-    Boolean(source);
+    drumTypes.length > 0;
   const active = Boolean(search) || hasFacets;
 
   const request = useMemo<SearchRequest>(
@@ -326,21 +343,18 @@ export const useSearchControls = (
       excludeSeverities: excludeSeverities.length
         ? (excludeSeverities as SearchRequest["excludeSeverities"])
         : undefined,
-      text: hasText
-        ? {
-            artist: asText(text.artist),
-            album: asText(text.album),
-            genre: asText(text.genre),
-            author: asText(text.author),
-          }
-        : undefined,
+      artistIds: picks.artist.length ? picks.artist.map((p) => p.id) : undefined,
+      albumIds: picks.album.length ? picks.album.map((p) => p.id) : undefined,
+      genreIds: picks.genre.length ? picks.genre.map((p) => p.id) : undefined,
+      authorIds: picks.author.length ? picks.author.map((p) => p.id) : undefined,
       lengthSec: asRange(ranges.length),
       year: asRange(ranges.year),
       avgNps: asRange(ranges.nps),
       maxNps: asRange(ranges.maxNps),
       setlists: setlistIds.length ? setlistIds.map((id) => ({ id })) : undefined,
       drumType: drumTypes.length ? drumTypes : undefined,
-      source: asText(source),
+      // For source the id IS the pack name.
+      sources: picks.source.length ? picks.source.map((p) => p.id) : undefined,
     }),
     // Facet arrays are re-derived from the URL each render; key on their joined/serialized form.
     [
@@ -350,17 +364,13 @@ export const useSearchControls = (
       difficulties.join(","),
       flags.join(","),
       excludeSeverities.join(","),
-      text.artist,
-      text.album,
-      text.genre,
-      text.author,
+      PICK_FACETS.map((f) => picks[f].map((p) => p.id).join(",")).join("|"),
       writeRange(ranges.length.min, ranges.length.max),
       writeRange(ranges.year.min, ranges.year.max),
       writeRange(ranges.nps.min, ranges.nps.max),
       writeRange(ranges.maxNps.min, ranges.maxNps.max),
       setlistIds.join(","),
       drumTypes.join(","),
-      source,
       page,
       pageSize,
     ],
@@ -378,16 +388,14 @@ export const useSearchControls = (
     setList,
     excludeSeverities,
     setExcludeSeverities,
-    text,
-    setText,
+    picks,
+    setPick,
     ranges,
     setRange,
     setlistIds,
     setSetlists,
     drumTypes,
     setDrumTypes,
-    source,
-    setSource,
     page,
     setPage,
     pageSize,

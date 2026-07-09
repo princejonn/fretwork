@@ -22,7 +22,8 @@
       "chart": "Chart",
       "details": "Tiedot",
       "ranges": "Alueet"
-    }
+    },
+    "typeToSearch": "Kirjoita vähintään 2 merkkiä"
   },
   "browse": {
     "title": "Selaa",

@@ -1,9 +1,9 @@
 import type { Paginated, SearchRequest, SearchSong } from "@fretwork/contract";
 import type { IProteusSession } from "@lindorm/proteus";
 import { Song } from "../../../proteus/postgres/entities/index.js";
+import { buildAuthorFragment } from "./author-fragment.js";
 import { buildChartFragment, songExistsFragment } from "./chart-fragment.js";
 import { frag, loadLookups, projectSongs } from "./project-songs.js";
-import { buildRelatedTextFragment } from "./related-text-fragment.js";
 import { resolveSongOrder } from "./request-support.js";
 import { buildSetlistFragment } from "./setlist-fragment.js";
 import { buildSongWhere } from "./song-where.js";
@@ -33,8 +33,8 @@ export const searchSongs = async (
   const songChartFilter = buildChartFragment(req, chartKeys, "c");
   if (songChartFilter)
     songQb = songQb.whereRaw(frag(songExistsFragment(songChartFilter)));
-  const relatedText = buildRelatedTextFragment(req);
-  if (relatedText) songQb = songQb.whereRaw(frag(relatedText));
+  const authorFrag = buildAuthorFragment(req);
+  if (authorFrag) songQb = songQb.whereRaw(frag(authorFrag));
   const setlistFrag = buildSetlistFragment(
     req,
     lk.setlistNodes,

@@ -9,15 +9,15 @@ describe("searchRequestSchema", () => {
     expect(parsed.pageSize).toBe(25);
   });
 
-  it("defaults match/dir/mode within nested filters", () => {
+  it("defaults dir/mode within nested filters", () => {
     const parsed = searchRequestSchema.parse({
       sort: [{ field: "modifiedTime" }],
-      text: { author: [{ value: "Harmonix" }] },
+      artistIds: ["art_metallica"],
       instruments: { values: ["guitar", "drums"] },
       modified: { after: "2026-06-01T00:00:00Z" },
     });
     expect(parsed.sort[0]?.dir).toBe("asc");
-    expect(parsed.text?.author?.[0]).toMatchObject({ match: "fuzzy", negate: false });
+    expect(parsed.artistIds).toEqual(["art_metallica"]);
     expect(parsed.instruments?.mode).toBe("any");
   });
 

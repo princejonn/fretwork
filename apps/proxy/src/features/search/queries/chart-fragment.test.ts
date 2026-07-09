@@ -22,9 +22,7 @@ const keys: ChartFilterKeys = {
 
 describe("buildChartFragment", () => {
   it("is null when no chart-level filter is active", () => {
-    expect(
-      buildChartFragment(req({ text: { name: [{ value: "x" }] } }), keys, "c"),
-    ).toBeNull();
+    expect(buildChartFragment(req({ query: "x" }), keys, "c")).toBeNull();
   });
 
   // instruments/difficulties/issues filter the denormalized GIN arrays on Chart (config keys / codes
@@ -121,38 +119,16 @@ describe("buildChartFragment", () => {
     });
   });
 
-  it("source (fuzzy) -> ILIKE substring on the alias column", () => {
-    expect(
-      buildChartFragment(req({ source: [{ value: "rock band" }] }), keys, "c"),
-    ).toEqual({
-      sql: "c.source ILIKE $1",
-      params: ["%rock band%"],
-    });
-  });
-
-  it("source (exact) -> equality on the alias column", () => {
+  it("sources -> IN over the alias column (a chart matches any of the pack names)", () => {
     expect(
       buildChartFragment(
-        req({ source: [{ value: "Rock Band Network", match: "exact" }] }),
+        req({ sources: ["Rock Band Network", "Guitar Hero II"] }),
         keys,
         "c",
       ),
     ).toEqual({
-      sql: "c.source = $1",
-      params: ["Rock Band Network"],
-    });
-  });
-
-  it("source (negate) -> also matches the loose charts with no source", () => {
-    expect(
-      buildChartFragment(
-        req({ source: [{ value: "guitar hero", negate: true }] }),
-        keys,
-        "c",
-      ),
-    ).toEqual({
-      sql: "(c.source IS NULL OR NOT (c.source ILIKE $1))",
-      params: ["%guitar hero%"],
+      sql: "c.source IN ($1, $2)",
+      params: ["Rock Band Network", "Guitar Hero II"],
     });
   });
 

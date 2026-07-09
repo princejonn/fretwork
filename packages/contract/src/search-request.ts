@@ -68,16 +68,13 @@ export const searchRequestSchema = z.object({
 
   query: z.string().min(1).optional(),
 
-  text: z
-    .object({
-      name: z.array(textFilterSchema).optional(),
-      artist: z.array(textFilterSchema).optional(),
-      album: z.array(textFilterSchema).optional(),
-      genre: z.array(textFilterSchema).optional(),
-      author: z.array(textFilterSchema).optional(),
-      year: z.array(textFilterSchema).optional(),
-    })
-    .optional(),
+  // Entity filters by id (from the /suggest typeahead) — OR within a field, AND across. artist/album/
+  // genre are direct Song FK columns; author is via the chart credits. Free-text name/artist search is
+  // the top-level `query`.
+  artistIds: z.array(z.string().min(1)).optional(),
+  albumIds: z.array(z.string().min(1)).optional(),
+  genreIds: z.array(z.string().min(1)).optional(),
+  authorIds: z.array(z.string().min(1)).optional(),
 
   instruments: enumFilterSchema.optional(),
   difficulties: enumFilterSchema.optional(),
@@ -100,8 +97,9 @@ export const searchRequestSchema = z.object({
 
   md5: z.array(z.string().min(1)).optional(),
   chartHash: z.array(z.string().min(1)).optional(),
-  // chart pack/source name — fuzzy text like album/genre (Chart.source, stored at ingest)
-  source: z.array(textFilterSchema).optional(),
+  // Chart pack/source names (from /suggest — the id IS the name); a chart matches if its `source` is
+  // one of them (OR).
+  sources: z.array(z.string().min(1)).optional(),
   setlists: z.array(setlistFilterSchema).optional(),
 });
 

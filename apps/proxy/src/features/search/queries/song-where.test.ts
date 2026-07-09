@@ -12,43 +12,6 @@ describe("buildSongWhere", () => {
     expect(buildSongWhere(req({}))).toEqual({ $and: [notOrphan] });
   });
 
-  it("maps an exact name filter to a column equality", () => {
-    expect(
-      buildSongWhere(
-        req({ text: { name: [{ value: "Master of Puppets", match: "exact" }] } }),
-      ),
-    ).toEqual({
-      $and: [notOrphan, { name: "Master of Puppets" }],
-    });
-  });
-
-  it("maps a fuzzy artist filter to an ILIKE substring on artistCredit", () => {
-    expect(buildSongWhere(req({ text: { artist: [{ value: "metallica" }] } }))).toEqual({
-      $and: [notOrphan, { artistCredit: { $ilike: "%metallica%" } }],
-    });
-  });
-
-  it("negates with $not", () => {
-    expect(
-      buildSongWhere(
-        req({ text: { name: [{ value: "live", match: "fuzzy", negate: true }] } }),
-      ),
-    ).toEqual({
-      $and: [notOrphan, { $not: { name: { $ilike: "%live%" } } }],
-    });
-  });
-
-  it("ANDs multiple filters across fields", () => {
-    const where = buildSongWhere(
-      req({
-        text: { name: [{ value: "puppets" }], year: [{ value: "1986", match: "exact" }] },
-      }),
-    );
-    expect(where).toEqual({
-      $and: [notOrphan, { name: { $ilike: "%puppets%" } }, { year: "1986" }],
-    });
-  });
-
   it("maps the free-text query to an ILIKE OR across name + artistCredit", () => {
     expect(buildSongWhere(req({ query: "dragonforce" }))).toEqual({
       $and: [
@@ -59,6 +22,40 @@ describe("buildSongWhere", () => {
             { artistCredit: { $ilike: "%dragonforce%" } },
           ],
         },
+      ],
+    });
+  });
+
+  it("filters the direct FK columns by id ($in): artist / album / genre", () => {
+    expect(
+      buildSongWhere(
+        req({
+          artistIds: ["art_1", "art_2"],
+          albumIds: ["alb_1"],
+          genreIds: ["gnr_1"],
+        }),
+      ),
+    ).toEqual({
+      $and: [
+        notOrphan,
+        { artistId: { $in: ["art_1", "art_2"] } },
+        { albumId: { $in: ["alb_1"] } },
+        { genreId: { $in: ["gnr_1"] } },
+      ],
+    });
+  });
+
+  it("query + id filters compose (query OR, then the id filters AND'd on)", () => {
+    expect(buildSongWhere(req({ query: "master", artistIds: ["art_1"] }))).toEqual({
+      $and: [
+        notOrphan,
+        {
+          $or: [
+            { name: { $ilike: "%master%" } },
+            { artistCredit: { $ilike: "%master%" } },
+          ],
+        },
+        { artistId: { $in: ["art_1"] } },
       ],
     });
   });

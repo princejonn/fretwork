@@ -96,15 +96,10 @@ export const buildChartFragment = (
   if (req.chartHash?.length)
     parts.push(`${alias}.chart_hash IN (${inList(req.chartHash)})`);
 
-  // source (pack name) — fuzzy/exact text on Chart.source; negate includes the
-  // many loose charts that have no source at all.
-  if (req.source) {
-    for (const f of req.source) {
-      const op = f.match === "fuzzy" ? "ILIKE" : "=";
-      const value = f.match === "fuzzy" ? `%${f.value}%` : f.value;
-      const cond = `${alias}.source ${op} ${ph(value)}`;
-      parts.push(f.negate ? `(${alias}.source IS NULL OR NOT (${cond}))` : cond);
-    }
+  // source (pack name) — a chart matches when its Chart.source is one of the selected pack names (OR).
+  if (req.sources?.length) {
+    const arr = req.sources.map(ph).join(", ");
+    parts.push(`${alias}.source IN (${arr})`);
   }
 
   const range = (

@@ -22,7 +22,8 @@
       "chart": "Chart",
       "details": "Detaljer",
       "ranges": "Intervaller"
-    }
+    },
+    "typeToSearch": "Skriv mindst 2 tegn"
   },
   "browse": {
     "title": "Gennemse",

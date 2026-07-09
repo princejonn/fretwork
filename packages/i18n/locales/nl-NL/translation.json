@@ -22,7 +22,8 @@
       "chart": "Chart",
       "details": "Details",
       "ranges": "Bereiken"
-    }
+    },
+    "typeToSearch": "Typ minstens 2 tekens"
   },
   "browse": {
     "title": "Bladeren",

@@ -1,5 +1,5 @@
 import { useBrowseSetlists, useConfig, useSearch } from "@fretwork/api-client";
-import { ISSUE_SEVERITIES, SORT_FIELDS } from "@fretwork/contract";
+import { ISSUE_SEVERITIES, SORT_FIELDS, SUGGEST_KINDS } from "@fretwork/contract";
 import {
   FilterSelect,
   PaginationBar,
@@ -7,23 +7,18 @@ import {
   SearchField,
   SongGrid,
   SortButtons,
-  TextFilterField,
   type FilterOption,
 } from "@fretwork/ui";
 import { SongCardContainer } from "../containers/SongCardContainer";
+import { SuggestFieldContainer } from "../containers/SuggestFieldContainer";
 import { Box, Button, Divider, Stack, Typography } from "@mui/material";
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { PAGE_SIZE_OPTIONS } from "../hooks/useBrowseControls";
-import {
-  useSearchControls,
-  type RangeKey,
-  type TextFacet,
-} from "../hooks/useSearchControls";
+import { useSearchControls, type RangeKey } from "../hooks/useSearchControls";
 import { useSearchPreseed } from "../hooks/use-search-preseed";
 
-const TEXT_FACETS: readonly TextFacet[] = ["artist", "album", "genre", "author"];
 const RANGE_FACETS: ReadonlyArray<{ key: RangeKey; step?: number }> = [
   { key: "length", step: 10 },
   { key: "year" },
@@ -116,21 +111,16 @@ export const SearchPage = () => {
           sx={{ mt: 4 }}
         >
           <FilterGroup label={t("search.group.details")}>
-            {TEXT_FACETS.map((facet) => (
-              <TextFilterField
-                key={facet}
-                label={tk(`filter.${facet}`)}
-                value={s.text[facet]}
-                onCommit={(value) => s.setText(facet, value)}
-                minWidth={150}
+            {SUGGEST_KINDS.map((kind) => (
+              <SuggestFieldContainer
+                key={kind}
+                kind={kind}
+                label={tk(`filter.${kind}`)}
+                value={s.picks[kind]}
+                onChange={(items) => s.setPick(kind, items)}
+                minWidth={200}
               />
             ))}
-            <TextFilterField
-              label={t("filter.source")}
-              value={s.source}
-              onCommit={s.setSource}
-              minWidth={150}
-            />
           </FilterGroup>
 
           <FilterGroup label={t("search.group.chart")}>

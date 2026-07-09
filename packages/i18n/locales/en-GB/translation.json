@@ -22,7 +22,8 @@
       "chart": "Chart",
       "details": "Details",
       "ranges": "Ranges"
-    }
+    },
+    "typeToSearch": "Type at least 2 characters"
   },
   "browse": {
     "title": "Browse",

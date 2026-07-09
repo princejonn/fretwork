@@ -22,7 +22,8 @@
       "chart": "Chart",
       "details": "Detaljer",
       "ranges": "Intervall"
-    }
+    },
+    "typeToSearch": "Skriv minst 2 tecken"
   },
   "browse": {
     "title": "Utforska",

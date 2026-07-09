@@ -22,7 +22,8 @@
       "chart": "Chart",
       "details": "Details",
       "ranges": "Bereiche"
-    }
+    },
+    "typeToSearch": "Mindestens 2 Zeichen eingeben"
   },
   "browse": {
     "title": "Entdecken",

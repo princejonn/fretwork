@@ -22,7 +22,8 @@
       "chart": "Chart",
       "details": "Detaljer",
       "ranges": "Områder"
-    }
+    },
+    "typeToSearch": "Skriv minst 2 tegn"
   },
   "browse": {
     "title": "Utforsk",
