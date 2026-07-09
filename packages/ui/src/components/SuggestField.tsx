@@ -24,6 +24,8 @@ export interface SuggestFieldProps {
   /** Shown when the dropdown is open with no options (too few chars / no matches). */
   noOptionsText?: string;
   minWidth?: number;
+  /** Minimum width of the dropdown list — wider than the (compact) input so long names breathe. */
+  listMinWidth?: number;
 }
 
 /**
@@ -43,6 +45,7 @@ export const SuggestField = ({
   songsLabel,
   noOptionsText,
   minWidth = 200,
+  listMinWidth = 320,
 }: SuggestFieldProps) => (
   <Autocomplete
     multiple
@@ -53,6 +56,8 @@ export const SuggestField = ({
     onInputChange={(_, next) => onInputChange(next)}
     options={options}
     loading={loading}
+    // Let the dropdown grow past the compact input; `minWidth` floors it so names breathe.
+    slotProps={{ popper: { style: { minWidth: listMinWidth } } }}
     // The server already filtered by the typed input — never re-filter client-side.
     filterOptions={(opts) => opts}
     getOptionLabel={(option) => option.name}
