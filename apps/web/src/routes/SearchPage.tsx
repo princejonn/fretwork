@@ -108,6 +108,7 @@ export const SearchPage = () => {
           value={s.value}
           onChange={s.setValue}
           placeholder={t("search.placeholder")}
+          prominent
         />
 
         <Stack

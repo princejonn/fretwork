@@ -13,19 +13,37 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // Controlled wrapper so the story is interactive (type + clear).
-const Interactive = ({ placeholder }: { placeholder?: string }) => {
+const Interactive = ({
+  placeholder,
+  prominent,
+}: {
+  placeholder?: string;
+  prominent?: boolean;
+}) => {
   const [value, setValue] = useState("");
   return (
     <SearchField
       value={value}
       onChange={setValue}
       placeholder={placeholder}
+      prominent={prominent}
     />
   );
 };
 
+/** Compact (default) — the per-page browse filter: boxed outline, capped width. */
 export const Empty: Story = { render: () => <Interactive /> };
 
 export const WithPlaceholder: Story = {
   render: () => <Interactive placeholder="Filter genres" />,
+};
+
+/** Prominent — the advanced-search hero query: full width, larger, bottom-border underline. */
+export const Prominent: Story = {
+  render: () => (
+    <Interactive
+      prominent
+      placeholder="Search charts…"
+    />
+  ),
 };
