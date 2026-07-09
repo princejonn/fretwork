@@ -28,15 +28,20 @@ const createCatalogWorker = ({
     alias: "festival-catalog",
     logger,
     interval: interval as never,
-    jitter: "1m",
-    callbackTimeout: "10m",
+    jitter: "30s",
+    callbackTimeout: "1h",
     callback: async (ctx) => {
+      ctx.logger.info("festival catalog cycle starting", { interval, offline });
       const client = createFestivalClient({ rawDir, offline });
-      if (!offline) await client.get(sparkUrl); // refresh the capture
+      if (!offline) {
+        await client.get(sparkUrl); // refresh the capture
+        ctx.logger.debug("festival catalog: spark-tracks feed fetched", { sparkUrl });
+      }
       const result = await source.transaction((tx) =>
         buildFestivalCatalog(tx, { rawDir, sparkUrl }),
       );
-      ctx.logger.info("festival catalog list refreshed", result);
+      // `matched` = total Festival songs overlapping our catalog; `added` = new matches this run.
+      ctx.logger.info("festival catalog cycle complete", result);
     },
   });
 
@@ -54,18 +59,22 @@ const createDailyWorker = ({
     alias: "festival-daily",
     logger,
     interval: interval as never,
-    jitter: "1m",
-    callbackTimeout: "10m",
+    jitter: "30s",
+    callbackTimeout: "1h",
     callback: async (ctx) => {
+      ctx.logger.info("festival daily cycle starting", { interval, offline });
       const client = createFestivalClient({ rawDir, offline });
-      if (!offline) await client.get(mirrorUrl); // refresh the capture
+      if (!offline) {
+        await client.get(mirrorUrl); // refresh the capture
+        ctx.logger.debug("festival daily: rotation feed fetched", { mirrorUrl });
+      }
       const result = await source.transaction((tx) =>
         buildFestivalDaily(tx, { rawDir, mirrorUrl }),
       );
       ctx.logger.info(
         result.changed
           ? "festival daily rotation updated"
-          : "festival daily rotation unchanged",
+          : "festival daily rotation unchanged (no writes)",
         result,
       );
     },
