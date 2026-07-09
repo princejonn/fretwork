@@ -27,10 +27,15 @@ const RANGE_FACETS: ReadonlyArray<{ key: RangeKey; step?: number }> = [
 ];
 
 /** A labelled group of filter controls that wrap onto multiple rows as space allows. `gap` overrides
- *  the spacing between controls (ranges want more so the min/max pairs don't read as one heap). */
+ *  the spacing between controls; `justify` the row distribution (ranges want more room + a mobile
+ *  space-between so the min/max pairs don't read as one bunched heap). */
 const FilterGroup: FC<
-  PropsWithChildren<{ label: string; gap?: number | Record<string, number> }>
-> = ({ label, gap = 1.5, children }) => (
+  PropsWithChildren<{
+    label: string;
+    gap?: number | Record<string, number>;
+    justify?: string | Record<string, string>;
+  }>
+> = ({ label, gap = 1.5, justify = "flex-start", children }) => (
   <Box>
     <Typography
       variant="overline"
@@ -41,7 +46,7 @@ const FilterGroup: FC<
     </Typography>
     <Stack
       direction="row"
-      sx={{ flexWrap: "wrap", gap, alignItems: "flex-start" }}
+      sx={{ flexWrap: "wrap", gap, justifyContent: justify, alignItems: "flex-start" }}
     >
       {children}
     </Stack>
@@ -171,6 +176,7 @@ export const SearchPage = () => {
           <FilterGroup
             label={t("search.group.ranges")}
             gap={{ xs: 1.5, sm: 4 }}
+            justify={{ xs: "space-between", sm: "flex-start" }}
           >
             {RANGE_FACETS.map(({ key, step }) => (
               <RangeField
