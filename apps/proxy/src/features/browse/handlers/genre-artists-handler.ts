@@ -21,9 +21,21 @@ export const genreArtistsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { genreId, page, pageSize, dir, requiredInstruments, requiredAuthors } = ctx.data;
+  const {
+    genreId,
+    page,
+    pageSize,
+    dir,
+    requiredInstruments,
+    requiredAuthors,
+    requiredDifficulties,
+  } = ctx.data;
 
-  if (requiredInstruments.length > 0 || requiredAuthors.length > 0) {
+  if (
+    requiredInstruments.length > 0 ||
+    requiredAuthors.length > 0 ||
+    requiredDifficulties.length > 0
+  ) {
     const { rows, total } = await runRequiredDimensionQuery(ctx.db, {
       table: "Artist",
       songFk: "artist_id",
@@ -36,6 +48,7 @@ export const genreArtistsHandler: ServerHandler<
       scope: { column: "genre_id", value: genreId, on: "s" },
       requiredInstruments,
       requiredAuthors,
+      requiredDifficulties,
       page,
       pageSize,
     });

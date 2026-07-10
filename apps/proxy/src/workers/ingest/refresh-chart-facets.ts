@@ -18,6 +18,15 @@ const REFRESH_STATEMENTS: readonly string[] = [
              FROM "ChartDifficulty" cd JOIN "Difficulty" d ON d.id = cd.difficulty_id
              GROUP BY cd.chart_id) c
      WHERE c.chart_id = t.id`,
+  // Per-instrument `<instrument>:<tier>` pairs — lets browse's required filter test a tier ON a
+  // specific instrument (guitar at expert), which the chart-level difficulty_keys can't express.
+  `UPDATE "Chart" t SET instrument_difficulty_keys = c.keys
+     FROM (SELECT cd.chart_id, array_agg(DISTINCT i.key || ':' || d.key) AS keys
+             FROM "ChartDifficulty" cd
+             JOIN "Instrument" i ON i.id = cd.instrument_id
+             JOIN "Difficulty" d ON d.id = cd.difficulty_id
+             GROUP BY cd.chart_id) c
+     WHERE c.chart_id = t.id`,
   `UPDATE "Chart" t SET issue_codes = c.codes
      FROM (SELECT chart_id, array_agg(DISTINCT code) AS codes
              FROM "ChartIssue" GROUP BY chart_id) c

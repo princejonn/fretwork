@@ -32,3 +32,6 @@ const csvList = z
   );
 export const requiredInstruments = csvList;
 export const requiredAuthors = csvList;
+// `<instrument>:<tier>` pairs — required difficulty tiers scoped to their instrument (e.g. "guitar:hard"),
+// so a list shows only items with a chart charting that tier ON that instrument.
+export const requiredDifficulties = csvList;

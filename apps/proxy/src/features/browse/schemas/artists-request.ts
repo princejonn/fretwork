@@ -4,6 +4,7 @@ import {
   page,
   pageSize,
   requiredAuthors,
+  requiredDifficulties,
   requiredInstruments,
   prefix,
 } from "./list-params.js";
@@ -22,6 +23,7 @@ export const artistsRequestSchema = z.object({
   prefix,
   requiredInstruments,
   requiredAuthors,
+  requiredDifficulties,
   // Empty fallback = "no explicit sort" — the handler applies the default songCount-desc order (or
   // the required-filter path). Free-text search lives on /v1/search/*, not browse.
   sort: makeSortSchema(ARTIST_ORDER_FIELDS, []),

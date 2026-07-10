@@ -89,10 +89,12 @@ export class Chart extends BaseEntity {
   // ChartAuthor / ChartIssue junctions by refresh-chart-facets), so the hot filters — browse's
   // required-settings filter AND search's chart-fragment — become one GIN `@>` containment test /
   // indexed lookup instead of per-row EXISTS joins through the junctions.
-  //   instrumentKeys  — the chart's instrument config keys (browse + search instrument filter)
-  //   difficultyKeys  — the difficulty tiers it charts, across instruments (search difficulty filter)
-  //   issueCodes      — the chart's problem codes (search issue filter)
-  //   primaryAuthorId — its position-0 author (browse required-author + the download pick)
+  //   instrumentKeys           — the chart's instrument config keys (browse + search instrument filter)
+  //   difficultyKeys           — the difficulty tiers it charts, across instruments (search difficulty filter)
+  //   instrumentDifficultyKeys — per-instrument `<instrument>:<tier>` pairs, so browse's required filter
+  //                              tests "guitar at expert" (per-instrument), not just chart-level tiers
+  //   issueCodes               — the chart's problem codes (search issue filter)
+  //   primaryAuthorId          — its position-0 author (browse required-author + the download pick)
   @Index({ using: "gin" })
   @Default([])
   @Field("array", { arrayType: "string" })
@@ -102,6 +104,11 @@ export class Chart extends BaseEntity {
   @Default([])
   @Field("array", { arrayType: "string" })
   difficultyKeys!: string[];
+
+  @Index({ using: "gin" })
+  @Default([])
+  @Field("array", { arrayType: "string" })
+  instrumentDifficultyKeys!: string[];
 
   @Index({ using: "gin" })
   @Default([])

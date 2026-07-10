@@ -15,8 +15,14 @@ import { escapeLike } from "../../../utils/escape-like.js";
 export const buildRequiredSongFilter = (
   requiredInstruments: string[],
   requiredAuthors: string[],
+  requiredDifficulties: string[] = [],
 ): SqlFrag | null => {
-  if (requiredInstruments.length === 0 && requiredAuthors.length === 0) return null;
+  if (
+    requiredInstruments.length === 0 &&
+    requiredAuthors.length === 0 &&
+    requiredDifficulties.length === 0
+  )
+    return null;
 
   const params: unknown[] = [];
   const ph = (value: unknown): string => {
@@ -24,7 +30,12 @@ export const buildRequiredSongFilter = (
     return `$${params.length}`;
   };
 
-  const conds = requiredChartConds(requiredInstruments, requiredAuthors, ph);
+  const conds = requiredChartConds(
+    requiredInstruments,
+    requiredAuthors,
+    requiredDifficulties,
+    ph,
+  );
   return {
     sql: `EXISTS (SELECT 1 FROM "Chart" c WHERE c.song_id = t0.id AND ${conds})`,
     params,
@@ -32,16 +43,23 @@ export const buildRequiredSongFilter = (
 };
 
 /** The same-chart qualifying conditions on a chart aliased `c`: GIN containment of the required
- *  instrument keys + primary-author membership. At least one of the two is present (the caller only
- *  builds this when a requirement is active). */
+ *  instrument keys + per-instrument `<instrument>:<tier>` difficulty pairs + primary-author membership.
+ *  At least one is present (the caller only builds this when a requirement is active). The difficulty
+ *  pairs are the required tiers scoped to their instrument (guitar:hard), so "guitar at hard" is a
+ *  same-chart test — not the chart-level `difficulty_keys`. */
 const requiredChartConds = (
   instruments: string[],
   authors: string[],
+  difficultyPairs: string[],
   ph: (v: unknown) => string,
 ): string => {
   const parts: string[] = [];
   if (instruments.length)
     parts.push(`c.instrument_keys @> ARRAY[${instruments.map(ph).join(", ")}]::text[]`);
+  if (difficultyPairs.length)
+    parts.push(
+      `c.instrument_difficulty_keys @> ARRAY[${difficultyPairs.map(ph).join(", ")}]::text[]`,
+    );
   if (authors.length)
     parts.push(`c.primary_author_id = ANY(ARRAY[${authors.map(ph).join(", ")}]::text[])`);
   return parts.join(" AND ");
@@ -69,7 +87,9 @@ export const andFragments = (...frags: Array<SqlFrag | null>): SqlFrag | null =>
 export const resolveRequiredFilter = (
   requiredInstruments: string[],
   requiredAuthors: string[],
-): SqlFrag | null => buildRequiredSongFilter(requiredInstruments, requiredAuthors);
+  requiredDifficulties: string[] = [],
+): SqlFrag | null =>
+  buildRequiredSongFilter(requiredInstruments, requiredAuthors, requiredDifficulties);
 
 export interface RequiredDimensionQuery {
   /** Dimension table, e.g. "Genre" / "Artist" / "Album" (aliased `d`). */
@@ -93,6 +113,7 @@ export interface RequiredDimensionQuery {
   scope?: { column: string; value: string; on?: "d" | "s" };
   requiredInstruments: string[]; // config keys
   requiredAuthors: string[]; // author ids
+  requiredDifficulties: string[]; // `<instrument>:<tier>` pairs (required tiers, scoped to instrument)
   page: number;
   pageSize: number;
 }
@@ -114,7 +135,12 @@ export const runRequiredDimensionQuery = async (
     return `$${params.length}`;
   };
 
-  const conds = requiredChartConds(q.requiredInstruments, q.requiredAuthors, ph);
+  const conds = requiredChartConds(
+    q.requiredInstruments,
+    q.requiredAuthors,
+    q.requiredDifficulties,
+    ph,
+  );
   const whereParts: string[] = [];
   if (q.scope)
     whereParts.push(`${q.scope.on ?? "d"}.${q.scope.column} = ${ph(q.scope.value)}`);

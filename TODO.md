@@ -202,20 +202,26 @@ Rule added to CLAUDE.md.
       in `chart-fragment.test.ts`; client `hideProblems` `FilterSelect` lists the three severities as
       exclude options (no per-code dropdown remains). The migration this item asked for is complete.
 
-- [x] **Difficulty is now a required/preferred dimension (DONE 2026-07-10, uncommitted).** Mirrors
-      instruments: `Settings.preferredDifficulty: string|null` → `difficulties: DifficultyPref[]`
-      (`{key,required}[]`, ordered); the Settings UI swapped its single-select radio for the instruments
-      pattern (add-chip row → `SortableList` with reorder + Required switch + remove). In the pick,
-      REQUIRED difficulties are a **hard filter** in `satisfiesRequired` — **AND** (like instruments, PO
-      call 2026-07-10): the chart must offer EVERY required tier on every required instrument (or some
-      instrument when none required). The "either tier is fine" case is the ordered preference list, so
-      OR would just duplicate it. PREFERRED tiers weigh the ranking (highest-priority covered tier = rank
-      score, replacing the old single-tier 0/1 slot). Legacy `preferredDifficulty` localStorage migrates
-      to a 1-item list. i18n
-      refreshed (dropped `settings.difficulties.none`/`.noInstrument`; title→"Difficulties"). Tests added
-      for the OR filter + every-required-instrument coverage + no-instrument fallback + migration.
-      **Note:** required AUTHOR is still the soft slot-1 signal — its hard-filter (Tier 0 below) lands
-      with the weighted rework, not here.
+- [x] **Difficulty is a PER-INSTRUMENT required/preferred dimension (DONE 2026-07-10, uncommitted).**
+      Superseded the short-lived flat `Settings.difficulties` (commit `99f22d9`): difficulty now lives
+      UNDER each instrument — `InstrumentPref` gained `difficulties: DifficultyPref[]` (ordered,
+      per-tier required). Because a chart's guitar and drums chart different tiers, difficulty is a child
+      of the instrument, not a global list. - **Phase A — client (model + pick + UI).** Settings UI = the nested `InstrumentPreferences`
+      (`packages/ui`, i18n'd, expand a row to edit its tiers; add-chip → `SortableList` + Required +
+      remove, drag-reorder both levels). Pick candidacy (`satisfiesRequired`) is per-instrument: every
+      required instrument charts it AND every tier IT marks required (both ANDs); a required tier only
+      bites on a required instrument. Preferred tiers weigh the ranking per-instrument. Store coerces
+      old instruments to `difficulties: []`; the flat list / legacy `preferredDifficulty` drop. - **Phase B — browse (server).** New denormalized `Chart.instrumentDifficultyKeys` GIN column =
+      `<instrument>:<tier>` pairs (built by `refresh-chart-facets`; **manually ALTER'd + indexed +
+      backfilled** on the 93k dev DB per the synchronize-hang gotcha, index name computed to match
+      proteus's `idx_<sha256(...).base64url[:11]>`). `buildRequiredSongFilter`/`runRequiredDimensionQuery`
+      gained an `instrument_difficulty_keys @> [pairs]` same-chart test (threaded through the 10 browse
+      schemas + 9 handlers + `list-params`). Client sends the pairs via `useRequiredParams` →
+      `requiredDifficulties` CSV param. **Live-verified**: artists guitar 19326 → +guitar:expert 19308
+      → +guitar:easy AND guitar:expert 7440 → +nonexistent 0. Tests: pick per-instrument, the pairs
+      SQL fragment, browse-params CSV/key.
+      **Note:** required AUTHOR is still the soft slot-1 signal in the pick — its hard-filter (Tier 0
+      below) lands with the weighted rework, not here.
 - [ ] **`pick-best-chart`: weighted-sum rework (design locked with PO 2026-07-10; difficulty dimension
       already landed above — this is the scoring restructure).**
       Replace the 10-slot lexicographic tuple (each criterion a strict tiebreak for the previous — so a

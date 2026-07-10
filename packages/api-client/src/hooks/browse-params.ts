@@ -5,6 +5,9 @@
 export interface RequiredParams {
   requiredInstruments?: string[];
   requiredAuthors?: string[];
+  /** `<instrument>:<tier>` pairs — required difficulty tiers scoped to their instrument (guitar:hard),
+   *  so a chart qualifies only when it charts that tier ON that instrument. */
+  requiredDifficulties?: string[];
 }
 
 /** Shared params for the browse list hooks. `search` = simple name filter; `sort` = ordered sort as
@@ -26,11 +29,14 @@ export interface BrowseListParams extends RequiredParams {
 export const requiredQuery = ({
   requiredInstruments,
   requiredAuthors,
+  requiredDifficulties,
 }: RequiredParams): Record<string, string> => {
   const query: Record<string, string> = {};
   if (requiredInstruments?.length)
     query.requiredInstruments = requiredInstruments.join(",");
   if (requiredAuthors?.length) query.requiredAuthors = requiredAuthors.join(",");
+  if (requiredDifficulties?.length)
+    query.requiredDifficulties = requiredDifficulties.join(",");
   return query;
 };
 
@@ -39,9 +45,11 @@ export const requiredQuery = ({
 export const requiredKey = ({
   requiredInstruments,
   requiredAuthors,
-}: RequiredParams): [string | null, string | null] => [
+  requiredDifficulties,
+}: RequiredParams): [string | null, string | null, string | null] => [
   requiredInstruments?.length ? requiredInstruments.join(",") : null,
   requiredAuthors?.length ? requiredAuthors.join(",") : null,
+  requiredDifficulties?.length ? requiredDifficulties.join(",") : null,
 ];
 
 /** Conduit query for a browse list request — only includes the params that are set. */

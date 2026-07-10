@@ -118,6 +118,15 @@ already committed.)
     here is per-user, not global). Model: REQUIRED instruments+authors are a **hard filter** (candidacy);
     PREFERRED instruments/authors/difficulty are a **weighted sub-score**; cleanliness (errors/warnings/
     info) is a strict bottom tiebreak. See the pick-best-chart TODO for the weights.
+  - **Difficulty is PER-INSTRUMENT, not global.** `InstrumentPref` carries its own ordered
+    `difficulties: DifficultyPref[]` (`{key, required}`) — a chart's guitar and drums chart different
+    tiers, so difficulty lives under the instrument. Settings UI = the nested `InstrumentPreferences`
+    (`packages/ui`, expand a row for its tiers). REQUIRED tier = hard filter (AND, only bites on a
+    required instrument); the "either tier is fine" case is the ordered preference list. Browse honours
+    it too: the client sends `<instrument>:<tier>` **pairs** (`useRequiredParams`) and the proxy tests
+    them against the denormalized **`Chart.instrumentDifficultyKeys`** GIN array (`guitar:expert`) — a
+    same-chart per-instrument test the chart-level `difficultyKeys` can't express. Backfilled by
+    `refresh-chart-facets`.
 - **Pages → `apps/web/src/routes/`.** Compose components + layout. **A page MAY call hooks / act as a
   container itself** — as long as that wiring lives in exactly one place. The moment the same wiring
   is needed elsewhere, extract it into a `*Container`. (So a one-off page fetching directly is fine;

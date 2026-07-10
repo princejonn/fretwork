@@ -35,14 +35,26 @@ export const albumsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { page, pageSize, sort, artistId, prefix, requiredInstruments, requiredAuthors } =
-    ctx.data;
+  const {
+    page,
+    pageSize,
+    sort,
+    artistId,
+    prefix,
+    requiredInstruments,
+    requiredAuthors,
+    requiredDifficulties,
+  } = ctx.data;
 
   let albums: Array<
     Pick<Album, "id" | "name" | "artistId" | "year" | "artUrl" | "songCount">
   >;
   let pagination: Omit<AlbumsResponse, "data">;
-  if (requiredInstruments.length > 0 || requiredAuthors.length > 0) {
+  if (
+    requiredInstruments.length > 0 ||
+    requiredAuthors.length > 0 ||
+    requiredDifficulties.length > 0
+  ) {
     const term = sort[0] ?? { field: "songCount", dir: "desc" as const };
     const { rows, total } = await runRequiredDimensionQuery(ctx.db, {
       table: "Album",
@@ -54,6 +66,7 @@ export const albumsHandler: ServerHandler<
       scope: artistId ? { column: "artist_id", value: artistId } : undefined,
       requiredInstruments,
       requiredAuthors,
+      requiredDifficulties,
       page,
       pageSize,
     });

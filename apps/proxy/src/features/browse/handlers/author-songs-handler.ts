@@ -24,8 +24,15 @@ export const authorSongsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { authorId, page, pageSize, sort, requiredInstruments, requiredAuthors } =
-    ctx.data;
+  const {
+    authorId,
+    page,
+    pageSize,
+    sort,
+    requiredInstruments,
+    requiredAuthors,
+    requiredDifficulties,
+  } = ctx.data;
 
   const author = await ctx.db.repository(Author).findOne({ id: authorId });
   if (!author) {
@@ -39,7 +46,11 @@ export const authorSongsHandler: ServerHandler<
 
   // This author's songs (EXISTS over ChartAuthor) AND — when set — the opinionated required filter,
   // combined into one predicate so the params line up.
-  const required = resolveRequiredFilter(requiredInstruments, requiredAuthors);
+  const required = resolveRequiredFilter(
+    requiredInstruments,
+    requiredAuthors,
+    requiredDifficulties,
+  );
   const where = andFragments(
     {
       sql:

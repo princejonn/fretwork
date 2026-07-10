@@ -33,6 +33,22 @@ describe("buildRequiredSongFilter", () => {
     });
   });
 
+  it("difficulty pairs -> per-instrument instrument_difficulty_keys containment (AND)", () => {
+    expect(
+      buildRequiredSongFilter(["guitar"], [], ["guitar:hard", "guitar:expert"]),
+    ).toEqual({
+      sql: 'EXISTS (SELECT 1 FROM "Chart" c WHERE c.song_id = t0.id AND c.instrument_keys @> ARRAY[$1]::text[] AND c.instrument_difficulty_keys @> ARRAY[$2, $3]::text[])',
+      params: ["guitar", "guitar:hard", "guitar:expert"],
+    });
+  });
+
+  it("difficulty pairs alone still build a filter (no instruments/authors)", () => {
+    expect(buildRequiredSongFilter([], [], ["guitar:hard"])).toEqual({
+      sql: 'EXISTS (SELECT 1 FROM "Chart" c WHERE c.song_id = t0.id AND c.instrument_difficulty_keys @> ARRAY[$1]::text[])',
+      params: ["guitar:hard"],
+    });
+  });
+
   it("resolveRequiredFilter is the same builder", () => {
     expect(resolveRequiredFilter(["guitar"], [])).toEqual(
       buildRequiredSongFilter(["guitar"], []),
@@ -92,6 +108,7 @@ describe("runRequiredDimensionQuery", () => {
       orderBy: "song_count DESC, d.id ASC",
       requiredInstruments: ["guitar"],
       requiredAuthors: [],
+      requiredDifficulties: [],
       page: 2,
       pageSize: 25,
     });
@@ -127,6 +144,7 @@ describe("runRequiredDimensionQuery", () => {
       scope: { column: "genre_id", value: "gnr_1", on: "s" },
       requiredInstruments: [],
       requiredAuthors: ["aut_1"],
+      requiredDifficulties: [],
       page: 1,
       pageSize: 10,
     });

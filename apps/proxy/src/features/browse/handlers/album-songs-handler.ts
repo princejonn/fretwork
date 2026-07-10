@@ -22,10 +22,21 @@ export const albumSongsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { albumId, page, pageSize, sort, requiredInstruments, requiredAuthors } =
-    ctx.data;
+  const {
+    albumId,
+    page,
+    pageSize,
+    sort,
+    requiredInstruments,
+    requiredAuthors,
+    requiredDifficulties,
+  } = ctx.data;
   const orderBy = buildOrder(sort);
-  const required = resolveRequiredFilter(requiredInstruments, requiredAuthors);
+  const required = resolveRequiredFilter(
+    requiredInstruments,
+    requiredAuthors,
+    requiredDifficulties,
+  );
 
   let songs: Song[];
   let pagination: Omit<SongsResponse, "data">;

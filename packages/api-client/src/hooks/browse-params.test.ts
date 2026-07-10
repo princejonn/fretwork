@@ -21,18 +21,28 @@ describe("requiredQuery", () => {
       requiredInstruments: "bass",
     });
   });
+
+  it("CSV-joins the required difficulty pairs", () => {
+    expect(
+      requiredQuery({ requiredDifficulties: ["guitar:hard", "guitar:expert"] }),
+    ).toEqual({ requiredDifficulties: "guitar:hard,guitar:expert" });
+  });
 });
 
 describe("requiredKey", () => {
   it("maps empty/unset lists to null (keys identically to unfiltered)", () => {
-    expect(requiredKey({})).toEqual([null, null]);
-    expect(requiredKey({ requiredInstruments: [] })).toEqual([null, null]);
+    expect(requiredKey({})).toEqual([null, null, null]);
+    expect(requiredKey({ requiredInstruments: [] })).toEqual([null, null, null]);
   });
 
   it("joins the values so a settings change produces a distinct key", () => {
     expect(
-      requiredKey({ requiredInstruments: ["guitar", "drums"], requiredAuthors: ["a"] }),
-    ).toEqual(["guitar,drums", "a"]);
+      requiredKey({
+        requiredInstruments: ["guitar", "drums"],
+        requiredAuthors: ["a"],
+        requiredDifficulties: ["guitar:hard"],
+      }),
+    ).toEqual(["guitar,drums", "a", "guitar:hard"]);
   });
 });
 

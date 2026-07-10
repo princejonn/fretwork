@@ -41,9 +41,21 @@ export const genresHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { page, pageSize, sort, prefix, requiredInstruments, requiredAuthors } = ctx.data;
+  const {
+    page,
+    pageSize,
+    sort,
+    prefix,
+    requiredInstruments,
+    requiredAuthors,
+    requiredDifficulties,
+  } = ctx.data;
 
-  if (requiredInstruments.length > 0 || requiredAuthors.length > 0) {
+  if (
+    requiredInstruments.length > 0 ||
+    requiredAuthors.length > 0 ||
+    requiredDifficulties.length > 0
+  ) {
     const term = sort[0] ?? { field: "songCount", dir: "desc" as const };
     const { rows, total } = await runRequiredDimensionQuery(ctx.db, {
       table: "Genre",
@@ -57,6 +69,7 @@ export const genresHandler: ServerHandler<
       prefixSearch: prefix || undefined,
       requiredInstruments,
       requiredAuthors,
+      requiredDifficulties,
       page,
       pageSize,
     });

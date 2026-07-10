@@ -24,10 +24,21 @@ export const genreSongsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const { genreId, page, pageSize, sort, requiredInstruments, requiredAuthors } =
-    ctx.data;
+  const {
+    genreId,
+    page,
+    pageSize,
+    sort,
+    requiredInstruments,
+    requiredAuthors,
+    requiredDifficulties,
+  } = ctx.data;
   const orderBy = buildOrder(sort);
-  const required = resolveRequiredFilter(requiredInstruments, requiredAuthors);
+  const required = resolveRequiredFilter(
+    requiredInstruments,
+    requiredAuthors,
+    requiredDifficulties,
+  );
 
   let songs: Song[];
   let pagination: Omit<SongsResponse, "data">;

@@ -4,6 +4,7 @@ import {
   page,
   pageSize,
   requiredAuthors,
+  requiredDifficulties,
   requiredInstruments,
 } from "./list-params.js";
 
@@ -19,5 +20,6 @@ export const genreAlbumsRequestSchema = z.object({
   dir,
   requiredInstruments,
   requiredAuthors,
+  requiredDifficulties,
 });
 export type GenreAlbumsRequest = z.infer<typeof genreAlbumsRequestSchema>;
