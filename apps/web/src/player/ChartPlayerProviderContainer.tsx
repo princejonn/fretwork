@@ -8,7 +8,7 @@ import {
 } from "@fretwork/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, type FC, type PropsWithChildren } from "react";
-import { browserSettingsStore } from "../platform/browser-settings-store";
+import { usePlatform } from "../platform/platform-context";
 
 // Hardest first — the difficulty we default a targeted instrument to.
 const DIFFICULTY_ORDER = ["expert", "hard", "medium", "easy"];
@@ -20,6 +20,7 @@ const DIFFICULTY_ORDER = ["expert", "hard", "medium", "easy"];
 export const ChartPlayerProviderContainer: FC<PropsWithChildren> = ({ children }) => {
   const client = useApiClient();
   const queryClient = useQueryClient();
+  const { settingsStore } = usePlatform();
 
   const loadChart = useCallback(
     async (
@@ -52,7 +53,7 @@ export const ChartPlayerProviderContainer: FC<PropsWithChildren> = ({ children }
                   : (DIFFICULTY_ORDER.find((d) => targeted.difficulties.includes(d)) ??
                     targeted.difficulties[0]),
             }
-          : pickPreviewInstrument(data.instruments, browserSettingsStore.get());
+          : pickPreviewInstrument(data.instruments, settingsStore.get());
         if (!pick) return null;
         return {
           chartId,
@@ -68,7 +69,7 @@ export const ChartPlayerProviderContainer: FC<PropsWithChildren> = ({ children }
         return null;
       }
     },
-    [client, queryClient],
+    [client, queryClient, settingsStore],
   );
 
   return <ChartPlayerProvider loadChart={loadChart}>{children}</ChartPlayerProvider>;

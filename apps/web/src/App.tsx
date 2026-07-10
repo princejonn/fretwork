@@ -11,6 +11,7 @@ import { useNavItems } from "./hooks/nav";
 import { ChartPlayerProviderContainer } from "./player/ChartPlayerProviderContainer";
 import { PlayerProviderContainer } from "./player/PlayerProviderContainer";
 import { ApiProvider } from "./providers/ApiProvider";
+import { AppPlatformProvider } from "./providers/AppPlatformProvider";
 import { QueryProvider } from "./providers/QueryProvider";
 import { AlbumDetailPage } from "./routes/AlbumDetailPage";
 import { AlbumsPage } from "./routes/AlbumsPage";
@@ -59,6 +60,7 @@ const Shell: FC<PropsWithChildren> = ({ children }) => {
 // MediaExclusivityProvider wraps BOTH players so they coordinate (only one plays at a time).
 const providers = [
   AppTheme,
+  AppPlatformProvider,
   QueryProvider,
   ApiProvider,
   MediaExclusivityProvider,

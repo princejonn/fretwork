@@ -5,6 +5,7 @@ export type { DownloadService } from "./download-service";
 export type { FileSystemService } from "./file-system-service";
 export type { AuthService } from "./auth-service";
 export type { LibraryScanner } from "./library-scanner";
+export type { Platform } from "./platform";
 export {
   DEFAULT_SETTINGS,
   type Settings,
