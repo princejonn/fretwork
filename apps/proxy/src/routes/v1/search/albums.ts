@@ -6,6 +6,6 @@ import { searchAlbumsHandler } from "../../../features/search/handlers/search-al
 // Relevance name-search over albums (pure — no settings filter). POST like the rest of /v1/search/*.
 export const POST: Array<ServerHttpMiddleware> = [
   useSchema(dimensionSearchRequestSchema),
-  useCache("60s", "public"),
+  useCache("1d", "public"),
   useHandler(searchAlbumsHandler),
 ];

@@ -6,6 +6,6 @@ import { searchArtistsHandler } from "../../../features/search/handlers/search-a
 // Relevance name-search over artists (pure — no settings filter). POST like the rest of /v1/search/*.
 export const POST: Array<ServerHttpMiddleware> = [
   useSchema(dimensionSearchRequestSchema),
-  useCache("60s", "public"),
+  useCache("1d", "public"),
   useHandler(searchArtistsHandler),
 ];
