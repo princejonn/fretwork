@@ -37,8 +37,9 @@ const REFRESH_STATEMENTS: readonly string[] = [
 ];
 
 /**
- * Recompute the denormalized per-chart facets (`instrument_keys`, `difficulty_keys`, `issue_codes`,
- * `primary_author_id`) after a load, from the Chart* junctions. A chart is immutable (a changed chart
+ * Recompute the denormalized per-chart facets (`instrument_keys`, `difficulty_keys`,
+ * `instrument_difficulty_keys`, `issue_codes`, `primary_author_id`) after a load, from the Chart*
+ * junctions. A chart is immutable (a changed chart
  * gets a new md5 → new row), so a chart's facets are stable once written; each pass is idempotent for
  * existing charts and fills the freshly-loaded ones. They exist purely to turn the hot browse/search
  * filters into indexed GIN/column lookups. Doubles as the one-time backfill for existing charts.

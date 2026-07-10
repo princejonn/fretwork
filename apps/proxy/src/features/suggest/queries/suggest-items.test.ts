@@ -80,4 +80,16 @@ describe("resolveItems", () => {
     expect(await resolveItems(source, "artist", [])).toEqual([]);
     expect(calls).toHaveLength(0);
   });
+
+  it("resolves the `source` kind by its pack-name id (source = ANY)", async () => {
+    const { source, calls } = fakeSource([
+      { id: "Rock Band 3", name: "Rock Band 3", songs: 83 },
+    ]);
+    const items = await resolveItems(source, "source", ["Rock Band 3"]);
+    expect(items).toEqual([{ id: "Rock Band 3", name: "Rock Band 3", songs: 83 }]);
+    const [{ sql, params }] = calls;
+    expect(sql).toContain('FROM "Chart"');
+    expect(sql).toContain("source = ANY($1)");
+    expect(params).toEqual([["Rock Band 3"]]);
+  });
 });

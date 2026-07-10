@@ -154,4 +154,30 @@ describe("runRequiredDimensionQuery", () => {
     expect(main.sql).toContain("WHERE s.genre_id = $2 AND d.name ILIKE $3");
     expect(main.params.slice(0, 3)).toEqual(["aut_1", "gnr_1", "%green%"]);
   });
+
+  it("threads difficulty pairs into the same-chart conds and keeps the count params aligned", async () => {
+    const { source, calls } = fakeSource([{ id: "g1", name: "Rock" }], 7);
+    await runRequiredDimensionQuery(source, {
+      table: "Genre",
+      songFk: "genre_id",
+      columns: [],
+      counts: { song_count: "COUNT(DISTINCT s.id)" },
+      orderBy: "song_count DESC, d.id ASC",
+      requiredInstruments: ["guitar"],
+      requiredAuthors: [],
+      requiredDifficulties: ["guitar:hard", "guitar:expert"],
+      page: 1,
+      pageSize: 10,
+    });
+
+    const [main, count] = calls;
+    // instrument keys ($1) then the difficulty pairs ($2,$3), both inside the same-chart JOIN cond.
+    expect(main.sql).toContain(
+      "c.instrument_keys @> ARRAY[$1]::text[] AND c.instrument_difficulty_keys @> ARRAY[$2, $3]::text[]",
+    );
+    // The pairs sit in the shared WHERE (before the count/limit split), so the count query gets the
+    // same params — a future reorder of the `ph` calls would misalign the count and fail here.
+    expect(main.params.slice(0, 3)).toEqual(["guitar", "guitar:hard", "guitar:expert"]);
+    expect(count.params).toEqual(["guitar", "guitar:hard", "guitar:expert"]);
+  });
 });
