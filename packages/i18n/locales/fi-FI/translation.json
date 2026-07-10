@@ -24,7 +24,8 @@
       "ranges": "Alueet"
     },
     "typeToSearch": "Kirjoita vähintään 2 merkkiä",
-    "songs": "Kappaleet"
+    "songs": "Kappaleet",
+    "advanced": "Lisäasetukset"
   },
   "browse": {
     "title": "Selaa",
@@ -166,7 +167,9 @@
     "emptyFlexLane": "Tyhjä flex-kaista"
   },
   "pagination": {
-    "perPage": "Per sivu"
+    "perPage": "Per sivu",
+    "prev": "Edellinen",
+    "next": "Seuraava"
   },
   "letter": {
     "jump": "Siirry kirjaimeen",

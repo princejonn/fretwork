@@ -196,7 +196,8 @@ Promise.reject("Context has not been initialised") })` with rejecting/throwing d
   Dimension handlers (`features/search/handlers/search-<entity>-handler.ts`) do relevance name-match
   (`queryBuilder` + `textMatchWhere` + `relevanceOrder`) and return the **browse DTOs**
   (`Paginated<BrowseArtist|Album|Genre|Setlist>`). **Pure** — NO settings/required filter (search never
-  honours settings; only pre-seeds the songs facets). Setlist search needs `Setlist.name` trigram index
+  honours settings, and no settings pre-seed either: `/search` opens clean — browse is the opinionated
+  surface, search is pure end-to-end). Setlist search needs `Setlist.name` trigram index
   - sets `series: null` (no section grouping). Hooks: `useSearchSongs/Artists/Albums/Genres/Setlists`.
 - **Songs search** (`search-songs.ts`): relevance when `sort` empty AND `query` present → `whereRaw`
   fuzzy + `orderByRaw` relevance; empty sort + NO query = `chartCount DESC`; explicit field sort = plain

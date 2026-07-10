@@ -14,6 +14,7 @@ import {
   type SearchSong,
 } from "@fretwork/contract";
 import {
+  AdvancedFilters,
   BrowseRow,
   CollageCard,
   CoverCard,
@@ -22,6 +23,7 @@ import {
   PaginationBar,
   RangeField,
   SearchLayout,
+  SectionPager,
   SONG_CARD_COLUMNS,
   SongGrid,
   SortButtons,
@@ -30,12 +32,17 @@ import {
 import { SongCardContainer } from "../containers/SongCardContainer";
 import { SuggestFieldContainer } from "../containers/SuggestFieldContainer";
 import { Box, Button, Stack, Typography } from "@mui/material";
-import type { FC, PropsWithChildren, ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  type FC,
+  type PropsWithChildren,
+  type ReactNode,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { PAGE_SIZE_OPTIONS } from "../hooks/useBrowseControls";
 import { useSearchControls, type RangeKey } from "../hooks/useSearchControls";
-import { useSearchPreseed } from "../hooks/use-search-preseed";
 
 const RANGE_FACETS: ReadonlyArray<{ key: RangeKey; step?: number }> = [
   { key: "length", step: 10 },
@@ -43,6 +50,16 @@ const RANGE_FACETS: ReadonlyArray<{ key: RangeKey; step?: number }> = [
   { key: "nps" },
   { key: "maxNps" },
 ];
+
+// The multi-entity sections, each with its own LOCAL page cursor (reset when the query changes).
+type SectionKey = "songs" | "artists" | "albums" | "genres" | "setlists";
+const INITIAL_SECTION_PAGES: Record<SectionKey, number> = {
+  songs: 1,
+  artists: 1,
+  albums: 1,
+  genres: 1,
+  setlists: 1,
+};
 
 /** A labelled group of filter controls that wrap onto multiple rows as space allows. */
 const FilterGroup: FC<
@@ -77,14 +94,17 @@ const ResultSection: FC<
     result: { isPending: boolean; isError: boolean; data?: { data: unknown[] } };
     columns?: Partial<Record<"xs" | "sm" | "md" | "lg" | "xl", number>>;
     minColWidth?: number;
+    /** A per-section pager beside the title (right-aligned). */
+    action?: ReactNode;
   }>
-> = ({ title, result, columns, minColWidth, children }) => {
+> = ({ title, result, columns, minColWidth, action, children }) => {
   const empty =
     !result.isPending && !result.isError && (result.data?.data.length ?? 0) === 0;
   if (empty) return null;
   return (
     <BrowseRow
       title={title}
+      action={action}
       columns={columns}
       minColWidth={minColWidth}
       loading={result.isPending}
@@ -106,22 +126,41 @@ export const SearchPage = () => {
   const config = useConfig();
   const c = config.data;
 
-  const s = useSearchControls(useSearchPreseed());
+  const s = useSearchControls();
   const query = s.search;
   // Multi-entity (songs + artists + albums + genres + setlists) while there's a bare relevance query;
   // turning any advanced filter OR picking an explicit sort collapses it to the songs-only grid — a
   // chosen sort means "show me the songs, ordered this way", not the per-entity relevance preview.
   const multi = Boolean(query) && !s.hasFilters && s.sort.length === 0;
 
-  // Songs: a query-only top-20 preview in multi mode, else the full filtered/sorted/paged search.
+  // Per-section paging for the multi-entity view — LOCAL (not URL): stepping one entity's 20-per-page
+  // results leaves the shareable `?q` and the other sections untouched. Reset whenever the query changes.
+  const [sectionPages, setSectionPages] = useState(INITIAL_SECTION_PAGES);
+  useEffect(() => setSectionPages(INITIAL_SECTION_PAGES), [query]);
+  const setSectionPage = (key: SectionKey, page: number) =>
+    setSectionPages((prev) => ({ ...prev, [key]: page }));
+
+  // Songs: a query-only 20-per-page preview in multi mode, else the full filtered/sorted/paged search.
   const songs = useSearchSongs(
-    multi ? { ...s.request, page: 1, pageSize: 20 } : s.request,
+    multi ? { ...s.request, page: sectionPages.songs, pageSize: 20 } : s.request,
     s.active,
   );
-  const artists = useSearchArtists(query, multi);
-  const albums = useSearchAlbums(query, multi);
-  const genres = useSearchGenres(query, multi);
-  const setlists = useSearchSetlists(query, multi);
+  const artists = useSearchArtists(query, multi, sectionPages.artists);
+  const albums = useSearchAlbums(query, multi, sectionPages.albums);
+  const genres = useSearchGenres(query, multi, sectionPages.genres);
+  const setlists = useSearchSetlists(query, multi, sectionPages.setlists);
+
+  // A pager for one section, reading `totalPages` off its response (renders nothing at a single page).
+  const sectionPager = (
+    key: SectionKey,
+    result: { data?: { totalPages: number } },
+  ): ReactNode => (
+    <SectionPager
+      page={sectionPages[key]}
+      totalPages={result.data?.totalPages ?? 1}
+      onChange={(page) => setSectionPage(key, page)}
+    />
+  );
   // Split like the setlists page: official (a franchise `series` — guitarHero/rockBand/other, box-art
   // covers) vs community (the "community" series or none, collage tiles). Relevance order preserved.
   const setlistItems = setlists.data?.data ?? [];
@@ -150,9 +189,10 @@ export const SearchPage = () => {
     label: tk(`severity.${sev}`),
   }));
 
-  // The advanced knobs (grouped, always shown) — the extra "inputs" over a plain list page.
+  // The advanced knobs — the extra "inputs" over a plain list page. Collapsed into a card on first
+  // search; opened up-front only when the URL already carries facets (a shared/deep link).
   const filters = (
-    <Box sx={{ p: { xs: 1.5, sm: 2 }, bgcolor: "background.paper", borderRadius: 2 }}>
+    <AdvancedFilters defaultOpen={s.hasFilters}>
       <Stack spacing={3}>
         <FilterGroup label={t("search.group.details")}>
           {SUGGEST_KINDS.map((kind) => (
@@ -226,7 +266,7 @@ export const SearchPage = () => {
           ))}
         </FilterGroup>
       </Stack>
-    </Box>
+    </AdvancedFilters>
   );
 
   const songCard = (song: SearchSong): ReactNode => (
@@ -290,6 +330,7 @@ export const SearchPage = () => {
             title={t("search.songs")}
             result={songs}
             columns={SONG_CARD_COLUMNS}
+            action={sectionPager("songs", songs)}
           >
             {songs.data?.data.map(songCard)}
           </ResultSection>
@@ -297,6 +338,7 @@ export const SearchPage = () => {
           <ResultSection
             title={t("nav.artists")}
             result={artists}
+            action={sectionPager("artists", artists)}
           >
             {artists.data?.data.map((artist) => (
               <MediaCard
@@ -312,6 +354,7 @@ export const SearchPage = () => {
           <ResultSection
             title={t("nav.albums")}
             result={albums}
+            action={sectionPager("albums", albums)}
           >
             {albums.data?.data.map((album) => (
               <MediaCard
@@ -327,6 +370,7 @@ export const SearchPage = () => {
           <ResultSection
             title={t("nav.genres")}
             result={genres}
+            action={sectionPager("genres", genres)}
           >
             {genres.data?.data.map((genre) => (
               <MediaCard
@@ -344,6 +388,7 @@ export const SearchPage = () => {
           {setlists.isPending || officialSetlists.length > 0 ? (
             <BrowseRow
               title={t("nav.setlists")}
+              action={sectionPager("setlists", setlists)}
               loading={setlists.isPending}
               error={setlists.isError}
             >
@@ -360,8 +405,14 @@ export const SearchPage = () => {
           ) : null}
           {communitySetlists.length > 0 ? (
             <BrowseRow
-              // Under the same "Setlists" header — titled only if there's no official row above it.
+              // Under the same "Setlists" header — titled only if there's no official row above it;
+              // the pager rides that header row, so it appears here only when there's no official row.
               title={officialSetlists.length > 0 ? undefined : t("nav.setlists")}
+              action={
+                officialSetlists.length > 0
+                  ? undefined
+                  : sectionPager("setlists", setlists)
+              }
               minColWidth={300}
             >
               {communitySetlists.map((setlist) => (

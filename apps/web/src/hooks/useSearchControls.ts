@@ -1,6 +1,6 @@
 import type { SearchRequest } from "@fretwork/contract";
 import type { SuggestOption } from "@fretwork/ui";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   cycleSortTerms,
@@ -142,37 +142,12 @@ const writePicks = (items: SuggestOption[]): string =>
  * (`?inst`,`?diff`,`?flags`,`?issues`) and `?clean`. Shareable + back/forward-safe, and assembles
  * the contract `SearchRequest`. The page owns the vocab (from `/config`); this owns the state.
  */
-export const useSearchControls = (preseed?: {
-  instruments: string[];
-  difficulties: string[];
-}): SearchControls => {
+export const useSearchControls = (): SearchControls => {
   const [params, setParams] = useSearchParams();
 
   // The committed query comes from `?q`, written by the global search bar (the one query input). Search
-  // stays pure — this just reads it.
+  // stays pure — this just reads it; no settings are pre-seeded (browse is the opinionated surface).
   const search = params.get("q") ?? "";
-
-  // Pre-seed the instrument + difficulty facets from the user's settings — but only on a genuinely
-  // fresh visit (URL has no params). A shared/deep-linked URL is respected verbatim, and once seeded
-  // the facets are ordinary URL state (removable + shareable). Search itself stays pure; this is just
-  // a starting point. Runs once (the ref guard makes later param changes no-ops).
-  const preseeded = useRef(false);
-  useEffect(() => {
-    if (preseeded.current) return;
-    preseeded.current = true;
-    if (!preseed || Array.from(params.keys()).length > 0) return;
-    const { instruments: pi, difficulties: pd } = preseed;
-    if (pi.length === 0 && pd.length === 0) return;
-    setParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        if (pi.length) next.set(FACET_PARAM.instruments, pi.join(","));
-        if (pd.length) next.set(FACET_PARAM.difficulties, pd.join(","));
-        return next;
-      },
-      { replace: true },
-    );
-  }, [params, preseed, setParams]);
 
   const sortRaw = params.get("sort");
   // Sort resolution: an explicit `?sort=field:dir,…` orders by that; anything else — absent, or the

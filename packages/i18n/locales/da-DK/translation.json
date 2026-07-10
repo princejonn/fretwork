@@ -24,7 +24,8 @@
       "ranges": "Intervaller"
     },
     "typeToSearch": "Skriv mindst 2 tegn",
-    "songs": "Sange"
+    "songs": "Sange",
+    "advanced": "Avanceret"
   },
   "browse": {
     "title": "Gennemse",
@@ -166,7 +167,9 @@
     "emptyFlexLane": "Tom flex-bane"
   },
   "pagination": {
-    "perPage": "Pr. side"
+    "perPage": "Pr. side",
+    "prev": "Forrige",
+    "next": "Næste"
   },
   "letter": {
     "jump": "Hop til bogstav",

@@ -11,8 +11,9 @@ worklog). Keep it current — same reflex as committing.
 ## In-flight features
 
 - **Opinionated browse: settings → browse/search** (big multi-phase feature on branch
-  `spike/chart-preview`). Rule: **search stays pure** (settings never filter it — only pre-seed some
-  facets on load); **browse gets opinionated** (required instruments/authors filter what's shown).
+  `spike/chart-preview`). Rule: **search stays pure** (settings never filter it — and no settings
+  pre-seed either, removed 2026-07-10); **browse gets opinionated** (required instruments/authors filter
+  what's shown).
   Design locked with the PO: within instruments = AND, required authors = **ANY**, across the two =
   AND; **same-chart** qualifying (ONE chart covers every required instrument AND its primary author ∈
   required set); **accurate filtered counts** + **filtered sort** on dimension lists.
@@ -42,11 +43,10 @@ gin` (13s total). Flag to the lindorm maintainer; see findings log.
   - ✅ **Phase 3 — client wiring** — DONE. `useRequiredParams()` derives `{requiredInstruments,
 requiredAuthors}` from settings; the browse pages (genres/artists/albums + genre/artist/album
     detail sub-lists) pass them through the api-client hooks (`browseQuery`/`requiredQuery` →
-    snake_case CSV query params, verified on the wire). Search pre-seeds the instrument + difficulty
-    facets from the required settings **only on a fresh visit** (URL has no params) via
-    `useSearchPreseed()` + a one-shot effect in `useSearchControls`; a shared/deep-linked URL is
-    respected and search stays pure. Pre-seed source = required instruments + `requiredDifficulties`
-    (the single "required" signal; nothing required → search opens clean).
+    snake_case CSV query params, verified on the wire). ~~Search pre-seeds the instrument + difficulty
+    facets from required settings on a fresh visit~~ — **pre-seed REMOVED 2026-07-10** (it fought the
+    global-bar / multi-entity model; see the "Search page restructure" note). Search opens clean/pure;
+    browse remains the settings-aware surface.
 - ✅ **PROTECT ENRICHMENT FROM INGEST OVERWRITE** — DONE. Audited `workers/enrich/*`: the only enriched
   field the chart-load upsert could clobber is `Song.artUrl` (album cover propagated onto every
   song); marked `@ReadOnly("upsert")` so a re-load fills new songs on INSERT but never overwrites the
@@ -180,30 +180,27 @@ Rule added to CLAUDE.md.
       global-bar URL sync / mobile expand / multi-entity render; (c) **remove the now-dead `hasQuery`
       text-search branch** from the browse handlers (artists/genres/albums) + their `search` schema param
       (no client sends `?search` to browse anymore).
-- [ ] **Collapse the advanced-search knobs by default.** Now that the multi-entity relevance search is
-      strong, the advanced filter card on `/search` no longer needs to be open on arrival — make it a
-      collapsible card/bar (expand/collapse toggle), **collapsed on first search**. The bare query gives
-      the songs+artists+albums+genres+setlists sections; expanding the knobs is the opt-in for a
-      filtered songs-only search. (The card is the `filters` slot passed to `SearchLayout` in
-      `SearchPage`; wrap it in a Collapse + a header toggle. Consider defaulting expanded only when the
-      URL already carries facets — a deep-linked filtered search should open expanded.) Raised 2026-07-09.
-- [ ] **Per-section pagination in multi-entity search (arrow buttons, local state).** Each search
-      section (songs/artists/albums/genres/setlists) caps at 20 (page 1). When an entity has >20
-      matches, let the user page WITHIN that section — prev/next arrow buttons on/beside the section
-      header — kept in **local component state, NOT the URL query string** (the URL stays clean). The
-      `/v1/search/*` endpoints already take `page` in the POST body + return `totalPages`/`hasMore`, so
-      it's: bump that section's local page → refetch just that hook. Raised 2026-07-09.
-- [ ] **Search history.** Save each executed search's filter state to localStorage (device-local v1),
-      keeping the most recent ~50 (dedup identical searches). Offer the history on the search page —
-      selecting an entry re-populates the filters + re-runs. Phase 2: move the history onto the `User`
-      (last ~50 searches) so it syncs across devices, same as the other per-user settings.
-- [ ] **Issues filter → simplify to "No <group>" exclusions (by severity/group, not per-code).** The
-      current issues dropdown lists specific codes — nobody wants to FIND charts with a specific error;
-      they want charts WITHOUT problems. Replace with coarse **exclude** options by group/severity:
-      "No errors" / "No warnings" / "No info" (exclude charts that have any problem at that level).
-      Simpler + matches intent. (Server already has `hasIssues` coarse + `issueCount`; may need
-      severity-scoped exclusion — a chart has `issueCount` but severity lives per-code in `ChartIssue`,
-      so excluding "has any warning" needs a severity-aware predicate. Scope when picked up.)
+- [x] **Collapse the advanced-search knobs by default — DONE (2026-07-09, uncommitted).** New
+      presentational `AdvancedFilters` (packages/ui): "Advanced" header bar + `Collapse`, collapsed by
+      default; `SearchPage` passes `defaultOpen={s.hasFilters}` so a deep-linked filtered URL opens
+      expanded. i18n `search.advanced` ×12.
+- [x] **Per-section pagination in multi-entity search — DONE (2026-07-09, uncommitted).** New
+      presentational `SectionPager` (packages/ui): compact ‹ n / N › arrows, renders nothing at a single
+      page, i18n `pagination.prev`/`next` ×12. The four dimension hooks + `useSearchSongs` take a `page`
+      (queryKey + POST body); `SearchPage` holds per-section page state (reset on query change), drops a
+      `SectionPager` into each `BrowseRow` header action. Plus: `SEARCH_CACHE` (staleTime 5m / gcTime 30m)
+      on all five search hooks so revisiting a paged section is a cache hit with no refetch.
+- [x] **Settings pre-seed of `/search` — REMOVED (2026-07-10).** `useSearchPreseed` + the one-shot
+      effect in `useSearchControls` are gone. Under the global-bar / multi-entity model the pre-seed
+      backfired (writing `?inst`/`?diff` on a fresh visit forced `hasFilters` → songs-only + opened the
+      advanced panel, defeating "bare query → all things" + "collapsed on first search"). Search is now
+      pure end-to-end; browse stays the opinionated (settings-aware) surface.
+- ~~**Search history.**~~ **TABLED to ~v3 (PO call, 2026-07-10)** — not needed for now.
+- [x] **Issues filter → "No errors/warnings/info" exclusions — ALREADY DONE (verified 2026-07-10).**
+      Contract `excludeSeverities` (`search-request.ts`); server SQL (`chart-fragment.ts`): all three
+      severities → `issue_count = 0`, a subset → `NOT (issue_codes && [that severity's codes])`, tested
+      in `chart-fragment.test.ts`; client `hideProblems` `FilterSelect` lists the three severities as
+      exclude options (no per-code dropdown remains). The migration this item asked for is complete.
 
 - [ ] **`pick-best-chart`: consider a weighted-sum instead of the lexicographic tie-break tuple.** The
       pick compares a fixed-priority score tuple where each criterion is a strict tiebreak for the

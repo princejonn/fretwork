@@ -3,7 +3,7 @@ import {
   createMockProteusSession,
   createMockRepository,
 } from "@lindorm/proteus/mocks/vitest";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { genresRequestSchema } from "../schemas/genres-request.js";
 import { genresHandler } from "./genres-handler.js";
 
@@ -56,8 +56,8 @@ describe("genresHandler", () => {
     );
   });
 
-  // The A–Z letter bar is a `prefix` filter (`x%`) via the repository — distinct from the free-text
-  // `search`, which ranks by relevance (the query-builder test below).
+  // The A–Z letter bar is a `prefix` filter (`x%`) via the repository. Free-text relevance search is a
+  // separate endpoint (`POST /v1/search/genres`), never browse.
   it("filters by name prefix (the letter bar) via the repository", async () => {
     const repo = createMockRepository();
     repo.findPaginated.mockResolvedValue(page([]) as never);
@@ -80,30 +80,6 @@ describe("genresHandler", () => {
       { name: { $ilike: "50\\%%" } },
       { order: { songCount: "DESC", id: "ASC" }, page: 1, pageSize: 50 },
     );
-  });
-
-  it("ranks by relevance (raw query builder) for a bare search, not the repository filter", async () => {
-    const repo = createMockRepository();
-    const qb = {
-      whereRaw: vi.fn().mockReturnThis(),
-      orderByRaw: vi.fn().mockReturnThis(),
-      skip: vi.fn().mockReturnThis(),
-      take: vi.fn().mockReturnThis(),
-      getManyAndCount: vi.fn().mockResolvedValue([[], 0]),
-    };
-    const proteus = createMockProteusSession();
-    proteus.repository.mockReturnValue(repo);
-    proteus.queryBuilder.mockReturnValue(qb as never);
-    const ctx = {
-      data: genresRequestSchema.parse({ search: "metal" }),
-      db: proteus,
-    } as never;
-
-    await genresHandler(ctx);
-
-    expect(qb.whereRaw).toHaveBeenCalled();
-    expect(qb.orderByRaw).toHaveBeenCalled();
-    expect(repo.findPaginated).not.toHaveBeenCalled();
   });
 
   it("throws when no proteus source is configured", async () => {

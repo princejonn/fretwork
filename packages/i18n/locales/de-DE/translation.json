@@ -24,7 +24,8 @@
       "ranges": "Bereiche"
     },
     "typeToSearch": "Mindestens 2 Zeichen eingeben",
-    "songs": "Songs"
+    "songs": "Songs",
+    "advanced": "Erweitert"
   },
   "browse": {
     "title": "Entdecken",
@@ -166,7 +167,9 @@
     "emptyFlexLane": "Leere Flex-Spur"
   },
   "pagination": {
-    "perPage": "Pro Seite"
+    "perPage": "Pro Seite",
+    "prev": "Zurück",
+    "next": "Weiter"
   },
   "letter": {
     "jump": "Zum Buchstaben springen",

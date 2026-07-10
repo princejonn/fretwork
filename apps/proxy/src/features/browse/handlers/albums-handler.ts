@@ -6,10 +6,7 @@ import { albumsRequestSchema } from "../schemas/albums-request.js";
 import { Album, Artist } from "../../../proteus/postgres/entities/index.js";
 import type { ServerHandler } from "../../../types/context.js";
 import { runRequiredDimensionQuery } from "../utils/required-filter.js";
-import { frag } from "../../search/queries/project-songs.js";
 import { escapeLike } from "../../../utils/escape-like.js";
-import { relevanceOrder } from "../../../utils/relevance-order.js";
-import { textMatchWhere } from "../../../utils/text-match-where.js";
 
 // Raw ORDER BY expression for the required (filtered-count) path — songCount is a computed alias.
 const ALBUM_ORDER_SQL: Record<string, string> = {
@@ -19,15 +16,15 @@ const ALBUM_ORDER_SQL: Record<string, string> = {
 const orderExpr = (field: string, dir: "asc" | "desc"): string =>
   `${ALBUM_ORDER_SQL[field] ?? "song_count"} ${dir === "asc" ? "ASC" : "DESC"}, d.id ASC`;
 
-// The order applied when no explicit sort is given and it isn't a relevance search (popularity first).
+// The order applied when no explicit sort is given (popularity first).
 const DEFAULT_SORT = [{ field: "songCount", dir: "desc" as const }];
 
 /**
  * The album browse list. Serves `GET /v1/albums` (global) and `GET /v1/artists/:artistId/albums` (the
- * latter narrows by `artistId`). Three name inputs, mutually exclusive: `search` (free-text) fuzzy
- * matches + ranks by relevance (or the chosen sort); `prefix` (the A–Z letter bar) is a plain
- * `name ILIKE 'x%'` filter; neither shows the full list. With the opinionated `required*` filters it
- * becomes a raw JOIN+GROUP over the qualifying charts.
+ * latter narrows by `artistId`). `prefix` (the A–Z letter bar) filters by `name ILIKE 'x%'`; otherwise
+ * the full list, in the chosen (default songCount) order. Free-text search lives on
+ * `POST /v1/search/albums`, not here. With the opinionated `required*` filters it becomes a raw
+ * JOIN+GROUP over the qualifying charts.
  */
 export const albumsHandler: ServerHandler<
   typeof albumsRequestSchema,
@@ -38,20 +35,8 @@ export const albumsHandler: ServerHandler<
       code: "proteus_not_configured",
     });
 
-  const {
-    page,
-    pageSize,
-    sort,
-    artistId,
-    search,
-    prefix,
-    requiredInstruments,
-    requiredAuthors,
-  } = ctx.data;
-  const query = (search ?? "").trim();
-  const hasQuery = query.length > 0;
-  // Rank by relevance only when searching without an explicit sort; an explicit sort orders the match.
-  const rankByRelevance = hasQuery && sort.length === 0;
+  const { page, pageSize, sort, artistId, prefix, requiredInstruments, requiredAuthors } =
+    ctx.data;
 
   let albums: Array<
     Pick<Album, "id" | "name" | "artistId" | "year" | "artUrl" | "songCount">
@@ -65,7 +50,6 @@ export const albumsHandler: ServerHandler<
       columns: ["artist_id", "year", "art_url"],
       counts: { song_count: "COUNT(DISTINCT s.id)" },
       orderBy: orderExpr(term.field, term.dir),
-      relevanceQuery: rankByRelevance ? query : undefined,
       prefixSearch: prefix || undefined,
       scope: artistId ? { column: "artist_id", value: artistId } : undefined,
       requiredInstruments,
@@ -81,27 +65,6 @@ export const albumsHandler: ServerHandler<
       artUrl: (r.art_url as string | null) ?? null,
       songCount: Number(r.song_count),
     }));
-    pagination = {
-      total,
-      page,
-      pageSize,
-      totalPages: Math.ceil(total / pageSize),
-      hasMore: page * pageSize < total,
-    };
-  } else if (hasQuery) {
-    let qb = ctx.db.queryBuilder(Album);
-    if (artistId) qb = qb.where({ artistId });
-    const matched = qb.whereRaw(frag(textMatchWhere(["t0.name"], query)));
-    const ordered = rankByRelevance
-      ? matched.orderByRaw(
-          frag(relevanceOrder(["t0.name"], query, "t0.song_count DESC, t0.id ASC")),
-        )
-      : matched.orderBy(buildOrder(sort));
-    const [data, total] = await ordered
-      .skip((page - 1) * pageSize)
-      .take(pageSize)
-      .getManyAndCount();
-    albums = data;
     pagination = {
       total,
       page,

@@ -24,7 +24,8 @@
       "ranges": "Bereiken"
     },
     "typeToSearch": "Typ minstens 2 tekens",
-    "songs": "Nummers"
+    "songs": "Nummers",
+    "advanced": "Geavanceerd"
   },
   "browse": {
     "title": "Bladeren",
@@ -166,7 +167,9 @@
     "emptyFlexLane": "Lege flex-baan"
   },
   "pagination": {
-    "perPage": "Per pagina"
+    "perPage": "Per pagina",
+    "prev": "Vorige",
+    "next": "Volgende"
   },
   "letter": {
     "jump": "Ga naar letter",

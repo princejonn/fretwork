@@ -2,6 +2,7 @@
 // art-forward browse cards. Shared by web + desktop; router-agnostic (nav is injected).
 export { AppTheme } from "./theme/AppTheme";
 export { theme, logoFontFamily, authorFontFamily } from "./theme/theme";
+export { AdvancedFilters, type AdvancedFiltersProps } from "./components/AdvancedFilters";
 export {
   AppShell,
   type AppShellProps,
@@ -106,6 +107,7 @@ export {
   type ChartPreviewStatus,
 } from "./components/ChartPreviewPlayer";
 export { PaginationBar, type PaginationBarProps } from "./components/PaginationBar";
+export { SectionPager, type SectionPagerProps } from "./components/SectionPager";
 export { RangeField, type RangeFieldProps } from "./components/RangeField";
 export { TextFilterField, type TextFilterFieldProps } from "./components/TextFilterField";
 export { SearchField, type SearchFieldProps } from "./components/SearchField";

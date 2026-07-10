@@ -24,7 +24,8 @@
       "ranges": "Ranges"
     },
     "typeToSearch": "Type at least 2 characters",
-    "songs": "Songs"
+    "songs": "Songs",
+    "advanced": "Advanced"
   },
   "browse": {
     "title": "Browse",
@@ -166,7 +167,9 @@
     "emptyFlexLane": "Empty flex lane"
   },
   "pagination": {
-    "perPage": "Per page"
+    "perPage": "Per page",
+    "prev": "Previous",
+    "next": "Next"
   },
   "letter": {
     "jump": "Jump to letter",

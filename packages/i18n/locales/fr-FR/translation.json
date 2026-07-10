@@ -24,7 +24,8 @@
       "ranges": "Plages"
     },
     "typeToSearch": "Saisissez au moins 2 caractères",
-    "songs": "Titres"
+    "songs": "Titres",
+    "advanced": "Avancé"
   },
   "browse": {
     "title": "Parcourir",
@@ -166,7 +167,9 @@
     "emptyFlexLane": "Voie flex vide"
   },
   "pagination": {
-    "perPage": "Par page"
+    "perPage": "Par page",
+    "prev": "Précédent",
+    "next": "Suivant"
   },
   "letter": {
     "jump": "Aller à la lettre",

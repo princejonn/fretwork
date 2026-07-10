@@ -24,7 +24,8 @@
       "ranges": "Intervall"
     },
     "typeToSearch": "Skriv minst 2 tecken",
-    "songs": "Låtar"
+    "songs": "Låtar",
+    "advanced": "Avancerat"
   },
   "browse": {
     "title": "Utforska",
@@ -166,7 +167,9 @@
     "emptyFlexLane": "Tom flex-bana"
   },
   "pagination": {
-    "perPage": "Per sida"
+    "perPage": "Per sida",
+    "prev": "Föregående",
+    "next": "Nästa"
   },
   "letter": {
     "jump": "Hoppa till bokstav",

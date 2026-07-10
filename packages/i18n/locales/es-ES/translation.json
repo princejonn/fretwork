@@ -24,7 +24,8 @@
       "ranges": "Rangos"
     },
     "typeToSearch": "Escribe al menos 2 caracteres",
-    "songs": "Canciones"
+    "songs": "Canciones",
+    "advanced": "Avanzado"
   },
   "browse": {
     "title": "Explorar",
@@ -166,7 +167,9 @@
     "emptyFlexLane": "Carril flex vacío"
   },
   "pagination": {
-    "perPage": "Por página"
+    "perPage": "Por página",
+    "prev": "Anterior",
+    "next": "Siguiente"
   },
   "letter": {
     "jump": "Ir a la letra",

@@ -5,7 +5,6 @@ import {
   pageSize,
   requiredAuthors,
   requiredInstruments,
-  search,
   prefix,
 } from "./list-params.js";
 
@@ -18,12 +17,11 @@ export type AlbumOrderField = (typeof ALBUM_ORDER_FIELDS)[number];
 export const albumsRequestSchema = z.object({
   page,
   pageSize,
-  search,
   prefix,
   requiredInstruments,
   requiredAuthors,
-  // Empty fallback = "no explicit sort": the handler ranks by relevance (when searching) or applies
-  // the default songCount-desc order.
+  // Empty fallback = "no explicit sort" — the handler applies the default songCount-desc order (or
+  // the required-filter path). Free-text search lives on /v1/search/*, not browse.
   sort: makeSortSchema(ALBUM_ORDER_FIELDS, []),
   artistId: z.string().min(1).optional(),
 });

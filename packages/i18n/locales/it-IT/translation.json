@@ -24,7 +24,8 @@
       "ranges": "Intervalli"
     },
     "typeToSearch": "Digita almeno 2 caratteri",
-    "songs": "Brani"
+    "songs": "Brani",
+    "advanced": "Avanzate"
   },
   "browse": {
     "title": "Esplora",
@@ -166,7 +167,9 @@
     "emptyFlexLane": "Corsia flex vuota"
   },
   "pagination": {
-    "perPage": "Per pagina"
+    "perPage": "Per pagina",
+    "prev": "Precedente",
+    "next": "Successivo"
   },
   "letter": {
     "jump": "Vai alla lettera",

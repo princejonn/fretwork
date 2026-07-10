@@ -24,7 +24,8 @@
       "ranges": "Områder"
     },
     "typeToSearch": "Skriv minst 2 tegn",
-    "songs": "Sanger"
+    "songs": "Sanger",
+    "advanced": "Avansert"
   },
   "browse": {
     "title": "Utforsk",
@@ -166,7 +167,9 @@
     "emptyFlexLane": "Tom flex-bane"
   },
   "pagination": {
-    "perPage": "Per side"
+    "perPage": "Per side",
+    "prev": "Forrige",
+    "next": "Neste"
   },
   "letter": {
     "jump": "Hopp til bokstav",
