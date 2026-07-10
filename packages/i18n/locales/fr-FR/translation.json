@@ -228,14 +228,17 @@
     "required": "Requis",
     "remove": "Supprimer",
     "difficulties": {
-      "title": "Difficultés",
-      "help": "Les niveaux de difficulté que vous jouez, par ordre de priorité — cela détermine quelle partition est téléchargée automatiquement. Activez « requis » pour ne garder que les partitions proposant chaque niveau que vous marquez comme requis."
+      "preferred": "Difficulté préférée",
+      "any": "N’importe quelle difficulté",
+      "anyHint": "N’importe quelle difficulté convient — ajoutez des niveaux pour en préférer ou en exiger un.",
+      "tierRequired": "{{label}} (requis)",
+      "edit": "Modifier la difficulté"
     },
     "authors": {
       "title": "Priorité des auteurs",
       "official": "Officiel",
       "community": "Communauté",
-      "search": "Ajouter un charter…",
+      "search": "Ajouter un auteur…",
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
       "help": "Recherche des charters et ajoute-les ; glisse pour définir l’ordre de priorité de téléchargement. Marques-en comme « requis » — un chart de l’un de tes charters requis l’emporte, et la navigation n’affiche que les morceaux qui en ont un."

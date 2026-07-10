@@ -228,14 +228,17 @@
     "required": "Erforderlich",
     "remove": "Entfernen",
     "difficulties": {
-      "title": "Schwierigkeitsgrade",
-      "help": "Die Schwierigkeitsgrade, die du spielst, in Prioritätsreihenfolge — das bestimmt, welche Chart automatisch heruntergeladen wird. Aktiviere “erforderlich”, um nur Charts zu behalten, die jeden als erforderlich markierten Grad bieten."
+      "preferred": "Bevorzugter Schwierigkeitsgrad",
+      "any": "Beliebiger Schwierigkeitsgrad",
+      "anyHint": "Jeder Schwierigkeitsgrad ist in Ordnung — füge Stufen hinzu, um eine zu bevorzugen oder zu verlangen.",
+      "tierRequired": "{{label}} (erforderlich)",
+      "edit": "Schwierigkeitsgrad bearbeiten"
     },
     "authors": {
       "title": "Autoren-Priorität",
       "official": "Offiziell",
       "community": "Community",
-      "search": "Charter hinzufügen…",
+      "search": "Autor hinzufügen…",
       "chartCount_one": "{{count, number}} Chart",
       "chartCount_other": "{{count, number}} Charts",
       "help": "Suche nach Chartern und füge sie hinzu; ziehe, um die Download-Reihenfolge festzulegen. Markiere welche als „erforderlich“ — ein Chart von einem deiner erforderlichen Charter gewinnt die Auswahl, und beim Stöbern werden nur Songs gezeigt, die eines haben."

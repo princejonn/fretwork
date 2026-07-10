@@ -4,6 +4,12 @@ export { AppTheme } from "./theme/AppTheme";
 export { theme, logoFontFamily, authorFontFamily } from "./theme/theme";
 export { AdvancedFilters, type AdvancedFiltersProps } from "./components/AdvancedFilters";
 export {
+  InstrumentPreferences,
+  type InstrumentPreferencesProps,
+  type InstrumentChoice,
+  type DifficultyChoice,
+} from "./components/InstrumentPreferences";
+export {
   AppShell,
   type AppShellProps,
   type NavItem,

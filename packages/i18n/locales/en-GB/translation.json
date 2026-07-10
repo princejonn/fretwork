@@ -228,14 +228,17 @@
     "required": "Required",
     "remove": "Remove",
     "difficulties": {
-      "title": "Difficulties",
-      "help": "The difficulty tiers you play, in priority order — this ranks which chart to auto-download. Toggle “required” to only keep charts that offer every tier you mark required."
+      "preferred": "Preferred difficulty",
+      "any": "Any difficulty",
+      "anyHint": "Any difficulty is fine — add tiers to prefer or require one.",
+      "tierRequired": "{{label}} (required)",
+      "edit": "Edit difficulty"
     },
     "authors": {
       "title": "Author priority",
       "official": "Official",
       "community": "Community",
-      "search": "Add a charter…",
+      "search": "Add an author…",
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
       "help": "Search for charters and add them; drag to set the download-priority order. Mark any as “required” — a chart by any of your required charters wins the pick, and browsing shows only songs that have one."

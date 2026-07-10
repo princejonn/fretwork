@@ -228,14 +228,17 @@
     "required": "Richiesto",
     "remove": "Rimuovi",
     "difficulties": {
-      "title": "Difficoltà",
-      "help": "I livelli di difficoltà che giochi, in ordine di priorità — questo decide quale chart scaricare automaticamente. Attiva “richiesto” per tenere solo i chart che offrono ogni livello che segni come richiesto."
+      "preferred": "Difficoltà preferita",
+      "any": "Qualsiasi difficoltà",
+      "anyHint": "Va bene qualsiasi difficoltà — aggiungi livelli per preferirne o richiederne uno.",
+      "tierRequired": "{{label}} (richiesto)",
+      "edit": "Modifica difficoltà"
     },
     "authors": {
       "title": "Priorità autori",
       "official": "Ufficiale",
       "community": "Comunità",
-      "search": "Aggiungi un charter…",
+      "search": "Aggiungi un autore…",
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} chart",
       "help": "Cerca i charter e aggiungili; trascina per impostare l’ordine di priorità di download. Segna quelli «richiesti» — un chart di uno qualsiasi dei tuoi charter richiesti vince la scelta, e sfogliando vedrai solo i brani che ne hanno uno."

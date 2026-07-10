@@ -17,37 +17,34 @@ describe("browserSettingsStore", () => {
     expect(browserSettingsStore.get()).toEqual({
       instruments: [],
       authorPriority: [],
-      difficulties: [],
     });
   });
 
-  it("persists and reads settings back", () => {
+  it("persists and reads settings back (with per-instrument difficulties)", () => {
     browserSettingsStore.set({
-      instruments: [{ key: "guitar", required: true }],
+      instruments: [
+        {
+          key: "guitar",
+          required: true,
+          difficulties: [{ key: "hard", required: true }],
+        },
+      ],
       authorPriority: [{ id: "a1", name: "Harmonix" }],
-      difficulties: [{ key: "hard", required: true }],
     });
     const s = browserSettingsStore.get();
-    expect(s.instruments).toEqual([{ key: "guitar", required: true }]);
+    expect(s.instruments).toEqual([
+      { key: "guitar", required: true, difficulties: [{ key: "hard", required: true }] },
+    ]);
     expect(s.authorPriority).toEqual([{ id: "a1", name: "Harmonix" }]);
-    expect(s.difficulties).toEqual([{ key: "hard", required: true }]);
   });
 
   it("notifies subscribers on set (and stops after unsubscribe)", () => {
     const listener = vi.fn();
     const unsub = browserSettingsStore.subscribe(listener);
-    browserSettingsStore.set({
-      instruments: [],
-      authorPriority: [],
-      difficulties: [],
-    });
+    browserSettingsStore.set({ instruments: [], authorPriority: [] });
     expect(listener).toHaveBeenCalledTimes(1);
     unsub();
-    browserSettingsStore.set({
-      instruments: [],
-      authorPriority: [],
-      difficulties: [],
-    });
+    browserSettingsStore.set({ instruments: [], authorPriority: [] });
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
@@ -57,13 +54,16 @@ describe("browserSettingsStore", () => {
       JSON.stringify({ authorPriority: [{ id: "x", name: "Y" }] }),
     );
     expect(browserSettingsStore.get().instruments).toEqual([]);
-    expect(browserSettingsStore.get().difficulties).toEqual([]);
   });
 
-  it("migrates the legacy single `preferredDifficulty` to the difficulties list", () => {
-    mem.set("fretwork.settings", JSON.stringify({ preferredDifficulty: "hard" }));
-    expect(browserSettingsStore.get().difficulties).toEqual([
-      { key: "hard", required: false },
+  it("coerces a difficulties array onto instruments stored before per-instrument tiers", () => {
+    // An instrument persisted before the difficulties field existed.
+    mem.set(
+      "fretwork.settings",
+      JSON.stringify({ instruments: [{ key: "guitar", required: true }] }),
+    );
+    expect(browserSettingsStore.get().instruments).toEqual([
+      { key: "guitar", required: true, difficulties: [] },
     ]);
   });
 });

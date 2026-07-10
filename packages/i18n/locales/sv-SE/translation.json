@@ -228,14 +228,17 @@
     "required": "Obligatorisk",
     "remove": "Ta bort",
     "difficulties": {
-      "title": "Svårighetsgrader",
-      "help": "Svårighetsgraderna du spelar, i prioritetsordning — detta avgör vilket notblad som laddas ned automatiskt. Slå på “obligatorisk” för att bara behålla noter som erbjuder varje grad du markerar som obligatorisk."
+      "preferred": "Föredragen svårighetsgrad",
+      "any": "Valfri svårighetsgrad",
+      "anyHint": "Vilken svårighetsgrad som helst är okej — lägg till nivåer för att föredra eller kräva en.",
+      "tierRequired": "{{label}} (obligatorisk)",
+      "edit": "Redigera svårighetsgrad"
     },
     "authors": {
       "title": "Prioritering av upphovspersoner",
       "official": "Officiell",
       "community": "Community",
-      "search": "Lägg till en charter…",
+      "search": "Lägg till en författare…",
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
       "help": "Sök efter chartare och lägg till dem; dra för att ställa in nedladdnings­ordningen. Markera några som ”obligatorisk” — ett chart av någon av dina obligatoriska chartare vinner valet, och när du bläddrar visas bara låtar som har ett."

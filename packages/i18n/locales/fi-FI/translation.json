@@ -228,14 +228,17 @@
     "required": "Pakollinen",
     "remove": "Poista",
     "difficulties": {
-      "title": "Vaikeustasot",
-      "help": "Vaikeustasot, joita pelaat, tärkeysjärjestyksessä — tämä ratkaisee, mikä nuotti ladataan automaattisesti. Kytke “pakollinen” päälle säilyttääksesi vain nuotit, jotka tarjoavat kaikki pakolliseksi merkitsemäsi tasot."
+      "preferred": "Ensisijainen vaikeustaso",
+      "any": "Mikä tahansa vaikeustaso",
+      "anyHint": "Mikä tahansa vaikeustaso käy — lisää tasoja suosiaksesi tai vaatiaksesi jotakin.",
+      "tierRequired": "{{label}} (pakollinen)",
+      "edit": "Muokkaa vaikeustasoa"
     },
     "authors": {
       "title": "Tekijöiden tärkeysjärjestys",
       "official": "Virallinen",
       "community": "Yhteisö",
-      "search": "Lisää charter…",
+      "search": "Lisää tekijä…",
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} chartia",
       "help": "Etsi chartaajia ja lisää heidät; järjestä lataus­järjestys vetämällä. Merkitse haluamasi ”vaadituiksi” — jonkin vaaditun chartaajan chart voittaa valinnan, ja selatessa näkyvät vain kappaleet, joilla on sellainen."

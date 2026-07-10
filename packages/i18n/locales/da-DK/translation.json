@@ -228,14 +228,17 @@
     "required": "Påkrævet",
     "remove": "Fjern",
     "difficulties": {
-      "title": "Sværhedsgrader",
-      "help": "De sværhedsgrader du spiller, i prioriteret rækkefølge — det afgør hvilket nodeark der hentes automatisk. Slå “påkrævet” til for kun at beholde noder, der tilbyder alle de grader, du markerer som påkrævede."
+      "preferred": "Foretrukken sværhedsgrad",
+      "any": "Enhver sværhedsgrad",
+      "anyHint": "Enhver sværhedsgrad er fin — tilføj niveauer for at foretrække eller kræve en.",
+      "tierRequired": "{{label}} (påkrævet)",
+      "edit": "Rediger sværhedsgrad"
     },
     "authors": {
       "title": "Prioritering af forfattere",
       "official": "Officiel",
       "community": "Fællesskab",
-      "search": "Tilføj en charter…",
+      "search": "Tilføj en forfatter…",
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
       "help": "Søg efter chartere og tilføj dem; træk for at sætte download-rækkefølgen. Markér nogle som “påkrævet” — et chart af en af dine påkrævede chartere vinder valget, og ved browsing vises kun sange, der har et."

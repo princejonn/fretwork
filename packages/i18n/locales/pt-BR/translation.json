@@ -228,14 +228,17 @@
     "required": "Obrigatório",
     "remove": "Remover",
     "difficulties": {
-      "title": "Dificuldades",
-      "help": "Os níveis de dificuldade que você joga, em ordem de prioridade — isso decide qual chart baixar automaticamente. Ative “obrigatório” para manter apenas charts que ofereçam todos os níveis que você marcar como obrigatórios."
+      "preferred": "Dificuldade preferida",
+      "any": "Qualquer dificuldade",
+      "anyHint": "Qualquer dificuldade serve — adicione níveis para preferir ou exigir um.",
+      "tierRequired": "{{label}} (obrigatório)",
+      "edit": "Editar dificuldade"
     },
     "authors": {
       "title": "Prioridade de autores",
       "official": "Oficial",
       "community": "Comunidade",
-      "search": "Adicionar um charter…",
+      "search": "Adicionar um autor…",
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
       "help": "Pesquise charters e adicione-os; arraste para definir a ordem de prioridade de download. Marque alguns como “obrigatório” — um chart de qualquer um dos seus charters obrigatórios vence a escolha, e ao navegar só aparecem músicas que tenham um."

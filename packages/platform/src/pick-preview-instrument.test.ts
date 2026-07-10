@@ -22,9 +22,9 @@ describe("pickPreviewInstrument", () => {
       ],
       settings({
         instruments: [
-          { key: "bass", required: true }, // required but not charted → skipped
-          { key: "drums", required: true }, // first required that IS charted
-          { key: "guitar", required: false },
+          { key: "bass", required: true, difficulties: [] }, // required but not charted → skipped
+          { key: "drums", required: true, difficulties: [] }, // first required that IS charted
+          { key: "guitar", required: false, difficulties: [] },
         ],
       }),
     );
@@ -39,9 +39,9 @@ describe("pickPreviewInstrument", () => {
       ],
       settings({
         instruments: [
-          { key: "bass", required: true }, // not charted
-          { key: "keys", required: false }, // charted, higher priority than guitar
-          { key: "guitar", required: false },
+          { key: "bass", required: true, difficulties: [] }, // not charted
+          { key: "keys", required: false, difficulties: [] }, // charted, higher priority than guitar
+          { key: "guitar", required: false, difficulties: [] },
         ],
       }),
     );
@@ -51,7 +51,7 @@ describe("pickPreviewInstrument", () => {
   it("falls back to whatever the chart offers when settings match nothing", () => {
     const pick = pickPreviewInstrument(
       [{ instrument: "drums", difficulties: ["hard", "medium"] }],
-      settings({ instruments: [{ key: "guitar", required: true }] }),
+      settings({ instruments: [{ key: "guitar", required: true, difficulties: [] }] }),
     );
     // no settings match → first available; difficulty = hardest charted (hard, not expert)
     expect(pick).toEqual({ instrument: "drums", difficulty: "hard" });
@@ -60,7 +60,7 @@ describe("pickPreviewInstrument", () => {
   it("defaults difficulty to the hardest charted tier", () => {
     const pick = pickPreviewInstrument(
       [{ instrument: "guitar", difficulties: ["easy", "medium"] }],
-      settings({ instruments: [{ key: "guitar", required: true }] }),
+      settings({ instruments: [{ key: "guitar", required: true, difficulties: [] }] }),
     );
     expect(pick).toEqual({ instrument: "guitar", difficulty: "medium" });
   });

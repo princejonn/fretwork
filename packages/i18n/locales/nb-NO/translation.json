@@ -228,14 +228,17 @@
     "required": "Påkrevd",
     "remove": "Fjern",
     "difficulties": {
-      "title": "Vanskelighetsgrader",
-      "help": "Vanskelighetsgradene du spiller, i prioritert rekkefølge — dette avgjør hvilket noteark som lastes ned automatisk. Slå på “påkrevd” for kun å beholde noter som tilbyr hver grad du merker som påkrevd."
+      "preferred": "Foretrukket vanskelighetsgrad",
+      "any": "Enhver vanskelighetsgrad",
+      "anyHint": "Enhver vanskelighetsgrad er greit — legg til nivåer for å foretrekke eller kreve ett.",
+      "tierRequired": "{{label}} (påkrevd)",
+      "edit": "Rediger vanskelighetsgrad"
     },
     "authors": {
       "title": "Prioritering av forfattere",
       "official": "Offisiell",
       "community": "Fellesskap",
-      "search": "Legg til en charter…",
+      "search": "Legg til en forfatter…",
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
       "help": "Søk etter chartere og legg dem til; dra for å sette nedlastingsrekkefølgen. Merk noen som «påkrevd» — et chart av en av dine påkrevde chartere vinner valget, og ved blaing vises bare sanger som har et."

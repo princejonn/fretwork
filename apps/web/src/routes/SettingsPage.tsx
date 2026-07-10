@@ -1,12 +1,9 @@
 import { useConfig, useSuggest } from "@fretwork/api-client";
-import type { DifficultyPref, InstrumentPref } from "@fretwork/platform";
-import { InstrumentIcon, SortableList } from "@fretwork/ui";
-import AddIcon from "@mui/icons-material/Add";
+import { InstrumentPreferences, SortableList, type InstrumentChoice } from "@fretwork/ui";
 import CloseIcon from "@mui/icons-material/Close";
 import {
   Autocomplete,
   Box,
-  Chip,
   FormControlLabel,
   IconButton,
   Stack,
@@ -27,46 +24,43 @@ export const SettingsPage = () => {
 
   const allInstruments = config.data?.instruments ?? [];
   const instrumentByKey = new Map(allInstruments.map((i) => [i.key, i]));
-  const addedKeys = new Set(settings.instruments.map((i) => i.key));
-  const available = allInstruments.filter((i) => !addedKeys.has(i.key));
-
-  const setInstruments = (instruments: InstrumentPref[]) => update({ instruments });
-  const addInstrument = (key: string) =>
-    setInstruments([...settings.instruments, { key, required: false }]);
-  const removeInstrument = (key: string) =>
-    setInstruments(settings.instruments.filter((i) => i.key !== key));
-  const toggleRequired = (key: string) =>
-    setInstruments(
-      settings.instruments.map((i) =>
-        i.key === key ? { ...i, required: !i.required } : i,
-      ),
-    );
-
-  // Difficulties mirror instruments: add from a chip row, reorder (priority), mark some required.
   const allDifficulties = config.data?.difficulties ?? [];
   const difficultyByKey = new Map(allDifficulties.map((d) => [d.key, d]));
   const difficultyRank = new Map<string, number>(
     DIFFICULTY_ORDER.map((key, i) => [key, i]),
   );
-  const addedDifficultyKeys = new Set(settings.difficulties.map((d) => d.key));
-  // Offer the not-yet-added tiers hardest-first (Expert → Easy); /config returns them easy→expert.
-  const availableDifficulties = allDifficulties
-    .filter((d) => !addedDifficultyKeys.has(d.key))
-    .sort(
-      (a, b) => (difficultyRank.get(b.key) ?? -1) - (difficultyRank.get(a.key) ?? -1),
-    );
+  // The tier add-chips are offered hardest-first (Expert → Easy); /config returns them easy→expert.
+  const difficultyVocab = [...allDifficulties]
+    .sort((a, b) => (difficultyRank.get(b.key) ?? -1) - (difficultyRank.get(a.key) ?? -1))
+    .map((d) => ({ key: d.key, label: d.label }));
 
-  const setDifficulties = (difficulties: DifficultyPref[]) => update({ difficulties });
-  const addDifficulty = (key: string) =>
-    setDifficulties([...settings.difficulties, { key, required: false }]);
-  const removeDifficulty = (key: string) =>
-    setDifficulties(settings.difficulties.filter((d) => d.key !== key));
-  const toggleDifficultyRequired = (key: string) =>
-    setDifficulties(
-      settings.difficulties.map((d) =>
-        d.key === key ? { ...d, required: !d.required } : d,
-      ),
-    );
+  const addedKeys = new Set(settings.instruments.map((i) => i.key));
+  const availableInstruments = allInstruments
+    .filter((i) => !addedKeys.has(i.key))
+    .map((i) => ({ key: i.key, label: i.label, iconUrl: i.iconUrl }));
+
+  // Bind stored prefs → the editor's view-model (labels/icons come from /config).
+  const instrumentChoices: InstrumentChoice[] = settings.instruments.map((i) => ({
+    key: i.key,
+    label: instrumentByKey.get(i.key)?.label ?? i.key,
+    iconUrl: instrumentByKey.get(i.key)?.iconUrl ?? null,
+    required: i.required,
+    difficulties: i.difficulties.map((d) => ({
+      key: d.key,
+      label: difficultyByKey.get(d.key)?.label ?? d.key,
+      required: d.required,
+    })),
+  }));
+
+  // …and back: strip the display labels, keep the stored shape.
+  const onInstrumentsChange = (choices: InstrumentChoice[]) =>
+    update({
+      instruments: choices.map((c) => ({
+        key: c.key,
+        required: c.required,
+        difficulties: c.difficulties.map((d) => ({ key: d.key, required: d.required })),
+      })),
+    });
 
   const [authorInput, setAuthorInput] = useState("");
   // DB-backed typeahead (≥2 chars, debounced) — same /suggest endpoint the search page uses.
@@ -103,7 +97,7 @@ export const SettingsPage = () => {
         {t("nav.settings")}
       </Typography>
 
-      {/* Instruments */}
+      {/* Instruments — each carries its own per-instrument difficulty prefs (expand a row). */}
       <Typography
         variant="h6"
         sx={{ fontWeight: 700 }}
@@ -117,127 +111,11 @@ export const SettingsPage = () => {
       >
         {t("settings.instruments.help")}
       </Typography>
-      {available.length > 0 ? (
-        <Stack
-          direction="row"
-          sx={{ flexWrap: "wrap", gap: 1, mb: 2 }}
-        >
-          {available.map((i) => (
-            <Chip
-              key={i.key}
-              label={i.label}
-              icon={<AddIcon />}
-              variant="outlined"
-              onClick={() => addInstrument(i.key)}
-            />
-          ))}
-        </Stack>
-      ) : null}
-      <SortableList
-        items={settings.instruments.map((i) => ({ id: i.key, ...i }))}
-        onReorder={(items) =>
-          setInstruments(items.map(({ key, required }) => ({ key, required })))
-        }
-        renderItem={(item) => {
-          const meta = instrumentByKey.get(item.key);
-          return (
-            <Stack
-              direction="row"
-              spacing={1.5}
-              sx={{ alignItems: "center" }}
-            >
-              <InstrumentIcon
-                iconUrl={meta?.iconUrl}
-                label={meta?.label ?? item.key}
-              />
-              <Typography sx={{ flex: 1, minWidth: 0 }}>
-                {meta?.label ?? item.key}
-              </Typography>
-              <FormControlLabel
-                control={
-                  <Switch
-                    size="small"
-                    checked={item.required}
-                    onChange={() => toggleRequired(item.key)}
-                  />
-                }
-                label={t("settings.required")}
-              />
-              <IconButton
-                size="small"
-                aria-label={t("settings.remove")}
-                onClick={() => removeInstrument(item.key)}
-              >
-                <CloseIcon fontSize="small" />
-              </IconButton>
-            </Stack>
-          );
-        }}
-      />
-
-      {/* Difficulties — same model as instruments: add, reorder (priority), mark some required. */}
-      <Typography
-        variant="h6"
-        sx={{ fontWeight: 700, mt: 5 }}
-      >
-        {t("settings.difficulties.title")}
-      </Typography>
-      <Typography
-        variant="body2"
-        color="text.secondary"
-        sx={{ mb: 2 }}
-      >
-        {t("settings.difficulties.help")}
-      </Typography>
-      {availableDifficulties.length > 0 ? (
-        <Stack
-          direction="row"
-          sx={{ flexWrap: "wrap", gap: 1, mb: 2 }}
-        >
-          {availableDifficulties.map((d) => (
-            <Chip
-              key={d.key}
-              label={d.label}
-              icon={<AddIcon />}
-              variant="outlined"
-              onClick={() => addDifficulty(d.key)}
-            />
-          ))}
-        </Stack>
-      ) : null}
-      <SortableList
-        items={settings.difficulties.map((d) => ({ id: d.key, ...d }))}
-        onReorder={(items) =>
-          setDifficulties(items.map(({ key, required }) => ({ key, required })))
-        }
-        renderItem={(item) => (
-          <Stack
-            direction="row"
-            spacing={1.5}
-            sx={{ alignItems: "center" }}
-          >
-            <Typography sx={{ flex: 1, minWidth: 0 }}>
-              {difficultyByKey.get(item.key)?.label ?? item.key}
-            </Typography>
-            <FormControlLabel
-              control={
-                <Switch
-                  size="small"
-                  checked={item.required}
-                  onChange={() => toggleDifficultyRequired(item.key)}
-                />
-              }
-              label={t("settings.required")}
-            />
-            <IconButton
-              size="small"
-              aria-label={t("settings.remove")}
-              onClick={() => removeDifficulty(item.key)}
-            >
-              <CloseIcon fontSize="small" />
-            </IconButton>
-          </Stack>
-        )}
+      <InstrumentPreferences
+        instruments={instrumentChoices}
+        availableInstruments={availableInstruments}
+        allDifficulties={difficultyVocab}
+        onChange={onInstrumentsChange}
       />
 
       {/* Authors */}

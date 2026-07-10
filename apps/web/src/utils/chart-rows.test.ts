@@ -34,7 +34,6 @@ const chart = (
 const settings = (over: Partial<Settings> = {}): Settings => ({
   instruments: [],
   authorPriority: [],
-  difficulties: [],
   ...over,
 });
 
@@ -51,7 +50,7 @@ describe("buildChartRows", () => {
         chart({ id: "has", instruments: [{ instrument: "drums", rating: 1 }] }),
         chart({ id: "lacks", instruments: [{ instrument: "guitar", rating: 1 }] }),
       ],
-      settings({ instruments: [{ key: "drums", required: true }] }),
+      settings({ instruments: [{ key: "drums", required: true, difficulties: [] }] }),
       instruments,
     );
     expect(rows.map((r) => r.id)).toEqual(["has"]);
@@ -70,8 +69,8 @@ describe("buildChartRows", () => {
       ],
       settings({
         instruments: [
-          { key: "guitar", required: true },
-          { key: "bass", required: false },
+          { key: "guitar", required: true, difficulties: [] },
+          { key: "bass", required: false, difficulties: [] },
         ],
       }),
       instruments,
@@ -164,7 +163,7 @@ describe("downloadCardChart", () => {
           ],
         }),
       ],
-      settings({ instruments: [{ key: "guitar", required: true }] }),
+      settings({ instruments: [{ key: "guitar", required: true, difficulties: [] }] }),
       instruments,
     );
     expect(cardInstruments.map((i) => i.key)).toEqual(["guitar", "drums"]);
@@ -180,7 +179,7 @@ describe("downloadCardChart", () => {
   it("is empty when no chart charts the required instrument", () => {
     const res = downloadCardChart(
       [chart({ instruments: [{ instrument: "guitar", difficulties: ["expert"] }] })],
-      settings({ instruments: [{ key: "drums", required: true }] }), // no chart has drums
+      settings({ instruments: [{ key: "drums", required: true, difficulties: [] }] }), // no chart has drums
       instruments,
     );
     expect(res).toEqual({ instruments: [], difficulty: [] });

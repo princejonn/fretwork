@@ -228,14 +228,17 @@
     "required": "Vereist",
     "remove": "Verwijderen",
     "difficulties": {
-      "title": "Moeilijkheidsgraden",
-      "help": "De moeilijkheidsgraden die je speelt, op volgorde van prioriteit — dit bepaalt welke chart automatisch wordt gedownload. Zet “vereist” aan om alleen charts te behouden die elke graad bieden die je als vereist markeert."
+      "preferred": "Voorkeursmoeilijkheid",
+      "any": "Elke moeilijkheidsgraad",
+      "anyHint": "Elke moeilijkheidsgraad is prima — voeg niveaus toe om er een te verkiezen of te vereisen.",
+      "tierRequired": "{{label}} (vereist)",
+      "edit": "Moeilijkheid bewerken"
     },
     "authors": {
       "title": "Auteursprioriteit",
       "official": "Officieel",
       "community": "Community",
-      "search": "Charter toevoegen…",
+      "search": "Auteur toevoegen…",
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
       "help": "Zoek charters en voeg ze toe; sleep om de downloadvolgorde te bepalen. Markeer sommige als “vereist” — een chart van een van je vereiste charters wint de keuze, en bij bladeren zie je alleen nummers die er een hebben."

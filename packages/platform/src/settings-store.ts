@@ -1,20 +1,26 @@
-/** A user instrument preference — ordered (priority) with a "required" flag. */
+/** A user difficulty preference — ordered (priority) with a "required" flag. Lives under an instrument
+ *  ({@link InstrumentPref.difficulties}), since difficulty is per-instrument (a chart's guitar and drums
+ *  chart different tiers). */
+export interface DifficultyPref {
+  /** Difficulty key (matches `/config` difficulty keys: easy/medium/hard/expert). */
+  key: string;
+  /** When true, the chart's copy of the parent instrument must offer this tier — AND across the
+   *  instrument's required tiers. Only gates candidacy when the parent instrument is itself required (a
+   *  hard filter on an instrument you don't require is meaningless). The "either tier is fine" case is
+   *  the ordered preference list, not two required tiers. */
+  required: boolean;
+}
+
+/** A user instrument preference — ordered (priority), a "required" flag, and its OWN ordered difficulty
+ *  preferences. Difficulty is a child of the instrument, not a global list. */
 export interface InstrumentPref {
   /** Instrument key (matches `/config` instrument keys). */
   key: string;
   /** When true, a song must be charted for this instrument to appear (an AND requirement). */
   required: boolean;
-}
-
-/** A user difficulty preference — ordered (priority) with a "required" flag, mirroring
- *  {@link InstrumentPref}. */
-export interface DifficultyPref {
-  /** Difficulty key (matches `/config` difficulty keys: easy/medium/hard/expert). */
-  key: string;
-  /** When true, a chart must offer this tier to appear — AND across required tiers, exactly like
-   *  required instruments (the chart must have every required tier). The "either tier is fine" case is
-   *  expressed by the ordered preference list, not by marking both required. */
-  required: boolean;
+  /** Ordered per-instrument difficulty preferences (priority order + per-tier "required"). Empty = any
+   *  tier is fine. */
+  difficulties: DifficultyPref[];
 }
 
 /** A prioritised chart author, in the user's preferred download order. */
@@ -36,17 +42,11 @@ export interface Settings {
   instruments: InstrumentPref[];
   /** Ordered author priority — used to pick the best chart when downloading. */
   authorPriority: AuthorPref[];
-  /** Ordered difficulty preferences (priority order + per-tier "required"), mirroring instruments.
-   *  REQUIRED tiers are a hard filter in the pick (AND — the chart must offer EVERY required tier on the
-   *  required instruments); the ordered PREFERRED tiers weigh the ranking (higher-priority tier covered
-   *  = better). Empty = no preference. */
-  difficulties: DifficultyPref[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   instruments: [],
   authorPriority: [],
-  difficulties: [],
 };
 
 /**
