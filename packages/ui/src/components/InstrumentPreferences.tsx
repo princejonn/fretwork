@@ -172,8 +172,12 @@ export const InstrumentPreferences: FC<InstrumentPreferencesProps> = ({
                 </IconButton>
               </Stack>
 
-              {/* Nested difficulty editor — same add/sort/required/remove pattern, one level down. */}
-              <Collapse in={isOpen}>
+              {/* Nested difficulty editor — same add/sort/required/remove pattern, one level down.
+                  unmountOnExit so a collapsed row's tier switches/handles aren't left in the tab order. */}
+              <Collapse
+                in={isOpen}
+                unmountOnExit
+              >
                 <Box sx={{ pl: 6, pr: 1, pt: 1, pb: 1.5 }}>
                   <Typography
                     variant="overline"
@@ -242,7 +246,7 @@ export const InstrumentPreferences: FC<InstrumentPreferencesProps> = ({
                                 }
                               />
                             }
-                            label="Required"
+                            label={t("settings.required")}
                           />
                           <IconButton
                             size="small"

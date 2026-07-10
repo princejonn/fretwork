@@ -222,9 +222,11 @@ describe("ChartTable", () => {
     );
     const bar = screen.getByRole("button", { name: /hidden chart/i });
     expect(bar).toHaveAttribute("aria-expanded", "false");
+    // collapsed (unmountOnExit) → the hidden chart is genuinely NOT rendered yet…
+    expect(screen.queryByText("Hidden Charter")).not.toBeInTheDocument();
     fireEvent.click(bar);
+    // …and appears only after expanding.
     expect(bar).toHaveAttribute("aria-expanded", "true");
-    // the hidden chart itself is rendered (inside the collapse)
     expect(screen.getByText("Hidden Charter")).toBeInTheDocument();
   });
 });

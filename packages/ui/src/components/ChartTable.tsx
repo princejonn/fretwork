@@ -631,6 +631,7 @@ export const ChartTable = ({
           <ButtonBase
             onClick={() => setShowHidden((v) => !v)}
             aria-expanded={showHidden}
+            aria-controls="chart-table-hidden"
             sx={{ gap: 0.5, py: 1, color: "text.secondary", fontWeight: 600 }}
           >
             <ExpandMoreIcon
@@ -642,7 +643,16 @@ export const ChartTable = ({
             />
             {t("song.hiddenCharts", { count: hidden.length })}
           </ButtonBase>
-          <Collapse in={showHidden}>{renderList(hidden)}</Collapse>
+          {/* unmountOnExit so the collapsed hidden rows' buttons aren't left in the tab order. */}
+          <Collapse
+            in={showHidden}
+            id="chart-table-hidden"
+            unmountOnExit
+          >
+            {/* Hidden charts are never the pin — strip any stray `highlighted` so the prop contract
+                holds even if a caller mislabels one. */}
+            {renderList(hidden.map((r) => ({ ...r, highlighted: false })))}
+          </Collapse>
         </Box>
       )}
     </Box>

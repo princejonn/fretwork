@@ -339,6 +339,37 @@ describe("pickBestChart", () => {
     expect(sole?.id).toBe("expertOnly");
   });
 
+  it("averages the preferred-difficulty term across instruments that declare tiers", () => {
+    // guitar prefers hard, drums prefers expert. `both` covers each instrument's preferred tier
+    // (term = (1+1)/2 = 1); `onlyGuitar` covers guitar's but not drums' ((1+0)/2 = 0.5) → `both` wins.
+    const s = settings({
+      instruments: [
+        inst("guitar", true, [{ key: "hard" }]),
+        inst("drums", true, [{ key: "expert" }]),
+      ],
+    });
+    const best = pickBestChart(
+      [
+        chart({
+          id: "both",
+          instruments: [
+            { instrument: "guitar", difficulties: ["hard"] },
+            { instrument: "drums", difficulties: ["expert"] },
+          ],
+        }),
+        chart({
+          id: "onlyGuitar",
+          instruments: [
+            { instrument: "guitar", difficulties: ["hard"] },
+            { instrument: "drums", difficulties: ["hard"] },
+          ],
+        }),
+      ],
+      s,
+    );
+    expect(best?.id).toBe("both");
+  });
+
   it("prefers wider coverage of wanted instruments over official", () => {
     const best = pickBestChart(
       [

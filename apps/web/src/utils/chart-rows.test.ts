@@ -71,6 +71,39 @@ describe("buildChartRows", () => {
     expect(hidden.every((r) => !r.highlighted)).toBe(true);
   });
 
+  it("never pins a hidden chart even when pinning is active (2+ candidates)", () => {
+    // `noDrums` is by the top-priority author (would be THE pick if it counted) but lacks the required
+    // drums instrument → hidden. Pinning is active (two drums candidates), so this proves the pin is
+    // drawn only from candidates, not the vacuous single-candidate path.
+    const { rows, hidden } = buildChartRows(
+      [
+        chart({
+          id: "topDrums",
+          authors: ["Neversoft"],
+          instruments: [{ instrument: "drums", rating: 1 }],
+        }),
+        chart({
+          id: "plainDrums",
+          authors: ["Nobody"],
+          instruments: [{ instrument: "drums", rating: 1 }],
+        }),
+        chart({
+          id: "noDrums",
+          authors: ["Neversoft"],
+          instruments: [{ instrument: "guitar", rating: 1 }],
+        }),
+      ],
+      settings({
+        instruments: [{ key: "drums", required: true, difficulties: [] }],
+        authorPriority: [{ id: "a1", name: "Neversoft" }],
+      }),
+      instruments,
+    );
+    expect(rows.filter((r) => r.highlighted).map((r) => r.id)).toEqual(["topDrums"]);
+    expect(hidden.map((r) => r.id)).toEqual(["noDrums"]);
+    expect(hidden.every((r) => !r.highlighted)).toBe(true);
+  });
+
   it("rings required green (match), merely-wanted purple (preferred), the rest none", () => {
     const {
       rows: [row],

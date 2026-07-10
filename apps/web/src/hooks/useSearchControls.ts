@@ -101,6 +101,17 @@ const csv = (params: URLSearchParams, key: string): string[] => {
   return raw ? raw.split(",").filter(Boolean) : [];
 };
 
+// Pick ids can include the `source` facet, whose id IS a free-text pack name that may contain commas —
+// a comma-CSV would mis-split it. So each pick id is percent-encoded before the join and decoded on
+// read; the token facets (art_/alb_/…) have no reserved chars, so their URLs stay clean. (The search
+// filter sends `sources` in the JSON POST body, already comma-safe; this fixes the URL round-trip, and
+// the source chip shows correctly via the id==name fallback without needing a resolve lookup.)
+const readPickIds = (params: URLSearchParams, key: string): string[] => {
+  const raw = params.get(key);
+  return raw ? raw.split(",").filter(Boolean).map(decodeURIComponent) : [];
+};
+const writePickIds = (ids: string[]): string => ids.map(encodeURIComponent).join(",");
+
 // A range is stored as "min-max" (either end may be blank). Values are non-negative, so "-" is safe.
 const readRange = (params: URLSearchParams, key: string): Range => {
   const raw = params.get(key);
@@ -144,7 +155,7 @@ export const useSearchControls = (): SearchControls => {
   const flags = csv(params, FACET_PARAM.flags);
   const excludeSeverities = csv(params, "exclude");
   const picks = Object.fromEntries(
-    PICK_FACETS.map((facet) => [facet, csv(params, PICK_PARAM[facet])]),
+    PICK_FACETS.map((facet) => [facet, readPickIds(params, PICK_PARAM[facet])]),
   ) as Record<PickFacet, string[]>;
   const ranges = Object.fromEntries(
     (Object.keys(RANGE_PARAM) as RangeKey[]).map((key) => [
@@ -241,7 +252,7 @@ export const useSearchControls = (): SearchControls => {
     (facet: PickFacet, ids: string[]) =>
       patch((next) =>
         ids.length
-          ? next.set(PICK_PARAM[facet], ids.join(","))
+          ? next.set(PICK_PARAM[facet], writePickIds(ids))
           : next.delete(PICK_PARAM[facet]),
       ),
     [patch],

@@ -19,11 +19,14 @@ const read = (): Settings => {
     // Older stored instruments predate per-instrument difficulty tiers (and the short-lived flat
     // `difficulties` list) — coerce each to carry a `difficulties` array. Any legacy top-level
     // `difficulties`/`preferredDifficulty` is simply dropped (pre-alpha, not worth migrating onto a
-    // specific instrument).
-    merged.instruments = merged.instruments.map((i) => ({
-      ...i,
-      difficulties: Array.isArray(i.difficulties) ? i.difficulties : [],
-    }));
+    // specific instrument). Guard the shape so a malformed `instruments` (e.g. hand-tampered `null`)
+    // resets only that field, not the whole settings blob.
+    merged.instruments = Array.isArray(merged.instruments)
+      ? merged.instruments.map((i) => ({
+          ...i,
+          difficulties: Array.isArray(i.difficulties) ? i.difficulties : [],
+        }))
+      : [];
     cached = merged;
   } catch {
     cached = DEFAULT_SETTINGS;
