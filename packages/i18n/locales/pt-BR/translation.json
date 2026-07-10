@@ -228,10 +228,8 @@
     "required": "Obrigatório",
     "remove": "Remover",
     "difficulties": {
-      "title": "Dificuldade preferida",
-      "help": "A dificuldade que você prefere tocar. Ao escolher qual chart baixar, preferimos um que a ofereça nos seus instrumentos exigidos — uma sugestão, não um filtro. Só se aplica junto a um instrumento exigido.",
-      "noInstrument": "Marque um instrumento como “exigido” acima para que isto tenha efeito.",
-      "none": "Sem preferência"
+      "title": "Dificuldades",
+      "help": "Os níveis de dificuldade que você joga, em ordem de prioridade — isso decide qual chart baixar automaticamente. Ative “obrigatório” para manter apenas charts que ofereçam todos os níveis que você marcar como obrigatórios."
     },
     "authors": {
       "title": "Prioridade de autores",

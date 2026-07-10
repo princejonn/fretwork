@@ -35,7 +35,7 @@ const chart = (over: ChartOver = {}): SongChart => {
 const settings = (over: Partial<Settings> = {}): Settings => ({
   instruments: [],
   authorPriority: [],
-  preferredDifficulty: null,
+  difficulties: [],
   ...over,
 });
 
@@ -63,18 +63,105 @@ describe("satisfiesRequired", () => {
     ).toBe(false);
   });
 
-  it("does NOT drop a chart for lacking the preferred difficulty (soft, not a filter)", () => {
+  it("does NOT drop a chart for lacking a PREFERRED difficulty (soft, not a filter)", () => {
     const s = settings({
       instruments: [{ key: "guitar", required: true }],
-      preferredDifficulty: "hard",
+      difficulties: [{ key: "hard", required: false }],
     });
-    // guitar is expert-only (no hard) — still a candidate; difficulty only weighs the ranking.
+    // guitar is expert-only (no hard) — still a candidate; a preferred tier only weighs the ranking.
     expect(
       satisfiesRequired(
         chart({ instruments: [{ instrument: "guitar", difficulties: ["expert"] }] }),
         s,
       ),
     ).toBe(true);
+  });
+
+  it("DROPS a chart missing every REQUIRED difficulty on the required instrument", () => {
+    const s = settings({
+      instruments: [{ key: "guitar", required: true }],
+      difficulties: [{ key: "hard", required: true }],
+    });
+    // guitar charts only expert — no required 'hard' tier → not a candidate.
+    expect(
+      satisfiesRequired(
+        chart({ instruments: [{ instrument: "guitar", difficulties: ["expert"] }] }),
+        s,
+      ),
+    ).toBe(false);
+    // …but a guitar that DOES chart 'hard' qualifies.
+    expect(
+      satisfiesRequired(
+        chart({
+          instruments: [{ instrument: "guitar", difficulties: ["hard", "expert"] }],
+        }),
+        s,
+      ),
+    ).toBe(true);
+  });
+
+  it("required difficulties are an AND: the chart must offer EVERY required tier", () => {
+    const s = settings({
+      instruments: [{ key: "guitar", required: true }],
+      difficulties: [
+        { key: "hard", required: true },
+        { key: "expert", required: true },
+      ],
+    });
+    // guitar charts only expert → missing the required 'hard' tier → dropped.
+    expect(
+      satisfiesRequired(
+        chart({ instruments: [{ instrument: "guitar", difficulties: ["expert"] }] }),
+        s,
+      ),
+    ).toBe(false);
+    // guitar charts both hard AND expert → qualifies.
+    expect(
+      satisfiesRequired(
+        chart({
+          instruments: [{ instrument: "guitar", difficulties: ["hard", "expert"] }],
+        }),
+        s,
+      ),
+    ).toBe(true);
+  });
+
+  it("a required difficulty must hold on EVERY required instrument", () => {
+    const s = settings({
+      instruments: [
+        { key: "guitar", required: true },
+        { key: "drums", required: true },
+      ],
+      difficulties: [{ key: "expert", required: true }],
+    });
+    // guitar has expert but drums only hard → drums fails the required tier → dropped.
+    expect(
+      satisfiesRequired(
+        chart({
+          instruments: [
+            { instrument: "guitar", difficulties: ["expert"] },
+            { instrument: "drums", difficulties: ["hard"] },
+          ],
+        }),
+        s,
+      ),
+    ).toBe(false);
+  });
+
+  it("with NO required instrument, a required difficulty on any instrument qualifies", () => {
+    const s = settings({ difficulties: [{ key: "expert", required: true }] });
+    expect(
+      satisfiesRequired(
+        chart({ instruments: [{ instrument: "guitar", difficulties: ["expert"] }] }),
+        s,
+      ),
+    ).toBe(true);
+    expect(
+      satisfiesRequired(
+        chart({ instruments: [{ instrument: "guitar", difficulties: ["easy"] }] }),
+        s,
+      ),
+    ).toBe(false);
   });
 });
 
@@ -163,10 +250,10 @@ describe("pickBestChart", () => {
     expect(primaryWins?.id).toBe("primary");
   });
 
-  it("prefers a chart that charts the preferred difficulty on the required instrument", () => {
+  it("prefers a chart that charts a preferred difficulty on the required instrument", () => {
     const s = settings({
       instruments: [{ key: "guitar", required: true }],
-      preferredDifficulty: "hard",
+      difficulties: [{ key: "hard", required: false }],
     });
     const best = pickBestChart(
       [

@@ -228,10 +228,8 @@
     "required": "Vereist",
     "remove": "Verwijderen",
     "difficulties": {
-      "title": "Voorkeursmoeilijkheid",
-      "help": "De moeilijkheidsgraad die je het liefst speelt. Bij het kiezen welke chart te downloaden geven we de voorkeur aan een die deze op je vereiste instrumenten biedt — een hint, geen filter. Geldt alleen samen met een vereist instrument.",
-      "noInstrument": "Markeer hierboven een instrument als “vereist” om dit te laten werken.",
-      "none": "Geen voorkeur"
+      "title": "Moeilijkheidsgraden",
+      "help": "De moeilijkheidsgraden die je speelt, op volgorde van prioriteit — dit bepaalt welke chart automatisch wordt gedownload. Zet “vereist” aan om alleen charts te behouden die elke graad bieden die je als vereist markeert."
     },
     "authors": {
       "title": "Auteursprioriteit",

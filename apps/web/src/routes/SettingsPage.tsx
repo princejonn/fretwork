@@ -1,5 +1,5 @@
 import { useConfig, useSuggest } from "@fretwork/api-client";
-import type { InstrumentPref } from "@fretwork/platform";
+import type { DifficultyPref, InstrumentPref } from "@fretwork/platform";
 import { InstrumentIcon, SortableList } from "@fretwork/ui";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
@@ -9,8 +9,6 @@ import {
   Chip,
   FormControlLabel,
   IconButton,
-  Radio,
-  RadioGroup,
   Stack,
   Switch,
   TextField,
@@ -44,15 +42,31 @@ export const SettingsPage = () => {
       ),
     );
 
-  const preferredDifficulty = settings.preferredDifficulty;
-  const hasRequiredInstrument = settings.instruments.some((i) => i.required);
-  // Radio list, hardest first (Expert → Easy); /config returns them easy→expert.
+  // Difficulties mirror instruments: add from a chip row, reorder (priority), mark some required.
+  const allDifficulties = config.data?.difficulties ?? [];
+  const difficultyByKey = new Map(allDifficulties.map((d) => [d.key, d]));
   const difficultyRank = new Map<string, number>(
     DIFFICULTY_ORDER.map((key, i) => [key, i]),
   );
-  const orderedDifficulties = [...(config.data?.difficulties ?? [])].sort(
-    (a, b) => (difficultyRank.get(b.key) ?? -1) - (difficultyRank.get(a.key) ?? -1),
-  );
+  const addedDifficultyKeys = new Set(settings.difficulties.map((d) => d.key));
+  // Offer the not-yet-added tiers hardest-first (Expert → Easy); /config returns them easy→expert.
+  const availableDifficulties = allDifficulties
+    .filter((d) => !addedDifficultyKeys.has(d.key))
+    .sort(
+      (a, b) => (difficultyRank.get(b.key) ?? -1) - (difficultyRank.get(a.key) ?? -1),
+    );
+
+  const setDifficulties = (difficulties: DifficultyPref[]) => update({ difficulties });
+  const addDifficulty = (key: string) =>
+    setDifficulties([...settings.difficulties, { key, required: false }]);
+  const removeDifficulty = (key: string) =>
+    setDifficulties(settings.difficulties.filter((d) => d.key !== key));
+  const toggleDifficultyRequired = (key: string) =>
+    setDifficulties(
+      settings.difficulties.map((d) =>
+        d.key === key ? { ...d, required: !d.required } : d,
+      ),
+    );
 
   const [authorInput, setAuthorInput] = useState("");
   // DB-backed typeahead (≥2 chars, debounced) — same /suggest endpoint the search page uses.
@@ -161,7 +175,7 @@ export const SettingsPage = () => {
         }}
       />
 
-      {/* Required difficulties */}
+      {/* Difficulties — same model as instruments: add, reorder (priority), mark some required. */}
       <Typography
         variant="h6"
         sx={{ fontWeight: 700, mt: 5 }}
@@ -175,34 +189,56 @@ export const SettingsPage = () => {
       >
         {t("settings.difficulties.help")}
       </Typography>
-      <RadioGroup
-        value={preferredDifficulty ?? ""}
-        onChange={(e) => update({ preferredDifficulty: e.target.value || null })}
-      >
-        {orderedDifficulties.map((d) => (
-          <FormControlLabel
-            key={d.key}
-            value={d.key}
-            control={<Radio />}
-            label={d.label}
-          />
-        ))}
-        {/* Empty value clears the preference (radios can't otherwise deselect). */}
-        <FormControlLabel
-          value=""
-          control={<Radio />}
-          label={t("settings.difficulties.none")}
-        />
-      </RadioGroup>
-      {preferredDifficulty && !hasRequiredInstrument ? (
-        <Typography
-          variant="caption"
-          color="warning.main"
-          sx={{ display: "block", mt: 1 }}
+      {availableDifficulties.length > 0 ? (
+        <Stack
+          direction="row"
+          sx={{ flexWrap: "wrap", gap: 1, mb: 2 }}
         >
-          {t("settings.difficulties.noInstrument")}
-        </Typography>
+          {availableDifficulties.map((d) => (
+            <Chip
+              key={d.key}
+              label={d.label}
+              icon={<AddIcon />}
+              variant="outlined"
+              onClick={() => addDifficulty(d.key)}
+            />
+          ))}
+        </Stack>
       ) : null}
+      <SortableList
+        items={settings.difficulties.map((d) => ({ id: d.key, ...d }))}
+        onReorder={(items) =>
+          setDifficulties(items.map(({ key, required }) => ({ key, required })))
+        }
+        renderItem={(item) => (
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{ alignItems: "center" }}
+          >
+            <Typography sx={{ flex: 1, minWidth: 0 }}>
+              {difficultyByKey.get(item.key)?.label ?? item.key}
+            </Typography>
+            <FormControlLabel
+              control={
+                <Switch
+                  size="small"
+                  checked={item.required}
+                  onChange={() => toggleDifficultyRequired(item.key)}
+                />
+              }
+              label={t("settings.required")}
+            />
+            <IconButton
+              size="small"
+              aria-label={t("settings.remove")}
+              onClick={() => removeDifficulty(item.key)}
+            >
+              <CloseIcon fontSize="small" />
+            </IconButton>
+          </Stack>
+        )}
+      />
 
       {/* Authors */}
       <Typography

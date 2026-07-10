@@ -110,6 +110,14 @@ already committed.)
   - Binding a contract DTO to props (`genre.name → title`, `artUrl → imageUrl`) is presentational,
     **not** the forbidden client-side "massaging" (cross-call joins, recomputing fields, casing
     hacks). Containers bind; they don't transform. See the dumb-client rule (proxy owns all shaping).
+  - **The ONE sanctioned client-side computation: the chart pick** (`packages/platform/pick-best-chart.ts`,
+    `pickBestChart`/`chartScore`). Which chart of a song we'd auto-download / pin, given the user's
+    settings. It **stays client-only, permanently** — it's a pure function of per-user settings whose
+    combination space is far too large to cache server-side, and settings live only on the client. It
+    does NOT move to the API. This is the deliberate exception to "proxy owns all shaping" (the shaping
+    here is per-user, not global). Model: REQUIRED instruments+authors are a **hard filter** (candidacy);
+    PREFERRED instruments/authors/difficulty are a **weighted sub-score**; cleanliness (errors/warnings/
+    info) is a strict bottom tiebreak. See the pick-best-chart TODO for the weights.
 - **Pages → `apps/web/src/routes/`.** Compose components + layout. **A page MAY call hooks / act as a
   container itself** — as long as that wiring lives in exactly one place. The moment the same wiring
   is needed elsewhere, extract it into a `*Container`. (So a one-off page fetching directly is fine;

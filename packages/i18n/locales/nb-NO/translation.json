@@ -228,10 +228,8 @@
     "required": "Påkrevd",
     "remove": "Fjern",
     "difficulties": {
-      "title": "Foretrukket vanskelighetsgrad",
-      "help": "Vanskelighetsgraden du liker best å spille. Når vi velger hvilket chart som skal lastes ned, foretrekker vi ett som tilbyr den på dine påkrevde instrumenter — et hint, ikke et filter. Gjelder bare sammen med et påkrevd instrument.",
-      "noInstrument": "Merk et instrument som “påkrevd” ovenfor for at dette skal tre i kraft.",
-      "none": "Ingen preferanse"
+      "title": "Vanskelighetsgrader",
+      "help": "Vanskelighetsgradene du spiller, i prioritert rekkefølge — dette avgjør hvilket noteark som lastes ned automatisk. Slå på “påkrevd” for kun å beholde noter som tilbyr hver grad du merker som påkrevd."
     },
     "authors": {
       "title": "Prioritering av forfattere",

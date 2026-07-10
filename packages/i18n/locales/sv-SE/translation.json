@@ -228,10 +228,8 @@
     "required": "Obligatorisk",
     "remove": "Ta bort",
     "difficulties": {
-      "title": "Föredragen svårighetsgrad",
-      "help": "Svårighetsgraden du helst spelar. När vi väljer vilket chart som ska laddas ner föredrar vi ett som erbjuder den på dina obligatoriska instrument — en vink, inte ett filter. Gäller bara tillsammans med ett obligatoriskt instrument.",
-      "noInstrument": "Markera ett instrument som “obligatoriskt” ovan för att detta ska få effekt.",
-      "none": "Ingen preferens"
+      "title": "Svårighetsgrader",
+      "help": "Svårighetsgraderna du spelar, i prioritetsordning — detta avgör vilket notblad som laddas ned automatiskt. Slå på “obligatorisk” för att bara behålla noter som erbjuder varje grad du markerar som obligatorisk."
     },
     "authors": {
       "title": "Prioritering av upphovspersoner",

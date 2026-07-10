@@ -228,10 +228,8 @@
     "required": "Pakollinen",
     "remove": "Poista",
     "difficulties": {
-      "title": "Suosikkivaikeustaso",
-      "help": "Vaikeustaso, jota mieluiten pelaat. Kun valitsemme ladattavan chartin, suosimme sellaista, joka tarjoaa sen vaadituilla soittimillasi — vihje, ei suodatin. Vaikuttaa vain vaaditun soittimen kanssa.",
-      "noInstrument": "Merkitse yllä jokin soitin “vaadituksi”, jotta tämä tulee voimaan.",
-      "none": "Ei mieltymystä"
+      "title": "Vaikeustasot",
+      "help": "Vaikeustasot, joita pelaat, tärkeysjärjestyksessä — tämä ratkaisee, mikä nuotti ladataan automaattisesti. Kytke “pakollinen” päälle säilyttääksesi vain nuotit, jotka tarjoavat kaikki pakolliseksi merkitsemäsi tasot."
     },
     "authors": {
       "title": "Tekijöiden tärkeysjärjestys",

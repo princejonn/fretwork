@@ -228,10 +228,8 @@
     "required": "Richiesto",
     "remove": "Rimuovi",
     "difficulties": {
-      "title": "Difficoltà preferita",
-      "help": "La difficoltà che preferisci suonare. Nello scegliere quale chart scaricare preferiamo quello che la offre sui tuoi strumenti richiesti — un suggerimento, non un filtro. Si applica solo insieme a uno strumento richiesto.",
-      "noInstrument": "Segna uno strumento come “richiesto” sopra affinché abbia effetto.",
-      "none": "Nessuna preferenza"
+      "title": "Difficoltà",
+      "help": "I livelli di difficoltà che giochi, in ordine di priorità — questo decide quale chart scaricare automaticamente. Attiva “richiesto” per tenere solo i chart che offrono ogni livello che segni come richiesto."
     },
     "authors": {
       "title": "Priorità autori",

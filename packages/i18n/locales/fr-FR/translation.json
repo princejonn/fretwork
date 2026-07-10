@@ -228,10 +228,8 @@
     "required": "Requis",
     "remove": "Supprimer",
     "difficulties": {
-      "title": "Difficulté préférée",
-      "help": "La difficulté que vous aimez jouer. Au moment de choisir le chart à télécharger, nous préférons celui qui la propose sur vos instruments requis — une suggestion, pas un filtre. S’applique uniquement avec un instrument requis.",
-      "noInstrument": "Marquez un instrument comme « requis » ci-dessus pour que cela prenne effet.",
-      "none": "Aucune préférence"
+      "title": "Difficultés",
+      "help": "Les niveaux de difficulté que vous jouez, par ordre de priorité — cela détermine quelle partition est téléchargée automatiquement. Activez « requis » pour ne garder que les partitions proposant chaque niveau que vous marquez comme requis."
     },
     "authors": {
       "title": "Priorité des auteurs",

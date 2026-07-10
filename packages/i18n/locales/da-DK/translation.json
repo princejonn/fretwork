@@ -228,10 +228,8 @@
     "required": "Påkrævet",
     "remove": "Fjern",
     "difficulties": {
-      "title": "Foretrukken sværhedsgrad",
-      "help": "Den sværhedsgrad du bedst kan lide at spille. Når vi vælger hvilket chart der skal downloades, foretrækker vi et, der tilbyder den på dine påkrævede instrumenter — et vink, ikke et filter. Gælder kun sammen med et påkrævet instrument.",
-      "noInstrument": "Markér et instrument som “påkrævet” ovenfor, for at dette træder i kraft.",
-      "none": "Ingen præference"
+      "title": "Sværhedsgrader",
+      "help": "De sværhedsgrader du spiller, i prioriteret rækkefølge — det afgør hvilket nodeark der hentes automatisk. Slå “påkrævet” til for kun at beholde noder, der tilbyder alle de grader, du markerer som påkrævede."
     },
     "authors": {
       "title": "Prioritering af forfattere",

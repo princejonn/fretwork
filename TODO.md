@@ -202,19 +202,45 @@ Rule added to CLAUDE.md.
       in `chart-fragment.test.ts`; client `hideProblems` `FilterSelect` lists the three severities as
       exclude options (no per-code dropdown remains). The migration this item asked for is complete.
 
-- [ ] **`pick-best-chart`: consider a weighted-sum instead of the lexicographic tie-break tuple.** The
-      pick compares a fixed-priority score tuple where each criterion is a strict tiebreak for the
-      previous — so a criterion never influences the result unless everything above it ties. Some of
-      the middle criteria (preferred difficulty, wanted-instrument coverage, official, credited-official
-      author) are arguably **peers** — "equally important" — where a weighted sum gives a more honest
-      trade-off (e.g. covering 2 wanted instruments could outweigh a marginally-lower-priority author)
-      instead of the rigid order. Likely shape: keep the STRONG signals strict/dominant (required
-      author, then primary-author priority — the PO explicitly wants a required author to ALWAYS win),
-      then a **weighted sub-score over the peer preferences**, then the cleanliness tiebreakers.
-      Watch-outs: (a) term **scaling** — `authorScore` can be ~20, `instruments.length` ~5, so raw
-      weights get dominated by magnitude, not intent → normalise each term to a common range first;
-      (b) weights are fuzzier + less predictable to tune than a priority list. First decide WHICH
-      criteria are truly peers vs strict-priority (a product call) before implementing.
+- [x] **Difficulty is now a required/preferred dimension (DONE 2026-07-10, uncommitted).** Mirrors
+      instruments: `Settings.preferredDifficulty: string|null` → `difficulties: DifficultyPref[]`
+      (`{key,required}[]`, ordered); the Settings UI swapped its single-select radio for the instruments
+      pattern (add-chip row → `SortableList` with reorder + Required switch + remove). In the pick,
+      REQUIRED difficulties are a **hard filter** in `satisfiesRequired` — **AND** (like instruments, PO
+      call 2026-07-10): the chart must offer EVERY required tier on every required instrument (or some
+      instrument when none required). The "either tier is fine" case is the ordered preference list, so
+      OR would just duplicate it. PREFERRED tiers weigh the ranking (highest-priority covered tier = rank
+      score, replacing the old single-tier 0/1 slot). Legacy `preferredDifficulty` localStorage migrates
+      to a 1-item list. i18n
+      refreshed (dropped `settings.difficulties.none`/`.noInstrument`; title→"Difficulties"). Tests added
+      for the OR filter + every-required-instrument coverage + no-instrument fallback + migration.
+      **Note:** required AUTHOR is still the soft slot-1 signal — its hard-filter (Tier 0 below) lands
+      with the weighted rework, not here.
+- [ ] **`pick-best-chart`: weighted-sum rework (design locked with PO 2026-07-10; difficulty dimension
+      already landed above — this is the scoring restructure).**
+      Replace the 10-slot lexicographic tuple (each criterion a strict tiebreak for the previous — so a
+      lower criterion never influences the result unless everything above ties) with a three-tier model: - **Tier 0 — hard filter (candidacy).** Required instruments (AND) + required difficulties (OR) are
+      ALREADY hard-filtered in `satisfiesRequired` (landed with the difficulty dimension). REMAINING:
+      add **required author** — when the user has required authors, a candidate's **primary** author
+      must ∈ required authors (ANY). This **reverses** the old "required author never hard-filters the
+      pick" call (pick-best-chart.ts line ~24) — a song with no required-author chart then yields `null`
+      (no pinned/auto pick). Accepted because the hidden-charts collapsible bar (below) keeps the
+      filtered charts reachable, and it makes the pick **consistent with browse**
+      (`runRequiredDimensionQuery` already hard-filters required instruments + required primary author). - **Tier 1 — weighted sub-score (PREFERRED only, each term normalised to 0…1, then × weight).**
+      PO-approved straw-man weights: **preferred-instrument coverage 3 (heavy)** · preferred-author
+      rank 2 · preferred difficulty 1.5 · credited-official priority author 1 · chart.official 0.5 ·
+      instrument count 0.25. Note this **inverts today's order** (preferred-author rank now sits BELOW
+      instrument coverage, where before author strictly dominated coverage). - **Tier 2 — strict tiebreak:** fewest errors → warnings → info → stable API order (kept strict, so
+      the wild issue counts — e.g. 17k `badSustainGap` — never need normalising).
+      Watch-out: normalise each Tier-1 term to a common 0…1 range before weighting (raw magnitudes —
+      `authorScore` ~20 vs coverage ~5 — otherwise dominate by scale, not intent). **Stays client-only,
+      permanently** (see the client-only note below) — implement in `packages/platform/pick-best-chart.ts`,
+      keep it pure + generic over `ChartLike`.
+- [ ] **Hidden charts collapsible on song detail.** Charts filtered out by the required calculation
+      (don't cover required instruments, or — once Tier 0 lands — aren't by a required author) should be
+      HIDDEN by default behind a collapsible **"N hidden charts"** bar, expandable to show + still
+      pick/download them. This is the safety net that makes required-as-hard-filter comfortable (nothing
+      is lost, just collapsed). Song-detail `ChartTable` area. Raised 2026-07-10.
 
 ## ✅ DONE — Full i18n sweep (2026-07-08)
 

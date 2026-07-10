@@ -1,5 +1,8 @@
 import { DEFAULT_SETTINGS, type Settings, type SettingsStore } from "@fretwork/platform";
 
+/** Pre-list settings shape, kept only to migrate the old single `preferredDifficulty` on read. */
+type LegacySettings = { preferredDifficulty?: string | null };
+
 const KEY = "fretwork.settings";
 const listeners = new Set<() => void>();
 
@@ -14,9 +17,16 @@ const read = (): Settings => {
   cachedRaw = raw;
   try {
     // Merge over defaults so a newly-added setting is never `undefined`.
-    cached = raw
-      ? { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<Settings>) }
-      : DEFAULT_SETTINGS;
+    const parsed = raw ? (JSON.parse(raw) as Partial<Settings> & LegacySettings) : {};
+    const merged = { ...DEFAULT_SETTINGS, ...parsed };
+    // Migrate the pre-list single `preferredDifficulty` → the ordered `difficulties` list (once).
+    if (
+      merged.difficulties.length === 0 &&
+      typeof parsed.preferredDifficulty === "string" &&
+      parsed.preferredDifficulty
+    )
+      merged.difficulties = [{ key: parsed.preferredDifficulty, required: false }];
+    cached = merged;
   } catch {
     cached = DEFAULT_SETTINGS;
   }

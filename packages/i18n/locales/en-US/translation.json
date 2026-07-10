@@ -228,10 +228,8 @@
     "required": "Required",
     "remove": "Remove",
     "difficulties": {
-      "title": "Preferred difficulty",
-      "help": "The difficulty you like to play. When picking which chart to download we prefer one that offers it on your required instruments — a nudge, not a filter. Only applies alongside a required instrument.",
-      "noInstrument": "Mark an instrument “required” above for this to take effect.",
-      "none": "No preference"
+      "title": "Difficulties",
+      "help": "The difficulty tiers you play, in priority order — this ranks which chart to auto-download. Toggle “required” to only keep charts that offer every tier you mark required."
     },
     "authors": {
       "title": "Author priority",

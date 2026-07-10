@@ -34,7 +34,7 @@ const chart = (
 const settings = (over: Partial<Settings> = {}): Settings => ({
   instruments: [],
   authorPriority: [],
-  preferredDifficulty: null,
+  difficulties: [],
   ...over,
 });
 

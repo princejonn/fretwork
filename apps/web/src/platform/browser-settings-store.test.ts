@@ -17,7 +17,7 @@ describe("browserSettingsStore", () => {
     expect(browserSettingsStore.get()).toEqual({
       instruments: [],
       authorPriority: [],
-      preferredDifficulty: null,
+      difficulties: [],
     });
   });
 
@@ -25,12 +25,12 @@ describe("browserSettingsStore", () => {
     browserSettingsStore.set({
       instruments: [{ key: "guitar", required: true }],
       authorPriority: [{ id: "a1", name: "Harmonix" }],
-      preferredDifficulty: "hard",
+      difficulties: [{ key: "hard", required: true }],
     });
     const s = browserSettingsStore.get();
     expect(s.instruments).toEqual([{ key: "guitar", required: true }]);
     expect(s.authorPriority).toEqual([{ id: "a1", name: "Harmonix" }]);
-    expect(s.preferredDifficulty).toBe("hard");
+    expect(s.difficulties).toEqual([{ key: "hard", required: true }]);
   });
 
   it("notifies subscribers on set (and stops after unsubscribe)", () => {
@@ -39,14 +39,14 @@ describe("browserSettingsStore", () => {
     browserSettingsStore.set({
       instruments: [],
       authorPriority: [],
-      preferredDifficulty: null,
+      difficulties: [],
     });
     expect(listener).toHaveBeenCalledTimes(1);
     unsub();
     browserSettingsStore.set({
       instruments: [],
       authorPriority: [],
-      preferredDifficulty: null,
+      difficulties: [],
     });
     expect(listener).toHaveBeenCalledTimes(1);
   });
@@ -57,6 +57,13 @@ describe("browserSettingsStore", () => {
       JSON.stringify({ authorPriority: [{ id: "x", name: "Y" }] }),
     );
     expect(browserSettingsStore.get().instruments).toEqual([]);
-    expect(browserSettingsStore.get().preferredDifficulty).toBeNull();
+    expect(browserSettingsStore.get().difficulties).toEqual([]);
+  });
+
+  it("migrates the legacy single `preferredDifficulty` to the difficulties list", () => {
+    mem.set("fretwork.settings", JSON.stringify({ preferredDifficulty: "hard" }));
+    expect(browserSettingsStore.get().difficulties).toEqual([
+      { key: "hard", required: false },
+    ]);
   });
 });
