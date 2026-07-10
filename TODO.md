@@ -15,10 +15,21 @@ worklog). Keep it current — same reflex as committing.
   wholesale + add download & local-library scan. Key moves: lift a source-only `packages/app` shared
   renderer; a `PlatformProvider` DI context (capability presence = the feature gate); electron-vite +
   electron-builder; HashRouter; `app://` protocol for i18n/CSP; main-process fetch of the `.sng`. **Blocked
-  on decisions:** (1) confirm the `packages/app` reuse strategy; (2) **chart-hash parity** — what identity
-  the scanner must compute over an installed `.sng` to match the catalog (investigate before Phase 5);
-  (3) new-dep sign-off (electron/electron-vite/electron-builder); (4) CSP allowlist. Next step is a design
-  confirm, not code.
+  on decisions:** (1) confirm the `packages/app` reuse strategy → **PO confirmed (yes)**; (2) **chart-hash
+  parity** → **INVESTIGATED & RESOLVED 2026-07-10** (details in the plan's decision #2): the naive
+  "match `chartHash`" is wrong — enchor's `chartHash` is an md5, scan-chart v7's `.chartHash` is blake3 (name
+  collision). Fix = expose `md5` on the chart DTO + scan with `scan-chart` v7 → exact `md5` match (non-video)
+  with a Bridge-style fuzzy `artist|name|charter` fallback (video/foreign charts). Bridge itself doesn't
+  hash-match. (3) new-dep sign-off (electron/electron-vite/electron-builder); (4) CSP allowlist. Next step is
+  a design confirm on remaining opens (3)(4), then Phase 0/1.
+  - **Deps APPROVED + Phase 0 DONE (2026-07-10).** PO signed off electron/electron-vite/electron-builder/
+    scan-chart. `apps/desktop` scaffolded (electron 43 + **electron-vite 6.0.0-beta.1** for Vite-8 support +
+    electron-builder 26); empty window boots (headless smoke test green: ESM main + **CJS** sandboxed preload +
+    renderer). Opens (3) CSP + (4) [resolved] recorded in the plan. Side-effect: `npm install` exposed a stale
+    `@lindorm/conduit` range → bumped proxy + api-client `^0.9.0`→`^0.10.0` (findings F19); whole repo green.
+  - **⚠ Working-tree dep edits NOT committed** (per the file:-link discipline): `apps/proxy/package.json` +
+    `packages/api-client/package.json` conduit `^0.10.0` bump, `apps/desktop/*`, root lockfile. Next: Phase 1
+    (platform-injection seam — lands entirely in web, behaviour-neutral).
 
 - **Code review / QA sweep DONE (2026-07-10).** 4 reviewer + a live smoke pass over the difficulty/pick/
   search-facet arc. Fixed (commits `c16fd5c`/`45d2544`): the **source-facet comma-CSV** corruption (now

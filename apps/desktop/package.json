@@ -1,0 +1,30 @@
+{
+  "name": "@fretwork/desktop",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Fretwork desktop app (Electron) — browse/search/download over the proxy + local library scan.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "lint": "eslint src",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "electron": "^43.1.0",
+    "electron-builder": "^26.15.3",
+    "electron-vite": "^6.0.0-beta.1",
+    "vite": "^8.1.0"
+  }
+}
