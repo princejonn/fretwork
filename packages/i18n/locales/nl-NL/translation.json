@@ -35,10 +35,6 @@
     "empty": "Nog niets hier.",
     "error": "Kon dit niet laden.",
     "noMatches": "Geen resultaten.",
-    "filterGenres": "Genres filteren",
-    "filterArtists": "Artiesten filteren",
-    "filterAlbums": "Albums filteren",
-    "filterSetlists": "Setlists filteren",
     "songCount_one": "{{count, number}} nummer",
     "songCount_other": "{{count, number}} nummers",
     "seeAllSongs": "Alle nummers bekijken"
@@ -52,7 +48,6 @@
     "chartCount": "Noten",
     "albumCount": "Albums",
     "year": "Jaar",
-    "displayOrder": "Samengesteld",
     "relevance": "Relevantie",
     "by": "Sorteren",
     "clear": "Sortering wissen",
@@ -125,11 +120,6 @@
     "chartBy": "Chart door {{author}}",
     "chartByLabel": "Chart door",
     "inSetlists": "In setlists"
-  },
-  "issueGroup": {
-    "folder": "Bestanden",
-    "metadata": "Metadata",
-    "note": "Noten"
   },
   "issue": {
     "albumArtSize": "Hoesafmeting",

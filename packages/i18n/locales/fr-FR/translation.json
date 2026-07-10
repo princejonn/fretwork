@@ -35,10 +35,6 @@
     "empty": "Rien pour le moment.",
     "error": "Impossible de charger.",
     "noMatches": "Aucun résultat.",
-    "filterGenres": "Filtrer les genres",
-    "filterArtists": "Filtrer les artistes",
-    "filterAlbums": "Filtrer les albums",
-    "filterSetlists": "Filtrer les setlists",
     "songCount_one": "{{count, number}} chanson",
     "songCount_other": "{{count, number}} chansons",
     "seeAllSongs": "Voir toutes les chansons"
@@ -52,7 +48,6 @@
     "chartCount": "Partitions",
     "albumCount": "Albums",
     "year": "Année",
-    "displayOrder": "Sélection",
     "relevance": "Pertinence",
     "by": "Trier",
     "clear": "Effacer le tri",
@@ -125,11 +120,6 @@
     "chartBy": "Chart par {{author}}",
     "chartByLabel": "Chart par",
     "inSetlists": "Dans les setlists"
-  },
-  "issueGroup": {
-    "folder": "Fichiers",
-    "metadata": "Métadonnées",
-    "note": "Notes"
   },
   "issue": {
     "albumArtSize": "Taille de la pochette",

@@ -35,10 +35,6 @@
     "empty": "Täällä ei ole vielä mitään.",
     "error": "Lataus epäonnistui.",
     "noMatches": "Ei tuloksia.",
-    "filterGenres": "Suodata genrejä",
-    "filterArtists": "Suodata artisteja",
-    "filterAlbums": "Suodata albumeita",
-    "filterSetlists": "Suodata settilistoja",
     "songCount_one": "{{count, number}} kappale",
     "songCount_other": "{{count, number}} kappaletta",
     "seeAllSongs": "Näytä kaikki kappaleet"
@@ -52,7 +48,6 @@
     "chartCount": "Nuotit",
     "albumCount": "Albumit",
     "year": "Vuosi",
-    "displayOrder": "Kuratoitu",
     "relevance": "Osuvuus",
     "by": "Lajittele",
     "clear": "Tyhjennä lajittelu",
@@ -125,11 +120,6 @@
     "chartBy": "Chartin tekijä: {{author}}",
     "chartByLabel": "Chartin tekijä",
     "inSetlists": "Setlisteissä"
-  },
-  "issueGroup": {
-    "folder": "Tiedostot",
-    "metadata": "Metatiedot",
-    "note": "Nuotit"
   },
   "issue": {
     "albumArtSize": "Kansikuvan koko",

@@ -35,10 +35,6 @@
     "empty": "Aún no hay nada aquí.",
     "error": "No se pudo cargar.",
     "noMatches": "Sin resultados.",
-    "filterGenres": "Filtrar géneros",
-    "filterArtists": "Filtrar artistas",
-    "filterAlbums": "Filtrar álbumes",
-    "filterSetlists": "Filtrar setlists",
     "songCount_one": "{{count, number}} canción",
     "songCount_other": "{{count, number}} canciones",
     "seeAllSongs": "Ver todas las canciones"
@@ -52,7 +48,6 @@
     "chartCount": "Partituras",
     "albumCount": "Álbumes",
     "year": "Año",
-    "displayOrder": "Seleccionado",
     "relevance": "Relevancia",
     "by": "Ordenar",
     "clear": "Borrar orden",
@@ -125,11 +120,6 @@
     "chartBy": "Chart de {{author}}",
     "chartByLabel": "Chart de",
     "inSetlists": "En setlists"
-  },
-  "issueGroup": {
-    "folder": "Archivos",
-    "metadata": "Metadatos",
-    "note": "Notas"
   },
   "issue": {
     "albumArtSize": "Tamaño de la carátula",

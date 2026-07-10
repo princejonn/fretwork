@@ -35,10 +35,6 @@
     "empty": "Inget här ännu.",
     "error": "Kunde inte läsa in det.",
     "noMatches": "Inga träffar.",
-    "filterGenres": "Filtrera genrer",
-    "filterArtists": "Filtrera artister",
-    "filterAlbums": "Filtrera album",
-    "filterSetlists": "Filtrera låtlistor",
     "songCount_one": "{{count, number}} låt",
     "songCount_other": "{{count, number}} låtar",
     "seeAllSongs": "Visa alla låtar"
@@ -52,7 +48,6 @@
     "chartCount": "Noter",
     "albumCount": "Album",
     "year": "År",
-    "displayOrder": "Kuraterad",
     "relevance": "Relevans",
     "by": "Sortera",
     "clear": "Rensa sortering",
@@ -125,11 +120,6 @@
     "chartBy": "Chart av {{author}}",
     "chartByLabel": "Chart av",
     "inSetlists": "I setlistor"
-  },
-  "issueGroup": {
-    "folder": "Filer",
-    "metadata": "Metadata",
-    "note": "Noter"
   },
   "issue": {
     "albumArtSize": "Omslagsstorlek",

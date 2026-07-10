@@ -35,10 +35,6 @@
     "empty": "Ingenting her endnu.",
     "error": "Kunne ikke indlæse dette.",
     "noMatches": "Ingen resultater.",
-    "filterGenres": "Filtrér genrer",
-    "filterArtists": "Filtrér kunstnere",
-    "filterAlbums": "Filtrér album",
-    "filterSetlists": "Filtrér sætlister",
     "songCount_one": "{{count, number}} sang",
     "songCount_other": "{{count, number}} sange",
     "seeAllSongs": "Se alle sange"
@@ -52,7 +48,6 @@
     "chartCount": "Noder",
     "albumCount": "Album",
     "year": "År",
-    "displayOrder": "Kurateret",
     "relevance": "Relevans",
     "by": "Sortér",
     "clear": "Ryd sortering",
@@ -125,11 +120,6 @@
     "chartBy": "Chart af {{author}}",
     "chartByLabel": "Chart af",
     "inSetlists": "I setlister"
-  },
-  "issueGroup": {
-    "folder": "Filer",
-    "metadata": "Metadata",
-    "note": "Noder"
   },
   "issue": {
     "albumArtSize": "Albumcover-størrelse",
