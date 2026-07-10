@@ -34,9 +34,10 @@ const read = (): Settings => {
   return cached;
 };
 
-/** The web {@link SettingsStore} — localStorage-backed. A single JSON blob under one key; every
- *  `set` notifies subscribers so `useSettings` (useSyncExternalStore) re-renders. */
-export const browserSettingsStore: SettingsStore = {
+/** The shared renderer {@link SettingsStore} — localStorage-backed, so any renderer with
+ *  `localStorage` (the web browser AND the Electron renderer) reuses it. A single JSON blob under one
+ *  key; every `set` notifies subscribers so `useSettings` (useSyncExternalStore) re-renders. */
+export const localSettingsStore: SettingsStore = {
   get: read,
   set(settings) {
     localStorage.setItem(KEY, JSON.stringify(settings));

@@ -28,8 +28,23 @@ worklog). Keep it current — same reflex as committing.
     renderer). Opens (3) CSP + (4) [resolved] recorded in the plan. Side-effect: `npm install` exposed a stale
     `@lindorm/conduit` range → bumped proxy + api-client `^0.9.0`→`^0.10.0` (findings F19); whole repo green.
   - **⚠ Working-tree dep edits NOT committed** (per the file:-link discipline): `apps/proxy/package.json` +
-    `packages/api-client/package.json` conduit `^0.10.0` bump, `apps/desktop/*`, root lockfile. Next: Phase 1
-    (platform-injection seam — lands entirely in web, behaviour-neutral).
+    `packages/api-client/package.json` conduit `^0.10.0` bump, root lockfile. (apps/desktop + apps/web +
+    packages/app/packages ARE committed — no file: links in them.)
+  - **Phase 1 DONE + committed (`8819e35`).** Platform-injection seam: `@fretwork/platform` gets a `Platform`
+    aggregate type; web gets `PlatformProvider`/`usePlatform` (copy of ApiClientProvider) + `browserPlatform`
+    (settings + anon auth) + `AppPlatformProvider`; `use-settings` + `ChartPlayerProviderContainer` re-pointed
+    off the direct `browserSettingsStore` import. Behaviour-neutral.
+  - **Phase 2 DONE + committed (`cbc5633`).** Lifted the shared renderer into a new source-only
+    `@fretwork/app`: moved routes/containers/player/hooks/utils + QueryProvider + platform-context (git mv);
+    new `FretworkApp({platform, apiBaseUrl, router})` (BrowserRouter|HashRouter) replaces App.tsx + the web
+    ApiProvider/AppPlatformProvider; `apps/web/main.tsx` is now a thin shell. Whole repo green (35 tasks).
+  - **Phase 3 NEXT — needs the PO's eyes + a decision.** Mount `FretworkApp` in the desktop renderer
+    (HashRouter + desktop platform) + typed preload. Verify = "full UI renders in Electron vs the live proxy"
+    (visual + proxy running). **Open fork:** where the localStorage settings store + anon auth live so BOTH
+    renderers share them — (a) extract `browser-settings-store`/`browser-auth-service` into `@fretwork/app`
+    (DRY, plan-aligned; light churn to web), or (b) desktop keeps its own copy (zero web churn, mild dup).
+    **Also likely needed:** proxy CORS must allow the electron dev origin (`localhost:55173`) / packaged
+    `app://` origin — a live-proxy integration detail to sort during visual verification.
 
 - **Code review / QA sweep DONE (2026-07-10).** 4 reviewer + a live smoke pass over the difficulty/pick/
   search-facet arc. Fixed (commits `c16fd5c`/`45d2544`): the **source-facet comma-CSV** corruption (now

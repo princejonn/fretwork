@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { browserSettingsStore } from "./browser-settings-store";
+import { localSettingsStore } from "./local-settings-store";
 
-// The web vitest env is node (no DOM), so provide a minimal in-memory localStorage.
+// A minimal in-memory localStorage so the store is env-independent (this stub wins over jsdom's too).
 const mem = new Map<string, string>();
 vi.stubGlobal("localStorage", {
   getItem: (k: string) => mem.get(k) ?? null,
@@ -10,11 +10,11 @@ vi.stubGlobal("localStorage", {
   clear: () => mem.clear(),
 });
 
-describe("browserSettingsStore", () => {
+describe("localSettingsStore", () => {
   beforeEach(() => mem.clear());
 
   it("returns defaults when nothing is stored", () => {
-    expect(browserSettingsStore.get()).toEqual({
+    expect(localSettingsStore.get()).toEqual({
       instruments: [],
       authorPriority: [],
       showAllInBrowse: false,
@@ -22,7 +22,7 @@ describe("browserSettingsStore", () => {
   });
 
   it("persists and reads settings back (with per-instrument difficulties)", () => {
-    browserSettingsStore.set({
+    localSettingsStore.set({
       instruments: [
         {
           key: "guitar",
@@ -33,7 +33,7 @@ describe("browserSettingsStore", () => {
       authorPriority: [{ id: "a1", name: "Harmonix" }],
       showAllInBrowse: false,
     });
-    const s = browserSettingsStore.get();
+    const s = localSettingsStore.get();
     expect(s.instruments).toEqual([
       { key: "guitar", required: true, difficulties: [{ key: "hard", required: true }] },
     ]);
@@ -42,15 +42,15 @@ describe("browserSettingsStore", () => {
 
   it("notifies subscribers on set (and stops after unsubscribe)", () => {
     const listener = vi.fn();
-    const unsub = browserSettingsStore.subscribe(listener);
-    browserSettingsStore.set({
+    const unsub = localSettingsStore.subscribe(listener);
+    localSettingsStore.set({
       instruments: [],
       authorPriority: [],
       showAllInBrowse: false,
     });
     expect(listener).toHaveBeenCalledTimes(1);
     unsub();
-    browserSettingsStore.set({
+    localSettingsStore.set({
       instruments: [],
       authorPriority: [],
       showAllInBrowse: false,
@@ -63,7 +63,7 @@ describe("browserSettingsStore", () => {
       "fretwork.settings",
       JSON.stringify({ authorPriority: [{ id: "x", name: "Y" }] }),
     );
-    expect(browserSettingsStore.get().instruments).toEqual([]);
+    expect(localSettingsStore.get().instruments).toEqual([]);
   });
 
   it("coerces a difficulties array onto instruments stored before per-instrument tiers", () => {
@@ -72,7 +72,7 @@ describe("browserSettingsStore", () => {
       "fretwork.settings",
       JSON.stringify({ instruments: [{ key: "guitar", required: true }] }),
     );
-    expect(browserSettingsStore.get().instruments).toEqual([
+    expect(localSettingsStore.get().instruments).toEqual([
       { key: "guitar", required: true, difficulties: [] },
     ]);
   });
