@@ -273,12 +273,18 @@ help sentences flagged) — a native-speaker review pass is the only follow-up.
       `songCardChartSchema` (like browse); the fat `SongChart` + full download surface stay on
       `GET /v1/songs/:id` (its own `songDetailSchema`). `projectSongs` gained a `"search" | "detail"`
       mode. Verified on the loaded DB (search chart = `{instruments,authors,official,issues}` only).
-- [ ] **Dead search integration test** — `search-songs.integration.test.ts` (opt-in `DB_TESTS=1`) is
-      pre-existing broken: its `search()` helper feeds `searchSongs` a RAW request, so `req.sort` is
-      undefined → crash on the first assertion, and its `sort: {field,dir}` inputs aren't even
-      schema-valid (the schema wants a string or `{field,dir}[]`). Fix = parse each request through
-      `searchRequestSchema` + correct the `over` shapes. Left untouched (out of scope for the leanness
-      change; my feature was verified via a throwaway real-DB script instead).
+- [x] **Dead search integration test — DELETED (2026-07-10).** `search-songs.integration.test.ts`
+      (opt-in `DB_TESTS=1`) had drifted from the schema (raw `searchSongs` calls → `req.sort` undefined;
+      `sort: {field,dir}` single-object inputs the schema no longer accepts; an `album` sort field not in
+      `SORT_FIELDS`). Opt-in + never-run in CI + the pieces are covered by unit tests (chart-fragment,
+      relevance-order, the dimension handlers) — so removed as dead weight rather than re-hydrated. A
+      fresh real-DB integration test can be written against the current schema if we want that coverage.
+
+- [x] **Cache search — ALREADY DONE (verified 2026-07-10).** All five `POST /v1/search/*` routes carry
+      `useCache("60s", "public")` (browse-style, prod-only, body-keyed) — songs + the four dimension
+      endpoints. Search is cached; nothing to add. (Open question if wanted: bump the 60s TTL — search is
+      a pure function of query+catalog, which only changes on ingest, so a longer TTL like browse's `1d`
+      is defensible; left at the conservative 60s.)
 - [x] **Responsive / mobile-ready audit** — DONE. Swept every component + page; all mobile-ready.
       Principle (per the PO): components **reflow to multiple rows when space requires** (fluid
       `flexWrap`, not viewport breakpoints where a wrap suffices). Findings: - **ChartTable** (the wide-table offender): below `sm` → a stacked card per chart (icons wrap,
