@@ -10,6 +10,30 @@ worklog). Keep it current — same reflex as committing.
 
 ## In-flight features
 
+- **Electron desktop app — PLAN READY (2026-07-10).** Full design + phased plan in
+  `.tmp/docs/electron-plan.md` (architect + planner pass). v1 PUBLIC, macOS-first: reuse the web renderer
+  wholesale + add download & local-library scan. Key moves: lift a source-only `packages/app` shared
+  renderer; a `PlatformProvider` DI context (capability presence = the feature gate); electron-vite +
+  electron-builder; HashRouter; `app://` protocol for i18n/CSP; main-process fetch of the `.sng`. **Blocked
+  on decisions:** (1) confirm the `packages/app` reuse strategy; (2) **chart-hash parity** — what identity
+  the scanner must compute over an installed `.sng` to match the catalog (investigate before Phase 5);
+  (3) new-dep sign-off (electron/electron-vite/electron-builder); (4) CSP allowlist. Next step is a design
+  confirm, not code.
+
+- **Code review / QA sweep DONE (2026-07-10).** 4 reviewer + a live smoke pass over the difficulty/pick/
+  search-facet arc. Fixed (commits `c16fd5c`/`45d2544`): the **source-facet comma-CSV** corruption (now
+  percent-encoded per id — latent, 0 comma-sources in the catalog), the hardcoded "Required" i18n label,
+  a11y (`unmountOnExit` + `aria-controls` on the two Collapses), the settings-store non-array guard, a
+  ChartTable defensive `highlighted`-strip, and test honesty (real reveal test; a non-vacuous
+  hidden-never-pinned case; difficulty-averaging; resolve-source; dimension-difficulty count-param guard).
+  Browse-difficulty server review: **clean, no defects**. **Deferred review suggestions (nits):** distinct
+  a11y labels for nested vs outer drag handles (needs a `SortableList` label prop); move the
+  `SuggestFieldContainer` name-cache off render-time ref-mutation into a `useEffect` (works today,
+  idempotent); gate `useResolveSuggest` to only-missing ids; epsilon-compare the weighted score slot in
+  `beats` (rounding split — very low risk); `badgeDifficulty` unions tiers across ALL instruments not just
+  the user's (pre-existing, matches its doc — confirm intent); add InstrumentPreferences nested-drag +
+  store stable-ref tests.
+
 - **Opinionated browse: settings → browse/search** (big multi-phase feature on branch
   `spike/chart-preview`). Rule: **search stays pure** (settings never filter it — and no settings
   pre-seed either, removed 2026-07-10); **browse gets opinionated** (required instruments/authors filter
