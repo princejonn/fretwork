@@ -82,10 +82,21 @@ const badgeDifficulty = (chart: ChartLike, requiredKeys: Set<string>): string[] 
     ? []
     : orderDifficulties([...new Set(chart.instruments.flatMap((i) => i.difficulties))]);
 
+/** The charts a song has, split by the required filter: `rows` = the ones that satisfy your settings
+ *  (the visible table); `hidden` = the ones dropped by the filter (behind the "N hidden charts" bar).
+ *  Same row mapping for both — only candidates can be pinned. */
+export interface ChartRows {
+  rows: ChartTableRow[];
+  hidden: ChartTableRow[];
+}
+
 /**
- * Turn a song's charts into {@link ChartTableRow}s under the user's settings.
+ * Turn a song's charts into {@link ChartTableRow}s under the user's settings, split into visible
+ * candidates + the ones the required filter hides.
  *
- * - **Filter**: drop charts missing any *required* instrument.
+ * - **Filter ({@link satisfiesRequired})**: a chart is a candidate only if it clears every required
+ *   constraint (instruments + their tiers + author). Non-candidates go to `hidden` — still rendered
+ *   (behind the collapsible bar), just never pinned.
  * - **Instrument tier**: green ring for a *required* instrument, purple for one merely on the
  *   user's list (not required).
  * - **Author tier**: only the chart's **primary** author (position 0) can highlight — green for the
@@ -101,7 +112,7 @@ export const buildChartRows = (
   charts: SongChart[],
   settings: Settings,
   instruments: Map<string, InstrumentInfo>,
-): ChartTableRow[] => {
+): ChartRows => {
   const requiredKeys = new Set(
     settings.instruments.filter((i) => i.required).map((i) => i.key),
   );
@@ -110,9 +121,10 @@ export const buildChartRows = (
   const topAuthor = settings.authorPriority[0]?.name ?? null;
 
   const candidates = charts.filter((c) => satisfiesRequired(c, settings));
+  const candidateIds = new Set(candidates.map((c) => c.id));
   const pinnedId = candidates.length > 1 ? pickBestChart(candidates, settings)?.id : null;
 
-  return candidates.map((chart) => ({
+  const toRow = (chart: SongChart): ChartTableRow => ({
     id: chart.id,
     source: chart.source,
     authors: (chart.authors.length ? chart.authors : [chart.variant]).map((name, i) => ({
@@ -146,5 +158,10 @@ export const buildChartRows = (
       severity: iss.severity,
     })),
     highlighted: chart.id === pinnedId,
-  }));
+  });
+
+  return {
+    rows: candidates.map(toRow),
+    hidden: charts.filter((c) => !candidateIds.has(c.id)).map(toRow),
+  };
 };

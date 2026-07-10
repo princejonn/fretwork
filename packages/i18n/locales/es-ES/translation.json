@@ -119,7 +119,9 @@
     "remind": "Recuérdamelo",
     "chartBy": "Chart de {{author}}",
     "chartByLabel": "Chart de",
-    "inSetlists": "En setlists"
+    "inSetlists": "En setlists",
+    "hiddenCharts_one": "{{count, number}} chart oculto",
+    "hiddenCharts_other": "{{count, number}} charts ocultos"
   },
   "issue": {
     "albumArtSize": "Tamaño de la carátula",

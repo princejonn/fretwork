@@ -119,7 +119,9 @@
     "remind": "Påmind mig",
     "chartBy": "Chart af {{author}}",
     "chartByLabel": "Chart af",
-    "inSetlists": "I setlister"
+    "inSetlists": "I setlister",
+    "hiddenCharts_one": "{{count, number}} skjult nodeark",
+    "hiddenCharts_other": "{{count, number}} skjulte nodeark"
   },
   "issue": {
     "albumArtSize": "Albumcover-størrelse",

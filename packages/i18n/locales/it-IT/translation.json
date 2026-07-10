@@ -119,7 +119,9 @@
     "remind": "Ricordamelo",
     "chartBy": "Chart di {{author}}",
     "chartByLabel": "Chart di",
-    "inSetlists": "Nelle setlist"
+    "inSetlists": "Nelle setlist",
+    "hiddenCharts_one": "{{count, number}} chart nascosto",
+    "hiddenCharts_other": "{{count, number}} chart nascosti"
   },
   "issue": {
     "albumArtSize": "Dimensione copertina",

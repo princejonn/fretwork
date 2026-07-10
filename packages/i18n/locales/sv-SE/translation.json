@@ -119,7 +119,9 @@
     "remind": "Påminn mig",
     "chartBy": "Chart av {{author}}",
     "chartByLabel": "Chart av",
-    "inSetlists": "I setlistor"
+    "inSetlists": "I setlistor",
+    "hiddenCharts_one": "{{count, number}} dolt notblad",
+    "hiddenCharts_other": "{{count, number}} dolda notblad"
   },
   "issue": {
     "albumArtSize": "Omslagsstorlek",

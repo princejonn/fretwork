@@ -1,10 +1,12 @@
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlineRounded";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import SmartDisplayOutlinedIcon from "@mui/icons-material/SmartDisplayOutlined";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import {
   Box,
   ButtonBase,
+  Collapse,
   IconButton,
   List,
   ListItem,
@@ -78,6 +80,9 @@ export interface ChartTableRow {
 
 export interface ChartTableProps {
   rows: ChartTableRow[];
+  /** Charts the required filter hid — rendered behind a collapsible "N hidden charts" bar below the
+   *  table, so nothing is lost when a chart doesn't match your settings. Never pinned. */
+  hidden?: ChartTableRow[];
   /** The chart's primary action button, chosen by platform/context: `download` (Electron) or
    *  `subscribe` (web, once users exist). Omit both → no button (current public web). If both are
    *  given, download wins (in Electron the download button also covers subscribe). */
@@ -538,6 +543,7 @@ const SectionRow = ({ label }: { label: string }) => (
  *  so a very wide row scrolls the table rather than the whole page. */
 export const ChartTable = ({
   rows,
+  hidden = [],
   onWatch,
   watchLabel,
   viewLabel,
@@ -547,39 +553,21 @@ export const ChartTable = ({
   const { t } = useTranslation();
   const theme = useTheme();
   const stacked = useMediaQuery(theme.breakpoints.down("sm"));
+  const [showHidden, setShowHidden] = useState(false);
   const pinned = rows.filter((r) => r.highlighted);
   const rest = rows.filter((r) => !r.highlighted);
 
-  if (stacked) {
-    const renderCard = (row: ChartTableRow) => (
-      <ChartCard
-        key={row.id}
-        row={row}
-        onWatch={onWatch}
-        watchLabel={watchLabel}
-        viewLabel={viewLabel}
-        onDownload={onDownload}
-        onSubscribe={onSubscribe}
-      />
-    );
-    return (
-      <Stack spacing={1}>
-        {pinned.length > 0 && (
-          <>
-            <SectionLabel label={t("song.pinnedCharts")} />
-            {pinned.map(renderCard)}
-            {rest.length > 0 && (
-              <Box sx={{ pt: 1 }}>
-                <SectionLabel label={t("song.allCharts")} />
-              </Box>
-            )}
-          </>
-        )}
-        {rest.map(renderCard)}
-      </Stack>
-    );
-  }
-
+  const renderCard = (row: ChartTableRow) => (
+    <ChartCard
+      key={row.id}
+      row={row}
+      onWatch={onWatch}
+      watchLabel={watchLabel}
+      viewLabel={viewLabel}
+      onDownload={onDownload}
+      onSubscribe={onSubscribe}
+    />
+  );
   const renderRow = (row: ChartTableRow) => (
     <ChartRow
       key={row.id}
@@ -591,7 +579,34 @@ export const ChartTable = ({
       onSubscribe={onSubscribe}
     />
   );
-  return (
+  // A flat (ungrouped) list of rows in the active layout — used for the hidden set.
+  const renderList = (list: ChartTableRow[]) =>
+    stacked ? (
+      <Stack spacing={1}>{list.map(renderCard)}</Stack>
+    ) : (
+      <TableContainer>
+        <Table size="small">
+          <TableBody>{list.map(renderRow)}</TableBody>
+        </Table>
+      </TableContainer>
+    );
+
+  const main = stacked ? (
+    <Stack spacing={1}>
+      {pinned.length > 0 && (
+        <>
+          <SectionLabel label={t("song.pinnedCharts")} />
+          {pinned.map(renderCard)}
+          {rest.length > 0 && (
+            <Box sx={{ pt: 1 }}>
+              <SectionLabel label={t("song.allCharts")} />
+            </Box>
+          )}
+        </>
+      )}
+      {rest.map(renderCard)}
+    </Stack>
+  ) : (
     <TableContainer>
       <Table size="small">
         <TableBody>
@@ -606,5 +621,30 @@ export const ChartTable = ({
         </TableBody>
       </Table>
     </TableContainer>
+  );
+
+  return (
+    <Box>
+      {main}
+      {hidden.length > 0 && (
+        <Box sx={{ mt: 1.5 }}>
+          <ButtonBase
+            onClick={() => setShowHidden((v) => !v)}
+            aria-expanded={showHidden}
+            sx={{ gap: 0.5, py: 1, color: "text.secondary", fontWeight: 600 }}
+          >
+            <ExpandMoreIcon
+              fontSize="small"
+              sx={{
+                transform: showHidden ? "rotate(180deg)" : "none",
+                transition: (th) => th.transitions.create("transform"),
+              }}
+            />
+            {t("song.hiddenCharts", { count: hidden.length })}
+          </ButtonBase>
+          <Collapse in={showHidden}>{renderList(hidden)}</Collapse>
+        </Box>
+      )}
+    </Box>
   );
 };

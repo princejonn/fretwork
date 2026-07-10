@@ -46,7 +46,7 @@ const instruments = new Map<string, InstrumentInfo>([
 
 describe("buildChartRows", () => {
   it("drops charts missing a required instrument", () => {
-    const rows = buildChartRows(
+    const { rows } = buildChartRows(
       [
         chart({ id: "has", instruments: [{ instrument: "drums", rating: 1 }] }),
         chart({ id: "lacks", instruments: [{ instrument: "guitar", rating: 1 }] }),
@@ -57,8 +57,24 @@ describe("buildChartRows", () => {
     expect(rows.map((r) => r.id)).toEqual(["has"]);
   });
 
+  it("puts filtered-out charts in `hidden` (nothing is lost) and never pins them", () => {
+    const { rows, hidden } = buildChartRows(
+      [
+        chart({ id: "has", instruments: [{ instrument: "drums", rating: 1 }] }),
+        chart({ id: "lacks", instruments: [{ instrument: "guitar", rating: 1 }] }),
+      ],
+      settings({ instruments: [{ key: "drums", required: true, difficulties: [] }] }),
+      instruments,
+    );
+    expect(rows.map((r) => r.id)).toEqual(["has"]);
+    expect(hidden.map((r) => r.id)).toEqual(["lacks"]);
+    expect(hidden.every((r) => !r.highlighted)).toBe(true);
+  });
+
   it("rings required green (match), merely-wanted purple (preferred), the rest none", () => {
-    const [row] = buildChartRows(
+    const {
+      rows: [row],
+    } = buildChartRows(
       [
         chart({
           instruments: [
@@ -90,7 +106,9 @@ describe("buildChartRows", () => {
     });
 
     // primary = #0 author → green
-    const [top] = buildChartRows(
+    const {
+      rows: [top],
+    } = buildChartRows(
       [chart({ authors: ["Neversoft", "Stranger"] })],
       priority,
       instruments,
@@ -99,17 +117,17 @@ describe("buildChartRows", () => {
     expect(top.authors.find((a) => a.name === "Stranger")?.highlight).toBeUndefined();
 
     // primary = a lower-priority author → purple
-    const [lower] = buildChartRows(
-      [chart({ authors: ["Helper"] })],
-      priority,
-      instruments,
-    );
+    const {
+      rows: [lower],
+    } = buildChartRows([chart({ authors: ["Helper"] })], priority, instruments);
     expect(lower.authors[0].highlight).toBe("preferred");
   });
 
   it("does NOT highlight a priority author credited on someone else's chart", () => {
     // "Community, Neversoft" — Neversoft is a secondary credit, not a chart by Neversoft.
-    const [row] = buildChartRows(
+    const {
+      rows: [row],
+    } = buildChartRows(
       [chart({ authors: ["Community", "Neversoft"] })],
       settings({ authorPriority: [{ id: "a1", name: "Neversoft" }] }),
       instruments,
@@ -119,7 +137,7 @@ describe("buildChartRows", () => {
   });
 
   it("carries each chart's source through", () => {
-    const rows = buildChartRows(
+    const { rows } = buildChartRows(
       [
         chart({ id: "a", source: "Rock Band 3" }),
         chart({ id: "b", source: "Guitar Hero II" }),
@@ -131,7 +149,7 @@ describe("buildChartRows", () => {
   });
 
   it("pins exactly one chart (the top-author pick) and keeps API order", () => {
-    const rows = buildChartRows(
+    const { rows } = buildChartRows(
       [
         chart({ id: "plain", authors: ["Nobody"] }),
         chart({ id: "top", authors: ["Neversoft"] }),
@@ -144,7 +162,7 @@ describe("buildChartRows", () => {
   });
 
   it("does not pin when there is only one candidate", () => {
-    const rows = buildChartRows(
+    const { rows } = buildChartRows(
       [chart({ id: "only", official: true })],
       settings(),
       instruments,

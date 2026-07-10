@@ -9,7 +9,6 @@ import {
   SongActions,
   useChartPlayer,
   usePlayer,
-  type ChartTableRow,
 } from "@fretwork/ui";
 import { Avatar, Box, IconButton, Link, Typography } from "@mui/material";
 import { Fragment, useMemo } from "react";
@@ -35,9 +34,10 @@ export const SongDetailPage = () => {
     [config.data],
   );
 
-  // Apply the user's settings: drop charts missing a *required* instrument, green-ring required
-  // instruments + the top author, and pin the single chart we'd auto-download. See buildChartRows.
-  const chartRows: ChartTableRow[] = useMemo(
+  // Apply the user's settings: split charts into the visible ones (satisfy required) + the hidden ones
+  // (dropped by the filter, shown behind a collapsible bar), green-ring required instruments + the top
+  // author, and pin the single chart we'd auto-download. See buildChartRows.
+  const chartRows = useMemo(
     () => buildChartRows(s?.charts ?? [], settings, instrumentMap),
     [s?.charts, instrumentMap, settings],
   );
@@ -177,14 +177,16 @@ export const SongDetailPage = () => {
             variant="h5"
             sx={{ fontWeight: 700, mb: 1 }}
           >
-            {t("song.charts")} ({chartRows.length}
-            {chartRows.length !== s.charts.length ? ` / ${s.charts.length}` : ""})
+            {t("song.charts")} ({chartRows.rows.length}
+            {chartRows.rows.length !== s.charts.length ? ` / ${s.charts.length}` : ""})
           </Typography>
           {/* No action button on public web: download is Electron-only, Subscribe rides Phase 2
               (users). ChartTable + DownloadButton/SubscribeButton are ready — a desktop/authed
-              container wires one when the capability exists. */}
+              container wires one when the capability exists. Charts hidden by the required filter ride
+              the collapsible "N hidden charts" bar inside ChartTable. */}
           <ChartTable
-            rows={chartRows}
+            rows={chartRows.rows}
+            hidden={chartRows.hidden}
             onWatch={(chartId, target) => chartPlayer.open(chartId, target)}
             watchLabel={t("player.watch")}
             viewLabel={t("player.view")}

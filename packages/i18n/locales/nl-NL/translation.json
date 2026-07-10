@@ -119,7 +119,9 @@
     "remind": "Herinner mij",
     "chartBy": "Chart door {{author}}",
     "chartByLabel": "Chart door",
-    "inSetlists": "In setlists"
+    "inSetlists": "In setlists",
+    "hiddenCharts_one": "{{count, number}} verborgen chart",
+    "hiddenCharts_other": "{{count, number}} verborgen charts"
   },
   "issue": {
     "albumArtSize": "Hoesafmeting",

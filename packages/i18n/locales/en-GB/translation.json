@@ -119,7 +119,9 @@
     "remind": "Remind me",
     "chartBy": "Chart by {{author}}",
     "chartByLabel": "Chart by",
-    "inSetlists": "In setlists"
+    "inSetlists": "In setlists",
+    "hiddenCharts_one": "{{count, number}} hidden chart",
+    "hiddenCharts_other": "{{count, number}} hidden charts"
   },
   "issue": {
     "albumArtSize": "Album art size",

@@ -119,7 +119,9 @@
     "remind": "Me rappeler",
     "chartBy": "Chart par {{author}}",
     "chartByLabel": "Chart par",
-    "inSetlists": "Dans les setlists"
+    "inSetlists": "Dans les setlists",
+    "hiddenCharts_one": "{{count, number}} partition masquée",
+    "hiddenCharts_other": "{{count, number}} partitions masquées"
   },
   "issue": {
     "albumArtSize": "Taille de la pochette",

@@ -119,7 +119,9 @@
     "remind": "Muistuta minua",
     "chartBy": "Chartin tekijä: {{author}}",
     "chartByLabel": "Chartin tekijä",
-    "inSetlists": "Setlisteissä"
+    "inSetlists": "Setlisteissä",
+    "hiddenCharts_one": "{{count, number}} piilotettu nuotti",
+    "hiddenCharts_other": "{{count, number}} piilotettua nuottia"
   },
   "issue": {
     "albumArtSize": "Kansikuvan koko",

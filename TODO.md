@@ -239,11 +239,12 @@ Rule added to CLAUDE.md.
       song-detail chart filtering is untouched (the pick reads settings directly, not `useRequiredParams`
       — the hidden-charts bar will reveal those). i18n `settings.browsing.{title,showAll,showAllHelp}`
       ×12. (Superseded the first cut — a per-page URL `?all` checkbox in the sort row.)
-- [ ] **Hidden charts collapsible on song detail.** Charts filtered out by the required calculation
-      (don't cover required instruments, or — once Tier 0 lands — aren't by a required author) should be
-      HIDDEN by default behind a collapsible **"N hidden charts"** bar, expandable to show + still
-      pick/download them. This is the safety net that makes required-as-hard-filter comfortable (nothing
-      is lost, just collapsed). Song-detail `ChartTable` area. Raised 2026-07-10.
+- [x] **Hidden charts collapsible on song detail — DONE (2026-07-10, uncommitted).** `buildChartRows`
+      now returns `{ rows, hidden }` (candidates vs the charts the required filter drops, same mapping;
+      hidden never pinned). `ChartTable` gained a `hidden?` prop → a collapsible **"N hidden charts"**
+      bar below the table (works in both the table + phone-stacked layouts), expandable to show them.
+      SongDetailPage wires `rows`/`hidden`; the `(shown / total)` heading stays. i18n
+      `song.hiddenCharts` plural ×12. Tests: the split (chart-rows) + the bar toggle (ChartTable).
 
 ## ✅ DONE — Full i18n sweep (2026-07-08)
 

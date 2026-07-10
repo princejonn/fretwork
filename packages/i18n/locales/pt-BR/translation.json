@@ -119,7 +119,9 @@
     "remind": "Lembrar-me",
     "chartBy": "Chart por {{author}}",
     "chartByLabel": "Chart por",
-    "inSetlists": "Em setlists"
+    "inSetlists": "Em setlists",
+    "hiddenCharts_one": "{{count, number}} chart oculto",
+    "hiddenCharts_other": "{{count, number}} charts ocultos"
   },
   "issue": {
     "albumArtSize": "Tamanho da capa",

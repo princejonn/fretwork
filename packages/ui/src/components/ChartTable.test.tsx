@@ -203,4 +203,28 @@ describe("ChartTable", () => {
     expect(container.querySelector("table")).not.toBeInTheDocument();
     expect(container.querySelector('[data-highlighted="true"]')).toBeInTheDocument();
   });
+
+  it("renders no hidden-charts bar when there are none", () => {
+    wrap([row()]);
+    expect(
+      screen.queryByRole("button", { name: /hidden chart/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows a collapsible 'N hidden charts' bar and toggles it", () => {
+    render(
+      <ThemeProvider theme={theme}>
+        <ChartTable
+          rows={[row({ id: "vis" })]}
+          hidden={[row({ id: "hid", authors: [{ name: "Hidden Charter" }] })]}
+        />
+      </ThemeProvider>,
+    );
+    const bar = screen.getByRole("button", { name: /hidden chart/i });
+    expect(bar).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(bar);
+    expect(bar).toHaveAttribute("aria-expanded", "true");
+    // the hidden chart itself is rendered (inside the collapse)
+    expect(screen.getByText("Hidden Charter")).toBeInTheDocument();
+  });
 });

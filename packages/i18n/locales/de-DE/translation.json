@@ -119,7 +119,9 @@
     "remind": "Erinnere mich",
     "chartBy": "Chart von {{author}}",
     "chartByLabel": "Chart von",
-    "inSetlists": "In Setlists"
+    "inSetlists": "In Setlists",
+    "hiddenCharts_one": "{{count, number}} ausgeblendete Chart",
+    "hiddenCharts_other": "{{count, number}} ausgeblendete Charts"
   },
   "issue": {
     "albumArtSize": "Coverbild-Größe",
