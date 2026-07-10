@@ -26,5 +26,5 @@ export { useSearchArtists } from "./hooks/use-search-artists";
 export { useSearchAlbums } from "./hooks/use-search-albums";
 export { useSearchGenres } from "./hooks/use-search-genres";
 export { useSearchSetlists } from "./hooks/use-search-setlists";
-export { useSuggest } from "./hooks/use-suggest";
+export { useSuggest, useResolveSuggest } from "./hooks/use-suggest";
 export { useConfig } from "./hooks/use-config";

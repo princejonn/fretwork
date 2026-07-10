@@ -59,7 +59,7 @@ export const GenreDetailPage = () => {
             imageUrl={artist.imageUrl ?? artist.artUrl}
             // In a genre, an artist means "this artist's songs in this genre" → filtered search.
             onClick={() =>
-              navigate(searchUrl({ artist: artist.name, genre: genre.data?.name }))
+              navigate(searchUrl({ artist: artist.id, genre: genre.data?.id }))
             }
           />
         ))}

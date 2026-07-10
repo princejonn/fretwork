@@ -36,7 +36,7 @@ export const ArtistDetailPage = () => {
           <Button
             variant="contained"
             sx={{ mt: 2 }}
-            onClick={() => navigate(searchUrl({ artist: artist.data?.name }))}
+            onClick={() => navigate(searchUrl({ artist: artist.data?.id }))}
           >
             {t("browse.seeAllSongs")}
           </Button>
@@ -72,7 +72,7 @@ export const ArtistDetailPage = () => {
             imageUrl={genre.artUrl}
             // This artist's songs in that genre → filtered search (not the whole genre).
             onClick={() =>
-              navigate(searchUrl({ artist: artist.data?.name, genre: genre.name }))
+              navigate(searchUrl({ artist: artist.data?.id, genre: genre.id }))
             }
           />
         ))}

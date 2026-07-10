@@ -1,5 +1,4 @@
 import type { SearchRequest } from "@fretwork/contract";
-import type { SuggestOption } from "@fretwork/ui";
 import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -36,9 +35,10 @@ export interface SearchControls {
   excludeSeverities: string[];
   setExcludeSeverities: (values: string[]) => void;
 
-  /** Id-based entity picks from the /suggest typeahead (artist/album/genre/author/source). */
-  picks: Record<PickFacet, SuggestOption[]>;
-  setPick: (facet: PickFacet, items: SuggestOption[]) => void;
+  /** Entity picks as ids (artist/album/genre/author/source) — URL-backed as a bare id CSV (chip names
+   *  are resolved by the container). Source's "id" is its pack name. */
+  picks: Record<PickFacet, string[]>;
+  setPick: (facet: PickFacet, ids: string[]) => void;
   /** Numeric ranges (null end = open). */
   ranges: Record<RangeKey, Range>;
   setRange: (key: RangeKey, min: number | null, max: number | null) => void;
@@ -118,25 +118,6 @@ const asRange = (range: Range) =>
     ? undefined
     : { min: range.min ?? undefined, max: range.max ?? undefined };
 
-// A facet's picks are stored in the URL as a JSON array of [id, name] tuples (robust to any chars in
-// the name), so chips + shareable links survive a reload. `songs` isn't stored (chips show name only).
-const readPicks = (params: URLSearchParams, key: string): SuggestOption[] => {
-  const raw = params.get(key);
-  if (!raw) return [];
-  try {
-    const arr = JSON.parse(raw) as unknown;
-    if (!Array.isArray(arr)) return [];
-    return arr
-      .filter((t): t is [string, string] => Array.isArray(t) && t.length === 2)
-      .map(([id, name]) => ({ id, name, songs: 0 }));
-  } catch {
-    return [];
-  }
-};
-
-const writePicks = (items: SuggestOption[]): string =>
-  items.length ? JSON.stringify(items.map((i) => [i.id, i.name])) : "";
-
 /**
  * URL-backed advanced-search controls: a debounced `?q=` plus `?sort=field:dir,…`, the facet lists
  * (`?inst`,`?diff`,`?flags`,`?issues`) and `?clean`. Shareable + back/forward-safe, and assembles
@@ -163,8 +144,8 @@ export const useSearchControls = (): SearchControls => {
   const flags = csv(params, FACET_PARAM.flags);
   const excludeSeverities = csv(params, "exclude");
   const picks = Object.fromEntries(
-    PICK_FACETS.map((facet) => [facet, readPicks(params, PICK_PARAM[facet])]),
-  ) as Record<PickFacet, SuggestOption[]>;
+    PICK_FACETS.map((facet) => [facet, csv(params, PICK_PARAM[facet])]),
+  ) as Record<PickFacet, string[]>;
   const ranges = Object.fromEntries(
     (Object.keys(RANGE_PARAM) as RangeKey[]).map((key) => [
       key,
@@ -257,12 +238,12 @@ export const useSearchControls = (): SearchControls => {
   );
 
   const setPick = useCallback(
-    (facet: PickFacet, items: SuggestOption[]) =>
-      patch((next) => {
-        const serialized = writePicks(items);
-        if (serialized) next.set(PICK_PARAM[facet], serialized);
-        else next.delete(PICK_PARAM[facet]);
-      }),
+    (facet: PickFacet, ids: string[]) =>
+      patch((next) =>
+        ids.length
+          ? next.set(PICK_PARAM[facet], ids.join(","))
+          : next.delete(PICK_PARAM[facet]),
+      ),
     [patch],
   );
 
@@ -326,10 +307,10 @@ export const useSearchControls = (): SearchControls => {
       excludeSeverities: excludeSeverities.length
         ? (excludeSeverities as SearchRequest["excludeSeverities"])
         : undefined,
-      artistIds: picks.artist.length ? picks.artist.map((p) => p.id) : undefined,
-      albumIds: picks.album.length ? picks.album.map((p) => p.id) : undefined,
-      genreIds: picks.genre.length ? picks.genre.map((p) => p.id) : undefined,
-      authorIds: picks.author.length ? picks.author.map((p) => p.id) : undefined,
+      artistIds: picks.artist.length ? picks.artist : undefined,
+      albumIds: picks.album.length ? picks.album : undefined,
+      genreIds: picks.genre.length ? picks.genre : undefined,
+      authorIds: picks.author.length ? picks.author : undefined,
       lengthSec: asRange(ranges.length),
       year: asRange(ranges.year),
       avgNps: asRange(ranges.nps),
@@ -337,7 +318,7 @@ export const useSearchControls = (): SearchControls => {
       setlists: setlistIds.length ? setlistIds.map((id) => ({ id })) : undefined,
       drumType: drumTypes.length ? drumTypes : undefined,
       // For source the id IS the pack name.
-      sources: picks.source.length ? picks.source.map((p) => p.id) : undefined,
+      sources: picks.source.length ? picks.source : undefined,
     }),
     // Facet arrays are re-derived from the URL each render; key on their joined/serialized form.
     [
@@ -347,7 +328,7 @@ export const useSearchControls = (): SearchControls => {
       difficulties.join(","),
       flags.join(","),
       excludeSeverities.join(","),
-      PICK_FACETS.map((f) => picks[f].map((p) => p.id).join(",")).join("|"),
+      PICK_FACETS.map((f) => picks[f].join(",")).join("|"),
       writeRange(ranges.length.min, ranges.length.max),
       writeRange(ranges.year.min, ranges.year.max),
       writeRange(ranges.nps.min, ranges.nps.max),

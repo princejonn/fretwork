@@ -201,7 +201,7 @@ export const SearchPage = () => {
               kind={kind}
               label={tk(`filter.${kind}`)}
               value={s.picks[kind]}
-              onChange={(items) => s.setPick(kind, items)}
+              onChange={(ids) => s.setPick(kind, ids)}
               minWidth={200}
             />
           ))}
