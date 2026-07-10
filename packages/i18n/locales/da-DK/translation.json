@@ -242,6 +242,11 @@
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
       "help": "Søg efter chartere og tilføj dem; træk for at sætte download-rækkefølgen. Markér nogle som “påkrævet” — et chart af en af dine påkrævede chartere vinder valget, og ved browsing vises kun sange, der har et."
+    },
+    "browsing": {
+      "title": "Gennemse",
+      "showAll": "Vis alle",
+      "showAllHelp": "Gennemse alt — også kunstnere, album og genrer uden et nodeark, der matcher dine påkrævede indstillinger. Sangsider skjuler stadig noder, der ikke matcher."
     }
   },
   "severity": {

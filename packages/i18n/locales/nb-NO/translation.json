@@ -242,6 +242,11 @@
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
       "help": "Søk etter chartere og legg dem til; dra for å sette nedlastingsrekkefølgen. Merk noen som «påkrevd» — et chart av en av dine påkrevde chartere vinner valget, og ved blaing vises bare sanger som har et."
+    },
+    "browsing": {
+      "title": "Bla gjennom",
+      "showAll": "Vis alle",
+      "showAllHelp": "Bla gjennom alt — også artister, album og sjangere uten et noteark som samsvarer med de påkrevde innstillingene dine. Sangsider skjuler fortsatt noter som ikke samsvarer."
     }
   },
   "severity": {

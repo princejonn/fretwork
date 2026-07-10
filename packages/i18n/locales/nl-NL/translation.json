@@ -242,6 +242,11 @@
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
       "help": "Zoek charters en voeg ze toe; sleep om de downloadvolgorde te bepalen. Markeer sommige als “vereist” — een chart van een van je vereiste charters wint de keuze, en bij bladeren zie je alleen nummers die er een hebben."
+    },
+    "browsing": {
+      "title": "Bladeren",
+      "showAll": "Toon alles",
+      "showAllHelp": "Blader door alles — inclusief artiesten, albums en genres zonder chart die aan je vereiste instellingen voldoet. Songpaginas verbergen niet-overeenkomende charts nog steeds."
     }
   },
   "severity": {

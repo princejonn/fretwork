@@ -242,6 +242,11 @@
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
       "help": "Recherche des charters et ajoute-les ; glisse pour définir l’ordre de priorité de téléchargement. Marques-en comme « requis » — un chart de l’un de tes charters requis l’emporte, et la navigation n’affiche que les morceaux qui en ont un."
+    },
+    "browsing": {
+      "title": "Navigation",
+      "showAll": "Tout afficher",
+      "showAllHelp": "Parcourez tout — y compris les artistes, albums et genres sans aucune partition correspondant à vos réglages requis. Les pages de morceaux masquent toujours les partitions non conformes."
     }
   },
   "severity": {

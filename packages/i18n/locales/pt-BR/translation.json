@@ -242,6 +242,11 @@
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
       "help": "Pesquise charters e adicione-os; arraste para definir a ordem de prioridade de download. Marque alguns como “obrigatório” — um chart de qualquer um dos seus charters obrigatórios vence a escolha, e ao navegar só aparecem músicas que tenham um."
+    },
+    "browsing": {
+      "title": "Navegar",
+      "showAll": "Mostrar tudo",
+      "showAllHelp": "Navegue por tudo — incluindo artistas, álbuns e gêneros sem nenhum chart que corresponda às suas configurações obrigatórias. As páginas de músicas continuam ocultando charts que não correspondem."
     }
   },
   "severity": {

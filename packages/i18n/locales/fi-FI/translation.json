@@ -242,6 +242,11 @@
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} chartia",
       "help": "Etsi chartaajia ja lisää heidät; järjestä lataus­järjestys vetämällä. Merkitse haluamasi ”vaadituiksi” — jonkin vaaditun chartaajan chart voittaa valinnan, ja selatessa näkyvät vain kappaleet, joilla on sellainen."
+    },
+    "browsing": {
+      "title": "Selailu",
+      "showAll": "Näytä kaikki",
+      "showAllHelp": "Selaa kaikkea — myös artisteja, albumeita ja genrejä, joilla ei ole pakollisia asetuksiasi vastaavaa nuottia. Kappalesivut piilottavat silti nuotit, jotka eivät täsmää."
     }
   },
   "severity": {

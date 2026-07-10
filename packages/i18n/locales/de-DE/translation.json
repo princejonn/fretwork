@@ -242,6 +242,11 @@
       "chartCount_one": "{{count, number}} Chart",
       "chartCount_other": "{{count, number}} Charts",
       "help": "Suche nach Chartern und füge sie hinzu; ziehe, um die Download-Reihenfolge festzulegen. Markiere welche als „erforderlich“ — ein Chart von einem deiner erforderlichen Charter gewinnt die Auswahl, und beim Stöbern werden nur Songs gezeigt, die eines haben."
+    },
+    "browsing": {
+      "title": "Durchsuchen",
+      "showAll": "Alle anzeigen",
+      "showAllHelp": "Alles durchsuchen — auch Künstler, Alben und Genres ohne eine Chart, die deinen erforderlichen Einstellungen entspricht. Songseiten blenden nicht passende Charts weiterhin aus."
     }
   },
   "severity": {

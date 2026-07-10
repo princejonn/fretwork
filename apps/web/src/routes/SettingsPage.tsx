@@ -224,6 +224,30 @@ export const SettingsPage = () => {
           </Stack>
         )}
       />
+
+      {/* Browsing — global toggles (grows as more land). */}
+      <Typography
+        variant="h6"
+        sx={{ fontWeight: 700, mt: 5 }}
+      >
+        {t("settings.browsing.title")}
+      </Typography>
+      <FormControlLabel
+        sx={{ mt: 1 }}
+        control={
+          <Switch
+            checked={settings.showAllInBrowse}
+            onChange={() => update({ showAllInBrowse: !settings.showAllInBrowse })}
+          />
+        }
+        label={t("settings.browsing.showAll")}
+      />
+      <Typography
+        variant="body2"
+        color="text.secondary"
+      >
+        {t("settings.browsing.showAllHelp")}
+      </Typography>
     </Box>
   );
 };

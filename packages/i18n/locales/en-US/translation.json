@@ -242,6 +242,11 @@
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
       "help": "Search for charters and add them; drag to set the download-priority order. Mark any as “required” — a chart by any of your required charters wins the pick, and browsing shows only songs that have one."
+    },
+    "browsing": {
+      "title": "Browsing",
+      "showAll": "Show all",
+      "showAllHelp": "Browse everything — including artists, albums and genres with no chart matching your required settings. Song pages still hide charts that don’t match."
     }
   },
   "severity": {

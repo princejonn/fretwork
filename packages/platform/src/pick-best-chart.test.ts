@@ -46,6 +46,7 @@ const inst = (
 const settings = (over: Partial<Settings> = {}): Settings => ({
   instruments: [],
   authorPriority: [],
+  showAllInBrowse: false,
   ...over,
 });
 
@@ -205,6 +206,46 @@ describe("pickBestChart", () => {
       }),
     );
     expect(best?.id).toBe("required");
+  });
+
+  it("required author is a HARD filter — null when no chart is by one", () => {
+    expect(
+      pickBestChart(
+        [chart({ authors: ["Stranger"] }), chart({ authors: ["Nobody"] })],
+        settings({ authorPriority: [{ id: "a1", name: "Neversoft", required: true }] }),
+      ),
+    ).toBeNull();
+  });
+
+  it("weights coverage heavily — broad coverage beats a higher-priority author (vs the old ladder)", () => {
+    // Under the old strict tuple the higher-priority author always won; now the heavy coverage term
+    // can overtake a modest author-rank lead.
+    const best = pickBestChart(
+      [
+        chart({
+          id: "higherAuthor",
+          authors: ["A"],
+          instruments: [{ instrument: "guitar" }],
+        }),
+        chart({
+          id: "broaderCover",
+          authors: ["B"],
+          instruments: [
+            { instrument: "guitar" },
+            { instrument: "bass" },
+            { instrument: "drums" },
+          ],
+        }),
+      ],
+      settings({
+        authorPriority: [
+          { id: "a1", name: "A" },
+          { id: "a2", name: "B" },
+        ],
+        instruments: [inst("guitar"), inst("bass"), inst("drums")],
+      }),
+    );
+    expect(best?.id).toBe("broaderCover");
   });
 
   it("prefers the highest-priority author over an official chart", () => {

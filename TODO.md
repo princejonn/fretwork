@@ -222,26 +222,23 @@ Rule added to CLAUDE.md.
       SQL fragment, browse-params CSV/key.
       **Note:** required AUTHOR is still the soft slot-1 signal in the pick — its hard-filter (Tier 0
       below) lands with the weighted rework, not here.
-- [ ] **`pick-best-chart`: weighted-sum rework (design locked with PO 2026-07-10; difficulty dimension
-      already landed above — this is the scoring restructure).**
-      Replace the 10-slot lexicographic tuple (each criterion a strict tiebreak for the previous — so a
-      lower criterion never influences the result unless everything above ties) with a three-tier model: - **Tier 0 — hard filter (candidacy).** Required instruments (AND) + required difficulties (OR) are
-      ALREADY hard-filtered in `satisfiesRequired` (landed with the difficulty dimension). REMAINING:
-      add **required author** — when the user has required authors, a candidate's **primary** author
-      must ∈ required authors (ANY). This **reverses** the old "required author never hard-filters the
-      pick" call (pick-best-chart.ts line ~24) — a song with no required-author chart then yields `null`
-      (no pinned/auto pick). Accepted because the hidden-charts collapsible bar (below) keeps the
-      filtered charts reachable, and it makes the pick **consistent with browse**
-      (`runRequiredDimensionQuery` already hard-filters required instruments + required primary author). - **Tier 1 — weighted sub-score (PREFERRED only, each term normalised to 0…1, then × weight).**
-      PO-approved straw-man weights: **preferred-instrument coverage 3 (heavy)** · preferred-author
-      rank 2 · preferred difficulty 1.5 · credited-official priority author 1 · chart.official 0.5 ·
-      instrument count 0.25. Note this **inverts today's order** (preferred-author rank now sits BELOW
-      instrument coverage, where before author strictly dominated coverage). - **Tier 2 — strict tiebreak:** fewest errors → warnings → info → stable API order (kept strict, so
-      the wild issue counts — e.g. 17k `badSustainGap` — never need normalising).
-      Watch-out: normalise each Tier-1 term to a common 0…1 range before weighting (raw magnitudes —
-      `authorScore` ~20 vs coverage ~5 — otherwise dominate by scale, not intent). **Stays client-only,
-      permanently** (see the client-only note below) — implement in `packages/platform/pick-best-chart.ts`,
-      keep it pure + generic over `ChartLike`.
+- [x] **`pick-best-chart`: weighted-sum rework — DONE (2026-07-10, uncommitted).** Replaced the 10-slot
+      lexicographic tuple with the three-tier model. **Tier 0 (hard filter, `satisfiesRequired`)** now
+      also hard-filters **required author** (primary ∈ required authors, ANY) — reversing the old
+      "required author never hard-filters" call (a song with no required-author chart → null); required
+      instruments + per-instrument tiers were already there. **Tier 1 (weighted sub-score,
+      `chartScore`)** = each PREFERRED term normalised 0..1 × the `WEIGHTS` constant: coverage **3**,
+      author-rank 2, difficulty 1.5, official-credited 1, official 0.5, instrument-count 0.25 (÷8 cap) —
+      returned as `[weighted, -errors, -warnings, -info]`. **Tier 2** = strict cleanliness tiebreak
+      (kept out of the weighted sum so huge issue counts can't dominate). All existing pick orderings
+      held; added tests for the required-author filter + coverage-beats-a-small-author-gap.
+- [x] **Browse "Show all" toggle — DONE (2026-07-10, uncommitted).** A **global** setting
+      `Settings.showAllInBrowse` (per the PO — a `Switch` like the required toggles, in a new Settings
+      "Browsing" section where the user has context; it'll hold future toggles too). `useRequiredParams`
+      returns empty when it's on, so EVERY browse list (top-level + detail sub-lists) shows everything;
+      song-detail chart filtering is untouched (the pick reads settings directly, not `useRequiredParams`
+      — the hidden-charts bar will reveal those). i18n `settings.browsing.{title,showAll,showAllHelp}`
+      ×12. (Superseded the first cut — a per-page URL `?all` checkbox in the sort row.)
 - [ ] **Hidden charts collapsible on song detail.** Charts filtered out by the required calculation
       (don't cover required instruments, or — once Tier 0 lands — aren't by a required author) should be
       HIDDEN by default behind a collapsible **"N hidden charts"** bar, expandable to show + still

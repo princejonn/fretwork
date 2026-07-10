@@ -17,6 +17,7 @@ describe("browserSettingsStore", () => {
     expect(browserSettingsStore.get()).toEqual({
       instruments: [],
       authorPriority: [],
+      showAllInBrowse: false,
     });
   });
 
@@ -30,6 +31,7 @@ describe("browserSettingsStore", () => {
         },
       ],
       authorPriority: [{ id: "a1", name: "Harmonix" }],
+      showAllInBrowse: false,
     });
     const s = browserSettingsStore.get();
     expect(s.instruments).toEqual([
@@ -41,10 +43,18 @@ describe("browserSettingsStore", () => {
   it("notifies subscribers on set (and stops after unsubscribe)", () => {
     const listener = vi.fn();
     const unsub = browserSettingsStore.subscribe(listener);
-    browserSettingsStore.set({ instruments: [], authorPriority: [] });
+    browserSettingsStore.set({
+      instruments: [],
+      authorPriority: [],
+      showAllInBrowse: false,
+    });
     expect(listener).toHaveBeenCalledTimes(1);
     unsub();
-    browserSettingsStore.set({ instruments: [], authorPriority: [] });
+    browserSettingsStore.set({
+      instruments: [],
+      authorPriority: [],
+      showAllInBrowse: false,
+    });
     expect(listener).toHaveBeenCalledTimes(1);
   });
 

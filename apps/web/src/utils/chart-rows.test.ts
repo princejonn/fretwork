@@ -34,6 +34,7 @@ const chart = (
 const settings = (over: Partial<Settings> = {}): Settings => ({
   instruments: [],
   authorPriority: [],
+  showAllInBrowse: false,
   ...over,
 });
 

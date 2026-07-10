@@ -42,11 +42,15 @@ export interface Settings {
   instruments: InstrumentPref[];
   /** Ordered author priority — used to pick the best chart when downloading. */
   authorPriority: AuthorPref[];
+  /** When true, browse lists ignore the required filter and show everything (song detail still hides
+   *  charts that don't match your settings). A global browsing toggle; default off. */
+  showAllInBrowse: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   instruments: [],
   authorPriority: [],
+  showAllInBrowse: false,
 };
 
 /**

@@ -242,6 +242,11 @@
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} charts",
       "help": "Sök efter chartare och lägg till dem; dra för att ställa in nedladdnings­ordningen. Markera några som ”obligatorisk” — ett chart av någon av dina obligatoriska chartare vinner valet, och när du bläddrar visas bara låtar som har ett."
+    },
+    "browsing": {
+      "title": "Bläddra",
+      "showAll": "Visa alla",
+      "showAllHelp": "Bläddra bland allt — inklusive artister, album och genrer utan något notblad som matchar dina obligatoriska inställningar. Låtsidor döljer fortfarande notblad som inte matchar."
     }
   },
   "severity": {

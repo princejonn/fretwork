@@ -115,9 +115,15 @@ already committed.)
     settings. It **stays client-only, permanently** — it's a pure function of per-user settings whose
     combination space is far too large to cache server-side, and settings live only on the client. It
     does NOT move to the API. This is the deliberate exception to "proxy owns all shaping" (the shaping
-    here is per-user, not global). Model: REQUIRED instruments+authors are a **hard filter** (candidacy);
-    PREFERRED instruments/authors/difficulty are a **weighted sub-score**; cleanliness (errors/warnings/
-    info) is a strict bottom tiebreak. See the pick-best-chart TODO for the weights.
+    here is per-user, not global). Model (implemented): REQUIRED instruments+authors+tiers are a **hard
+    filter** (candidacy — `satisfiesRequired`; no candidate ⇒ null); PREFERRED instruments/authors/
+    difficulty are a **weighted sub-score** (each normalised 0..1 × the `WEIGHTS` constant — coverage 3
+    heavy, author-rank 2, difficulty 1.5, official-credited 1, official 0.5, instrument-count 0.25);
+    cleanliness (errors→warnings→info) is a strict bottom tiebreak, kept OUT of the weighted sum so huge
+    issue counts can't dominate. Browse can opt out of the required filter via the global
+    **`showAllInBrowse`** setting (a Switch in Settings → "Browsing"); when on, `useRequiredParams`
+    returns empty so ALL browse lists show everything — song detail still filters charts (the pick reads
+    settings directly, not `useRequiredParams`).
   - **Difficulty is PER-INSTRUMENT, not global.** `InstrumentPref` carries its own ordered
     `difficulties: DifficultyPref[]` (`{key, required}`) — a chart's guitar and drums chart different
     tiers, so difficulty lives under the instrument. Settings UI = the nested `InstrumentPreferences`

@@ -242,6 +242,11 @@
       "chartCount_one": "{{count, number}} chart",
       "chartCount_other": "{{count, number}} chart",
       "help": "Cerca i charter e aggiungili; trascina per impostare l’ordine di priorità di download. Segna quelli «richiesti» — un chart di uno qualsiasi dei tuoi charter richiesti vince la scelta, e sfogliando vedrai solo i brani che ne hanno uno."
+    },
+    "browsing": {
+      "title": "Esplora",
+      "showAll": "Mostra tutto",
+      "showAllHelp": "Esplora tutto — inclusi artisti, album e generi senza alcun chart che corrisponda alle tue impostazioni richieste. Le pagine dei brani continuano a nascondere i chart non corrispondenti."
     }
   },
   "severity": {
