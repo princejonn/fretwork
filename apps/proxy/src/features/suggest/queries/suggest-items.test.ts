@@ -1,6 +1,6 @@
 import type { IProteusSession } from "@lindorm/proteus";
 import { describe, expect, it, vi } from "vitest";
-import { suggestItems } from "./suggest-items.js";
+import { resolveItems, suggestItems } from "./suggest-items.js";
 
 // A fake single-client source that records the query + args and returns canned rows.
 const fakeSource = (rows: Array<Record<string, unknown>>) => {
@@ -56,5 +56,28 @@ describe("suggestItems", () => {
     expect(calls[0].sql).toContain('FROM "Chart"');
     expect(calls[0].sql).toContain("source AS id");
     expect(calls[0].sql).toContain("COUNT(DISTINCT song_id)");
+  });
+});
+
+describe("resolveItems", () => {
+  it("resolves names by id (id = ANY), coerces songs; releases", async () => {
+    const { source, calls, release } = fakeSource([
+      { id: "art_1", name: "The Beatles", songs: "310" },
+    ]);
+    const items = await resolveItems(source, "artist", ["art_1", "art_2"]);
+
+    expect(items).toEqual([{ id: "art_1", name: "The Beatles", songs: 310 }]);
+    expect(release).toHaveBeenCalledOnce();
+    const [{ sql, params }] = calls;
+    expect(sql).toContain('FROM "Artist"');
+    expect(sql).toContain("id = ANY($1)");
+    expect(sql).not.toContain("ILIKE"); // resolve, not typeahead
+    expect(params).toEqual([["art_1", "art_2"]]);
+  });
+
+  it("short-circuits to [] for no ids (no DB round-trip)", async () => {
+    const { source, calls } = fakeSource([]);
+    expect(await resolveItems(source, "artist", [])).toEqual([]);
+    expect(calls).toHaveLength(0);
   });
 });

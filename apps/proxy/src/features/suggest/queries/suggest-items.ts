@@ -16,6 +16,29 @@ const QUERIES: Record<SuggestKind, string> = {
   source: `SELECT source AS id, source AS name, COUNT(DISTINCT song_id)::int AS songs FROM "Chart" WHERE source ILIKE $1 GROUP BY source ORDER BY songs DESC, source ASC LIMIT $2`,
 };
 
+// Resolve-by-id: the same projection, filtered by `id = ANY($1)` (source's id IS its pack name).
+// Hydrates chip names when the search URL carries only ids.
+const RESOLVE_QUERIES: Record<SuggestKind, string> = {
+  artist: `SELECT id, name, song_count AS songs FROM "Artist" WHERE id = ANY($1)`,
+  album: `SELECT id, name, song_count AS songs FROM "Album" WHERE id = ANY($1)`,
+  genre: `SELECT id, name, song_count AS songs FROM "Genre" WHERE id = ANY($1)`,
+  author: `SELECT id, name, chart_count AS songs, is_official AS official FROM "Author" WHERE id = ANY($1)`,
+  source: `SELECT source AS id, source AS name, COUNT(DISTINCT song_id)::int AS songs FROM "Chart" WHERE source = ANY($1) GROUP BY source`,
+};
+
+type SuggestRow = {
+  id: string;
+  name: string;
+  songs: number | string;
+  official?: boolean;
+};
+const toItem = (r: SuggestRow): SuggestItem => ({
+  id: r.id,
+  name: r.name,
+  songs: Number(r.songs),
+  ...(typeof r.official === "boolean" ? { official: r.official } : {}),
+});
+
 /** Typeahead suggestions of `kind` matching `q` (case-insensitive contains), most-popular first,
  *  capped at `limit`. Each row is `{ id, name, songs }`. */
 export const suggestItems = async (
@@ -26,18 +49,28 @@ export const suggestItems = async (
 ): Promise<SuggestItem[]> => {
   const client = await source.client<PoolClient>();
   try {
-    const res = await client.query<{
-      id: string;
-      name: string;
-      songs: number | string;
-      official?: boolean;
-    }>(QUERIES[kind], [`%${escapeLike(q)}%`, limit]);
-    return res.rows.map((r) => ({
-      id: r.id,
-      name: r.name,
-      songs: Number(r.songs),
-      ...(typeof r.official === "boolean" ? { official: r.official } : {}),
-    }));
+    const res = await client.query<SuggestRow>(QUERIES[kind], [
+      `%${escapeLike(q)}%`,
+      limit,
+    ]);
+    return res.rows.map(toItem);
+  } finally {
+    client.release();
+  }
+};
+
+/** Resolve `kind` items by id (chip-name hydration from an id-only URL). Returns `{id,name,songs}` for
+ *  the ids that exist; order isn't guaranteed (the caller maps by id). */
+export const resolveItems = async (
+  source: IProteusSession,
+  kind: SuggestKind,
+  ids: string[],
+): Promise<SuggestItem[]> => {
+  if (ids.length === 0) return [];
+  const client = await source.client<PoolClient>();
+  try {
+    const res = await client.query<SuggestRow>(RESOLVE_QUERIES[kind], [ids]);
+    return res.rows.map(toItem);
   } finally {
     client.release();
   }
