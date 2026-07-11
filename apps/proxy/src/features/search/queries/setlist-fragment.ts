@@ -42,7 +42,7 @@ export const buildSetlistFragment = (
     if (!targets.length) return "false";
 
     const inList = targets.map((t) => ph(t.id)).join(", ");
-    return `EXISTS (SELECT 1 FROM "SetlistSong" ss WHERE ss.song_id = t0.id AND ss.setlist_id IN (${inList}))`;
+    return `EXISTS (SELECT 1 FROM "setlist_song" ss WHERE ss.song_id = t0.id AND ss.setlist_id IN (${inList}))`;
   });
 
   return { sql: ors.length > 1 ? `(${ors.join(" OR ")})` : ors[0], params };

@@ -26,7 +26,7 @@ describe("suggestItems", () => {
     expect(items).toEqual([{ id: "art_1", name: "Metallica", songs: 192 }]);
     expect(release).toHaveBeenCalledOnce();
     const [{ sql, params }] = calls;
-    expect(sql).toContain('FROM "Artist"');
+    expect(sql).toContain('FROM "artist"');
     expect(sql).toContain("name ILIKE $1");
     expect(sql).toContain("ORDER BY songs DESC");
     expect(sql).toContain("LIMIT $2");
@@ -40,7 +40,7 @@ describe("suggestItems", () => {
     expect(await suggestItems(author.source, "author", "harmon", 20)).toEqual([
       { id: "aut_1", name: "Harmonix", songs: 2806, official: true },
     ]);
-    expect(author.calls[0].sql).toContain('FROM "Author"');
+    expect(author.calls[0].sql).toContain('FROM "author"');
     expect(author.calls[0].sql).toContain("is_official AS official");
 
     // A non-author row has no `official` column → the key is omitted (not `undefined`).
@@ -53,7 +53,7 @@ describe("suggestItems", () => {
   it("source has no entity — a live distinct-song count, the pack name as the id", async () => {
     const { source, calls } = fakeSource([]);
     await suggestItems(source, "source", "rock", 20);
-    expect(calls[0].sql).toContain('FROM "Chart"');
+    expect(calls[0].sql).toContain('FROM "chart"');
     expect(calls[0].sql).toContain("source AS id");
     expect(calls[0].sql).toContain("COUNT(DISTINCT song_id)");
   });
@@ -69,7 +69,7 @@ describe("resolveItems", () => {
     expect(items).toEqual([{ id: "art_1", name: "The Beatles", songs: 310 }]);
     expect(release).toHaveBeenCalledOnce();
     const [{ sql, params }] = calls;
-    expect(sql).toContain('FROM "Artist"');
+    expect(sql).toContain('FROM "artist"');
     expect(sql).toContain("id = ANY($1)");
     expect(sql).not.toContain("ILIKE"); // resolve, not typeahead
     expect(params).toEqual([["art_1", "art_2"]]);
@@ -88,7 +88,7 @@ describe("resolveItems", () => {
     const items = await resolveItems(source, "source", ["Rock Band 3"]);
     expect(items).toEqual([{ id: "Rock Band 3", name: "Rock Band 3", songs: 83 }]);
     const [{ sql, params }] = calls;
-    expect(sql).toContain('FROM "Chart"');
+    expect(sql).toContain('FROM "chart"');
     expect(sql).toContain("source = ANY($1)");
     expect(params).toEqual([["Rock Band 3"]]);
   });

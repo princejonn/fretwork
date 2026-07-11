@@ -37,7 +37,7 @@ export const buildRequiredSongFilter = (
     ph,
   );
   return {
-    sql: `EXISTS (SELECT 1 FROM "Chart" c WHERE c.song_id = t0.id AND ${conds})`,
+    sql: `EXISTS (SELECT 1 FROM "chart" c WHERE c.song_id = t0.id AND ${conds})`,
     params,
   };
 };
@@ -152,7 +152,7 @@ export const runRequiredDimensionQuery = async (
     whereParts.push(`d.name ILIKE ${ph(`%${escapeLike(q.nameSearch)}%`)}`);
   const where = whereParts.length ? ` WHERE ${whereParts.join(" AND ")}` : "";
 
-  const from = `FROM "${q.table}" d JOIN "Song" s ON s.${q.songFk} = d.id JOIN "Chart" c ON c.song_id = s.id AND (${conds})${where}`;
+  const from = `FROM "${q.table}" d JOIN "song" s ON s.${q.songFk} = d.id JOIN "chart" c ON c.song_id = s.id AND (${conds})${where}`;
   // GROUP BY d.id (the PK) lets us select any of d's own columns by functional dependency.
   const selectCols = [
     "d.id AS id",

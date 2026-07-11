@@ -25,8 +25,8 @@ export const fetchCoverTiles = async (
                   row_number() OVER (PARTITION BY setlist_id ORDER BY pop DESC, art_url) AS rn
              FROM (
                SELECT ss.setlist_id, so.art_url, MAX(so.popularity) AS pop
-                 FROM "SetlistSong" ss
-                 JOIN "Song" so ON so.id = ss.song_id
+                 FROM "setlist_song" ss
+                 JOIN "song" so ON so.id = ss.song_id
                 WHERE ss.setlist_id = ANY($1) AND so.art_url IS NOT NULL
                 GROUP BY ss.setlist_id, so.art_url
              ) g

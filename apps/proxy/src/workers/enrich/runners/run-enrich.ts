@@ -24,13 +24,13 @@ logger.info("enrichment test batch", { artists, deezer, apple, odesli });
 const client = await source.client<PoolClient>();
 const links = (
   await client.query(
-    `SELECT s.name, l.provider, l.url FROM "SongLink" l JOIN "Song" s ON s.id = l.song_id
+    `SELECT s.name, l.provider, l.url FROM "song_link" l JOIN "song" s ON s.id = l.song_id
       WHERE l.status = 'matched' AND l.url IS NOT NULL ORDER BY l.enriched_at DESC LIMIT 15`,
   )
 ).rows;
 const imgs = (
   await client.query(
-    `SELECT name, artist_image_url FROM "Artist"
+    `SELECT name, artist_image_url FROM "artist"
       WHERE artist_image_url IS NOT NULL ORDER BY enriched_at DESC LIMIT 5`,
   )
 ).rows;

@@ -37,7 +37,7 @@ export const genreArtistsHandler: ServerHandler<
     requiredDifficulties.length > 0
   ) {
     const { rows, total } = await runRequiredDimensionQuery(ctx.db, {
-      table: "Artist",
+      table: "artist",
       songFk: "artist_id",
       columns: ["art_url", "artist_image_url"],
       counts: {

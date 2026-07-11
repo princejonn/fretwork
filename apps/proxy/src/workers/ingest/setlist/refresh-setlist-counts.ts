@@ -8,15 +8,15 @@ import type { PoolClient } from "pg";
  */
 export const refreshSetlistCounts = async (client: PoolClient): Promise<void> => {
   await client.query(
-    `UPDATE "Setlist" s SET song_count = COALESCE(sub.c, 0)
-       FROM (SELECT setlist_id, count(*) c FROM "SetlistSong" GROUP BY setlist_id) sub
+    `UPDATE "setlist" s SET song_count = COALESCE(sub.c, 0)
+       FROM (SELECT setlist_id, count(*) c FROM "setlist_song" GROUP BY setlist_id) sub
       WHERE s.id = sub.setlist_id`,
   );
   await client.query(
-    `UPDATE "Setlist" p
+    `UPDATE "setlist" p
         SET song_count = COALESCE(sub.c, 0), child_count = COALESCE(sub.n, 0)
        FROM (SELECT parent_id, sum(song_count) c, count(*) n
-               FROM "Setlist" WHERE parent_id IS NOT NULL GROUP BY parent_id) sub
+               FROM "setlist" WHERE parent_id IS NOT NULL GROUP BY parent_id) sub
       WHERE p.id = sub.parent_id`,
   );
 };

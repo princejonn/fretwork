@@ -89,14 +89,14 @@ export const buildSetlists = async (
   // mid-rebuild failure roll back instead of leaving setlists wiped.
   const festivalCatId = categories.get("festival")!;
   await client.query(
-    `DELETE FROM "SetlistSong" WHERE setlist_id IN (SELECT id FROM "Setlist" WHERE category_id <> $1)`,
+    `DELETE FROM "setlist_song" WHERE setlist_id IN (SELECT id FROM "setlist" WHERE category_id <> $1)`,
     [festivalCatId],
   );
   await client.query(
-    `DELETE FROM "Setlist" WHERE parent_id IS NOT NULL AND category_id <> $1`,
+    `DELETE FROM "setlist" WHERE parent_id IS NOT NULL AND category_id <> $1`,
     [festivalCatId],
   );
-  await client.query(`DELETE FROM "Setlist" WHERE category_id <> $1`, [festivalCatId]);
+  await client.query(`DELETE FROM "setlist" WHERE category_id <> $1`, [festivalCatId]);
 
   // Which song-roles each game needs as children (games only; community is a leaf).
   const childRoles = new Map<string, Set<string>>();
@@ -133,7 +133,7 @@ export const buildSetlists = async (
       );
       const leafCover = cdnUrl(game.cover);
       if (leaf.artUrl !== leafCover) {
-        await client.query(`UPDATE "Setlist" SET art_url = $1 WHERE id = $2`, [
+        await client.query(`UPDATE "setlist" SET art_url = $1 WHERE id = $2`, [
           leafCover,
           leaf.id,
         ]);
@@ -158,7 +158,7 @@ export const buildSetlists = async (
     // findOneOrSave won't refresh an existing parent, so reconcile the curated cover in place.
     const cover = cdnUrl(game.cover);
     if (parent.artUrl !== cover) {
-      await client.query(`UPDATE "Setlist" SET art_url = $1 WHERE id = $2`, [
+      await client.query(`UPDATE "setlist" SET art_url = $1 WHERE id = $2`, [
         cover,
         parent.id,
       ]);
@@ -193,7 +193,7 @@ export const buildSetlists = async (
     source: string;
   }>(
     `SELECT DISTINCT s.id song_id, s.song_key, s.artist_credit artist, s.name, c.source
-         FROM "Chart" c JOIN "Song" s ON s.id = c.song_id
+         FROM "chart" c JOIN "song" s ON s.id = c.song_id
         WHERE c.source IS NOT NULL`,
   );
 
@@ -257,7 +257,7 @@ export const buildSetlists = async (
   for (let i = 0; i < rows.length; i += CHUNK) {
     const slice = rows.slice(i, i + CHUNK);
     await client.query(
-      `INSERT INTO "SetlistSong" (id, setlist_id, artist, name, song_id, version, created_at, updated_at)
+      `INSERT INTO "setlist_song" (id, setlist_id, artist, name, song_id, version, created_at, updated_at)
          SELECT 'sls_' || substr(replace(gen_random_uuid()::text,'-',''), 1, 24), u.setlist_id, u.artist, u.name, u.song_id, 1, now(), now()
            FROM unnest($1::text[], $2::text[], $3::text[], $4::text[]) AS u(setlist_id, artist, name, song_id)`,
       [

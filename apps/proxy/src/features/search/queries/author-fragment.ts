@@ -11,8 +11,8 @@ export const buildAuthorFragment = (req: SearchRequest): SqlFrag | null => {
   const placeholders = req.authorIds.map((_, i) => `$${i + 1}`).join(", ");
   return {
     sql:
-      `EXISTS (SELECT 1 FROM "Chart" c` +
-      ` JOIN "ChartAuthor" ca ON ca.chart_id = c.id` +
+      `EXISTS (SELECT 1 FROM "chart" c` +
+      ` JOIN "chart_author" ca ON ca.chart_id = c.id` +
       ` WHERE c.song_id = t0.id AND ca.author_id IN (${placeholders}))`,
     params: [...req.authorIds],
   };

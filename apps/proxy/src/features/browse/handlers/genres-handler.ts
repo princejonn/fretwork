@@ -58,7 +58,7 @@ export const genresHandler: ServerHandler<
   ) {
     const term = sort[0] ?? { field: "songCount", dir: "desc" as const };
     const { rows, total } = await runRequiredDimensionQuery(ctx.db, {
-      table: "Genre",
+      table: "genre",
       songFk: "genre_id",
       columns: ["art_url"],
       counts: {

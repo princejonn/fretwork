@@ -126,6 +126,6 @@ export const buildChartFragment = (
 
 /** Wrap a chart fragment (alias "c") as a song-level EXISTS over the Song (`t0`). */
 export const songExistsFragment = (chartFrag: SqlFrag): SqlFrag => ({
-  sql: `EXISTS (SELECT 1 FROM "Chart" c WHERE c.song_id = t0.id AND (${chartFrag.sql}))`,
+  sql: `EXISTS (SELECT 1 FROM "chart" c WHERE c.song_id = t0.id AND (${chartFrag.sql}))`,
   params: chartFrag.params,
 });

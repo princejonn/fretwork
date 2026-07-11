@@ -35,15 +35,15 @@ const odesli = (await enrichOdesliSongs(source, logger, BATCH, 90)).songs;
 const client = await source.client<PoolClient>();
 // An uncaptured song's offline MISS wrote an `error` row — drop those so the song returns to
 // "no link" (re-enrichable live later); the real matched / no_match rows from captures stay.
-const cleaned = await client.query(`DELETE FROM "SongLink" WHERE status = 'error'`);
+const cleaned = await client.query(`DELETE FROM "song_link" WHERE status = 'error'`);
 const byProvider = (
   await client.query<{ provider: string; matched: string; total: string }>(
     `SELECT provider, count(*) FILTER (WHERE status = 'matched') matched, count(*) total
-       FROM "SongLink" GROUP BY provider ORDER BY provider`,
+       FROM "song_link" GROUP BY provider ORDER BY provider`,
   )
 ).rows;
 const images = (
-  await client.query(`SELECT count(*) n FROM "Artist" WHERE artist_image_url IS NOT NULL`)
+  await client.query(`SELECT count(*) n FROM "artist" WHERE artist_image_url IS NOT NULL`)
 ).rows[0];
 client.release();
 

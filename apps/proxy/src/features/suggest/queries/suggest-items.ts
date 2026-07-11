@@ -8,22 +8,22 @@ import { escapeLike } from "../../../utils/escape-like.js";
 // genre have a stored `song_count`; author has none so it uses its `chart_count`; `source` is Chart's
 // free-text pack name (no entity — id = the name), counted live.
 const QUERIES: Record<SuggestKind, string> = {
-  artist: `SELECT id, name, song_count AS songs FROM "Artist" WHERE name ILIKE $1 ORDER BY songs DESC, name ASC LIMIT $2`,
-  album: `SELECT id, name, song_count AS songs FROM "Album" WHERE name ILIKE $1 ORDER BY songs DESC, name ASC LIMIT $2`,
-  genre: `SELECT id, name, song_count AS songs FROM "Genre" WHERE name ILIKE $1 ORDER BY songs DESC, name ASC LIMIT $2`,
+  artist: `SELECT id, name, song_count AS songs FROM "artist" WHERE name ILIKE $1 ORDER BY songs DESC, name ASC LIMIT $2`,
+  album: `SELECT id, name, song_count AS songs FROM "album" WHERE name ILIKE $1 ORDER BY songs DESC, name ASC LIMIT $2`,
+  genre: `SELECT id, name, song_count AS songs FROM "genre" WHERE name ILIKE $1 ORDER BY songs DESC, name ASC LIMIT $2`,
   // author carries `official` (studio flag) — the settings picker keeps it for the chart pick.
-  author: `SELECT id, name, chart_count AS songs, is_official AS official FROM "Author" WHERE name ILIKE $1 ORDER BY songs DESC, name ASC LIMIT $2`,
-  source: `SELECT source AS id, source AS name, COUNT(DISTINCT song_id)::int AS songs FROM "Chart" WHERE source ILIKE $1 GROUP BY source ORDER BY songs DESC, source ASC LIMIT $2`,
+  author: `SELECT id, name, chart_count AS songs, is_official AS official FROM "author" WHERE name ILIKE $1 ORDER BY songs DESC, name ASC LIMIT $2`,
+  source: `SELECT source AS id, source AS name, COUNT(DISTINCT song_id)::int AS songs FROM "chart" WHERE source ILIKE $1 GROUP BY source ORDER BY songs DESC, source ASC LIMIT $2`,
 };
 
 // Resolve-by-id: the same projection, filtered by `id = ANY($1)` (source's id IS its pack name).
 // Hydrates chip names when the search URL carries only ids.
 const RESOLVE_QUERIES: Record<SuggestKind, string> = {
-  artist: `SELECT id, name, song_count AS songs FROM "Artist" WHERE id = ANY($1)`,
-  album: `SELECT id, name, song_count AS songs FROM "Album" WHERE id = ANY($1)`,
-  genre: `SELECT id, name, song_count AS songs FROM "Genre" WHERE id = ANY($1)`,
-  author: `SELECT id, name, chart_count AS songs, is_official AS official FROM "Author" WHERE id = ANY($1)`,
-  source: `SELECT source AS id, source AS name, COUNT(DISTINCT song_id)::int AS songs FROM "Chart" WHERE source = ANY($1) GROUP BY source`,
+  artist: `SELECT id, name, song_count AS songs FROM "artist" WHERE id = ANY($1)`,
+  album: `SELECT id, name, song_count AS songs FROM "album" WHERE id = ANY($1)`,
+  genre: `SELECT id, name, song_count AS songs FROM "genre" WHERE id = ANY($1)`,
+  author: `SELECT id, name, chart_count AS songs, is_official AS official FROM "author" WHERE id = ANY($1)`,
+  source: `SELECT source AS id, source AS name, COUNT(DISTINCT song_id)::int AS songs FROM "chart" WHERE source = ANY($1) GROUP BY source`,
 };
 
 type SuggestRow = {

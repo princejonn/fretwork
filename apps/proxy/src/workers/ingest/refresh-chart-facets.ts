@@ -8,31 +8,31 @@ import type { PoolClient } from "pg";
 // related rows are touched; the rest keep their @Default ('{}' / null), which is correct for a chart
 // with none. (DISTINCT on difficulty since a tier can be charted on several instruments.)
 const REFRESH_STATEMENTS: readonly string[] = [
-  `UPDATE "Chart" t SET instrument_keys = c.keys
+  `UPDATE "chart" t SET instrument_keys = c.keys
      FROM (SELECT ci.chart_id, array_agg(i.key ORDER BY i.key) AS keys
-             FROM "ChartInstrument" ci JOIN "Instrument" i ON i.id = ci.instrument_id
+             FROM "chart_instrument" ci JOIN "instrument" i ON i.id = ci.instrument_id
              GROUP BY ci.chart_id) c
      WHERE c.chart_id = t.id`,
-  `UPDATE "Chart" t SET difficulty_keys = c.keys
+  `UPDATE "chart" t SET difficulty_keys = c.keys
      FROM (SELECT cd.chart_id, array_agg(DISTINCT d.key) AS keys
-             FROM "ChartDifficulty" cd JOIN "Difficulty" d ON d.id = cd.difficulty_id
+             FROM "chart_difficulty" cd JOIN "difficulty" d ON d.id = cd.difficulty_id
              GROUP BY cd.chart_id) c
      WHERE c.chart_id = t.id`,
   // Per-instrument `<instrument>:<tier>` pairs — lets browse's required filter test a tier ON a
   // specific instrument (guitar at expert), which the chart-level difficulty_keys can't express.
-  `UPDATE "Chart" t SET instrument_difficulty_keys = c.keys
+  `UPDATE "chart" t SET instrument_difficulty_keys = c.keys
      FROM (SELECT cd.chart_id, array_agg(DISTINCT i.key || ':' || d.key) AS keys
-             FROM "ChartDifficulty" cd
-             JOIN "Instrument" i ON i.id = cd.instrument_id
-             JOIN "Difficulty" d ON d.id = cd.difficulty_id
+             FROM "chart_difficulty" cd
+             JOIN "instrument" i ON i.id = cd.instrument_id
+             JOIN "difficulty" d ON d.id = cd.difficulty_id
              GROUP BY cd.chart_id) c
      WHERE c.chart_id = t.id`,
-  `UPDATE "Chart" t SET issue_codes = c.codes
+  `UPDATE "chart" t SET issue_codes = c.codes
      FROM (SELECT chart_id, array_agg(DISTINCT code) AS codes
-             FROM "ChartIssue" GROUP BY chart_id) c
+             FROM "chart_issue" GROUP BY chart_id) c
      WHERE c.chart_id = t.id`,
-  `UPDATE "Chart" t SET primary_author_id = c.author_id
-     FROM (SELECT chart_id, author_id FROM "ChartAuthor" WHERE position = 0) c
+  `UPDATE "chart" t SET primary_author_id = c.author_id
+     FROM (SELECT chart_id, author_id FROM "chart_author" WHERE position = 0) c
      WHERE c.chart_id = t.id`,
 ];
 

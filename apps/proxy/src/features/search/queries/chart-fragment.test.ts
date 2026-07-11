@@ -149,7 +149,7 @@ describe("songExistsFragment", () => {
   it("wraps a chart fragment as an EXISTS over t0", () => {
     const chart = buildChartFragment(req({ flags: { hasLyrics: true } }), keys, "c")!;
     expect(songExistsFragment(chart)).toEqual({
-      sql: 'EXISTS (SELECT 1 FROM "Chart" c WHERE c.song_id = t0.id AND (c.has_lyrics = $1))',
+      sql: 'EXISTS (SELECT 1 FROM "chart" c WHERE c.song_id = t0.id AND (c.has_lyrics = $1))',
       params: [true],
     });
   });

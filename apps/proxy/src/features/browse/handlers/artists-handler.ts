@@ -59,7 +59,7 @@ export const artistsHandler: ServerHandler<
   ) {
     const term = sort[0] ?? { field: "songCount", dir: "desc" as const };
     const { rows, total } = await runRequiredDimensionQuery(ctx.db, {
-      table: "Artist",
+      table: "artist",
       songFk: "artist_id",
       columns: ["art_url", "artist_image_url"],
       counts: {

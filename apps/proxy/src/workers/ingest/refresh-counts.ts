@@ -7,39 +7,39 @@ import { GenreAlbum, GenreArtist } from "../../proteus/postgres/entities/index.j
 // related source keep their @Default(0) (only Artist.album_count is ever 0, since
 // every other dimension row is created from a row that references it).
 const REFRESH_STATEMENTS: readonly string[] = [
-  `UPDATE "Artist" t SET song_count = c.n
-     FROM (SELECT artist_id, COUNT(*) n FROM "Song" GROUP BY artist_id) c
+  `UPDATE "artist" t SET song_count = c.n
+     FROM (SELECT artist_id, COUNT(*) n FROM "song" GROUP BY artist_id) c
      WHERE c.artist_id = t.id`,
-  `UPDATE "Artist" t SET album_count = c.n
-     FROM (SELECT artist_id, COUNT(*) n FROM "Album" GROUP BY artist_id) c
+  `UPDATE "artist" t SET album_count = c.n
+     FROM (SELECT artist_id, COUNT(*) n FROM "album" GROUP BY artist_id) c
      WHERE c.artist_id = t.id`,
-  `UPDATE "Album" t SET song_count = c.n
-     FROM (SELECT album_id, COUNT(*) n FROM "Song" WHERE album_id IS NOT NULL GROUP BY album_id) c
+  `UPDATE "album" t SET song_count = c.n
+     FROM (SELECT album_id, COUNT(*) n FROM "song" WHERE album_id IS NOT NULL GROUP BY album_id) c
      WHERE c.album_id = t.id`,
-  `UPDATE "Genre" t SET song_count = c.n
-     FROM (SELECT genre_id, COUNT(*) n FROM "Song" WHERE genre_id IS NOT NULL GROUP BY genre_id) c
+  `UPDATE "genre" t SET song_count = c.n
+     FROM (SELECT genre_id, COUNT(*) n FROM "song" WHERE genre_id IS NOT NULL GROUP BY genre_id) c
      WHERE c.genre_id = t.id`,
-  `UPDATE "Genre" t SET chart_count = c.n
-     FROM (SELECT genre_id, COUNT(*) n FROM "Chart" WHERE genre_id IS NOT NULL GROUP BY genre_id) c
+  `UPDATE "genre" t SET chart_count = c.n
+     FROM (SELECT genre_id, COUNT(*) n FROM "chart" WHERE genre_id IS NOT NULL GROUP BY genre_id) c
      WHERE c.genre_id = t.id`,
-  `UPDATE "Song" t SET chart_count = c.n
-     FROM (SELECT song_id, COUNT(*) n FROM "Chart" GROUP BY song_id) c
+  `UPDATE "song" t SET chart_count = c.n
+     FROM (SELECT song_id, COUNT(*) n FROM "chart" GROUP BY song_id) c
      WHERE c.song_id = t.id`,
-  `UPDATE "Song" t SET last_modified_at = c.m
-     FROM (SELECT song_id, MAX(modified_at) m FROM "Chart" GROUP BY song_id) c
+  `UPDATE "song" t SET last_modified_at = c.m
+     FROM (SELECT song_id, MAX(modified_at) m FROM "chart" GROUP BY song_id) c
      WHERE c.song_id = t.id`,
-  `UPDATE "Author" t SET chart_count = c.n
-     FROM (SELECT author_id, COUNT(*) n FROM "ChartAuthor" GROUP BY author_id) c
+  `UPDATE "author" t SET chart_count = c.n
+     FROM (SELECT author_id, COUNT(*) n FROM "chart_author" GROUP BY author_id) c
      WHERE c.author_id = t.id`,
   // Representative art for artist/genre cards = the latest-by-year album's art.
-  `UPDATE "Artist" t SET art_url = c.url
-     FROM (SELECT DISTINCT ON (artist_id) artist_id, art_url url FROM "Album"
+  `UPDATE "artist" t SET art_url = c.url
+     FROM (SELECT DISTINCT ON (artist_id) artist_id, art_url url FROM "album"
              WHERE art_url IS NOT NULL
              ORDER BY artist_id, year DESC NULLS LAST, id DESC) c
      WHERE c.artist_id = t.id`,
-  `UPDATE "Genre" t SET art_url = c.url
+  `UPDATE "genre" t SET art_url = c.url
      FROM (SELECT DISTINCT ON (s.genre_id) s.genre_id, a.art_url url
-             FROM "Song" s JOIN "Album" a ON a.id = s.album_id
+             FROM "song" s JOIN "album" a ON a.id = s.album_id
              WHERE s.genre_id IS NOT NULL AND a.art_url IS NOT NULL
              ORDER BY s.genre_id, a.year DESC NULLS LAST, a.id DESC) c
      WHERE c.genre_id = t.id`,
@@ -56,7 +56,7 @@ const genreDimCounts = async (
   dimColumn: "artist_id" | "album_id",
 ): Promise<GenreDimRow[]> => {
   const { rows } = await client.query<GenreDimRow>(
-    `SELECT genre_id, ${dimColumn} AS dim_id, COUNT(*)::int AS n FROM "Song"
+    `SELECT genre_id, ${dimColumn} AS dim_id, COUNT(*)::int AS n FROM "song"
        WHERE genre_id IS NOT NULL AND ${dimColumn} IS NOT NULL
        GROUP BY genre_id, ${dimColumn}`,
   );

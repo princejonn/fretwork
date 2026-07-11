@@ -18,7 +18,7 @@ export const buildCatalogIndex = async (client: PoolClient): Promise<CatalogInde
     song_key: string;
     artist: string;
     name: string;
-  }>(`SELECT id, song_key, artist_credit artist, name FROM "Song"`);
+  }>(`SELECT id, song_key, artist_credit artist, name FROM "song"`);
 
   const idBySongKey = new Map(rows.map((s) => [s.song_key, s.id]));
   const idByFoldArtist = new Map<string, Array<{ name: string; songId: string }>>();

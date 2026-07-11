@@ -40,7 +40,7 @@ const readCursors = async (
       max_chart_id: number | null;
       max_modified: Date | null;
     }>(
-      `SELECT MAX(enchor_chart_id) AS max_chart_id, MAX(modified_at) AS max_modified FROM "Chart"`,
+      `SELECT MAX(enchor_chart_id) AS max_chart_id, MAX(modified_at) AS max_modified FROM "chart"`,
     );
     return {
       maxChartId: rows[0]?.max_chart_id ?? 0,

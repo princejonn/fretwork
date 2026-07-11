@@ -54,16 +54,16 @@ const setCover = async (
 ): Promise<void> => {
   if (!cover) return;
   if (song.album_id) {
-    await client.query(`UPDATE "Album" SET art_url = $1 WHERE id = $2 AND (${over})`, [
+    await client.query(`UPDATE "album" SET art_url = $1 WHERE id = $2 AND (${over})`, [
       cover,
       song.album_id,
     ]);
     await client.query(
-      `UPDATE "Song" SET art_url = $1 WHERE album_id = $2 AND (${over})`,
+      `UPDATE "song" SET art_url = $1 WHERE album_id = $2 AND (${over})`,
       [cover, song.album_id],
     );
   } else {
-    await client.query(`UPDATE "Song" SET art_url = $1 WHERE id = $2 AND (${over})`, [
+    await client.query(`UPDATE "song" SET art_url = $1 WHERE id = $2 AND (${over})`, [
       cover,
       song.id,
     ]);
@@ -107,11 +107,11 @@ const readSongBatch = async (
   try {
     const { rows } = await client.query<SongRow>(
       `SELECT s.id, s.artist_credit, s.name, s.album_id, COALESCE(l.attempts, 0) AS prior_attempts
-         FROM "Song" s
-         LEFT JOIN "SongLink" l ON l.song_id = s.id AND l.provider = $1
+         FROM "song" s
+         LEFT JOIN "song_link" l ON l.song_id = s.id AND l.provider = $1
         WHERE s.chart_count > 0
           AND (l.id IS NULL OR (l.status = 'error' AND l.attempts < $2))
-        ORDER BY (EXISTS (SELECT 1 FROM "SetlistSong" ss WHERE ss.song_id = s.id)) DESC,
+        ORDER BY (EXISTS (SELECT 1 FROM "setlist_song" ss WHERE ss.song_id = s.id)) DESC,
                  s.popularity DESC,
                  s.chart_count DESC
         LIMIT $3`,
@@ -166,10 +166,10 @@ export const enrichDeezerArtists = async (
   let done = 0;
   try {
     const { rows } = await client.query<{ id: string; name: string }>(
-      `SELECT a.id, a.name FROM "Artist" a
+      `SELECT a.id, a.name FROM "artist" a
         WHERE a.enriched_at IS NULL AND a.enrich_attempts < $1
-        ORDER BY (EXISTS (SELECT 1 FROM "Song" so
-                            JOIN "SetlistSong" ss ON ss.song_id = so.id
+        ORDER BY (EXISTS (SELECT 1 FROM "song" so
+                            JOIN "setlist_song" ss ON ss.song_id = so.id
                            WHERE so.artist_id = a.id)) DESC,
                  a.popularity DESC,
                  a.song_count DESC
@@ -181,7 +181,7 @@ export const enrichDeezerArtists = async (
         const hit = await deezerClient.searchArtist(artist.name);
         // success (match or confirmed no-match) → stamp enrichedAt so we don't re-attempt.
         await client.query(
-          `UPDATE "Artist" SET artist_image_url = $1, enriched_at = now(),
+          `UPDATE "artist" SET artist_image_url = $1, enriched_at = now(),
                   enrich_attempts = enrich_attempts + 1 WHERE id = $2`,
           [hit?.picture_xl ?? null, artist.id],
         );
@@ -190,7 +190,7 @@ export const enrichDeezerArtists = async (
       } catch (error) {
         // error → leave enrichedAt null (retry next cycle) but count the attempt.
         await client.query(
-          `UPDATE "Artist" SET enrich_attempts = enrich_attempts + 1 WHERE id = $1`,
+          `UPDATE "artist" SET enrich_attempts = enrich_attempts + 1 WHERE id = $1`,
           [artist.id],
         );
         if (isRateLimited(error)) {
@@ -338,16 +338,16 @@ const readOdesliBatch = async (
   try {
     const { rows } = await client.query<OdesliRow>(
       `SELECT s.id, COALESCE(am.url, dz.url) AS seed_url, COALESCE(o.attempts, 0) AS prior_attempts
-         FROM "Song" s
-         LEFT JOIN "SongLink" o  ON o.song_id = s.id AND o.provider = 'odesli'
-         LEFT JOIN "SongLink" am ON am.song_id = s.id AND am.provider = 'appleMusic' AND am.status = 'matched'
-         LEFT JOIN "SongLink" dz ON dz.song_id = s.id AND dz.provider = 'deezer'     AND dz.status = 'matched'
+         FROM "song" s
+         LEFT JOIN "song_link" o  ON o.song_id = s.id AND o.provider = 'odesli'
+         LEFT JOIN "song_link" am ON am.song_id = s.id AND am.provider = 'appleMusic' AND am.status = 'matched'
+         LEFT JOIN "song_link" dz ON dz.song_id = s.id AND dz.provider = 'deezer'     AND dz.status = 'matched'
         WHERE s.chart_count > 0
           AND (am.url IS NOT NULL OR dz.url IS NOT NULL)
           AND (o.id IS NULL
                OR (o.status = 'error'   AND o.attempts < $1)
                OR (o.status = 'matched' AND o.enriched_at < now() - ($2 * interval '1 day')))
-        ORDER BY (EXISTS (SELECT 1 FROM "SetlistSong" ss WHERE ss.song_id = s.id)) DESC,
+        ORDER BY (EXISTS (SELECT 1 FROM "setlist_song" ss WHERE ss.song_id = s.id)) DESC,
                  s.popularity DESC,
                  s.chart_count DESC
         LIMIT $3`,

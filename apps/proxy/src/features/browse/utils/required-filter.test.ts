@@ -14,21 +14,21 @@ describe("buildRequiredSongFilter", () => {
 
   it("instruments-only -> GIN containment inside a song EXISTS over t0", () => {
     expect(buildRequiredSongFilter(["guitar", "drums"], [])).toEqual({
-      sql: 'EXISTS (SELECT 1 FROM "Chart" c WHERE c.song_id = t0.id AND c.instrument_keys @> ARRAY[$1, $2]::text[])',
+      sql: 'EXISTS (SELECT 1 FROM "chart" c WHERE c.song_id = t0.id AND c.instrument_keys @> ARRAY[$1, $2]::text[])',
       params: ["guitar", "drums"],
     });
   });
 
   it("authors-only -> primary-author membership (ANY)", () => {
     expect(buildRequiredSongFilter([], ["aut_1", "aut_2"])).toEqual({
-      sql: 'EXISTS (SELECT 1 FROM "Chart" c WHERE c.song_id = t0.id AND c.primary_author_id = ANY(ARRAY[$1, $2]::text[]))',
+      sql: 'EXISTS (SELECT 1 FROM "chart" c WHERE c.song_id = t0.id AND c.primary_author_id = ANY(ARRAY[$1, $2]::text[]))',
       params: ["aut_1", "aut_2"],
     });
   });
 
   it("both -> same-chart AND of instruments + primary author", () => {
     expect(buildRequiredSongFilter(["guitar"], ["aut_1"])).toEqual({
-      sql: 'EXISTS (SELECT 1 FROM "Chart" c WHERE c.song_id = t0.id AND c.instrument_keys @> ARRAY[$1]::text[] AND c.primary_author_id = ANY(ARRAY[$2]::text[]))',
+      sql: 'EXISTS (SELECT 1 FROM "chart" c WHERE c.song_id = t0.id AND c.instrument_keys @> ARRAY[$1]::text[] AND c.primary_author_id = ANY(ARRAY[$2]::text[]))',
       params: ["guitar", "aut_1"],
     });
   });
@@ -37,14 +37,14 @@ describe("buildRequiredSongFilter", () => {
     expect(
       buildRequiredSongFilter(["guitar"], [], ["guitar:hard", "guitar:expert"]),
     ).toEqual({
-      sql: 'EXISTS (SELECT 1 FROM "Chart" c WHERE c.song_id = t0.id AND c.instrument_keys @> ARRAY[$1]::text[] AND c.instrument_difficulty_keys @> ARRAY[$2, $3]::text[])',
+      sql: 'EXISTS (SELECT 1 FROM "chart" c WHERE c.song_id = t0.id AND c.instrument_keys @> ARRAY[$1]::text[] AND c.instrument_difficulty_keys @> ARRAY[$2, $3]::text[])',
       params: ["guitar", "guitar:hard", "guitar:expert"],
     });
   });
 
   it("difficulty pairs alone still build a filter (no instruments/authors)", () => {
     expect(buildRequiredSongFilter([], [], ["guitar:hard"])).toEqual({
-      sql: 'EXISTS (SELECT 1 FROM "Chart" c WHERE c.song_id = t0.id AND c.instrument_difficulty_keys @> ARRAY[$1]::text[])',
+      sql: 'EXISTS (SELECT 1 FROM "chart" c WHERE c.song_id = t0.id AND c.instrument_difficulty_keys @> ARRAY[$1]::text[])',
       params: ["guitar:hard"],
     });
   });
@@ -101,7 +101,7 @@ describe("runRequiredDimensionQuery", () => {
   it("builds a JOIN+GROUP with same-chart conds, computed counts + LIMIT/OFFSET; releases the client", async () => {
     const { source, calls, release } = fakeSource([{ id: "g1", name: "Rock" }], 42);
     const { rows, total } = await runRequiredDimensionQuery(source, {
-      table: "Genre",
+      table: "genre",
       songFk: "genre_id",
       columns: ["art_url"],
       counts: { song_count: "COUNT(DISTINCT s.id)", chart_count: "COUNT(DISTINCT c.id)" },
@@ -119,7 +119,7 @@ describe("runRequiredDimensionQuery", () => {
 
     const [main, count] = calls;
     expect(main.sql).toContain(
-      'FROM "Genre" d JOIN "Song" s ON s.genre_id = d.id JOIN "Chart" c ON c.song_id = s.id AND (c.instrument_keys @> ARRAY[$1]::text[])',
+      'FROM "genre" d JOIN "song" s ON s.genre_id = d.id JOIN "chart" c ON c.song_id = s.id AND (c.instrument_keys @> ARRAY[$1]::text[])',
     );
     expect(main.sql).toContain("d.id AS id, d.name AS name, d.art_url AS art_url");
     expect(main.sql).toContain("COUNT(DISTINCT s.id) AS song_count");
@@ -135,7 +135,7 @@ describe("runRequiredDimensionQuery", () => {
   it("adds a name ILIKE and a song-level scope to the shared WHERE", async () => {
     const { source, calls } = fakeSource([], 0);
     await runRequiredDimensionQuery(source, {
-      table: "Artist",
+      table: "artist",
       songFk: "artist_id",
       columns: [],
       counts: { song_count: "COUNT(DISTINCT s.id)" },
@@ -158,7 +158,7 @@ describe("runRequiredDimensionQuery", () => {
   it("threads difficulty pairs into the same-chart conds and keeps the count params aligned", async () => {
     const { source, calls } = fakeSource([{ id: "g1", name: "Rock" }], 7);
     await runRequiredDimensionQuery(source, {
-      table: "Genre",
+      table: "genre",
       songFk: "genre_id",
       columns: [],
       counts: { song_count: "COUNT(DISTINCT s.id)" },

@@ -81,7 +81,9 @@ describe("authorSongsHandler", () => {
     expect(qb.whereRaw).toHaveBeenCalledWith(
       expect.objectContaining({ params: ["aut_1"] }),
     );
-    expect(qb.whereRaw.mock.calls[0][0].sql).toMatch(/ChartAuthor.*ca\.author_id = \$1/s);
+    expect(qb.whereRaw.mock.calls[0][0].sql).toMatch(
+      /chart_author.*ca\.author_id = \$1/s,
+    );
     // default order name ASC, with the id tiebreaker
     expect(qb.orderBy).toHaveBeenCalledWith({ name: "ASC", id: "ASC" });
     expect(result.body).toEqual({

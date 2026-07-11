@@ -88,7 +88,7 @@ const membershipSongIds = async (
   setlistId: string,
 ): Promise<Set<string>> => {
   const { rows } = await client.query<{ song_id: string }>(
-    `SELECT song_id FROM "SetlistSong" WHERE setlist_id = $1 AND song_id IS NOT NULL`,
+    `SELECT song_id FROM "setlist_song" WHERE setlist_id = $1 AND song_id IS NOT NULL`,
     [setlistId],
   );
   return new Set(rows.map((r) => r.song_id));
@@ -104,7 +104,7 @@ const insertMemberships = async (
   for (let i = 0; i < rows.length; i += CHUNK) {
     const slice = rows.slice(i, i + CHUNK);
     await client.query(
-      `INSERT INTO "SetlistSong" (id, setlist_id, artist, name, song_id, version, created_at, updated_at)
+      `INSERT INTO "setlist_song" (id, setlist_id, artist, name, song_id, version, created_at, updated_at)
          SELECT 'sls_' || substr(replace(gen_random_uuid()::text,'-',''), 1, 24), $1, u.artist, u.name, u.song_id, 1, now(), now()
            FROM unnest($2::text[], $3::text[], $4::text[]) AS u(artist, name, song_id)`,
       [
@@ -208,7 +208,7 @@ export const buildFestivalDaily = async (
   const changed = membershipsDiffer(target, current);
 
   if (changed) {
-    await client.query(`DELETE FROM "SetlistSong" WHERE setlist_id = $1`, [leaf.id]);
+    await client.query(`DELETE FROM "setlist_song" WHERE setlist_id = $1`, [leaf.id]);
     if (matched.length) await insertMemberships(client, leaf.id, matched);
     await refreshSetlistCounts(client);
   }

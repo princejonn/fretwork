@@ -26,7 +26,7 @@ describe("buildSetlistFragment", () => {
 
   it("a parent expands to all its children", () => {
     expect(build({ setlists: [{ id: "stl_p" }] })).toEqual({
-      sql: 'EXISTS (SELECT 1 FROM "SetlistSong" ss WHERE ss.song_id = t0.id AND ss.setlist_id IN ($1, $2))',
+      sql: 'EXISTS (SELECT 1 FROM "setlist_song" ss WHERE ss.song_id = t0.id AND ss.setlist_id IN ($1, $2))',
       params: ["stl_o", "stl_s"],
     });
   });

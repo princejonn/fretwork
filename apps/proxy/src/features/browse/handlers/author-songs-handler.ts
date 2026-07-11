@@ -54,8 +54,8 @@ export const authorSongsHandler: ServerHandler<
   const where = andFragments(
     {
       sql:
-        `EXISTS (SELECT 1 FROM "Chart" c` +
-        ` JOIN "ChartAuthor" ca ON ca.chart_id = c.id` +
+        `EXISTS (SELECT 1 FROM "chart" c` +
+        ` JOIN "chart_author" ca ON ca.chart_id = c.id` +
         ` WHERE c.song_id = t0.id AND ca.author_id = $1)`,
       params: [authorId],
     },
