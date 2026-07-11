@@ -54,11 +54,14 @@ A caching proxy over `api.enchor.us` for Clone Hero chart search/download — th
 ## `@lindorm/*` issues — STOP, report, flag, await
 
 If any `@lindorm/*` package misbehaves (bug, crash, surprising behavior): **stop — do not
-quietly work around it and continue.** Then: (1) log it to
-`.tmp/docs/lindorm-ecosystem-findings.md`, (2) flag it to the user, (3) await an upstream fix —
-the user maintains the lindorm monorepo and fixes these at the source. Only apply a workaround
-if the user explicitly says to. (The workarounds in "Gotchas" below predate this rule and are
-already committed.)
+quietly work around it and continue.** Then: (1) log it to the lindorm monorepo TODO —
+**`/Users/jonn/Projects/lindorm/TODO-MONOREPO.md`** (the canonical tracker for `@lindorm/*` work,
+outside this repo; add an unchecked `- [ ]` bullet under "Other open monorepo items"), (2) flag it
+to the user, (3) await an upstream fix — the user maintains the lindorm monorepo and fixes these at
+the source. Only apply a workaround if the user explicitly says to. (The workarounds in "Gotchas"
+below predate this rule and are already committed.) The old fretwork-local log
+`.tmp/docs/lindorm-ecosystem-findings.md` is now HISTORY ONLY — its unresolved items were migrated
+to `TODO-MONOREPO.md` (2026-07-11); don't add new findings there.
 
 ## Boundaries (project-specific — general git/secrets/deps rules are in global `~/.claude/CLAUDE.md`)
 
@@ -317,8 +320,9 @@ workers.ts` from config) so the pure `odesli-client` test imports without pylon 
   follow-ups so a `/clear` loses nothing. Add a line as it comes up; tick it off when done.
 - **Worklog** (chronological work + decisions; read it after a compact to catch up):
   `.tmp/docs/worklog.md` — update at each milestone, newest-first.
-- `@lindorm` ecosystem friction log: `.tmp/docs/lindorm-ecosystem-findings.md` (gitignored) —
-  append new friction there.
+- **`@lindorm` findings → the lindorm monorepo TODO: `/Users/jonn/Projects/lindorm/TODO-MONOREPO.md`**
+  (canonical tracker, outside this repo — see the STOP rule above). The old
+  `.tmp/docs/lindorm-ecosystem-findings.md` (gitignored) is HISTORY ONLY now; don't append there.
 - `.tmp/docs/` is gitignored scratch (docs moved out of a tracked `docs/`).
 - Roadmap: ~~catalog enrichment~~ (DONE — Deezer + Apple + Odesli links + artist images;
   `.tmp/docs/enrichment-plan.md`) → **client** (web-first — `.tmp/docs/client-plan.md`) → cache
