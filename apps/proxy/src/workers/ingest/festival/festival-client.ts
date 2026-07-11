@@ -6,6 +6,14 @@ export type FestivalClientOptions = {
   rawDir: string;
   /** When true, replay from disk only — never hit the network. */
   offline?: boolean;
+  /**
+   * File-cache entry TTL in ms. The Festival feeds are LIVE-updating — the FNFestival mirror stamps a
+   * fresh `_metadata.lastUpdated` daily — so unlike the enchor/enrich capture clients (immutable
+   * per-key data, cached forever) we must EXPIRE entries, or the on-disk capture freezes and every
+   * cycle replays a stale rotation. Callers pass their poll interval, so a capture lives exactly one
+   * cycle and each cycle refetches. Omit → no expiry (never refetch).
+   */
+  maxAge?: number;
 };
 
 /**
@@ -20,6 +28,7 @@ export type FestivalClientOptions = {
 export const createFestivalClient = ({
   rawDir,
   offline,
+  maxAge,
 }: FestivalClientOptions): Conduit =>
   new Conduit({
     timeout: 30_000,
@@ -29,6 +38,13 @@ export const createFestivalClient = ({
         driver: createFileCacheDriver(rawDir),
         offline,
         methods: ["GET"],
+        maxAge,
+        // This is a deliberate raw-capture archive (for offline replay / DB-loss rebuild), not an HTTP
+        // cache — so the origin's cache-control never applies. Needed for Epic's spark-tracks, which
+        // sends `Cache-Control: no-cache="set-cookie"` (a field-scoped directive: only the set-cookie
+        // header is uncacheable, the body IS cacheable) — conduit's cache middleware substring-matches
+        // "no-cache" and would otherwise skip the capture write entirely. See lindorm TODO.
+        respectCacheControl: false,
       }),
     ],
   });

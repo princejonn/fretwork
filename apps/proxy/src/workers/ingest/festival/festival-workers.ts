@@ -1,3 +1,4 @@
+import { ms, type ReadableTime } from "@lindorm/date";
 import type { ILogger } from "@lindorm/logger";
 import type { IProteusSource } from "@lindorm/proteus";
 import { LindormWorker } from "@lindorm/worker";
@@ -32,7 +33,13 @@ const createCatalogWorker = ({
     callbackTimeout: "1h",
     callback: async (ctx) => {
       ctx.logger.info("festival catalog cycle starting", { interval, offline });
-      const client = createFestivalClient({ rawDir, offline });
+      // Cache a Festival capture for exactly one poll cycle so each cycle refetches the live feed
+      // (the daily rotation changes daily) instead of replaying a frozen capture.
+      const client = createFestivalClient({
+        rawDir,
+        offline,
+        maxAge: typeof interval === "string" ? ms(interval as ReadableTime) : interval,
+      });
       if (!offline) {
         await client.get(sparkUrl); // refresh the capture
         ctx.logger.debug("festival catalog: spark-tracks feed fetched", { sparkUrl });
@@ -63,7 +70,13 @@ const createDailyWorker = ({
     callbackTimeout: "1h",
     callback: async (ctx) => {
       ctx.logger.info("festival daily cycle starting", { interval, offline });
-      const client = createFestivalClient({ rawDir, offline });
+      // Cache a Festival capture for exactly one poll cycle so each cycle refetches the live feed
+      // (the daily rotation changes daily) instead of replaying a frozen capture.
+      const client = createFestivalClient({
+        rawDir,
+        offline,
+        maxAge: typeof interval === "string" ? ms(interval as ReadableTime) : interval,
+      });
       if (!offline) {
         await client.get(mirrorUrl); // refresh the capture
         ctx.logger.debug("festival daily: rotation feed fetched", { mirrorUrl });
