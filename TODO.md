@@ -38,13 +38,37 @@ worklog). Keep it current — same reflex as committing.
     `@fretwork/app`: moved routes/containers/player/hooks/utils + QueryProvider + platform-context (git mv);
     new `FretworkApp({platform, apiBaseUrl, router})` (BrowserRouter|HashRouter) replaces App.tsx + the web
     ApiProvider/AppPlatformProvider; `apps/web/main.tsx` is now a thin shell. Whole repo green (35 tasks).
-  - **Phase 3 NEXT — needs the PO's eyes + a decision.** Mount `FretworkApp` in the desktop renderer
-    (HashRouter + desktop platform) + typed preload. Verify = "full UI renders in Electron vs the live proxy"
-    (visual + proxy running). **Open fork:** where the localStorage settings store + anon auth live so BOTH
-    renderers share them — (a) extract `browser-settings-store`/`browser-auth-service` into `@fretwork/app`
-    (DRY, plan-aligned; light churn to web), or (b) desktop keeps its own copy (zero web churn, mild dup).
-    **Also likely needed:** proxy CORS must allow the electron dev origin (`localhost:55173`) / packaged
-    `app://` origin — a live-proxy integration detail to sort during visual verification.
+  - **Phase 3 DONE + committed (`92ffd19`) + PO-VERIFIED (2026-07-11).** Mounted `FretworkApp` in the desktop
+    renderer (HashRouter + desktop platform). Fork resolved: extracted the localStorage store + anon auth into
+    `@fretwork/app` (`localSettingsStore`/`anonymousAuthService`). PO confirmed the native window shows the full
+    UI (sidebar/browse/search/art) vs the live proxy. CORS was a non-issue (dev `allowOrigins:"*"`). i18n =
+    en-GB only (bundled); the other 11 locales need `/locales` served → **Phase 7**.
+  - **Detour (2026-07-11), all committed:** proteus 0.12 snake naming broke the DB layer → renamed 23 tables to
+    snake + rewrote raw SQL (`b9f74ae`); festival cache staleness (maxAge + `no-cache="set-cookie"`) fixed
+    (`e4ddeb8`); @lindorm findings moved to `/Users/jonn/Projects/lindorm/TODO-MONOREPO.md` (`f7b0f9b`).
+  - **Phase 4 RESHAPED (native desktop settings) — BUILT + verified, PENDING PO VISUAL, UNCOMMITTED
+    (2026-07-11).** PO pushed back on "skip": the RENDERER pick-prefs blob is genuinely fine in localStorage,
+    but the desktop needs NATIVE settings (library folders + download prefs) — Bridge confirms. PO chose
+    **multi-folder (Bridge-style `{path,isDefault}[]`, default=download target)** + **download prefs now**.
+    Built: `@fretwork/platform` `DesktopSettingsService`/`DesktopConfig`/`LibraryFolder` cap; desktop main
+    `config.ts` (userData JSON, merge-over-defaults, normalise exactly-one-default) + `ipc.ts` (config:get/set/
+    pickFolder native dialog) + preload typed `window.fretwork.settings` bridge; `desktopSettingsService`
+    injected into desktopPlatform; `ui` `LibraryFolders` (default-download radio) + `DownloadPreferences` dumb
+    components; `@fretwork/app` `useDesktopSettings` hook + gated Settings-page section; en-GB i18n keys.
+    **Then REFACTORED to localStorage (PO pref, 2026-07-11):** desktop settings DATA now lives in the SHARED
+    localStorage `Settings` (extended `Settings`+`DEFAULT_SETTINGS` with `libraryFolders`/`downloadVideos`/
+    `isSng`/`chartFolderName`; `LibraryFolder` moved to settings-store) via the existing `localSettingsStore`/
+    `useSettings` — aligned with web, NO native JSON. Main is now STATELESS: deleted `main/config.ts`; `ipc.ts`
+    = just `fs:pickFolder` (native dialog); `fileSystem` capability = `{ pickFolder }` only; preload
+    `window.fretwork.fs.pickFolder`; `useDesktopSettings` reads useSettings + normalises one-default in the
+    renderer; gate = `platform.fileSystem` presence. Deleted `DesktopSettingsService`/`DesktopConfig`. Verified:
+    18 turbo tasks green + headless smoke (renderer mounts, fs.pickFolder bridge wired). **PO's real Songs
+    folder = `/Users/jonn/Clone Hero/Songs` (1,736 songs).** PO to verify: Settings → add that folder via
+    picker, mark default, toggle prefs, restart → persists (now in localStorage). Stories/tests + 11 locales at
+    commit sweep.
+  - **Phase 5 NEXT (after 4 verified) — local library scan.** Expose `md5` on the chart DTO; desktop main runs
+    `scan-chart` over the library folders → installed md5 set; `FileSystemService`+`LibraryScanner` caps;
+    `installed?` badge in `ui` `ChartTableRow`. Then 6 (download), 7 (i18n/CSP+`app://`), 8 (packaging).
 
 - **Code review / QA sweep DONE (2026-07-10).** 4 reviewer + a live smoke pass over the difficulty/pick/
   search-facet arc. Fixed (commits `c16fd5c`/`45d2544`): the **source-facet comma-CSV** corruption (now

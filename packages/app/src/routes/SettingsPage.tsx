@@ -1,5 +1,11 @@
 import { useConfig, useSuggest } from "@fretwork/api-client";
-import { InstrumentPreferences, SortableList, type InstrumentChoice } from "@fretwork/ui";
+import {
+  DownloadPreferences,
+  InstrumentPreferences,
+  LibraryFolders,
+  SortableList,
+  type InstrumentChoice,
+} from "@fretwork/ui";
 import CloseIcon from "@mui/icons-material/Close";
 import {
   Autocomplete,
@@ -16,11 +22,14 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "../hooks/use-settings";
 import { useDebounced } from "../hooks/use-debounced";
+import { useDesktopSettings } from "../hooks/use-desktop-settings";
 
 export const SettingsPage = () => {
   const { t } = useTranslation();
   const { settings, update } = useSettings();
   const config = useConfig();
+  // Native desktop settings — only present when the host injects `desktopSettings` (desktop, not web).
+  const desktop = useDesktopSettings();
 
   const allInstruments = config.data?.instruments ?? [];
   const instrumentByKey = new Map(allInstruments.map((i) => [i.key, i]));
@@ -248,6 +257,50 @@ export const SettingsPage = () => {
       >
         {t("settings.browsing.showAllHelp")}
       </Typography>
+
+      {/* Native desktop settings — library folders + download prefs. The data lives in the same
+          localStorage settings as everything else; only the folder picker is native, so the section is
+          gated on the desktop-only `fileSystem` capability (absent on web). */}
+      {desktop.available && (
+        <>
+          <Typography
+            variant="h6"
+            sx={{ fontWeight: 700, mt: 5 }}
+          >
+            {t("settings.library.title")}
+          </Typography>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ mb: 2 }}
+          >
+            {t("settings.library.help")}
+          </Typography>
+          <LibraryFolders
+            folders={settings.libraryFolders}
+            onAdd={() => void desktop.addFolder()}
+            onRemove={desktop.removeFolder}
+            onSetDefault={desktop.setDefaultFolder}
+          />
+
+          <Typography
+            variant="h6"
+            sx={{ fontWeight: 700, mt: 5 }}
+          >
+            {t("settings.download.title")}
+          </Typography>
+          <Box sx={{ mt: 2 }}>
+            <DownloadPreferences
+              value={{
+                downloadVideos: settings.downloadVideos,
+                isSng: settings.isSng,
+                chartFolderName: settings.chartFolderName,
+              }}
+              onChange={(patch) => update(patch)}
+            />
+          </Box>
+        </>
+      )}
     </Box>
   );
 };

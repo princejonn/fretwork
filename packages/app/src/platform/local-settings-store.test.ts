@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from "@fretwork/platform";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { localSettingsStore } from "./local-settings-store";
 
@@ -14,15 +15,12 @@ describe("localSettingsStore", () => {
   beforeEach(() => mem.clear());
 
   it("returns defaults when nothing is stored", () => {
-    expect(localSettingsStore.get()).toEqual({
-      instruments: [],
-      authorPriority: [],
-      showAllInBrowse: false,
-    });
+    expect(localSettingsStore.get()).toEqual(DEFAULT_SETTINGS);
   });
 
   it("persists and reads settings back (with per-instrument difficulties)", () => {
     localSettingsStore.set({
+      ...DEFAULT_SETTINGS,
       instruments: [
         {
           key: "guitar",
@@ -31,7 +29,6 @@ describe("localSettingsStore", () => {
         },
       ],
       authorPriority: [{ id: "a1", name: "Harmonix" }],
-      showAllInBrowse: false,
     });
     const s = localSettingsStore.get();
     expect(s.instruments).toEqual([
@@ -43,18 +40,10 @@ describe("localSettingsStore", () => {
   it("notifies subscribers on set (and stops after unsubscribe)", () => {
     const listener = vi.fn();
     const unsub = localSettingsStore.subscribe(listener);
-    localSettingsStore.set({
-      instruments: [],
-      authorPriority: [],
-      showAllInBrowse: false,
-    });
+    localSettingsStore.set({ ...DEFAULT_SETTINGS });
     expect(listener).toHaveBeenCalledTimes(1);
     unsub();
-    localSettingsStore.set({
-      instruments: [],
-      authorPriority: [],
-      showAllInBrowse: false,
-    });
+    localSettingsStore.set({ ...DEFAULT_SETTINGS });
     expect(listener).toHaveBeenCalledTimes(1);
   });
 

@@ -10,6 +10,16 @@ export {
   type DifficultyChoice,
 } from "./components/InstrumentPreferences";
 export {
+  LibraryFolders,
+  type LibraryFoldersProps,
+  type LibraryFolderItem,
+} from "./components/LibraryFolders";
+export {
+  DownloadPreferences,
+  type DownloadPreferencesProps,
+  type DownloadPreferencesValue,
+} from "./components/DownloadPreferences";
+export {
   AppShell,
   type AppShellProps,
   type NavItem,

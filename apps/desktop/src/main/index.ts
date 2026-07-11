@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { app, BrowserWindow, shell } from "electron";
+import { registerIpc } from "./ipc";
 
 // Security posture, locked from day one (electron-plan.md §2): the renderer is untrusted Chromium —
 // no Node, isolated context, sandboxed, web security on. This process (main) holds all privilege.
@@ -41,6 +42,7 @@ const createWindow = (): void => {
 };
 
 void app.whenReady().then(() => {
+  registerIpc();
   createWindow();
   // macOS: re-open a window from the dock when none are open.
   app.on("activate", () => {

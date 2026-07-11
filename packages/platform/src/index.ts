@@ -13,6 +13,7 @@ export {
   type InstrumentPref,
   type AuthorPref,
   type DifficultyPref,
+  type LibraryFolder,
 } from "./settings-store";
 export {
   pickBestChart,

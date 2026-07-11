@@ -1,7 +1,7 @@
 import type { SongChart } from "@fretwork/contract";
 import { describe, expect, it } from "vitest";
 import { pickBestChart, satisfiesRequired } from "./pick-best-chart";
-import type { InstrumentPref, Settings } from "./settings-store";
+import { DEFAULT_SETTINGS, type InstrumentPref, type Settings } from "./settings-store";
 
 // Instruments default to charting all four difficulty tiers, so tests that don't care about
 // difficulty stay terse; a test passes `difficulties` (or `rating`) only when it matters.
@@ -44,9 +44,7 @@ const inst = (
 });
 
 const settings = (over: Partial<Settings> = {}): Settings => ({
-  instruments: [],
-  authorPriority: [],
-  showAllInBrowse: false,
+  ...DEFAULT_SETTINGS,
   ...over,
 });
 

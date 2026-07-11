@@ -1,6 +1,14 @@
-import { contextBridge } from "electron";
+import { contextBridge, ipcRenderer } from "electron";
 
-// Phase 0: no capabilities exposed yet. contextIsolation means the renderer only ever sees what we
-// explicitly place on `window.fretwork` here — the typed IPC bridge (fs / library / download
-// channels) lands in Phase 3. The empty object reserves the namespace + proves the bridge wires up.
-contextBridge.exposeInMainWorld("fretwork", {});
+// The typed capability bridge exposed on `window.fretwork`. contextIsolation means the renderer only
+// ever sees what we place here. Settings live in the renderer's localStorage; only native operations
+// (the folder picker; later scan/download) cross to main via `ipcRenderer.invoke`.
+const api = {
+  fs: {
+    pickFolder: (): Promise<string | null> => ipcRenderer.invoke("fs:pickFolder"),
+  },
+};
+
+export type FretworkBridge = typeof api;
+
+contextBridge.exposeInMainWorld("fretwork", api);

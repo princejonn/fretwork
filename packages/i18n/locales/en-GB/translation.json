@@ -249,6 +249,20 @@
       "title": "Browsing",
       "showAll": "Show all",
       "showAllHelp": "Browse everything — including artists, albums and genres with no chart matching your required settings. Song pages still hide charts that don’t match."
+    },
+    "library": {
+      "title": "Library folders",
+      "help": "Your Clone Hero song folders. Fretwork scans them to show which charts you already have, and downloads land in the default folder.",
+      "add": "Add folder…",
+      "default": "Default download folder",
+      "empty": "No library folders yet — add one to scan your collection and download charts."
+    },
+    "download": {
+      "title": "Downloads",
+      "videos": "Download background videos",
+      "sng": "Download as a single .sng file",
+      "folderName": "Folder naming",
+      "folderNameHelp": "How downloaded charts are named, e.g. {artist} - {name} ({charter})."
     }
   },
   "severity": {

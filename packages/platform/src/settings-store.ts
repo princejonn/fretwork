@@ -36,7 +36,17 @@ export interface AuthorPref {
   required?: boolean;
 }
 
-/** The user's local preferences. Device-local (localStorage) in v1; synced per-user in phase 2. */
+/** A Clone Hero library (songs) folder. Exactly one folder is the default download target. */
+export interface LibraryFolder {
+  /** Absolute path to the library (songs) folder. */
+  path: string;
+  /** Whether downloads land here. Exactly one folder in the list is the default. */
+  isDefault: boolean;
+}
+
+/** The user's local preferences. Device-local (localStorage) in v1; synced per-user in phase 2.
+ *  Web + desktop share one store; the `desktop*` fields below are only surfaced/edited on desktop
+ *  (the Settings page gates that section on the native capability), harmless defaults on web. */
 export interface Settings {
   /** Ordered instrument preferences (priority order + per-instrument "required"). */
   instruments: InstrumentPref[];
@@ -45,12 +55,25 @@ export interface Settings {
   /** When true, browse lists ignore the required filter and show everything (song detail still hides
    *  charts that don't match your settings). A global browsing toggle; default off. */
   showAllInBrowse: boolean;
+  // ── Desktop-only (unused on web) ──────────────────────────────────────────────────────────────
+  /** Clone Hero library folders to scan; one is the default download target. Empty until the user adds one. */
+  libraryFolders: LibraryFolder[];
+  /** Download the (large) background video when a chart has one. */
+  downloadVideos: boolean;
+  /** Download as a single `.sng` file (true) or an extracted chart folder (false). */
+  isSng: boolean;
+  /** Folder/file naming template for downloads, e.g. `{artist} - {name} ({charter})`. */
+  chartFolderName: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   instruments: [],
   authorPriority: [],
   showAllInBrowse: false,
+  libraryFolders: [],
+  downloadVideos: true,
+  isSng: false,
+  chartFolderName: "{artist} - {name} ({charter})",
 };
 
 /**

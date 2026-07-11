@@ -1,5 +1,5 @@
 import type { SongChart } from "@fretwork/contract";
-import type { Settings } from "@fretwork/platform";
+import { DEFAULT_SETTINGS, type Settings } from "@fretwork/platform";
 import { describe, expect, it } from "vitest";
 import { buildChartRows, downloadCardChart, type InstrumentInfo } from "./chart-rows";
 
@@ -32,9 +32,7 @@ const chart = (
 };
 
 const settings = (over: Partial<Settings> = {}): Settings => ({
-  instruments: [],
-  authorPriority: [],
-  showAllInBrowse: false,
+  ...DEFAULT_SETTINGS,
   ...over,
 });
 

@@ -20,6 +20,7 @@ export interface Platform {
   downloadService?: DownloadService;
   /** Local Clone Hero library scan (installed chart hashes). Desktop-only. */
   libraryScanner?: LibraryScanner;
-  /** Local filesystem access (songs dir, has-chart). Desktop-only. */
+  /** Native filesystem operations (folder picker; later has/scan/download). Desktop-only — its presence
+   *  gates the Settings page's native section (library folders + download prefs). */
   fileSystem?: FileSystemService;
 }
