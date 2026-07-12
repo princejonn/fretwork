@@ -24,7 +24,7 @@ import {
   RangeField,
   SearchLayout,
   SectionPager,
-  SONG_CARD_COLUMNS,
+  SONG_CARD_MIN_WIDTH,
   SongGrid,
   SortButtons,
   type FilterOption,
@@ -329,7 +329,7 @@ export const SearchPage = () => {
           <ResultSection
             title={t("search.songs")}
             result={songs}
-            columns={SONG_CARD_COLUMNS}
+            minColWidth={SONG_CARD_MIN_WIDTH}
             action={sectionPager("songs", songs)}
           >
             {songs.data?.data.map(songCard)}

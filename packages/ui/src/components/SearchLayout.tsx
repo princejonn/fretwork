@@ -1,6 +1,7 @@
 import { Box, Stack, Typography } from "@mui/material";
 import type { FC, PropsWithChildren, ReactNode } from "react";
 import { SearchField } from "./SearchField";
+import { GRID_PAGE_MAX_WIDTH } from "./SongGrid";
 
 export interface SearchLayoutProps extends PropsWithChildren {
   /** Page heading. Omit it (e.g. the Search page — the global bar + results are heading enough). */
@@ -42,7 +43,7 @@ export const SearchLayout: FC<SearchLayoutProps> = ({
   children,
   footer,
 }) => (
-  <Box sx={{ maxWidth: 1400, mx: "auto" }}>
+  <Box sx={{ maxWidth: GRID_PAGE_MAX_WIDTH, mx: "auto" }}>
     {title ? (
       <Typography
         variant="h4"

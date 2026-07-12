@@ -2,6 +2,7 @@ import type {
   DownloadRequest,
   DownloadResult,
   ScannedLibraryChart,
+  ScanProgress,
 } from "@fretwork/platform";
 import { contextBridge, ipcRenderer } from "electron";
 
@@ -13,8 +14,20 @@ const api = {
     pickFolder: (): Promise<string | null> => ipcRenderer.invoke("fs:pickFolder"),
   },
   library: {
-    scan: (folders: string[]): Promise<ScannedLibraryChart[]> =>
+    scan: (folders: string[]): Promise<void> =>
       ipcRenderer.invoke("library:scan", folders),
+    onScanBatch: (listener: (records: ScannedLibraryChart[]) => void): (() => void) => {
+      const handler = (_e: unknown, records: ScannedLibraryChart[]): void =>
+        listener(records);
+      ipcRenderer.on("library:scan-batch", handler);
+      return () => ipcRenderer.removeListener("library:scan-batch", handler);
+    },
+    onScanProgress: (listener: (progress: ScanProgress) => void): (() => void) => {
+      const handler = (_e: unknown, progress: ScanProgress): void => listener(progress);
+      ipcRenderer.on("library:scan-progress", handler);
+      return () => ipcRenderer.removeListener("library:scan-progress", handler);
+    },
+    clearCache: (): Promise<void> => ipcRenderer.invoke("library:clear-cache"),
   },
   download: {
     chart: (request: DownloadRequest): Promise<DownloadResult> =>

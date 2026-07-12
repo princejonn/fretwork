@@ -4,27 +4,30 @@ import type { FC, PropsWithChildren } from "react";
 export type SongGridProps = PropsWithChildren;
 
 /**
- * Column count per breakpoint for the horizontal song cards — the ONE place to tune song-card
- * density. Used by both {@link SongGrid} (search) and the browse rows (via `BrowseRow`'s `columns`),
- * so every song list matches. 1 on mobile, 2 from `md`, 3 from `lg` (desktop); add `xl: 4` for
- * ultrawide. Tune here.
+ * Minimum column width for the auto-fill song grids — the ONE knob for song-card density. The
+ * column count then scales to the container: ~3 columns at a typical desktop, more on an ultrawide
+ * (cards stretch to fill). ~300px keeps 3 at `lg` while filling wide screens instead of capping at
+ * a fixed count. Every song list uses it — the browse rows + search + detail pages via `BrowseRow`'s
+ * `minColWidth`, the collapsed search grid via {@link SongGrid} below.
  */
-export const SONG_CARD_COLUMNS = { xs: 1, md: 2, lg: 3 } as const;
+export const SONG_CARD_MIN_WIDTH = 300;
 
-/** Turn a `{ breakpoint: count }` map into an MUI responsive `gridTemplateColumns` value. */
-export const toGridColumns = (
-  columns: Partial<Record<"xs" | "sm" | "md" | "lg" | "xl", number>>,
-): Record<string, string> =>
-  Object.fromEntries(Object.entries(columns).map(([bp, n]) => [bp, `repeat(${n}, 1fr)`]));
+/**
+ * Shared max width (px) for the image-rich grid pages — browse lists, search, and the grid-bearing
+ * detail pages. The ONE place to tune it, so every auto-fill grid reaches the SAME column count on a
+ * wide screen instead of each page picking its own cap. Narrow reading pages (song/settings/
+ * downloads detail) set their own smaller width and don't use this.
+ */
+export const GRID_PAGE_MAX_WIDTH = 2400;
 
-/** Responsive grid for the horizontal song cards ({@link SONG_CARD_COLUMNS}). Only the current
- *  page's tiles mount (pagination is page-based), so this stays light even on huge lists. */
+/** Responsive auto-fill grid for the horizontal song cards ({@link SONG_CARD_MIN_WIDTH}). Only the
+ *  current page's tiles mount (pagination is page-based), so this stays light even on huge lists. */
 export const SongGrid: FC<SongGridProps> = ({ children }) => (
   <Box
     sx={{
       display: "grid",
       gap: 2,
-      gridTemplateColumns: toGridColumns(SONG_CARD_COLUMNS),
+      gridTemplateColumns: `repeat(auto-fill, minmax(${SONG_CARD_MIN_WIDTH}px, 1fr))`,
     }}
   >
     {children}

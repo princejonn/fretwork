@@ -102,7 +102,11 @@ to `TODO-MONOREPO.md` (2026-07-11); don't add new findings there.
   song-name fallback → `{ownedSongIds, ownedChartIds}`). NB scan-chart's `instruments`/`noteCounts`
   cover only the 10 fret instruments (vocals/lyrics are separate booleans), so adding video/art/lyrics
   to a folder does NOT change `contentKey` — only md5. We never modify charts on ingest (metadata-only
-  proxy; "renaming magic" is `Song`-identity rollup, `Chart.*` stays verbatim).
+  proxy; "renaming magic" is `Song`-identity rollup, `Chart.*` stays verbatim). ⚠️ The `chartFingerprint`
+  helper lives in `@fretwork/core/src/content-key.ts` — deliberately NOT `fingerprint.ts`: privacy
+  ad-blockers (uBlock/Brave/AdGuard) blocklist any served URL containing the token `fingerprint`, so a
+  `dist/fingerprint.js` gets `ERR_BLOCKED_BY_CLIENT` in Vite dev (per-module serving) and core fails to
+  load. Keep the file/URL free of that word (symbol names are fine — only the path is matched).
 
 ## Client component architecture (presentational / container / page)
 

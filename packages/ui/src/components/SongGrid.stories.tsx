@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SongCard } from "./SongCard";
 import { SongGrid } from "./SongGrid";
 
-// Eight cards so the responsive 1 / 2 / 3 column density (SONG_CARD_COLUMNS) is visible — resize the
-// canvas to see the breakpoints. Cards are the horizontal SongCard used across every song list.
+// Eight cards so the auto-fill density (SONG_CARD_MIN_WIDTH) is visible — resize the canvas and the
+// column count scales to fit. Cards are the horizontal SongCard used across every song list.
 const CARDS = Array.from({ length: 8 }, (_, i) => ({
   key: i,
   title: `Song ${i + 1}`,
@@ -37,5 +37,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The shared song grid: 1 column on mobile, 2 from `md`, 3 from `lg`. Resize to see it reflow. */
+/** The shared song grid: auto-fill columns (~300px min), scaling to the container width. Resize to
+ *  see it reflow. */
 export const Default: Story = {};

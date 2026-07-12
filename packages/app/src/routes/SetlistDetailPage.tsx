@@ -4,8 +4,9 @@ import {
   Breadcrumbs,
   BrowseRow,
   DetailHeader,
+  GRID_PAGE_MAX_WIDTH,
   PaginationBar,
-  SONG_CARD_COLUMNS,
+  SONG_CARD_MIN_WIDTH,
 } from "@fretwork/ui";
 import { Box, Button } from "@mui/material";
 import { useState } from "react";
@@ -46,7 +47,7 @@ export const SetlistDetailPage = () => {
   };
 
   return (
-    <Box sx={{ maxWidth: 1400, mx: "auto" }}>
+    <Box sx={{ maxWidth: GRID_PAGE_MAX_WIDTH, mx: "auto" }}>
       <Breadcrumbs
         items={[
           { label: t("nav.home"), path: "/" },
@@ -85,7 +86,7 @@ export const SetlistDetailPage = () => {
               }
               loading={preview?.isPending}
               error={preview?.isError}
-              columns={SONG_CARD_COLUMNS}
+              minColWidth={SONG_CARD_MIN_WIDTH}
             >
               {items.map(songCard)}
             </BrowseRow>
@@ -97,7 +98,7 @@ export const SetlistDetailPage = () => {
             title={t("browse.songs")}
             loading={songs.isPending}
             error={songs.isError}
-            columns={SONG_CARD_COLUMNS}
+            minColWidth={SONG_CARD_MIN_WIDTH}
           >
             {songs.data?.data.map(songCard)}
           </BrowseRow>

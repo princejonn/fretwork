@@ -4,7 +4,13 @@ import {
   useBrowseSetlists,
   useRecentCharts,
 } from "@fretwork/api-client";
-import { BrowseRow, CoverCard, MediaCard, SONG_CARD_COLUMNS } from "@fretwork/ui";
+import {
+  BrowseRow,
+  CoverCard,
+  GRID_PAGE_MAX_WIDTH,
+  MediaCard,
+  SONG_CARD_MIN_WIDTH,
+} from "@fretwork/ui";
 import { Box, Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -40,12 +46,12 @@ export const HomePage = () => {
   );
 
   return (
-    <Box sx={{ maxWidth: 1400, mx: "auto" }}>
+    <Box sx={{ maxWidth: GRID_PAGE_MAX_WIDTH, mx: "auto" }}>
       <BrowseRow
         title={t("home.recent")}
         loading={recent.isPending}
         error={recent.isError}
-        columns={SONG_CARD_COLUMNS}
+        minColWidth={SONG_CARD_MIN_WIDTH}
       >
         {recent.data?.data.map((chart) => (
           <SongCardContainer

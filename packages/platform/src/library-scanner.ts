@@ -19,7 +19,21 @@ export interface ScannedLibraryChart {
   lengthSec: number | null;
 }
 
+/** Scan progress — folders processed of the total found. */
+export interface ScanProgress {
+  done: number;
+  total: number;
+}
+
 export interface LibraryScanner {
-  /** Scan the given library (songs) folders and return one record per installed chart. */
-  scan(folders: string[]): Promise<ScannedLibraryChart[]>;
+  /** Scan the given library (songs) folders. Records stream back via {@link onScanBatch} (so the UI can
+   *  resolve + show them incrementally); the returned promise resolves when the scan is complete. Reuses
+   *  an on-disk cache for unchanged folders, so the first scan is slow but re-scans are near-instant. */
+  scan(folders: string[]): Promise<void>;
+  /** Subscribe to scanned-record batches (~every 25 folders) while a scan runs; returns an unsubscribe. */
+  onScanBatch(listener: (records: ScannedLibraryChart[]) => void): () => void;
+  /** Subscribe to scan progress (fires while a scan runs); returns an unsubscribe. */
+  onScanProgress(listener: (progress: ScanProgress) => void): () => void;
+  /** Delete the on-disk scan cache so the next scan is a full (cold) re-read — for a clean reset. */
+  clearCache(): Promise<void>;
 }

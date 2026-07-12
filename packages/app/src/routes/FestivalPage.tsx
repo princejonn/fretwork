@@ -1,6 +1,11 @@
 import { useBrowseSetlists, useSetlistSongs } from "@fretwork/api-client";
 import type { SetlistSongItem } from "@fretwork/contract";
-import { BrowseRow, PaginationBar, SONG_CARD_COLUMNS } from "@fretwork/ui";
+import {
+  BrowseRow,
+  GRID_PAGE_MAX_WIDTH,
+  PaginationBar,
+  SONG_CARD_MIN_WIDTH,
+} from "@fretwork/ui";
 import { Box, Typography } from "@mui/material";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -44,7 +49,7 @@ export const FestivalPage = () => {
   };
 
   return (
-    <Box sx={{ maxWidth: 1400, mx: "auto" }}>
+    <Box sx={{ maxWidth: GRID_PAGE_MAX_WIDTH, mx: "auto" }}>
       <Typography
         variant="h4"
         sx={{ mb: 4, fontWeight: 700 }}
@@ -61,7 +66,7 @@ export const FestivalPage = () => {
               title={t("festival.todaysPicks")}
               loading={dailySongs.isPending}
               error={dailySongs.isError}
-              columns={SONG_CARD_COLUMNS}
+              minColWidth={SONG_CARD_MIN_WIDTH}
             >
               {dailySongs.data?.data.map(songCard)}
             </BrowseRow>
@@ -73,7 +78,7 @@ export const FestivalPage = () => {
                 title={t("festival.allSongs")}
                 loading={allSongs.isPending}
                 error={allSongs.isError}
-                columns={SONG_CARD_COLUMNS}
+                minColWidth={SONG_CARD_MIN_WIDTH}
               >
                 {allSongs.data?.data.map(songCard)}
               </BrowseRow>

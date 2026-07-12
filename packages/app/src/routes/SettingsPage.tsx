@@ -10,6 +10,12 @@ import CloseIcon from "@mui/icons-material/Close";
 import {
   Autocomplete,
   Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
   FormControlLabel,
   IconButton,
   Stack,
@@ -23,13 +29,24 @@ import { useTranslation } from "react-i18next";
 import { useSettings } from "../hooks/use-settings";
 import { useDebounced } from "../hooks/use-debounced";
 import { useDesktopSettings } from "../hooks/use-desktop-settings";
+import { usePlatform } from "../platform/platform-context";
 
 export const SettingsPage = () => {
   const { t } = useTranslation();
-  const { settings, update } = useSettings();
+  const { settings, update, reset } = useSettings();
+  const { libraryScanner } = usePlatform();
   const config = useConfig();
   // Native desktop settings — only present when the host injects `desktopSettings` (desktop, not web).
   const desktop = useDesktopSettings();
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  // Reset all settings to defaults (clears library folders + prefs) and, on desktop, wipes the library
+  // scan cache so the next scan is a clean cold read.
+  const handleReset = async () => {
+    reset();
+    await libraryScanner?.clearCache();
+    setConfirmReset(false);
+  };
 
   const allInstruments = config.data?.instruments ?? [];
   const instrumentByKey = new Map(allInstruments.map((i) => [i.key, i]));
@@ -301,6 +318,48 @@ export const SettingsPage = () => {
           </Box>
         </>
       )}
+
+      <Typography
+        variant="h6"
+        sx={{ fontWeight: 700, mt: 5, color: "error.main" }}
+      >
+        {t("settings.reset.title")}
+      </Typography>
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ mt: 1, mb: 2 }}
+      >
+        {t("settings.reset.help")}
+      </Typography>
+      <Button
+        variant="outlined"
+        color="error"
+        onClick={() => setConfirmReset(true)}
+      >
+        {t("settings.reset.action")}
+      </Button>
+
+      <Dialog
+        open={confirmReset}
+        onClose={() => setConfirmReset(false)}
+      >
+        <DialogTitle>{t("settings.reset.confirmTitle")}</DialogTitle>
+        <DialogContent>
+          <DialogContentText>{t("settings.reset.confirmBody")}</DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmReset(false)}>
+            {t("settings.reset.cancel")}
+          </Button>
+          <Button
+            color="error"
+            onClick={() => void handleReset()}
+          >
+            {t("settings.reset.action")}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

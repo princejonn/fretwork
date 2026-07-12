@@ -99,7 +99,12 @@ export {
   type SongCardInstrument,
   type SongCardAuthor,
 } from "./components/SongCard";
-export { SongGrid, SONG_CARD_COLUMNS, type SongGridProps } from "./components/SongGrid";
+export {
+  SongGrid,
+  SONG_CARD_MIN_WIDTH,
+  GRID_PAGE_MAX_WIDTH,
+  type SongGridProps,
+} from "./components/SongGrid";
 export { MiniPlayer, type MiniPlayerProps } from "./components/MiniPlayer";
 export {
   PlayerProvider,

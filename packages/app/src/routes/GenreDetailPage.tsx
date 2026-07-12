@@ -8,8 +8,9 @@ import {
   Breadcrumbs,
   BrowseRow,
   DetailHeader,
+  GRID_PAGE_MAX_WIDTH,
   MediaCard,
-  SONG_CARD_COLUMNS,
+  SONG_CARD_MIN_WIDTH,
 } from "@fretwork/ui";
 import { Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -29,7 +30,7 @@ export const GenreDetailPage = () => {
   const songs = useGenreSongs(id, required);
 
   return (
-    <Box sx={{ maxWidth: 1400, mx: "auto" }}>
+    <Box sx={{ maxWidth: GRID_PAGE_MAX_WIDTH, mx: "auto" }}>
       <Breadcrumbs
         items={[
           { label: t("nav.home"), path: "/" },
@@ -85,7 +86,7 @@ export const GenreDetailPage = () => {
         title={t("browse.songs")}
         loading={songs.isPending}
         error={songs.isError}
-        columns={SONG_CARD_COLUMNS}
+        minColWidth={SONG_CARD_MIN_WIDTH}
       >
         {songs.data?.data.map((song) => (
           <SongCardContainer

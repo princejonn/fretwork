@@ -48,7 +48,14 @@ const DRAWER_WIDTH = 240;
 const Wordmark = () => (
   <Typography
     variant="h5"
-    sx={{ fontFamily: logoFontFamily, color: "primary.main", px: 3, py: 2.5 }}
+    sx={{
+      fontFamily: logoFontFamily,
+      color: "primary.main",
+      // ~30% larger than the h5 default (1.5rem) for a stronger brand mark.
+      fontSize: "1.95rem",
+      px: 3,
+      py: 2.5,
+    }}
   >
     Fretwork
   </Typography>
@@ -149,7 +156,12 @@ export const AppShell: FC<AppShellProps> = ({
                     <MenuIcon />
                   </IconButton>
                   <Typography
-                    sx={{ fontFamily: logoFontFamily, color: "primary.main" }}
+                    sx={{
+                      fontFamily: logoFontFamily,
+                      color: "primary.main",
+                      // ~30% larger than the h6 default (1.25rem), matching the sidebar wordmark bump.
+                      fontSize: "1.625rem",
+                    }}
                     variant="h6"
                   >
                     Fretwork

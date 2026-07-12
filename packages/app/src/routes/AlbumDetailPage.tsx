@@ -1,5 +1,11 @@
 import { useAlbum, useAlbumSongs } from "@fretwork/api-client";
-import { Breadcrumbs, BrowseRow, DetailHeader, SONG_CARD_COLUMNS } from "@fretwork/ui";
+import {
+  Breadcrumbs,
+  BrowseRow,
+  DetailHeader,
+  GRID_PAGE_MAX_WIDTH,
+  SONG_CARD_MIN_WIDTH,
+} from "@fretwork/ui";
 import { Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
@@ -21,7 +27,7 @@ export const AlbumDetailPage = () => {
       .join(" · ");
 
   return (
-    <Box sx={{ maxWidth: 1400, mx: "auto" }}>
+    <Box sx={{ maxWidth: GRID_PAGE_MAX_WIDTH, mx: "auto" }}>
       <Breadcrumbs
         items={[
           { label: t("nav.home"), path: "/" },
@@ -46,7 +52,7 @@ export const AlbumDetailPage = () => {
         title={t("browse.songs")}
         loading={songs.isPending}
         error={songs.isError}
-        columns={SONG_CARD_COLUMNS}
+        minColWidth={SONG_CARD_MIN_WIDTH}
       >
         {songs.data?.data.map((song) => (
           <SongCardContainer

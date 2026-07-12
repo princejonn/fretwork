@@ -1,7 +1,21 @@
 import { useLibrarySongs } from "@fretwork/api-client";
-import { BrowseRow, PaginationBar, SONG_CARD_COLUMNS } from "@fretwork/ui";
+import {
+  BrowseRow,
+  GRID_PAGE_MAX_WIDTH,
+  PaginationBar,
+  SONG_CARD_MIN_WIDTH,
+} from "@fretwork/ui";
+import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import ReportProblemOutlinedIcon from "@mui/icons-material/ReportProblemOutlined";
-import { Box, Button, CircularProgress, Stack, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  CircularProgress,
+  IconButton,
+  LinearProgress,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -10,7 +24,7 @@ import { useSettings } from "../hooks/use-settings";
 import { useInstalledLibrary } from "../library/LibraryProvider";
 import { usePlatform } from "../platform/platform-context";
 
-const PAGE_SIZE = 60;
+const PAGE_SIZE_OPTIONS = [20, 40, 60, 80, 100, 120, 140, 160, 180, 200];
 
 /**
  * The desktop Library — a grid of the songs the user owns locally (resolved from the scan via
@@ -24,18 +38,20 @@ export const LibraryPage = () => {
   const navigate = useNavigate();
   const { libraryScanner } = usePlatform();
   const { settings } = useSettings();
-  const { entries, ownedSongIds, scanning } = useInstalledLibrary();
+  const { entries, ownedSongIds, scanning, progress, error, rescan } =
+    useInstalledLibrary();
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
   const songIds = useMemo(() => [...ownedSongIds], [ownedSongIds]);
   const unmatchedCount = useMemo(
     () => entries.filter((e) => e.songId == null).length,
     [entries],
   );
-  const songs = useLibrarySongs(songIds, page, PAGE_SIZE);
+  const songs = useLibrarySongs(songIds, page, pageSize);
 
-  // Reset to page 1 whenever the owned set changes (a re-scan).
-  useEffect(() => setPage(1), [songIds]);
+  // Reset to page 1 when the owned set changes (a re-scan) or the page size changes.
+  useEffect(() => setPage(1), [songIds, pageSize]);
 
   const header = (
     <Stack
@@ -48,7 +64,6 @@ export const LibraryPage = () => {
       >
         {t("library.title")}
       </Typography>
-      {scanning ? <CircularProgress size={20} /> : null}
       {songIds.length > 0 ? (
         <Typography color="text.secondary">
           {t("browse.songCount", { count: songIds.length })}
@@ -65,13 +80,22 @@ export const LibraryPage = () => {
           {t("library.unmatchedCount", { count: unmatchedCount })}
         </Button>
       ) : null}
+      {libraryScanner && settings.libraryFolders.length > 0 ? (
+        <IconButton
+          aria-label={t("library.reload")}
+          onClick={rescan}
+          disabled={scanning}
+        >
+          <RefreshRoundedIcon />
+        </IconButton>
+      ) : null}
     </Stack>
   );
 
   // Not the desktop app → no scanner capability.
   if (!libraryScanner) {
     return (
-      <Box sx={{ maxWidth: 1400, mx: "auto" }}>
+      <Box sx={{ maxWidth: GRID_PAGE_MAX_WIDTH, mx: "auto" }}>
         {header}
         <Typography color="text.secondary">{t("library.desktopOnly")}</Typography>
       </Box>
@@ -81,21 +105,76 @@ export const LibraryPage = () => {
   const totalPages = songs.data?.totalPages ?? 1;
 
   return (
-    <Box sx={{ maxWidth: 1400, mx: "auto" }}>
+    <Box sx={{ maxWidth: GRID_PAGE_MAX_WIDTH, mx: "auto" }}>
       {header}
 
       {settings.libraryFolders.length === 0 ? (
         <Typography color="text.secondary">{t("library.noFolders")}</Typography>
+      ) : error && !scanning && songIds.length === 0 ? (
+        <Stack
+          spacing={1.5}
+          sx={{ alignItems: "flex-start" }}
+        >
+          <Typography color="error">{t("library.error")}</Typography>
+          <Button
+            variant="outlined"
+            startIcon={<RefreshRoundedIcon />}
+            onClick={rescan}
+          >
+            {t("library.reload")}
+          </Button>
+        </Stack>
       ) : songIds.length === 0 && scanning ? (
-        <Typography color="text.secondary">{t("library.scanning")}</Typography>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 2,
+            minHeight: "65vh",
+            textAlign: "center",
+          }}
+        >
+          <CircularProgress />
+          <Typography color="text.secondary">
+            {progress && progress.total > 0
+              ? t("library.scanningCount", {
+                  done: progress.done,
+                  total: progress.total,
+                })
+              : t("library.scanning")}
+          </Typography>
+          <LinearProgress
+            variant={progress && progress.total > 0 ? "determinate" : "indeterminate"}
+            value={
+              progress && progress.total > 0
+                ? (progress.done / progress.total) * 100
+                : undefined
+            }
+            sx={{ width: "90%" }}
+          />
+        </Box>
       ) : songIds.length === 0 ? (
         <Typography color="text.secondary">{t("library.empty")}</Typography>
       ) : (
         <>
+          {/* Still scanning but songs are already showing — a slim bar tracks the rest coming in. */}
+          {scanning ? (
+            <LinearProgress
+              variant={progress && progress.total > 0 ? "determinate" : "indeterminate"}
+              value={
+                progress && progress.total > 0
+                  ? (progress.done / progress.total) * 100
+                  : undefined
+              }
+              sx={{ mb: 2 }}
+            />
+          ) : null}
           <BrowseRow
             loading={songs.isPending}
             error={songs.isError}
-            columns={SONG_CARD_COLUMNS}
+            minColWidth={SONG_CARD_MIN_WIDTH}
           >
             {songs.data?.data.map((song) => (
               <SongCardContainer
@@ -116,6 +195,9 @@ export const LibraryPage = () => {
             page={page}
             totalPages={totalPages}
             onChange={setPage}
+            pageSize={pageSize}
+            pageSizeOptions={PAGE_SIZE_OPTIONS}
+            onPageSizeChange={setPageSize}
           />
         </>
       )}

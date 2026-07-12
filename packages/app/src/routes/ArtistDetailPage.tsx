@@ -1,5 +1,11 @@
 import { useArtist, useArtistAlbums, useArtistGenres } from "@fretwork/api-client";
-import { Breadcrumbs, BrowseRow, DetailHeader, MediaCard } from "@fretwork/ui";
+import {
+  Breadcrumbs,
+  BrowseRow,
+  DetailHeader,
+  GRID_PAGE_MAX_WIDTH,
+  MediaCard,
+} from "@fretwork/ui";
 import { Box, Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
@@ -16,7 +22,7 @@ export const ArtistDetailPage = () => {
   const genres = useArtistGenres(id, required);
 
   return (
-    <Box sx={{ maxWidth: 1400, mx: "auto" }}>
+    <Box sx={{ maxWidth: GRID_PAGE_MAX_WIDTH, mx: "auto" }}>
       <Breadcrumbs
         items={[
           { label: t("nav.home"), path: "/" },

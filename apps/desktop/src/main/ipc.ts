@@ -1,6 +1,11 @@
-import { dialog, ipcMain } from "electron";
+import { app, dialog, ipcMain } from "electron";
+import { rm } from "node:fs/promises";
+import { join } from "node:path";
 import { downloadChart, type DownloadChartArgs } from "./downloader";
 import { scanLibrary } from "./scanner";
+
+const scanCachePath = (): string =>
+  join(app.getPath("userData"), "library-scan-cache.json");
 
 /**
  * Register every main-process IPC handler. Called once on app ready, before the window loads. Main is
@@ -15,9 +20,24 @@ export const registerIpc = (): void => {
     return result.canceled || result.filePaths.length === 0 ? null : result.filePaths[0];
   });
 
-  // Scan the given library folders (heavy — reads every chart file to hash) and return the installed
-  // content keys + md5s. The renderer holds them and flags "installed" charts by set membership.
-  ipcMain.handle("library:scan", (_event, folders: string[]) => scanLibrary(folders));
+  // Scan the given library folders and return one record per installed chart. Reuses an on-disk cache
+  // (userData) for unchanged folders — first scan is slow, re-scans near-instant. Streams throttled
+  // progress back to the renderer for a scan progress bar.
+  ipcMain.handle("library:scan", async (event, folders: string[]) => {
+    await scanLibrary(folders, {
+      cachePath: scanCachePath(),
+      onProgress: (done, total) => {
+        // Throttle: every 25 folders + the final one, so a warm scan doesn't flood IPC.
+        if (done % 25 === 0 || done === total)
+          event.sender.send("library:scan-progress", { done, total });
+      },
+      onBatch: (records) => event.sender.send("library:scan-batch", records),
+    });
+    // Records streamed via scan-batch — nothing to return.
+  });
+
+  // Delete the scan cache so the next scan is a full cold read (used by the Settings reset).
+  ipcMain.handle("library:clear-cache", () => rm(scanCachePath(), { force: true }));
 
   // Download one chart's `.sng` into the library folder (single file or extracted folder). Rejects with
   // a coded Error ("already-exists" / "http-<status>") the renderer maps to a DownloadError.

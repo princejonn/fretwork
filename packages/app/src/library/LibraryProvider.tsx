@@ -1,12 +1,13 @@
 import { useApiClient } from "@fretwork/api-client";
 import type { LibraryResolveResponse } from "@fretwork/contract";
-import type { ChartLike, ScannedLibraryChart } from "@fretwork/platform";
+import type { ChartLike, ScanProgress, ScannedLibraryChart } from "@fretwork/platform";
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type FC,
   type PropsWithChildren,
@@ -48,6 +49,10 @@ interface LibraryContextState {
   ownedChartIds: ReadonlySet<string>;
   /** A scan / resolve is in flight (desktop, first load / rescan). */
   scanning: boolean;
+  /** Folders processed / total while a scan runs (for a progress bar); null when not scanning. */
+  progress: ScanProgress | null;
+  /** The last scan or resolve failed (e.g. the proxy was unreachable) — the UI shows a retry. */
+  error: boolean;
 }
 
 interface LibraryContextFunctions {
@@ -70,6 +75,8 @@ const initialState: LibraryContextState = {
   ownedSongIds: EMPTY,
   ownedChartIds: EMPTY,
   scanning: false,
+  progress: null,
+  error: false,
 };
 
 const LibraryContext = createContext<LibraryContextValue>({
@@ -94,74 +101,102 @@ export const LibraryProvider: FC<PropsWithChildren> = ({ children }) => {
   const client = useApiClient();
   const [state, setState] = useState<LibraryContextState>(initialState);
   const [nonce, setNonce] = useState(0);
+  // Guards against running the same scan twice — StrictMode double-invokes effects, and the scan is
+  // expensive; holds the in-flight run key so a duplicate mount / re-render skips instead of re-scanning.
+  const scanRunRef = useRef<string | null>(null);
 
-  // Join the paths into a stable dependency (a new array each render otherwise re-scans forever).
-  const folderKey = settings.libraryFolders.map((f) => f.path).join(" ");
+  // A stable dependency for the scan effect: .map() returns a NEW array reference each render, so using
+  // it directly would make useEffect re-run every render. JSON round-trips paths exactly (an earlier
+  // space-joined key shattered "Clone Hero/Songs").
+  const folderKey = JSON.stringify(settings.libraryFolders.map((f) => f.path));
+
+  // Live scan progress from the host (main process), while a scan runs.
+  useEffect(() => {
+    if (!libraryScanner) return;
+    return libraryScanner.onScanProgress((progress) =>
+      setState((s) => ({ ...s, progress })),
+    );
+  }, [libraryScanner]);
 
   useEffect(() => {
-    const folders = folderKey ? folderKey.split(" ") : [];
+    const runKey = `${folderKey}#${nonce}`;
+    const folders = JSON.parse(folderKey) as string[];
     if (!libraryScanner || folders.length === 0) {
+      scanRunRef.current = null;
       setState(initialState);
       return;
     }
-    let cancelled = false;
-    setState((s) => ({ ...s, scanning: true }));
-    void (async () => {
-      try {
-        const charts = await libraryScanner.scan(folders);
-        if (cancelled) return;
-        // Inline sets + base entries are ready immediately — badges + the Library table (unmatched)
-        // render before the resolve round-trip fills in the catalog matches.
-        const contentKeys = new Set(
-          charts.map((c) => c.contentKey).filter((k): k is string => Boolean(k)),
-        );
-        const md5s = new Set(charts.map((c) => c.md5));
-        const baseEntries: LibraryEntry[] = charts.map((c) => ({
-          ...c,
-          songId: null,
-          chartId: null,
-        }));
-        setState({
-          ...initialState,
-          entries: baseEntries,
-          contentKeys,
-          md5s,
-          scanning: true,
-        });
-        // Resolve the fuzzy tail + authoritative ids + per-chart matches server-side.
-        const { data } = await client.post<LibraryResolveResponse>(
-          "/v1/library/resolve",
-          {
-            body: {
-              charts: charts.map((c) => ({
-                contentKey: c.contentKey,
-                name: c.name,
-                artist: c.artist,
-              })),
+    // `active()` (keyed on the shared run ref) marks the current scan — used so StrictMode's second
+    // mount reuses this run's results instead of starting a second scan, and a genuine re-scan discards
+    // the stale one. The subscription is per effect-run (cleanup unsubscribes) so it survives StrictMode.
+    const active = () => scanRunRef.current === runKey;
+
+    // Resolve + merge each batch of scanned records as it streams in, so the library fills in
+    // progressively during a cold scan instead of appearing only at the end.
+    const unsub = libraryScanner.onScanBatch((records) => {
+      void (async () => {
+        if (!active() || records.length === 0) return;
+        try {
+          const { data } = await client.post<LibraryResolveResponse>(
+            "/v1/library/resolve",
+            {
+              body: {
+                charts: records.map((c) => ({
+                  contentKey: c.contentKey,
+                  name: c.name,
+                  artist: c.artist,
+                })),
+              },
             },
-          },
-        );
-        if (cancelled) return;
-        setState({
-          entries: charts.map((c, i) => ({
-            ...c,
-            songId: data.resolved[i]?.songId ?? null,
-            chartId: data.resolved[i]?.chartId ?? null,
-          })),
-          contentKeys,
-          md5s,
-          ownedSongIds: new Set(data.ownedSongIds),
-          ownedChartIds: new Set(data.ownedChartIds),
-          scanning: false,
-        });
-      } catch {
-        // A failed scan/resolve leaves whatever inline sets we already set; just stop the spinner.
-        if (!cancelled) setState((s) => ({ ...s, scanning: false }));
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
+          );
+          if (!active()) return;
+          setState((s) => {
+            const contentKeys = new Set(s.contentKeys);
+            const md5s = new Set(s.md5s);
+            const ownedSongIds = new Set(s.ownedSongIds);
+            const ownedChartIds = new Set(s.ownedChartIds);
+            for (const r of records) {
+              if (r.contentKey) contentKeys.add(r.contentKey);
+              if (r.md5) md5s.add(r.md5);
+            }
+            for (const id of data.ownedSongIds) ownedSongIds.add(id);
+            for (const id of data.ownedChartIds) ownedChartIds.add(id);
+            const newEntries: LibraryEntry[] = records.map((c, i) => ({
+              ...c,
+              songId: data.resolved[i]?.songId ?? null,
+              chartId: data.resolved[i]?.chartId ?? null,
+            }));
+            return {
+              ...s,
+              entries: [...s.entries, ...newEntries],
+              contentKeys,
+              md5s,
+              ownedSongIds,
+              ownedChartIds,
+            };
+          });
+        } catch {
+          if (active()) setState((s) => ({ ...s, error: true }));
+        }
+      })();
+    });
+
+    // The scan itself — guarded so StrictMode's double-mount doesn't run it twice.
+    if (scanRunRef.current !== runKey) {
+      scanRunRef.current = runKey;
+      setState({ ...initialState, scanning: true });
+      void (async () => {
+        try {
+          await libraryScanner.scan(folders); // streams batches via onScanBatch above
+          if (active()) setState((s) => ({ ...s, scanning: false, progress: null }));
+        } catch {
+          if (active())
+            setState((s) => ({ ...s, scanning: false, progress: null, error: true }));
+        }
+      })();
+    }
+
+    return () => unsub();
   }, [libraryScanner, folderKey, nonce, client]);
 
   const isChartInstalled = useCallback(

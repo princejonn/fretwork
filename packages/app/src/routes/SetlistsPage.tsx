@@ -1,5 +1,5 @@
 import { useBrowseSetlists } from "@fretwork/api-client";
-import { BrowseRow, CollageCard, CoverCard } from "@fretwork/ui";
+import { BrowseRow, CollageCard, CoverCard, GRID_PAGE_MAX_WIDTH } from "@fretwork/ui";
 import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -19,7 +19,7 @@ export const SetlistsPage = () => {
   );
 
   return (
-    <Box sx={{ maxWidth: 1400, mx: "auto" }}>
+    <Box sx={{ maxWidth: GRID_PAGE_MAX_WIDTH, mx: "auto" }}>
       <Typography
         variant="h4"
         sx={{ mb: 4, fontWeight: 700 }}
