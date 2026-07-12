@@ -1,4 +1,8 @@
-import type { ScannedLibraryChart } from "@fretwork/platform";
+import type {
+  DownloadRequest,
+  DownloadResult,
+  ScannedLibraryChart,
+} from "@fretwork/platform";
 import { contextBridge, ipcRenderer } from "electron";
 
 // The typed capability bridge exposed on `window.fretwork`. contextIsolation means the renderer only
@@ -11,6 +15,10 @@ const api = {
   library: {
     scan: (folders: string[]): Promise<ScannedLibraryChart[]> =>
       ipcRenderer.invoke("library:scan", folders),
+  },
+  download: {
+    chart: (request: DownloadRequest): Promise<DownloadResult> =>
+      ipcRenderer.invoke("download:chart", request),
   },
 };
 

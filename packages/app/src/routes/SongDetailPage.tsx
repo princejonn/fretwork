@@ -15,6 +15,7 @@ import { Fragment, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { buildChartRows } from "../utils/chart-rows";
+import { useDownload } from "../download/DownloadProvider";
 import { useSettings } from "../hooks/use-settings";
 import { useInstalledLibrary } from "../library/LibraryProvider";
 
@@ -26,6 +27,7 @@ export const SongDetailPage = () => {
   const config = useConfig();
   const { settings } = useSettings();
   const { isChartInstalled } = useInstalledLibrary();
+  const download = useDownload();
   const player = usePlayer();
   const chartPlayer = useChartPlayer();
   const s = song.data;
@@ -166,6 +168,11 @@ export const SongDetailPage = () => {
                   onView={
                     canView && pinned ? () => chartPlayer.open(pinned.id) : undefined
                   }
+                  onDownload={
+                    download.available && pinned
+                      ? () => void download.download(s, pinned)
+                      : undefined
+                  }
                 />
               </Box>
             ) : null}
@@ -192,6 +199,14 @@ export const SongDetailPage = () => {
             onWatch={(chartId, target) => chartPlayer.open(chartId, target)}
             watchLabel={t("player.watch")}
             viewLabel={t("player.view")}
+            onDownload={
+              download.available
+                ? (chartId) => {
+                    const chart = s.charts.find((c) => c.id === chartId);
+                    if (chart) void download.download(s, chart);
+                  }
+                : undefined
+            }
           />
 
           <ListenSection

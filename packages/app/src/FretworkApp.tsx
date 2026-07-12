@@ -16,6 +16,7 @@ import { GlobalSearchContainer } from "./containers/GlobalSearchContainer";
 import { LanguageSwitcherContainer } from "./containers/LanguageSwitcherContainer";
 import { MiniPlayerContainer } from "./containers/MiniPlayerContainer";
 import { ThemeModeSwitcherContainer } from "./containers/ThemeModeSwitcherContainer";
+import { DownloadProvider } from "./download/DownloadProvider";
 import { useNavItems } from "./hooks/nav";
 import { LibraryProvider } from "./library/LibraryProvider";
 import { PlatformProvider } from "./platform/platform-context";
@@ -77,6 +78,8 @@ const stackedProviders = [
   // Scans the local library (desktop) and holds the installed sets for the "installed" badges; a no-op
   // (empty sets) on web, where there's no scanner capability.
   LibraryProvider,
+  // Chart download (desktop) — inside LibraryProvider so a completed download can trigger a re-scan.
+  DownloadProvider,
 ];
 
 export interface FretworkAppProps {

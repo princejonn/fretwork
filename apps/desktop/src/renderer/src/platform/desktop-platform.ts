@@ -1,5 +1,6 @@
 import { anonymousAuthService, localSettingsStore } from "@fretwork/app";
 import type { Platform } from "@fretwork/platform";
+import { desktopDownloadService } from "./desktop-download-service";
 import { desktopFileSystem } from "./desktop-file-system";
 import { desktopLibraryScanner } from "./desktop-library-scanner";
 
@@ -15,4 +16,5 @@ export const desktopPlatform: Platform = {
   authService: anonymousAuthService,
   fileSystem: desktopFileSystem,
   libraryScanner: desktopLibraryScanner,
+  downloadService: desktopDownloadService,
 };

@@ -1,4 +1,5 @@
 import { dialog, ipcMain } from "electron";
+import { downloadChart, type DownloadChartArgs } from "./downloader";
 import { scanLibrary } from "./scanner";
 
 /**
@@ -17,4 +18,10 @@ export const registerIpc = (): void => {
   // Scan the given library folders (heavy — reads every chart file to hash) and return the installed
   // content keys + md5s. The renderer holds them and flags "installed" charts by set membership.
   ipcMain.handle("library:scan", (_event, folders: string[]) => scanLibrary(folders));
+
+  // Download one chart's `.sng` into the library folder (single file or extracted folder). Rejects with
+  // a coded Error ("already-exists" / "http-<status>") the renderer maps to a DownloadError.
+  ipcMain.handle("download:chart", (_event, args: DownloadChartArgs) =>
+    downloadChart(args),
+  );
 };

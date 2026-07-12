@@ -201,6 +201,29 @@ call — "makes most sense"). Investigate each at pickup.
       Subscription plumbing already stubbed: `SubscribeButton`, `ChartTable.onSubscribe`, `Chart.popularity`
       (+1 on subscribe). When Phase 2 lands: add a subscribed-songs/setlists API + hook, and `LibraryPage`
       becomes a container that shows Installed (desktop) and/or Subscriptions (authed) sections/tabs.
+  - **Phase 6a — chart download ENGINE (BUILT + VALIDATED, UNCOMMITTED 2026-07-12).** Core download +
+    wiring (the manager UX = 6b, next). New dep **`parse-sng`** (PO-approved) for folder extraction.
+    - **Main:** `main/downloader.ts` `downloadChart({url,destFolder,name,isSng})` — fetch the `.sng`,
+      write a single file OR extract to a folder (`SngStream` + `generateSongIni`, like Bridge), temp
+      path → atomic rename, dedupe on already-exists. `download:chart` IPC + `window.fretwork.download`
+      preload + `desktopDownloadService` (maps coded IPC errors → `DownloadError`) injected into
+      `desktopPlatform`.
+    - **Platform:** `DownloadService.download(DownloadRequest)=>DownloadResult` + `DownloadError`
+      (already-exists / no-folder / network). web `browserDownloadService` adapted (still unwired).
+    - **Client:** `@fretwork/app` `DownloadProvider`/`useDownload` (resolves default folder + `isSng` +
+      `chartFolderName` template → `downloadService`; snackbar feedback; **re-scans on success so the
+      installed badge lights up**). Wired in `SongDetailPage`: `ChartTable.onDownload` (per chart) +
+      `SongActions` header (pinned chart), gated on `download.available`. en-GB i18n (`download.*`).
+    - **Live-verified (real enchor .sng):** folder-extract (song.ini generated) + `.sng` mode + dedupe
+      reject + **the downloaded folder re-scans to the catalog's exact `contentKey`** (md5 differs — proves
+      contentKey-primary matching). 19 turbo tasks green.
+    - **⚠ `downloadVideos` NOT honored yet:** the proxy `downloadUrl` is always `_novideo` for video
+      charts, so v1 downloads the no-video variant regardless of the setting. Full-video download = the
+      Bridge-parity "video-background download" TODO (needs the proxy to expose the with-video URL).
+    - **PO VISUAL TODO:** desktop → a song → Download on a chart row (or the header) → it lands in your
+      default library folder + the row's installed badge appears on the auto-rescan.
+    - **Next: Phase 6b — downloads-manager UX** (queue + Downloads page + top-bar counter + MiniPlayer-
+      stacked progress widget; the DownloadProvider is the seed). Then 7 (locales) / 8 (packaging).
   - **BACKLOG — manual song matcher (desktop).** ~1% of a library won't auto-match (not on enchor, or content
     differs). Surface those UNMATCHED installed charts as a list in the UI + let the PO manually pin each to a
     catalog song. Stored per-user (localStorage; syncs at Phase-2). Design the store shape (localPath →
@@ -278,9 +301,10 @@ resolve(config.cdn.rootDir), maxAge: "7d", visibility: "public" })`. Root is **c
     in prod.
   - Note: tsx-watch misses newly-_created_ route files — **restart the proxy dev server** to get
     `/cdn` on your running instance.
-- [ ] **Download / Subscribe hidden on web** — mechanism ready (`DownloadButton` / `SubscribeButton`,
-      `ChartTable` `onDownload?` / `onSubscribe?`). Wire `onDownload` in Electron; wire `onSubscribe`
-      (+ the song-detail header song-level action on the pinned chart) once Phase-2 users/subscription land.
+- [x] **Download wired in Electron** — DONE (Phase 6a, 2026-07-12; see the electron section). `onDownload`
+      is wired on the desktop `ChartTable` + `SongActions` header (gated on `download.available`). — [ ]
+      **Subscribe** still pending: wire `onSubscribe` (+ the song-detail header song-level action on the
+      pinned chart) once Phase-2 users/subscription land.
 
 ## ✅ DONE — Fortnite Festival split into two standalone workers
 

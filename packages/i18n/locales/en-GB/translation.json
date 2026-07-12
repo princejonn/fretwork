@@ -285,6 +285,12 @@
       "folderNameHelp": "How downloaded charts are named, e.g. {artist} - {name} ({charter})."
     }
   },
+  "download": {
+    "done": "Downloaded {{name}}",
+    "alreadyExists": "That chart is already in your library.",
+    "noFolder": "Add a library folder in Settings first.",
+    "failed": "Download failed — please try again."
+  },
   "severity": {
     "error": "Errors",
     "warning": "Warnings",
