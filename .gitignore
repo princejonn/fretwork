@@ -7,8 +7,9 @@ out/
 *.tsbuildinfo
 storybook-static/
 
-# synced from @fretwork/i18n (see apps/web predev/prebuild)
+# synced from @fretwork/i18n (see apps/web + apps/desktop predev/prebuild)
 apps/web/public/locales/
+apps/desktop/src/renderer/public/locales/
 
 # turbo
 .turbo/

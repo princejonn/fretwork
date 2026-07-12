@@ -26,8 +26,8 @@ Full download-management UX (desktop). The `DownloadProvider` (from 6a) became t
   `already-exists` → done (no false failure). No nav item (top-bar button + widget are the entry points).
 - **PO VISUAL TODO:** desktop → download a few charts → the top-bar badge + bottom widget appear; open
   `/downloads` → list + clear actions; both hide once all successful; with the MiniPlayer active too, it
-  sits above the widget. **Deferred:** per-byte progress (store has no % yet — the bar is indeterminate/
-  count-based); cancel/retry; DownloadStatusBar/DownloadsTable stories+tests + 11 locales — commit sweep.
+  sits above the widget. **Per-byte progress: NOT WANTED (PO 2026-07-12)** — the indeterminate/count-based
+  bar is enough. **Deferred:** cancel/retry; DownloadStatusBar/DownloadsTable stories+tests + 11 locales — commit sweep.
 
 ## Bridge feature parity (backlog — raised 2026-07-12)
 
@@ -227,8 +227,22 @@ call — "makes most sense"). Investigate each at pickup.
       Bridge-parity "video-background download" TODO (needs the proxy to expose the with-video URL).
     - **PO VISUAL TODO:** desktop → a song → Download on a chart row (or the header) → it lands in your
       default library folder + the row's installed badge appears on the auto-rescan.
-    - **Next: Phase 6b — downloads-manager UX** (queue + Downloads page + top-bar counter + MiniPlayer-
-      stacked progress widget; the DownloadProvider is the seed). Then 7 (locales) / 8 (packaging).
+    - Phase 6b — downloads-manager UX: **DONE** (see the "Downloads manager (Phase 6b)" section above).
+  - **Phase 7 — locales in the desktop renderer (BUILT + verified for DEV/BUILD, UNCOMMITTED 2026-07-12).**
+    The 11 non-bundled locales now reach the desktop renderer. `apps/desktop/scripts/sync-locales.mjs`
+    copies `@fretwork/i18n/locales` → `src/renderer/public/locales` (predev/prebuild hooks, gitignored),
+    so electron-vite serves them at `/locales` in dev and bundles them into `out/renderer/locales` in the
+    build (the i18next http-backend fetches `/locales/{{lng}}/{{ns}}.json`, same as web). **Verified:** all
+    12 locale dirs land in `out/renderer/locales` (de-DE present). Dev serving is standard Vite public/
+    behaviour (identical to the working web setup). **PO VISUAL:** switch language in the desktop dev app →
+    translated copy loads.
+    - **⚠ PACKAGED still needs `app://` → folded into Phase 8.** In a packaged build the renderer loads via
+      `file://`, where the absolute `/locales/…` fetch resolves to the FS root and `file://` fetch is
+      blocked. The fix is the planned `app://` privileged protocol (serve the renderer + `/locales` from the
+      bundle, `loadURL("app://…")` in prod, + CSP) — it's only testable when packaged, so it rides Phase 8.
+    - **Next: Phase 8 — packaging** (electron-builder mac dmg/zip + the `app://` protocol so packaged
+      locales/CSP work). Full-video download (the `downloadVideos` setting) is the remaining refinement
+      (per-byte progress was dropped — PO doesn't want it).
   - **BACKLOG — manual song matcher (desktop).** ~1% of a library won't auto-match (not on enchor, or content
     differs). Surface those UNMATCHED installed charts as a list in the UI + let the PO manually pin each to a
     catalog song. Stored per-user (localStorage; syncs at Phase-2). Design the store shape (localPath →
