@@ -215,6 +215,7 @@
     "previewError": "Det gick inte att läsa in förhandsvisningen"
   },
   "a11y": {
+    "back": "Tillbaka",
     "openNav": "Öppna navigering",
     "clearFilter": "Rensa filter",
     "breadcrumb": "Brödsmulor",

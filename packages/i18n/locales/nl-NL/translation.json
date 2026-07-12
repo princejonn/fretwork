@@ -215,6 +215,7 @@
     "previewError": "Voorbeeld kon niet worden geladen"
   },
   "a11y": {
+    "back": "Terug",
     "openNav": "Navigatie openen",
     "clearFilter": "Filter wissen",
     "breadcrumb": "Kruimelpad",

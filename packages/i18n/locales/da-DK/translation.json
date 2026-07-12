@@ -215,6 +215,7 @@
     "previewError": "Forhåndsvisning kunne ikke indlæses"
   },
   "a11y": {
+    "back": "Tilbage",
     "openNav": "Åbn navigation",
     "clearFilter": "Ryd filter",
     "breadcrumb": "Brødkrumme",

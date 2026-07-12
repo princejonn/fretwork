@@ -9,6 +9,7 @@ import { Box, Typography } from "@mui/material";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { useHistoryBack } from "../hooks/use-history-back";
 import { useInstalledLibrary } from "../library/LibraryProvider";
 import { usePlatform } from "../platform/platform-context";
 
@@ -23,6 +24,7 @@ const PAGE_SIZE = 100;
 export const UnmatchedChartsPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { goBack, canGoBack } = useHistoryBack();
   const { libraryScanner } = usePlatform();
   const { entries } = useInstalledLibrary();
   const config = useConfig();
@@ -69,6 +71,8 @@ export const UnmatchedChartsPage = () => {
           { label: t("library.unmatchedTitle") },
         ]}
         onNavigate={navigate}
+        onBack={goBack}
+        canGoBack={canGoBack}
       />
       <Typography
         variant="h4"

@@ -215,6 +215,7 @@
     "previewError": "Preview failed to load"
   },
   "a11y": {
+    "back": "Back",
     "openNav": "Open navigation",
     "clearFilter": "Clear filter",
     "breadcrumb": "Breadcrumb",

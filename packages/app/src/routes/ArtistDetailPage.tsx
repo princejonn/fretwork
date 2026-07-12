@@ -9,12 +9,14 @@ import {
 import { Box, Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
+import { useHistoryBack } from "../hooks/use-history-back";
 import { useRequiredParams } from "../hooks/use-required-params";
 import { searchUrl } from "../utils/search-url";
 
 export const ArtistDetailPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { goBack, canGoBack } = useHistoryBack();
   const id = useParams().artistId ?? "";
   const artist = useArtist(id);
   const required = useRequiredParams();
@@ -30,6 +32,8 @@ export const ArtistDetailPage = () => {
           { label: artist.data?.name ?? "" },
         ]}
         onNavigate={navigate}
+        onBack={goBack}
+        canGoBack={canGoBack}
       />
 
       <DetailHeader

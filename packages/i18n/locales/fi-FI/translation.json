@@ -215,6 +215,7 @@
     "previewError": "Esikatselun lataus epäonnistui"
   },
   "a11y": {
+    "back": "Takaisin",
     "openNav": "Avaa navigointi",
     "clearFilter": "Tyhjennä suodatin",
     "breadcrumb": "Murupolku",

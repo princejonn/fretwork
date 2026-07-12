@@ -215,6 +215,7 @@
     "previewError": "Kunne ikke laste forhåndsvisningen"
   },
   "a11y": {
+    "back": "Tilbake",
     "openNav": "Åpne navigasjon",
     "clearFilter": "Tøm filter",
     "breadcrumb": "Brødsmuler",

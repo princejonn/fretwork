@@ -215,6 +215,7 @@
     "previewError": "No se pudo cargar la vista previa"
   },
   "a11y": {
+    "back": "Atrás",
     "openNav": "Abrir navegación",
     "clearFilter": "Borrar filtro",
     "breadcrumb": "Ruta de navegación",

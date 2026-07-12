@@ -215,6 +215,7 @@
     "previewError": "Impossibile caricare l’anteprima"
   },
   "a11y": {
+    "back": "Indietro",
     "openNav": "Apri navigazione",
     "clearFilter": "Cancella filtro",
     "breadcrumb": "Breadcrumb",

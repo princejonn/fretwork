@@ -215,6 +215,7 @@
     "previewError": "Vorschau konnte nicht geladen werden"
   },
   "a11y": {
+    "back": "Zurück",
     "openNav": "Navigation öffnen",
     "clearFilter": "Filter löschen",
     "breadcrumb": "Brotkrümel",

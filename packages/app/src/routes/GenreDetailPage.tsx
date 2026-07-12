@@ -15,6 +15,7 @@ import {
 import { Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
+import { useHistoryBack } from "../hooks/use-history-back";
 import { useRequiredParams } from "../hooks/use-required-params";
 import { SongCardContainer } from "../containers/SongCardContainer";
 import { searchUrl } from "../utils/search-url";
@@ -22,6 +23,7 @@ import { searchUrl } from "../utils/search-url";
 export const GenreDetailPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { goBack, canGoBack } = useHistoryBack();
   const id = useParams().genreId ?? "";
   const genre = useGenre(id);
   const required = useRequiredParams();
@@ -38,6 +40,8 @@ export const GenreDetailPage = () => {
           { label: genre.data?.name ?? "" },
         ]}
         onNavigate={navigate}
+        onBack={goBack}
+        canGoBack={canGoBack}
       />
 
       <DetailHeader

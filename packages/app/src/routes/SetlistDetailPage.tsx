@@ -12,12 +12,14 @@ import { Box, Button } from "@mui/material";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
+import { useHistoryBack } from "../hooks/use-history-back";
 import { SongCardContainer } from "../containers/SongCardContainer";
 
 export const SetlistDetailPage = () => {
   const { t } = useTranslation();
   const tk = t as unknown as (key: string) => string;
   const navigate = useNavigate();
+  const { goBack, canGoBack } = useHistoryBack();
   const id = useParams().setlistId ?? "";
 
   const setlist = useSetlist(id);
@@ -55,6 +57,8 @@ export const SetlistDetailPage = () => {
           { label: detail?.name ?? "" },
         ]}
         onNavigate={navigate}
+        onBack={goBack}
+        canGoBack={canGoBack}
       />
 
       <DetailHeader

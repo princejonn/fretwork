@@ -215,6 +215,7 @@
     "previewError": "Échec du chargement de l’aperçu"
   },
   "a11y": {
+    "back": "Retour",
     "openNav": "Ouvrir la navigation",
     "clearFilter": "Effacer le filtre",
     "breadcrumb": "Fil d’Ariane",

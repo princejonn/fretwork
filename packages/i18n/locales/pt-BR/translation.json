@@ -215,6 +215,7 @@
     "previewError": "Falha ao carregar a prévia"
   },
   "a11y": {
+    "back": "Voltar",
     "openNav": "Abrir navegação",
     "clearFilter": "Limpar filtro",
     "breadcrumb": "Trilha de navegação",

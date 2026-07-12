@@ -15,6 +15,7 @@ import { Fragment, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { buildChartRows } from "../utils/chart-rows";
+import { useHistoryBack } from "../hooks/use-history-back";
 import { useDownload } from "../download/DownloadProvider";
 import { useSettings } from "../hooks/use-settings";
 import { useInstalledLibrary } from "../library/LibraryProvider";
@@ -22,6 +23,7 @@ import { useInstalledLibrary } from "../library/LibraryProvider";
 export const SongDetailPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { goBack, canGoBack } = useHistoryBack();
   const songId = useParams().songId ?? "";
   const song = useSong(songId);
   const config = useConfig();
@@ -86,6 +88,8 @@ export const SongDetailPage = () => {
           { label: s?.name ?? "" },
         ]}
         onNavigate={navigate}
+        onBack={goBack}
+        canGoBack={canGoBack}
       />
 
       <DetailHeader

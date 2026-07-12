@@ -9,12 +9,14 @@ import {
 import { Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
+import { useHistoryBack } from "../hooks/use-history-back";
 import { useRequiredParams } from "../hooks/use-required-params";
 import { SongCardContainer } from "../containers/SongCardContainer";
 
 export const AlbumDetailPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { goBack, canGoBack } = useHistoryBack();
   const id = useParams().albumId ?? "";
   const album = useAlbum(id);
   const required = useRequiredParams();
@@ -39,6 +41,8 @@ export const AlbumDetailPage = () => {
           { label: album.data?.name ?? "" },
         ]}
         onNavigate={navigate}
+        onBack={goBack}
+        canGoBack={canGoBack}
       />
 
       <DetailHeader

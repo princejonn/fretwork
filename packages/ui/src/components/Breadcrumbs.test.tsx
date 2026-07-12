@@ -34,4 +34,39 @@ describe("Breadcrumbs", () => {
     screen.getByRole("button", { name: "Artists" }).click();
     expect(onNavigate).toHaveBeenCalledWith("/artists");
   });
+
+  it("shows no back button without onBack", () => {
+    renderCrumbs();
+    expect(screen.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
+  });
+
+  it("renders a back button that fires onBack when history exists", () => {
+    const onBack = vi.fn();
+    render(
+      <ThemeProvider theme={theme}>
+        <Breadcrumbs
+          items={[{ label: "Home", path: "/" }, { label: "Metallica" }]}
+          onBack={onBack}
+          canGoBack
+        />
+      </ThemeProvider>,
+    );
+    const back = screen.getByRole("button", { name: "Back" });
+    expect(back).toBeEnabled();
+    back.click();
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("disables the back button at the first history entry", () => {
+    render(
+      <ThemeProvider theme={theme}>
+        <Breadcrumbs
+          items={[{ label: "Home", path: "/" }, { label: "Metallica" }]}
+          onBack={vi.fn()}
+          canGoBack={false}
+        />
+      </ThemeProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Back" })).toBeDisabled();
+  });
 });

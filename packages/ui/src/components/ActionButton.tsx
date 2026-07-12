@@ -52,7 +52,6 @@ export const ActionButton = ({
     }
     sx={{
       fontWeight: 700,
-      borderRadius: 2,
       ...(size === "large" && { px: 3, py: 1.25 }),
     }}
   >
