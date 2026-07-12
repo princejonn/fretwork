@@ -66,9 +66,40 @@ worklog). Keep it current — same reflex as committing.
     folder = `/Users/jonn/Clone Hero/Songs` (1,736 songs).** PO to verify: Settings → add that folder via
     picker, mark default, toggle prefs, restart → persists (now in localStorage). Stories/tests + 11 locales at
     commit sweep.
-  - **Phase 5 NEXT (after 4 verified) — local library scan.** Expose `md5` on the chart DTO; desktop main runs
-    `scan-chart` over the library folders → installed md5 set; `FileSystemService`+`LibraryScanner` caps;
-    `installed?` badge in `ui` `ChartTableRow`. Then 6 (download), 7 (i18n/CSP+`app://`), 8 (packaging).
+  - **Phase 5 BUILT + VALIDATED, PENDING PO VISUAL, UNCOMMITTED (2026-07-12) — local library scan + "installed"
+    matching.** Content fingerprint (`chartFingerprint` in `@fretwork/core`: per-tier `noteCount:maxNps` +
+    top-level `song_length` + instrument set) matches the PO's real library. **End-to-end re-validated this
+    session against the live 93,323-chart dev DB: 1,715/1,731 scanned charts (99.1%) match a catalog
+    `contentKey`** — proving the proxy projection and the desktop scanner compute IDENTICAL keys. md5 fast-path
+    catches 21 (byte-identical). The ~0.9% unmatched = the BACKLOG manual-matcher item. Gotchas confirmed:
+    length is `ScannedChart.song_length` (TOP-LEVEL); `maxNps` coerced to `0` on BOTH sides when absent.
+    - **DONE this session (all UNCOMMITTED):**
+      - Contract: `contentKey` on `songChartSchema` AND the narrow `songCardChartSchema` (the narrow one is
+        needed so grid SongCards can show the owned badge — md5 stays on the full chart only, to keep the card
+        lean; `contentKey` alone covers ≥99%). `ChartLike` gained optional `md5?`/`contentKey?`.
+      - Proxy: `utils/chart-content-key.ts` (`contentKeysByChart`, instrument keys from `ChartInstrument` not
+        the denormalized facet) wired into BOTH projections (`project-songs.ts` search+detail, browse
+        `song-card-data.ts`).
+      - Scanner (`apps/desktop/src/main/scanner.ts`): `scanLibrary(folders) => {contentKeys, md5s}` via
+        scan-chart + `chartFingerprint` (pairs noteCounts↔maxNps by `instrument|difficulty`, count>0 only).
+      - Platform: `LibraryScanner.scan(folders) => InstalledLibrary`; desktop `library:scan` IPC +
+        `window.fretwork.library` preload bridge + `desktopLibraryScanner` injected into `desktopPlatform`.
+      - Client (`@fretwork/app`): `library/LibraryProvider.tsx` (`useInstalledLibrary`: scans
+        `settings.libraryFolders` via `platform.libraryScanner`, holds the Sets, `isChartInstalled`/
+        `isSongOwned`, `rescan`; gated on the capability → web is a no-op) mounted in FretworkApp's provider
+        stack. `SongCardContainer` auto-derives `inLibrary` from the scan (zero per-page wiring → every grid
+        lights up). `buildChartRows` takes an `isChartInstalled` predicate → per-row `installed`;
+        `SongDetailPage` passes it. `ChartTable`/`ChartTableRow` gained `installed?` → a green done-tick badge
+        (`song.installed`, en-GB only) in the row + stacked card.
+    - **PO VISUAL TODO:** desktop `npm run dev` against the proxy → Settings add `/Users/jonn/Clone Hero/Songs`
+      → owned badge on grid cards + the installed chart's row badge on song detail. Web should show NO badges.
+    - **Follow-ups / at commit sweep:** stories + tests + the other 11 locales (`song.installed`); LibraryProvider
+      unit test; a `SongCard`/`ChartTable` `installed` story. OPTIONAL: an owned badge on the song-detail HEADER
+      (no natural slot today; the per-chart row badge covers the intent). Then Phases 6 (download) / 7 (locales) / 8.
+  - **BACKLOG — manual song matcher (desktop).** ~1% of a library won't auto-match (not on enchor, or content
+    differs). Surface those UNMATCHED installed charts as a list in the UI + let the PO manually pin each to a
+    catalog song. Stored per-user (localStorage; syncs at Phase-2). Design the store shape (localPath →
+    songId/chartId overrides) when built; the auto-matcher should consult these overrides first.
 
 - **Code review / QA sweep DONE (2026-07-10).** 4 reviewer + a live smoke pass over the difficulty/pick/
   search-facet arc. Fixed (commits `c16fd5c`/`45d2544`): the **source-facet comma-CSV** corruption (now

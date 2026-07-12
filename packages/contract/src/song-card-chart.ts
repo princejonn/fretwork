@@ -23,6 +23,10 @@ export const songCardChartSchema = z.object({
   authors: z.array(z.string()),
   /** Any author is an official studio. */
   official: z.boolean(),
+  /** Version- and rename-proof content fingerprint (see `@fretwork/core` `chartFingerprint`) — lets a
+   *  song card show an "in your library" badge by matching the desktop scan's installed set. Same key
+   *  the full {@link import("./search-response.js").songChartSchema} carries. */
+  contentKey: z.string(),
   /** Problem severity counts, for the pick's tiebreak (fewer errors → warnings → info). */
   issues: z.array(
     z.object({

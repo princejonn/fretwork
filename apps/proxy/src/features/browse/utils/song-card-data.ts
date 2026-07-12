@@ -14,6 +14,7 @@ import {
   ChartIssue,
   SongLink,
 } from "../../../proteus/postgres/entities/index.js";
+import { contentKeysByChart } from "../../../utils/chart-content-key.js";
 import { loadLookups } from "../../search/queries/project-songs.js";
 
 export interface SongCardData {
@@ -108,6 +109,19 @@ export const loadSongCardData = async (
     issuesByChart.set(ci.chartId, arr);
   }
 
+  // Rename-proof content fingerprint per chart, so the desktop scan can flag installed songs.
+  const instrumentKeysByChart = new Map(
+    [...instrumentsByChart].map(([chartId, arr]) => [
+      chartId,
+      arr.map((i) => i.instrument),
+    ]),
+  );
+  const contentKeys = contentKeysByChart(
+    charts,
+    chartDifficulties,
+    instrumentKeysByChart,
+  );
+
   const chartsBySong = new Map<string, SongCardChart[]>();
   for (const chart of charts) {
     const arr = chartsBySong.get(chart.songId) ?? [];
@@ -116,6 +130,7 @@ export const loadSongCardData = async (
       authors: authorsByChart.get(chart.id) ?? [],
       official: officialCharts.has(chart.id),
       issues: issuesByChart.get(chart.id) ?? [],
+      contentKey: contentKeys.get(chart.id) ?? "",
     });
     chartsBySong.set(chart.songId, arr);
   }

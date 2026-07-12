@@ -21,6 +21,15 @@ export const songChartSchema = z.object({
   id: z.string(), // our lindorm id (cht_…)
   enchorChartId: z.number(), // stable chart identity (survives re-uploads); for /report
   downloadUrl: z.string(),
+  /** enchor's file-content MD5 (the `<md5>.sng` download identity). The desktop scanner matches an
+   *  installed chart's scan-chart md5 against this to flag "installed". Nullable only for pre-md5 rows
+   *  (backfilled); new ingests always carry it. */
+  md5: z.string().nullable(),
+  /** Version- and rename-proof content fingerprint (per-tier note counts + peak NPS, audio length,
+   *  instrument set — see `@fretwork/core` `chartFingerprint`). The desktop scanner builds the SAME key
+   *  from a local chart, so an installed chart is matched by set membership even when Bridge has renamed
+   *  its song.ini (which `md5` can't survive). The proxy always computes it. */
+  contentKey: z.string(),
   /** Enchor's content hash — doubles as the chart's VERSION marker: stable while the chart is
    *  unchanged, changes when the charter re-uploads. A client stores it at download time and compares
    *  to the current value (matched on the stable `enchorChartId`) to detect "an update is available".

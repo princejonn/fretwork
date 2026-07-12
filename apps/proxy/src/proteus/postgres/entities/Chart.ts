@@ -36,6 +36,14 @@ export class Chart extends BaseEntity {
   @Field("string")
   chartHash!: string;
 
+  /** enchor's file-content MD5 — the `<md5>.sng` download identity (computed via scan-chart). The
+   *  desktop scanner matches an installed chart's scan-chart md5 against this to flag "installed". A
+   *  persisted field (not derived from the download URL) so it survives an enchor URL-format change or a
+   *  self-hosted media cache. Nullable only for pre-md5 rows (one-time backfill); new ingests always set it. */
+  @Nullable()
+  @Field("string")
+  md5!: string | null;
+
   @Nullable()
   @Field("url")
   artUrl!: string | null;

@@ -7,6 +7,7 @@ describe("songCardChartSchema", () => {
       instruments: [{ instrument: "guitar" }, { instrument: "drums" }],
       authors: ["Harmonix", "Some Charter"],
       official: true,
+      contentKey: "100:5,200:6|213|drums,guitar",
       issues: [{ severity: "warning", count: 3 }],
     });
     expect(parsed.authors[0]).toBe("Harmonix");

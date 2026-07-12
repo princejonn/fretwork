@@ -6,6 +6,7 @@ const chart = (over: Partial<ChartInput>): ChartInput => ({
   enchorChartId: 1,
   downloadUrl: "https://files.enchor.us/m.sng",
   chartHash: "h",
+  md5: "m",
   artUrl: null,
   icon: null,
   source: null,

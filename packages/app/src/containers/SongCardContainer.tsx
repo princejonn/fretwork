@@ -2,6 +2,7 @@ import type { ChartLike } from "@fretwork/platform";
 import { SongCard, usePlayer } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
 import { useSongCardChart } from "../hooks/use-song-card-chart";
+import { useInstalledLibrary } from "../library/LibraryProvider";
 
 export interface SongCardContainerProps {
   id: string;
@@ -18,7 +19,8 @@ export interface SongCardContainerProps {
   selectable?: boolean;
   selected?: boolean;
   onSelectChange?: (selected: boolean) => void;
-  /** The song is already in the user's library (desktop scan) — shows a badge, hides the checkbox. */
+  /** Force the "in your library" badge on/off. Omit to derive it from the local library scan
+   *  (`isSongOwned` over the song's charts) — false everywhere on web (no scanner). */
   inLibrary?: boolean;
 }
 
@@ -36,12 +38,15 @@ export const SongCardContainer = ({
   selectable = false,
   selected = false,
   onSelectChange,
-  inLibrary = false,
+  inLibrary,
 }: SongCardContainerProps) => {
   const { t } = useTranslation();
   const { current, state, progress, play } = usePlayer();
+  const { isSongOwned } = useInstalledLibrary();
   const cardChart = useSongCardChart();
   const isCurrent = current?.id === id;
+  // Derive ownership from the local scan unless the caller forces it (bulk-select flows).
+  const owned = inLibrary ?? isSongOwned({ charts });
   const { instruments, difficulty, difficultyLabel, author, authorLabel, authorByLabel } =
     cardChart(charts ?? []);
 
@@ -68,7 +73,7 @@ export const SongCardContainer = ({
       selected={selected}
       onSelectChange={onSelectChange}
       selectLabel={t("song.select")}
-      inLibrary={inLibrary}
+      inLibrary={owned}
       inLibraryLabel={t("song.inLibrary")}
     />
   );

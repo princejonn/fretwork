@@ -257,6 +257,7 @@ export const loadCharts = async (
           enchorChartId: chart.enchorChartId,
           downloadUrl: chart.downloadUrl,
           chartHash: chart.chartHash,
+          md5: chart.md5,
           artUrl: chart.artUrl,
           icon: chart.icon,
           source: chart.source,

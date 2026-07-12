@@ -62,6 +62,8 @@ describe("toChartInput", () => {
 
     expect(chart.songKey).toBe("juliocesar|backtothefuture");
     expect(chart.variant).toBe("cover");
+    // md5 is persisted verbatim (the download identity the desktop scanner matches on).
+    expect(chart.md5).toBe("63d3ddd5f658dc1b23bb4733169cf338");
     expect(chart.authors).toEqual(["Pix_"]);
     expect(chart.instruments).toEqual([{ instrument: "guitar", rating: 3 }]);
     expect(chart.difficulties).toEqual([

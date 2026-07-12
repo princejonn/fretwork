@@ -17,6 +17,7 @@ import { LanguageSwitcherContainer } from "./containers/LanguageSwitcherContaine
 import { MiniPlayerContainer } from "./containers/MiniPlayerContainer";
 import { ThemeModeSwitcherContainer } from "./containers/ThemeModeSwitcherContainer";
 import { useNavItems } from "./hooks/nav";
+import { LibraryProvider } from "./library/LibraryProvider";
 import { PlatformProvider } from "./platform/platform-context";
 import { ChartPlayerProviderContainer } from "./player/ChartPlayerProviderContainer";
 import { PlayerProviderContainer } from "./player/PlayerProviderContainer";
@@ -71,6 +72,9 @@ const stackedProviders = [
   MediaExclusivityProvider,
   PlayerProviderContainer,
   ChartPlayerProviderContainer,
+  // Scans the local library (desktop) and holds the installed sets for the "installed" badges; a no-op
+  // (empty sets) on web, where there's no scanner capability.
+  LibraryProvider,
 ];
 
 export interface FretworkAppProps {

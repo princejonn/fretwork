@@ -109,6 +109,7 @@ describe("loadSongCardData", () => {
       ],
       authors: ["Harmonix", "SomeCharter"], // position 0 first
       official: true, // a credited author is an official studio
+      contentKey: expect.any(String), // rename-proof fingerprint (value covered by fingerprint tests)
       issues: [
         { severity: "error", count: 1 },
         { severity: "info", count: 42 }, // unknown code defaults to info
@@ -118,6 +119,7 @@ describe("loadSongCardData", () => {
       instruments: [{ instrument: "bass", difficulties: [], rating: null }], // no tiers, unknown
       authors: ["SomeCharter"],
       official: false,
+      contentKey: expect.any(String),
       issues: [],
     });
     expect(hasPreview.has("sng_1")).toBe(true);

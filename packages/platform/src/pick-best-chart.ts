@@ -7,6 +7,11 @@ export interface ChartLike {
   authors: string[];
   official: boolean;
   issues: { severity: "error" | "warning" | "info"; count: number }[];
+  /** Exact enchor download md5 (full `SongChart` only; absent on the narrow card chart). Lets the
+   *  library matcher flag an installed chart on the byte-identical fast path. */
+  md5?: string | null;
+  /** Rename-proof content fingerprint (both chart shapes carry it) — the library matcher's ~99% path. */
+  contentKey?: string;
 }
 
 /**

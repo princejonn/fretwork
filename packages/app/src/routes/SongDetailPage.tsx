@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { buildChartRows } from "../utils/chart-rows";
 import { useSettings } from "../hooks/use-settings";
+import { useInstalledLibrary } from "../library/LibraryProvider";
 
 export const SongDetailPage = () => {
   const { t } = useTranslation();
@@ -24,6 +25,7 @@ export const SongDetailPage = () => {
   const song = useSong(songId);
   const config = useConfig();
   const { settings } = useSettings();
+  const { isChartInstalled } = useInstalledLibrary();
   const player = usePlayer();
   const chartPlayer = useChartPlayer();
   const s = song.data;
@@ -38,8 +40,8 @@ export const SongDetailPage = () => {
   // (dropped by the filter, shown behind a collapsible bar), green-ring required instruments + the top
   // author, and pin the single chart we'd auto-download. See buildChartRows.
   const chartRows = useMemo(
-    () => buildChartRows(s?.charts ?? [], settings, instrumentMap),
-    [s?.charts, instrumentMap, settings],
+    () => buildChartRows(s?.charts ?? [], settings, instrumentMap, isChartInstalled),
+    [s?.charts, instrumentMap, settings, isChartInstalled],
   );
 
   // The pinned chart (the auto-download pick) drives the header View button — the player then renders

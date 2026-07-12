@@ -130,6 +130,7 @@ export type ChartInput = {
   enchorChartId: number;
   downloadUrl: string;
   chartHash: string;
+  md5: string;
   artUrl: string | null;
   icon: string | null;
   source: string | null;
@@ -256,6 +257,7 @@ export const toChartInput = (row: EnchorRow): ChartInput | null => {
     enchorChartId: row.chartId,
     downloadUrl: downloadUrl(row.md5, Boolean(row.hasVideoBackground)),
     chartHash: row.chartHash,
+    md5: row.md5,
     artUrl: artUrl(row.albumArtMd5 ?? null),
     icon: row.icon ? row.icon : null,
     source: row.packName?.trim() || null,

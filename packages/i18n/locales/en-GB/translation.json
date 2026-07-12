@@ -113,6 +113,7 @@
     "listen": "Listen",
     "select": "Select for download",
     "inLibrary": "In your library",
+    "installed": "Already in your library",
     "subscribe": "Subscribe",
     "instruments": "Instrument difficulty and intensity",
     "difficulties": "Difficulties: {{list}}",

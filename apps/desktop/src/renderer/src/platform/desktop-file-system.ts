@@ -1,10 +1,10 @@
-import type { FileSystemService } from "@fretwork/platform";
+import type { FileSystemService, LibraryScanner } from "@fretwork/platform";
 
-// The preload (contextBridge) exposes native ops on `window.fretwork.fs`; its shape IS a
-// FileSystemService (pickFolder over IPC; later has/scan/download).
+// The preload (contextBridge) exposes the native capability bridge on `window.fretwork` — the folder
+// picker (`fs`) and the library scan (`library`), each forwarding to main over IPC.
 declare global {
   interface Window {
-    fretwork: { fs: FileSystemService };
+    fretwork: { fs: FileSystemService; library: LibraryScanner };
   }
 }
 

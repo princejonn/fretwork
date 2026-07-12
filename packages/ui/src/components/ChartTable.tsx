@@ -1,3 +1,4 @@
+import DownloadDoneRoundedIcon from "@mui/icons-material/DownloadDoneRounded";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlineRounded";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
@@ -19,6 +20,7 @@ import {
   TableCell,
   TableContainer,
   TableRow,
+  Tooltip,
   Typography,
   useMediaQuery,
 } from "@mui/material";
@@ -76,6 +78,8 @@ export interface ChartTableRow {
   /** The pinned chart: the single one we'd auto-download under the user's settings. Green download
    *  button + a pinned-row accent; the ChartTable lifts it into its "Pinned" section. */
   highlighted?: boolean;
+  /** This exact chart is already in the local library (desktop scan) — shows an "installed" badge. */
+  installed?: boolean;
 }
 
 export interface ChartTableProps {
@@ -254,6 +258,22 @@ const IssueCell = ({ issues }: { issues: ChartTableIssue[] }) => {
   );
 };
 
+/** A small "already in your library" badge (green done-tick) for a chart the local scan matched.
+ *  Renders nothing when the chart isn't installed. Shared by the table row + the stacked card. */
+const InstalledBadge = ({ installed }: { installed?: boolean }) => {
+  const { t } = useTranslation();
+  if (!installed) return null;
+  return (
+    <Tooltip title={t("song.installed")}>
+      <DownloadDoneRoundedIcon
+        color="success"
+        fontSize="small"
+        sx={{ verticalAlign: "middle" }}
+      />
+    </Tooltip>
+  );
+};
+
 /** A chart's author credits, comma-joined, each name highlightable (top-priority green / preferred
  *  purple). Shared by the table row and the stacked card. */
 const AuthorNames = ({ authors }: { authors: ChartTableAuthor[] }) => (
@@ -366,6 +386,14 @@ const ChartRow = ({
           sx={{ fontWeight: 600 }}
         >
           <AuthorNames authors={row.authors} />
+          {row.installed ? (
+            <Box
+              component="span"
+              sx={{ ml: 0.5 }}
+            >
+              <InstalledBadge installed />
+            </Box>
+          ) : null}
         </Typography>
         {row.source ? (
           <Typography
@@ -466,6 +494,7 @@ const ChartCard = ({
         spacing={0.5}
         sx={{ flexShrink: 0, alignItems: "center" }}
       >
+        <InstalledBadge installed={row.installed} />
         {onWatch ? (
           <WatchButton
             chartId={row.id}

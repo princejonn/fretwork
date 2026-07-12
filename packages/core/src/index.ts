@@ -8,3 +8,4 @@ export * from "./artist.js";
 export * from "./album.js";
 export * from "./sort.js";
 export * from "./group-sections.js";
+export * from "./fingerprint.js";

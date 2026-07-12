@@ -112,6 +112,7 @@ export const buildChartRows = (
   charts: SongChart[],
   settings: Settings,
   instruments: Map<string, InstrumentInfo>,
+  isChartInstalled: (chart: SongChart) => boolean = () => false,
 ): ChartRows => {
   const requiredKeys = new Set(
     settings.instruments.filter((i) => i.required).map((i) => i.key),
@@ -158,6 +159,7 @@ export const buildChartRows = (
       severity: iss.severity,
     })),
     highlighted: chart.id === pinnedId,
+    installed: isChartInstalled(chart),
   });
 
   return {

@@ -28,6 +28,7 @@ import {
   Variant,
 } from "../../../proteus/postgres/entities/index.js";
 import type { Song } from "../../../proteus/postgres/entities/index.js";
+import { contentKeysByChart } from "../../../utils/chart-content-key.js";
 import { embedUrl } from "../../../utils/embed-url.js";
 import { DISPLAY_PROVIDERS } from "../../../utils/providers.js";
 import { fetchCoverTiles } from "../../../utils/setlist-cover-tiles.js";
@@ -109,11 +110,14 @@ const toSongChart = (
   official: boolean,
   instruments: SongChart["instruments"],
   issues: SongChart["issues"],
+  contentKey: string,
   lk: LookupMaps,
 ): SongChart => ({
   id: chart.id,
   enchorChartId: chart.enchorChartId,
   downloadUrl: chart.downloadUrl,
+  md5: chart.md5,
+  contentKey,
   chartHash: chart.chartHash,
   icon: chart.icon,
   authors,
@@ -152,7 +156,8 @@ const toCardChart = (
   official: boolean,
   instruments: SongCardChart["instruments"],
   issues: SongCardChart["issues"],
-): SongCardChart => ({ instruments, authors, official, issues });
+  contentKey: string,
+): SongCardChart => ({ instruments, authors, official, issues, contentKey });
 
 /**
  * Project a set of Songs with nested charts, links, and names — the shared song-level shape for both
@@ -309,6 +314,20 @@ export async function projectSongs(
     issuesByChart.set(ci.chartId, arr);
   }
 
+  // The rename-proof content fingerprint per chart (from its difficulty tiers + length + instruments),
+  // so the desktop scanner can flag installed charts by set membership.
+  const instrumentKeysByChart = new Map(
+    [...instrumentsByChart].map(([chartId, arr]) => [
+      chartId,
+      arr.map((i) => i.instrument),
+    ]),
+  );
+  const contentKeys = contentKeysByChart(
+    charts,
+    chartDifficulties,
+    instrumentKeysByChart,
+  );
+
   const chartsBySong = groupBy(charts, (c) => c.songId);
 
   // Song → setlist memberships, hydrated to what a compact setlist card needs (name + cover + count +
@@ -377,6 +396,7 @@ export async function projectSongs(
             severity,
             count,
           })),
+          contentKeys.get(chart.id) ?? "",
         ),
       );
       return { ...base, charts } satisfies SearchSong;
@@ -388,6 +408,7 @@ export async function projectSongs(
         officialCharts.has(chart.id),
         instrumentsByChart.get(chart.id) ?? [],
         issuesByChart.get(chart.id) ?? [],
+        contentKeys.get(chart.id) ?? "",
         lk,
       ),
     );
