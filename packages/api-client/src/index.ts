@@ -28,3 +28,4 @@ export { useSearchGenres } from "./hooks/use-search-genres";
 export { useSearchSetlists } from "./hooks/use-search-setlists";
 export { useSuggest, useResolveSuggest } from "./hooks/use-suggest";
 export { useConfig } from "./hooks/use-config";
+export { useLibrarySongs } from "./hooks/use-library-songs";

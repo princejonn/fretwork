@@ -29,6 +29,19 @@ Full download-management UX (desktop; the download capability is desktop-only). 
 PO wants these Bridge features; **prefer doing them automatically in the PROXY where possible** (PO's
 call — "makes most sense"). Investigate each at pickup.
 
+> **contentKey invariance (matters for all of these).** Video / album-art / lyrics enrichments do NOT
+> change a chart's `contentKey` — the fingerprint is per-tier note counts + peak NPS + audio length +
+> the **fret** instrument set, and scan-chart's `instruments`/`noteCounts` only ever cover the 10 fret
+> instruments (vocals/lyrics are separate `hasVocals`/`hasLyrics` booleans, video/art are just files).
+> So these edits change only the **md5**, never the contentKey → installed-matching keeps working with
+> zero backend maintenance. The ONLY thing that moves contentKey is a genuine **re-chart** (different
+> notes) or an **audio swap** (different length). If WE ever produce such a modified chart in the proxy,
+> recompute its contentKey and store it as an **additional** variant key — do NOT overwrite the original
+> (users who still have the unmodified enchor copy would then only match via the trigram name-fallback).
+> Corollary: **md5 adds no matching coverage** (every md5 hit is already a contentKey hit, and they're
+> OR'd so md5 can't even refine a contentKey false-positive) — kept only for future non-matching uses
+> (enchor's canonical file id, post-download integrity check, content-addressing if we ever host files).
+
 - [ ] **Video-background download.** Bridge downloads chart video backgrounds. We already have the
       `Chart.hasVideoBackground` flag + a `_novideo` download variant + a `settings.downloadVideos` pref
       (desktop). So this is mostly a **Phase-6 download-time** concern: when `downloadVideos` is on and a
@@ -157,6 +170,37 @@ call — "makes most sense"). Investigate each at pickup.
     - **NOTE — CLAUDE.md stale:** handlers use `ctx.db` (29 uses), NOT `ctx.proteus` (0). The "use
       ctx.proteus" convention in CLAUDE.md is outdated — fix the doc.
     - **At commit sweep:** resolve-library query test (exact + trigram + threshold), a loader content_key test.
+  - **Phase 5c — desktop Library page (BUILT + VALIDATED, UNCOMMITTED 2026-07-12).** PO pivoted from a
+    chart table to a **SONG GRID** (like browse): the Library is song-centric (matches the app + the
+    future web version, where **subscriptions are songs** — desktop=installed, web/authed=subscribed, same
+    view). Unmatched charts (no catalog song) live on a **separate `/library/unmatched` page**, reached
+    from a counter shown only when there are any.
+    - **Server:** `/v1/library/resolve` returns per-input `resolved[]` (`{songId, chartId|null}`, aligned;
+      null=unmatched; chartId only for exact content matches) + the owned sets. NEW **`POST
+/v1/library/songs`** (`{songIds,page,pageSize}` → `Paginated<BrowseSong>`, name-sorted) hydrates the
+      owned songs as browse cards, reusing `loadSongCardData`. Live: 1500 ids → 25 pages in 112ms.
+    - **Scanner/platform:** `ScannedLibraryChart` gained `charter`/`instruments`/`lengthSec`.
+    - **Client:** `LibraryProvider` exposes `entries: LibraryEntry[]` + the `ownedSongIds` set.
+      `LibraryPage` = `SongCard` grid over `useLibrarySongs([...ownedSongIds])` (server pagination,
+      `SongCardContainer` with `inLibrary={false}` since all are owned) + an "N charts not in catalog →"
+      button. `UnmatchedChartsPage` = the `ui/LibraryTable` over the `songId==null` entries (client
+      pagination). Nav "Library" gated on `libraryScanner`. en-GB i18n.
+    - **Live-verified:** full library → 1732/1732 resolved (1716 exact + 16 trigram, 0 unmatched) 179ms;
+      `/library/songs` paginates correctly. 18 turbo tasks green.
+    - **PO VISUAL TODO:** desktop `npm run dev` → **Library** nav → grid of your songs, click → detail; the
+      "N not in catalog" button → the unmatched table. **Deferred:** table/grid sort+filter+search (grid is
+      name-sorted); a global top-bar unmatched counter (PO floated it, like the downloads-manager pattern —
+      v1 puts it on the Library header); mobile cards; LibraryTable/LibraryPage story+test + 11 locales —
+      commit sweep.
+    - **⭐ FUTURE (Phase 2 users/OIDC) — Library goes to WEB too, for SUBSCRIPTIONS.** PO (2026-07-12):
+      "Library" isn't desktop-only long-term — on web (authed) it holds the user's **subscribed songs +
+      setlists**. So it becomes a dual-purpose "your stuff" surface: **desktop = locally-installed charts**
+      (today), **web/authed = subscriptions** (Phase 2), and desktop eventually shows both. **Gating will
+      broaden** from the current `platform.libraryScanner`-only to `libraryScanner OR authenticated`
+      (today's desktop-only gate is a v1 simplification — correct for now since no web subscriptions exist).
+      Subscription plumbing already stubbed: `SubscribeButton`, `ChartTable.onSubscribe`, `Chart.popularity`
+      (+1 on subscribe). When Phase 2 lands: add a subscribed-songs/setlists API + hook, and `LibraryPage`
+      becomes a container that shows Installed (desktop) and/or Subscriptions (authed) sections/tabs.
   - **BACKLOG — manual song matcher (desktop).** ~1% of a library won't auto-match (not on enchor, or content
     differs). Surface those UNMATCHED installed charts as a list in the UI + let the PO manually pin each to a
     catalog song. Stored per-user (localStorage; syncs at Phase-2). Design the store shape (localPath →

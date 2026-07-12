@@ -80,6 +80,12 @@ const scanDir = async (dir: string): Promise<ScannedLibraryChart | null> => {
       md5: scanned.md5,
       name: scanned.name ?? "",
       artist: scanned.artist ?? "",
+      charter: scanned.charter ?? "",
+      instruments: scanned.notesData?.instruments ?? [],
+      lengthSec:
+        typeof scanned.song_length === "number"
+          ? Math.round(scanned.song_length / 1000)
+          : null,
     };
   } catch {
     return null;

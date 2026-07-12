@@ -1,6 +1,7 @@
 {
   "nav": {
     "home": "Home",
+    "library": "Library",
     "search": "Search",
     "genres": "Genres",
     "artists": "Artists",
@@ -8,6 +9,24 @@
     "setlists": "Setlists",
     "festival": "Festival",
     "settings": "Settings"
+  },
+  "library": {
+    "title": "Your library",
+    "colTitle": "Title",
+    "colArtist": "Artist",
+    "colCharter": "Charter",
+    "colInstruments": "Instruments",
+    "colLength": "Length",
+    "untitled": "Untitled",
+    "empty": "No matched songs in your library yet.",
+    "desktopOnly": "Your local library is available in the desktop app.",
+    "noFolders": "Add a library folder in Settings to see your installed charts.",
+    "scanning": "Scanning your library…",
+    "unmatchedCount_one": "{{count, number}} chart not in catalog",
+    "unmatchedCount_other": "{{count, number}} charts not in catalog",
+    "unmatchedTitle": "Charts not in the catalog",
+    "unmatchedHelp": "These local charts didn't match a catalog song — they may be custom charts, or differ from the catalog's copy.",
+    "allMatched": "Every chart in your library matched the catalog."
   },
   "home": {
     "recent": "Recently updated",

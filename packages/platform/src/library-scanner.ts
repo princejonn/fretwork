@@ -10,9 +10,13 @@ export interface ScannedLibraryChart {
   contentKey: string | null;
   /** scan-chart md5 (the byte-identical fast path, client-side only). */
   md5: string;
-  /** song.ini title/artist — the trigram-fallback keys for the resolve endpoint. */
+  /** song.ini title/artist — the trigram-fallback keys for the resolve endpoint + Library table. */
   name: string;
   artist: string;
+  /** Charter credit + charted instruments + audio length — display columns for the desktop Library page. */
+  charter: string;
+  instruments: string[];
+  lengthSec: number | null;
 }
 
 export interface LibraryScanner {

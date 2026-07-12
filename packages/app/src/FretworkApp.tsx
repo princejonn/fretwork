@@ -30,11 +30,13 @@ import { FestivalPage } from "./routes/FestivalPage";
 import { GenreDetailPage } from "./routes/GenreDetailPage";
 import { GenresPage } from "./routes/GenresPage";
 import { HomePage } from "./routes/HomePage";
+import { LibraryPage } from "./routes/LibraryPage";
 import { SearchPage } from "./routes/SearchPage";
 import { SetlistDetailPage } from "./routes/SetlistDetailPage";
 import { SetlistsPage } from "./routes/SetlistsPage";
 import { SettingsPage } from "./routes/SettingsPage";
 import { SongDetailPage } from "./routes/SongDetailPage";
+import { UnmatchedChartsPage } from "./routes/UnmatchedChartsPage";
 import { CombineProviders } from "./utils/combine-providers";
 
 const Shell: FC<PropsWithChildren> = ({ children }) => {
@@ -151,6 +153,14 @@ export const FretworkApp: FC<FretworkAppProps> = ({
                   <Route
                     path="/songs/:songId"
                     element={<SongDetailPage />}
+                  />
+                  <Route
+                    path="/library"
+                    element={<LibraryPage />}
+                  />
+                  <Route
+                    path="/library/unmatched"
+                    element={<UnmatchedChartsPage />}
                   />
                   <Route
                     path="/settings"

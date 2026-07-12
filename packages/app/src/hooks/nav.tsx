@@ -2,11 +2,13 @@ import AlbumIcon from "@mui/icons-material/Album";
 import CategoryIcon from "@mui/icons-material/Category";
 import FestivalIcon from "@mui/icons-material/Festival";
 import HomeIcon from "@mui/icons-material/Home";
+import LibraryMusicIcon from "@mui/icons-material/LibraryMusic";
 import PersonIcon from "@mui/icons-material/Person";
 import QueueMusicIcon from "@mui/icons-material/QueueMusic";
 import SettingsIcon from "@mui/icons-material/Settings";
 import type { NavEntry } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
+import { usePlatform } from "../platform/platform-context";
 
 // Sidebar nav (Spotify-like), labels translated, grouped by dividers: home, curated
 // (festival/setlists), the catalog dimensions (artists/albums/genres), then settings. Search is NOT a
@@ -14,8 +16,13 @@ import { useTranslation } from "react-i18next";
 // very bottom (the shell's footer).
 export const useNavItems = (): NavEntry[] => {
   const { t } = useTranslation();
+  // The local Library is desktop-only — shown iff the host provides a library scanner.
+  const { libraryScanner } = usePlatform();
   return [
     { label: t("nav.home"), path: "/", icon: <HomeIcon /> },
+    ...(libraryScanner
+      ? [{ label: t("nav.library"), path: "/library", icon: <LibraryMusicIcon /> }]
+      : []),
     { divider: true },
     { label: t("nav.festival"), path: "/festival", icon: <FestivalIcon /> },
     { label: t("nav.setlists"), path: "/setlists", icon: <QueueMusicIcon /> },

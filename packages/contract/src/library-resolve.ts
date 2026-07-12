@@ -20,12 +20,33 @@ export const libraryResolveRequestSchema = z.object({
 });
 export type LibraryResolveRequest = z.infer<typeof libraryResolveRequestSchema>;
 
-/** `POST /v1/library/resolve` response — which catalog songs/charts the manifest owns. `ownedChartIds`
- *  are exact (contentKey/md5) matches; `ownedSongIds` also includes trigram name-matched songs (which
- *  resolve to a song, not a specific chart). The client flags a song owned when its id is in
- *  `ownedSongIds`, and a chart installed when its id is in `ownedChartIds`. */
+/** One manifest chart's best catalog match. `chartId` is the specific catalog chart for an exact
+ *  content match; null for a trigram (song-only) match, where content differs so no single chart is
+ *  identified. */
+export const libraryChartMatchSchema = z.object({
+  songId: z.string(),
+  chartId: z.string().nullable(),
+});
+export type LibraryChartMatch = z.infer<typeof libraryChartMatchSchema>;
+
+/** `POST /v1/library/resolve` response. `ownedChartIds` = exact content matches; `ownedSongIds` also
+ *  includes trigram name-matched songs — the client flags a song owned / chart installed by id
+ *  membership. `resolved` is the per-input-chart best match, **same order + length as the request
+ *  `charts`** (null = unmatched) — the desktop Library page uses it to link each local chart to its
+ *  catalog song. */
 export const libraryResolveResponseSchema = z.object({
   ownedSongIds: z.array(z.string()),
   ownedChartIds: z.array(z.string()),
+  resolved: z.array(libraryChartMatchSchema.nullable()),
 });
 export type LibraryResolveResponse = z.infer<typeof libraryResolveResponseSchema>;
+
+/** `POST /v1/library/songs` request — the owned song ids (from resolve) to hydrate as a browse-shaped
+ *  page for the desktop Library song grid. Paginated server-side (name asc), so the DOM only holds one
+ *  page. Response is the shared `SongsResponse` (`Paginated<BrowseSong>`). */
+export const librarySongsRequestSchema = z.object({
+  songIds: z.array(z.string()).max(20000),
+  page: z.number().int().min(1).default(1),
+  pageSize: z.number().int().min(1).max(250).default(100),
+});
+export type LibrarySongsRequest = z.infer<typeof librarySongsRequestSchema>;

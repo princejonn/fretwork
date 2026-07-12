@@ -1,6 +1,6 @@
 import { useApiClient } from "@fretwork/api-client";
 import type { LibraryResolveResponse } from "@fretwork/contract";
-import type { ChartLike } from "@fretwork/platform";
+import type { ChartLike, ScannedLibraryChart } from "@fretwork/platform";
 import {
   createContext,
   useCallback,
@@ -29,7 +29,17 @@ export interface SongForLibrary {
   charts?: ChartLike[];
 }
 
+/** One local chart in the library, with its catalog match (from the resolve endpoint). `songId` is set
+ *  when matched (exact or trigram); `chartId` only for an exact content match. The desktop Library page
+ *  renders these. */
+export interface LibraryEntry extends ScannedLibraryChart {
+  songId: string | null;
+  chartId: string | null;
+}
+
 interface LibraryContextState {
+  /** Every scanned local chart + its catalog match — the desktop Library page's data. */
+  entries: LibraryEntry[];
   /** Inline match sets from the local scan (immediate, cover ~99%). */
   contentKeys: ReadonlySet<string>;
   md5s: ReadonlySet<string>;
@@ -54,6 +64,7 @@ type LibraryContextValue = LibraryContextState & LibraryContextFunctions;
 
 const EMPTY: ReadonlySet<string> = new Set();
 const initialState: LibraryContextState = {
+  entries: [],
   contentKeys: EMPTY,
   md5s: EMPTY,
   ownedSongIds: EMPTY,
@@ -99,13 +110,25 @@ export const LibraryProvider: FC<PropsWithChildren> = ({ children }) => {
       try {
         const charts = await libraryScanner.scan(folders);
         if (cancelled) return;
-        // Inline sets are ready immediately — badges for the ~99% show before the resolve round-trip.
+        // Inline sets + base entries are ready immediately — badges + the Library table (unmatched)
+        // render before the resolve round-trip fills in the catalog matches.
         const contentKeys = new Set(
           charts.map((c) => c.contentKey).filter((k): k is string => Boolean(k)),
         );
         const md5s = new Set(charts.map((c) => c.md5));
-        setState({ ...initialState, contentKeys, md5s, scanning: true });
-        // Resolve the fuzzy tail + authoritative ids server-side.
+        const baseEntries: LibraryEntry[] = charts.map((c) => ({
+          ...c,
+          songId: null,
+          chartId: null,
+        }));
+        setState({
+          ...initialState,
+          entries: baseEntries,
+          contentKeys,
+          md5s,
+          scanning: true,
+        });
+        // Resolve the fuzzy tail + authoritative ids + per-chart matches server-side.
         const { data } = await client.post<LibraryResolveResponse>(
           "/v1/library/resolve",
           {
@@ -120,6 +143,11 @@ export const LibraryProvider: FC<PropsWithChildren> = ({ children }) => {
         );
         if (cancelled) return;
         setState({
+          entries: charts.map((c, i) => ({
+            ...c,
+            songId: data.resolved[i]?.songId ?? null,
+            chartId: data.resolved[i]?.chartId ?? null,
+          })),
           contentKeys,
           md5s,
           ownedSongIds: new Set(data.ownedSongIds),

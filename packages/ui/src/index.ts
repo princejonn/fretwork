@@ -123,6 +123,12 @@ export {
   type ChartPreviewStatus,
 } from "./components/ChartPreviewPlayer";
 export { PaginationBar, type PaginationBarProps } from "./components/PaginationBar";
+export {
+  LibraryTable,
+  type LibraryTableProps,
+  type LibraryTableRow,
+  type LibraryTableInstrument,
+} from "./components/LibraryTable";
 export { SectionPager, type SectionPagerProps } from "./components/SectionPager";
 export { RangeField, type RangeFieldProps } from "./components/RangeField";
 export { TextFilterField, type TextFilterFieldProps } from "./components/TextFilterField";
