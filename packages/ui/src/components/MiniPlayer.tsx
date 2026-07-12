@@ -28,6 +28,9 @@ export interface MiniPlayerProps {
   playLabel?: string;
   pauseLabel?: string;
   closeLabel?: string;
+  /** Extra px added to the bottom offset, so the MiniPlayer stacks ABOVE the download status widget
+   *  when both are shown. */
+  bottomOffset?: number;
 }
 
 /** The persistent now-playing bar, pinned bottom-right, that outlives route changes. Horizontal,
@@ -46,6 +49,7 @@ export const MiniPlayer = ({
   playLabel,
   pauseLabel,
   closeLabel,
+  bottomOffset = 0,
 }: MiniPlayerProps) => {
   const meta = providerMeta(provider ?? "");
   return (
@@ -54,7 +58,7 @@ export const MiniPlayer = ({
       sx={{
         position: "fixed",
         right: 16,
-        bottom: 16,
+        bottom: 16 + bottomOffset,
         zIndex: (theme) => theme.zIndex.snackbar,
         width: { xs: "calc(100vw - 32px)", sm: 360 },
         borderRadius: 2,

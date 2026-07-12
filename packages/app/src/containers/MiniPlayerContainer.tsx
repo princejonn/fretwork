@@ -2,8 +2,9 @@ import { MiniPlayer, usePlayer } from "@fretwork/ui";
 import { useTranslation } from "react-i18next";
 
 /** Renders the persistent MiniPlayer from the app-wide player, or nothing when idle. Mounted once at
- *  the app root (outside the router) so it survives navigation. */
-export const MiniPlayerContainer = () => {
+ *  the app root (outside the router) so it survives navigation. `bottomOffset` lifts it above the
+ *  download status widget when both are shown. */
+export const MiniPlayerContainer = ({ bottomOffset = 0 }: { bottomOffset?: number }) => {
   const { t } = useTranslation();
   const { current, state, progress, toggle, close } = usePlayer();
   if (!current) return null;
@@ -21,6 +22,7 @@ export const MiniPlayerContainer = () => {
       playLabel={t("listen.play")}
       pauseLabel={t("listen.pause")}
       closeLabel={t("player.close")}
+      bottomOffset={bottomOffset}
     />
   );
 };

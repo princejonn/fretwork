@@ -286,10 +286,20 @@
     }
   },
   "download": {
-    "done": "Downloaded {{name}}",
-    "alreadyExists": "That chart is already in your library.",
+    "title": "Downloads",
     "noFolder": "Add a library folder in Settings first.",
-    "failed": "Download failed — please try again."
+    "activeCount_one": "Downloading {{count, number}} chart",
+    "activeCount_other": "Downloading {{count, number}} charts",
+    "failedCount_one": "{{count, number}} download failed",
+    "failedCount_other": "{{count, number}} downloads failed",
+    "clearSuccessful": "Clear successful",
+    "clearAll": "Clear all",
+    "empty": "No downloads yet.",
+    "status": {
+      "downloading": "Downloading",
+      "done": "Done",
+      "error": "Failed"
+    }
   },
   "severity": {
     "error": "Errors",

@@ -36,6 +36,9 @@ export interface AppShellProps extends PropsWithChildren {
   /** The global search input — a sticky top bar on desktop, an expanding field (behind a search
    *  icon) in the mobile top bar. Injected by the app so `ui` stays router-agnostic. */
   search?: ReactNode;
+  /** A trailing action in the top bar, beside search (e.g. the downloads entry button). Shown only when
+   *  the app provides one. */
+  headerAction?: ReactNode;
   /** Pinned to the bottom of the sidebar (e.g. a language switcher). */
   sidebarFooter?: ReactNode;
 }
@@ -61,6 +64,7 @@ export const AppShell: FC<AppShellProps> = ({
   activePath,
   onNavigate,
   search,
+  headerAction,
   sidebarFooter,
   children,
 }) => {
@@ -151,6 +155,7 @@ export const AppShell: FC<AppShellProps> = ({
                     Fretwork
                   </Typography>
                   <Box sx={{ flexGrow: 1 }} />
+                  {headerAction}
                   {search ? (
                     <IconButton
                       edge="end"
@@ -188,7 +193,7 @@ export const AppShell: FC<AppShellProps> = ({
           flexDirection: "column",
         }}
       >
-        {isDesktop && search ? (
+        {isDesktop && (search || headerAction) ? (
           <Box
             sx={{
               position: "sticky",
@@ -199,9 +204,13 @@ export const AppShell: FC<AppShellProps> = ({
               borderColor: "divider",
               px: 3,
               py: 1.5,
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
             }}
           >
-            {search}
+            <Box sx={{ flexGrow: 1, minWidth: 0 }}>{search}</Box>
+            {headerAction}
           </Box>
         ) : null}
         {!isDesktop && <Toolbar />}

@@ -129,6 +129,16 @@ export {
   type LibraryTableRow,
   type LibraryTableInstrument,
 } from "./components/LibraryTable";
+export {
+  DownloadStatusBar,
+  type DownloadStatusBarProps,
+} from "./components/DownloadStatusBar";
+export {
+  DownloadsTable,
+  type DownloadsTableProps,
+  type DownloadTableRow,
+  type DownloadRowStatus,
+} from "./components/DownloadsTable";
 export { SectionPager, type SectionPagerProps } from "./components/SectionPager";
 export { RangeField, type RangeFieldProps } from "./components/RangeField";
 export { TextFilterField, type TextFilterFieldProps } from "./components/TextFilterField";

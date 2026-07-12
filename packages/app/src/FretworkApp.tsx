@@ -12,11 +12,13 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { ChartPlayerContainer } from "./containers/ChartPlayerContainer";
+import { DownloadIndicatorContainer } from "./containers/DownloadIndicatorContainer";
+import { DownloadStatusBarContainer } from "./containers/DownloadStatusBarContainer";
 import { GlobalSearchContainer } from "./containers/GlobalSearchContainer";
 import { LanguageSwitcherContainer } from "./containers/LanguageSwitcherContainer";
 import { MiniPlayerContainer } from "./containers/MiniPlayerContainer";
 import { ThemeModeSwitcherContainer } from "./containers/ThemeModeSwitcherContainer";
-import { DownloadProvider } from "./download/DownloadProvider";
+import { DownloadProvider, useDownload } from "./download/DownloadProvider";
 import { useNavItems } from "./hooks/nav";
 import { LibraryProvider } from "./library/LibraryProvider";
 import { PlatformProvider } from "./platform/platform-context";
@@ -30,6 +32,7 @@ import { ArtistsPage } from "./routes/ArtistsPage";
 import { FestivalPage } from "./routes/FestivalPage";
 import { GenreDetailPage } from "./routes/GenreDetailPage";
 import { GenresPage } from "./routes/GenresPage";
+import { DownloadsPage } from "./routes/DownloadsPage";
 import { HomePage } from "./routes/HomePage";
 import { LibraryPage } from "./routes/LibraryPage";
 import { SearchPage } from "./routes/SearchPage";
@@ -44,6 +47,8 @@ const Shell: FC<PropsWithChildren> = ({ children }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const navItems = useNavItems();
+  // The download status widget sits at the bottom; lift the MiniPlayer above it when both are shown.
+  const { visible: downloadsVisible } = useDownload();
   return (
     <>
       <AppShell
@@ -51,6 +56,7 @@ const Shell: FC<PropsWithChildren> = ({ children }) => {
         activePath={pathname}
         onNavigate={(path) => navigate(path)}
         search={<GlobalSearchContainer />}
+        headerAction={<DownloadIndicatorContainer />}
         sidebarFooter={
           <Stack spacing={0.5}>
             <ThemeModeSwitcherContainer />
@@ -61,8 +67,10 @@ const Shell: FC<PropsWithChildren> = ({ children }) => {
         {children}
       </AppShell>
       {/* Fixed overlays, rendered outside <Routes> so they survive navigation. The audio MiniPlayer
-          and the chart player are mutually exclusive (media-exclusivity coordinator). */}
-      <MiniPlayerContainer />
+          and the chart player are mutually exclusive (media-exclusivity coordinator); the download
+          widget is independent and stacks below the MiniPlayer. */}
+      <MiniPlayerContainer bottomOffset={downloadsVisible ? 72 : 0} />
+      <DownloadStatusBarContainer />
       <ChartPlayerContainer />
     </>
   );
@@ -164,6 +172,10 @@ export const FretworkApp: FC<FretworkAppProps> = ({
                   <Route
                     path="/library/unmatched"
                     element={<UnmatchedChartsPage />}
+                  />
+                  <Route
+                    path="/downloads"
+                    element={<DownloadsPage />}
                   />
                   <Route
                     path="/settings"

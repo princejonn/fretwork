@@ -8,21 +8,26 @@ is the chronological _done_ + decisions history (read it after a compact to catc
 Discipline: add a line as soon as a thread is raised; tick/delete it when done (move milestones to the
 worklog). Keep it current — same reflex as committing.
 
-## Downloads manager (backlog — raised 2026-07-12; rides Phase 6 download)
+## Downloads manager (Phase 6b) — BUILT + green, PENDING PO VISUAL, UNCOMMITTED (2026-07-12)
 
-Full download-management UX (desktop; the download capability is desktop-only). Spec from PO:
+Full download-management UX (desktop). The `DownloadProvider` (from 6a) became the store.
 
-- [ ] **Downloads page** (full page) listing every download with its status. Two actions: **"Clear all
-      successful"** and **"Clear all"** (clears all statuses). One row per download.
-- [ ] **Top-right entry button** next to the global search — links to the Downloads page. Shown ONLY
-      while there are ongoing downloads OR non-cleared FAILED downloads; hidden once everything's cleared/ok.
-- [ ] **Mini download-status widget** (progress bar + counter) pinned over the content, MiniPlayer-style.
-      Must NOT compete with the MiniPlayer: when both are active the **MiniPlayer sits ABOVE** the download
-      widget. Clicking the widget → the Downloads page. Same visibility rule as the button (ongoing OR
-      uncleared failures → show; all-successful → hide both).
-- Needs a download-state store (queue + per-item status: pending/active/done/failed) — desktop download
-  service (Phase 6) feeds it. PO tied the page to "when we implement login", but the manager itself is
-  desktop-local and doesn't require auth; login only adds cross-device history later.
+- [x] **Downloads page** (`/downloads`) — `ui/DownloadsTable`: one row per attempt (title · artist/charter ·
+      status), **"Clear successful"** + **"Clear all"** (clear-all keeps in-flight rows). Bound to the store.
+- [x] **Top-right entry button** (`DownloadIndicatorContainer`) in the new `AppShell.headerAction` slot
+      (beside search, desktop + mobile) — badged with the count, → `/downloads`. Shown only while `visible`
+      (any active OR uncleared-failed); hidden otherwise.
+- [x] **Bottom status widget** (`ui/DownloadStatusBar` via `DownloadStatusBarContainer`) — MiniPlayer-style
+      fixed bottom-right: counter + indeterminate bar while active, click → `/downloads`. **MiniPlayer stacks
+      ABOVE it** via a new `MiniPlayer.bottomOffset` (Shell passes 72 when the widget is visible). Same
+      visibility rule.
+- **Store:** `DownloadProvider` holds `items: DownloadItem[]` (newest-first, status downloading/done/error),
+  `active`/`failed`/`visible`, `download` (enqueues + runs + rescans on success), `clearSuccessful`/`clearAll`.
+  `already-exists` → done (no false failure). No nav item (top-bar button + widget are the entry points).
+- **PO VISUAL TODO:** desktop → download a few charts → the top-bar badge + bottom widget appear; open
+  `/downloads` → list + clear actions; both hide once all successful; with the MiniPlayer active too, it
+  sits above the widget. **Deferred:** per-byte progress (store has no % yet — the bar is indeterminate/
+  count-based); cancel/retry; DownloadStatusBar/DownloadsTable stories+tests + 11 locales — commit sweep.
 
 ## Bridge feature parity (backlog — raised 2026-07-12)
 
