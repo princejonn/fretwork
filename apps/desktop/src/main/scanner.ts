@@ -1,16 +1,10 @@
 import { chartFingerprint } from "@fretwork/core";
+import type { ScannedLibraryChart } from "@fretwork/platform";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { scanChartFolder, type ScannedChart } from "scan-chart";
 
 const CHART_FILE = /\.(chart|mid)$/i;
-
-/** The installed sets a scan yields — the two keys the client matches a catalog chart against:
- *  the rename-proof content fingerprint (the ~99% path) and the exact scan-chart md5 (fast path). */
-export interface InstalledLibrary {
-  contentKeys: string[];
-  md5s: string[];
-}
 
 // A directory is a CHART folder if it holds a song.ini or a .chart/.mid. (`.sng` archives are a
 // separate case — deferred; the common CH library is folder-based.)
@@ -67,11 +61,10 @@ const contentKeyOf = (scanned: ScannedChart): string | null => {
   });
 };
 
-// Scan one chart folder into its md5 + content key. scan-chart reads every file (incl. audio) to hash,
-// so the caller bounds concurrency. Null if the folder can't be scanned (corrupt / not a chart).
-const scanDir = async (
-  dir: string,
-): Promise<{ md5: string | null; contentKey: string | null } | null> => {
+// Scan one chart folder into a library record (md5 + content key + song name/artist). scan-chart reads
+// every file (incl. audio) to hash, so the caller bounds concurrency. Null if the folder can't be
+// scanned (corrupt / not a chart) or produced no md5 (nothing to key on).
+const scanDir = async (dir: string): Promise<ScannedLibraryChart | null> => {
   try {
     const names = await readdir(dir);
     const files = await Promise.all(
@@ -81,7 +74,13 @@ const scanDir = async (
       })),
     );
     const scanned = scanChartFolder(files);
-    return { md5: scanned.md5 ?? null, contentKey: contentKeyOf(scanned) };
+    if (!scanned.md5) return null;
+    return {
+      contentKey: contentKeyOf(scanned),
+      md5: scanned.md5,
+      name: scanned.name ?? "",
+      artist: scanned.artist ?? "",
+    };
   } catch {
     return null;
   }
@@ -108,21 +107,13 @@ const mapPool = async <T, R>(
 };
 
 /**
- * Scan the given library folders and return the installed chart keys — the content fingerprints (the
- * rename-proof ~99% match) plus the exact scan-chart md5s (fast path). The client flags a catalog chart
- * "installed" when its `contentKey` or `md5` is in these sets. Folder charts only for now (`.sng`
- * deferred).
+ * Scan the given library folders and return one record per installed chart (content key + md5 + song
+ * name/artist). The renderer builds its inline contentKey/md5 sets AND the `/v1/library/resolve`
+ * manifest from these. Folder charts only for now (`.sng` deferred).
  */
-export const scanLibrary = async (folders: string[]): Promise<InstalledLibrary> => {
+export const scanLibrary = async (folders: string[]): Promise<ScannedLibraryChart[]> => {
   const dirs: string[] = [];
   for (const folder of folders) await collectChartDirs(folder, dirs);
   const scanned = await mapPool(dirs, 6, scanDir);
-  const contentKeys = new Set<string>();
-  const md5s = new Set<string>();
-  for (const result of scanned) {
-    if (!result) continue;
-    if (result.contentKey) contentKeys.add(result.contentKey);
-    if (result.md5) md5s.add(result.md5);
-  }
-  return { contentKeys: [...contentKeys], md5s: [...md5s] };
+  return scanned.filter((r): r is ScannedLibraryChart => r !== null);
 };

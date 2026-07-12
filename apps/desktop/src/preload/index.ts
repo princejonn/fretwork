@@ -1,4 +1,4 @@
-import type { InstalledLibrary } from "@fretwork/platform";
+import type { ScannedLibraryChart } from "@fretwork/platform";
 import { contextBridge, ipcRenderer } from "electron";
 
 // The typed capability bridge exposed on `window.fretwork`. contextIsolation means the renderer only
@@ -9,7 +9,7 @@ const api = {
     pickFolder: (): Promise<string | null> => ipcRenderer.invoke("fs:pickFolder"),
   },
   library: {
-    scan: (folders: string[]): Promise<InstalledLibrary> =>
+    scan: (folders: string[]): Promise<ScannedLibraryChart[]> =>
       ipcRenderer.invoke("library:scan", folders),
   },
 };

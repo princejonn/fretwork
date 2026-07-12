@@ -31,10 +31,11 @@ A caching proxy over `api.enchor.us` for Clone Hero chart search/download — th
 - TypeScript ESM, zod 4, Node ≥24, vitest. ORM: `@lindorm/proteus`; HTTP framework:
   `@lindorm/pylon` (Koa). `@lindorm/*` are registry-installed at `^` (not `file:` links).
 - Prefer `@lindorm/is` over `typeof`, `@lindorm/utils` over hand-rolling; one util per file.
-- Don't alias `ctx`'s injected capabilities to locals — use `ctx.proteus.…` / `ctx.logger.…` /
-  `ctx.aegis` / `ctx.amphora` inline (no `const proteus = ctx.proteus`). Keep the
-  `if (!ctx.proteus) throw` guard — TS narrows `ctx.proteus` non-null across the awaits. Destructuring
-  the request payload/state IS fine: `const { a, b } = ctx.data` / `const { e } = ctx.state`.
+- Don't alias `ctx`'s injected capabilities to locals — use `ctx.db.…` (the proteus session, set as
+  `db: proteusSource` in `pylon.ts`) / `ctx.logger.…` inline (no `const db = ctx.db`). Keep the
+  `if (!ctx.db) throw` guard — TS narrows `ctx.db` non-null across the awaits. Destructuring the request
+  payload/state IS fine: `const { a, b } = ctx.data` / `const { e } = ctx.state`. (v1 is public: `aegis`/
+  `amphora`/session capabilities are off — no handler uses them.)
 - Tests: use the `@lindorm/<pkg>/mocks/vitest` factories (`createMockLogger`, `createMockProteusSession`,
   …) — every `@lindorm` package ships mocks; don't hand-roll them.
 - Test placement: **co-locate `*.test.ts` next to the code** — a route's full-stack test lives beside
@@ -76,17 +77,32 @@ to `TODO-MONOREPO.md` (2026-07-11); don't add new findings there.
 - That model was built then removed (2026-07-02) and deferred to a dedicated OIDC IdP, where
   the proxy becomes a resource server. As-built design: `.tmp/docs/users-and-auth-asbuilt-DEFERRED.md`.
 
-## Client (planned)
+## Client (BUILT — web + desktop; downloads/locales = later phases, see TODO)
 
-- A React + Electron client is planned in this monorepo — `apps/web`, `apps/desktop`, and
-  `packages/ui` + `api-client` + `platform`. Apple Music/Spotify feel: standard left sidebar,
-  browse-first + image-rich (album art), NOT Bridge-like.
+- React + Electron client, in this monorepo — `apps/web`, `apps/desktop`, the shared renderer
+  `packages/app` (`FretworkApp`), + `packages/ui` + `api-client` + `platform`. Apple Music/Spotify
+  feel: standard left sidebar, browse-first + image-rich (album art), NOT Bridge-like. Electron phases
+  0–5 done (shared renderer, native settings, local-library "installed" matching); Phases 6 (download) /
+  7 (locales) / 8 remain — see `TODO.md`.
 - Stack: Vite, React Router + use-query-params, TanStack Query, MUI + Emotion, `@lindorm/conduit`
   - `@lindorm/errors`, Storybook. `ui`/`api-client` stay platform-agnostic; platform capabilities
-    are injected via `packages/platform`.
+    are injected via `packages/platform` (presence = feature gate; e.g. `libraryScanner`/`fileSystem`
+    are desktop-only).
 - v1 is public: browse/search/download + (desktop) local library scan/management — **no auth
   needed**. Phase 2 (OIDC IdP) _enhances_ with login + subscriptions + cross-device sync; it does
   NOT gate the local features. Full plan: `.tmp/docs/client-plan.md`.
+- **Installed-library matching (desktop).** A chart's rename-proof **content fingerprint**
+  (`@fretwork/core` `chartFingerprint`: sorted per-tier `noteCount:maxNps` + audio length + instrument
+  set, a normalised STRING not a hash) is stored indexed on `Chart.contentKey` (computed in JS at load
+  time — SQL can't match the float rounding) and rides the chart DTOs. The desktop scanner
+  (`scan-chart`) builds the SAME key from local files, so `LibraryProvider`/`useInstalledLibrary`
+  (`@fretwork/app`) flags a chart "installed" by set membership — surviving Bridge's song.ini renames
+  (md5 only catches byte-identical, ~1%). The residual (content differs from enchor's copy) resolves
+  server-side via **`POST /v1/library/resolve`** (manifest → exact `content_key` match + trigram
+  song-name fallback → `{ownedSongIds, ownedChartIds}`). NB scan-chart's `instruments`/`noteCounts`
+  cover only the 10 fret instruments (vocals/lyrics are separate booleans), so adding video/art/lyrics
+  to a folder does NOT change `contentKey` — only md5. We never modify charts on ingest (metadata-only
+  proxy; "renaming magic" is `Song`-identity rollup, `Chart.*` stays verbatim).
 
 ## Client component architecture (presentational / container / page)
 

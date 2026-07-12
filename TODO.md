@@ -8,6 +8,43 @@ is the chronological _done_ + decisions history (read it after a compact to catc
 Discipline: add a line as soon as a thread is raised; tick/delete it when done (move milestones to the
 worklog). Keep it current — same reflex as committing.
 
+## Downloads manager (backlog — raised 2026-07-12; rides Phase 6 download)
+
+Full download-management UX (desktop; the download capability is desktop-only). Spec from PO:
+
+- [ ] **Downloads page** (full page) listing every download with its status. Two actions: **"Clear all
+      successful"** and **"Clear all"** (clears all statuses). One row per download.
+- [ ] **Top-right entry button** next to the global search — links to the Downloads page. Shown ONLY
+      while there are ongoing downloads OR non-cleared FAILED downloads; hidden once everything's cleared/ok.
+- [ ] **Mini download-status widget** (progress bar + counter) pinned over the content, MiniPlayer-style.
+      Must NOT compete with the MiniPlayer: when both are active the **MiniPlayer sits ABOVE** the download
+      widget. Clicking the widget → the Downloads page. Same visibility rule as the button (ongoing OR
+      uncleared failures → show; all-successful → hide both).
+- Needs a download-state store (queue + per-item status: pending/active/done/failed) — desktop download
+  service (Phase 6) feeds it. PO tied the page to "when we implement login", but the manager itself is
+  desktop-local and doesn't require auth; login only adds cross-device history later.
+
+## Bridge feature parity (backlog — raised 2026-07-12)
+
+PO wants these Bridge features; **prefer doing them automatically in the PROXY where possible** (PO's
+call — "makes most sense"). Investigate each at pickup.
+
+- [ ] **Video-background download.** Bridge downloads chart video backgrounds. We already have the
+      `Chart.hasVideoBackground` flag + a `_novideo` download variant + a `settings.downloadVideos` pref
+      (desktop). So this is mostly a **Phase-6 download-time** concern: when `downloadVideos` is on and a
+      chart has a video, fetch the full (non-`_novideo`) `.sng`. Confirm enchor serves the video variant.
+- [ ] **Lyrics feature.** Bridge has some lyrics feature — figure out WHAT (display synced lyrics in-app?
+      ensure charts include a lyrics track? fetch missing lyrics?). We have `Chart.hasLyrics`/`hasVocals`
+      flags. Scope it, then decide proxy vs client. Prefer proxy-automatic if it's a data/enrichment thing.
+- [ ] **Art feature — INSPECT (PO thinks we may already cover it).** We DO enrich display art: album/song
+      covers (Deezer `cover_xl` / Apple `artworkUrl100`→600, `Album.artUrl` propagated to songs) + artist
+      images (Deezer `picture_xl`). Bridge's "art" feature is likely fetching/embedding album art INTO the
+      chart FOLDER at download time (a download concern), which is different from our display enrichment.
+      Inspect Bridge's exact behaviour + confirm our coverage; the download-into-folder side would ride Phase 6.
+- [ ] **"No BG" filter (Bridge).** Bridge has a filter for charts without a background. We store
+      `hasVideoBackground` (+ facet). Check what Bridge's filter actually excludes (video bg only? any bg
+      image?) and add the matching search filter (contract `hasVideoBackground` / a `noBackground` flag).
+
 ## In-flight features
 
 - **Electron desktop app — PLAN READY (2026-07-10).** Full design + phased plan in
@@ -96,6 +133,30 @@ worklog). Keep it current — same reflex as committing.
     - **Follow-ups / at commit sweep:** stories + tests + the other 11 locales (`song.installed`); LibraryProvider
       unit test; a `SongCard`/`ChartTable` `installed` story. OPTIONAL: an owned badge on the song-detail HEADER
       (no natural slot today; the per-chart row badge covers the intent). Then Phases 6 (download) / 7 (locales) / 8.
+  - **Phase 5b — fuzzy tail via `POST /v1/library/resolve` (BUILT + VALIDATED, UNCOMMITTED 2026-07-12).**
+    The ~1% of local charts whose content differs from enchor's copy (all 16 in the PO's library are official
+    Harmonix RB charts) now resolve by **trigram song-name match** server-side, so they too flag owned.
+    - **Schema (SIGNED OFF):** new indexed `Chart.content_key` (text) — computed in JS at load time (loader,
+      via `chartFingerprint`; SQL can't match the float rounding), so the projections read it instead of
+      recomputing (fallback recompute if null). Applied by hand on the dev DB: `ALTER ADD COLUMN` +
+      backfill 93,323 rows (from the fingerprint inputs) + `CREATE INDEX "idx_q9rMoLvU5pG"` (proteus's
+      computed name = `idx_${ShaKit.S256("chart_content_key").slice(0,11)}`, so synchronize sees it as
+      matching — verified: boot created no dupe). **synchronize still hangs adding cols on big tables** —
+      hence the manual path (same as md5/facets).
+    - **Endpoint:** `features/library/{queries/resolve-library,handlers/resolve-library-handler}` +
+      `routes/v1/library/resolve.ts`. Body = `{ charts: [{ contentKey, name, artist }] }` (md5 dropped —
+      md5 ⊆ contentKey, so redundant server-side; the client's inline md5 path is unaffected). Returns
+      `{ ownedSongIds, ownedChartIds }`: exact `content_key = ANY(...)` (indexed) → chart+song ids; trigram
+      `s.name % q.name` + artist tiebreak (one batched VALUES+LATERAL) for the exact-misses → song ids.
+      Not cached (per-user body). **Live-verified**: full 1732-chart manifest → HTTP 200 in **172ms**,
+      1746 owned charts / 1733 owned songs; a garbage entry matched nothing; the 16 tail all resolved.
+    - **Client:** `LibraryProvider` now scans → inline sets (immediate) → POSTs the manifest →
+      merges `ownedSongIds`/`ownedChartIds`. `isChartInstalled`/`isSongOwned` take an id too (server match).
+      Scanner returns per-chart records (`ScannedLibraryChart {contentKey, md5, name, artist}`), not deduped
+      sets. `SongCardContainer` passes the song id.
+    - **NOTE — CLAUDE.md stale:** handlers use `ctx.db` (29 uses), NOT `ctx.proteus` (0). The "use
+      ctx.proteus" convention in CLAUDE.md is outdated — fix the doc.
+    - **At commit sweep:** resolve-library query test (exact + trigram + threshold), a loader content_key test.
   - **BACKLOG — manual song matcher (desktop).** ~1% of a library won't auto-match (not on enchor, or content
     differs). Surface those UNMATCHED installed charts as a list in the UI + let the PO manually pin each to a
     catalog song. Stored per-user (localStorage; syncs at Phase-2). Design the store shape (localPath →

@@ -20,3 +20,4 @@ export * from "./setlist-response.js";
 export * from "./chart-response.js";
 export * from "./stats-response.js";
 export * from "./config-response.js";
+export * from "./library-resolve.js";

@@ -44,6 +44,16 @@ export class Chart extends BaseEntity {
   @Field("string")
   md5!: string | null;
 
+  /** Version- and rename-proof content fingerprint (`@fretwork/core` `chartFingerprint`: per-tier note
+   *  counts + peak NPS, audio length, instrument set) — computed in JS at load time (SQL can't match the
+   *  float rounding). Indexed so `POST /v1/library/resolve` can exact-match an uploaded scan's keys with
+   *  `content_key = ANY(...)`. Also read by the search/browse projections (fallback: recompute if null).
+   *  Nullable only for pre-column rows (one-time backfill); new loads always set it. */
+  @Nullable()
+  @Index()
+  @Field("string")
+  contentKey!: string | null;
+
   @Nullable()
   @Field("url")
   artUrl!: string | null;

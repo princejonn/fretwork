@@ -45,8 +45,9 @@ export const SongCardContainer = ({
   const { isSongOwned } = useInstalledLibrary();
   const cardChart = useSongCardChart();
   const isCurrent = current?.id === id;
-  // Derive ownership from the local scan unless the caller forces it (bulk-select flows).
-  const owned = inLibrary ?? isSongOwned({ charts });
+  // Derive ownership from the local scan unless the caller forces it (bulk-select flows). Pass the id
+  // so the server-resolved (trigram-tail) matches count, not just the inline chart-key match.
+  const owned = inLibrary ?? isSongOwned({ id, charts });
   const { instruments, difficulty, difficultyLabel, author, authorLabel, authorByLabel } =
     cardChart(charts ?? []);
 

@@ -1,4 +1,5 @@
 import {
+  chartFingerprint,
   fold,
   isPlaceholderAlbum,
   normalizeAuthorName,
@@ -258,6 +259,17 @@ export const loadCharts = async (
           downloadUrl: chart.downloadUrl,
           chartHash: chart.chartHash,
           md5: chart.md5,
+          // Rename-proof content fingerprint — same key the desktop scanner builds, so an installed
+          // chart matches by set membership + the resolve endpoint can exact-match it. maxNps ?? 0
+          // mirrors the scanner; count>0 tiers only (transform already filtered).
+          contentKey: chartFingerprint({
+            tiers: chart.difficulties.map((tier) => ({
+              noteCount: tier.noteCount,
+              maxNps: tier.maxNps ?? 0,
+            })),
+            lengthSec: chart.lengthSec,
+            instruments: chart.instruments.map((i) => i.instrument),
+          }),
           artUrl: chart.artUrl,
           icon: chart.icon,
           source: chart.source,

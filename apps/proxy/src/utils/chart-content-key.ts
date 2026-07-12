@@ -8,10 +8,11 @@ import type { Chart, ChartDifficulty } from "../proteus/postgres/entities/index.
  * installed chart matches by set membership even after Bridge renames its song.ini. Returns a
  * `chartId -> contentKey` map.
  *
- * The instrument set is taken from `instrumentKeysByChart` — the caller's resolved `ChartInstrument`
- * keys (source of truth, matching the scanner's `notesData.instruments`), not the denormalized facet.
- * `maxNps` is coerced to `0` when enchor didn't record a tier's peak (the scanner mirrors this), so the
- * two sides agree.
+ * Prefers the stored `Chart.contentKey` (computed once at load time); recomputes only for pre-column
+ * rows where it's still null (a one-time fallback until the backfill runs). The recompute takes the
+ * instrument set from `instrumentKeysByChart` — the caller's resolved `ChartInstrument` keys (source of
+ * truth, matching the scanner's `notesData.instruments`), not the denormalized facet — and coerces
+ * `maxNps` to `0` when a tier's peak is absent (the scanner mirrors this), so the two sides agree.
  */
 export const contentKeysByChart = (
   charts: Chart[],
@@ -28,11 +29,12 @@ export const contentKeysByChart = (
   for (const chart of charts) {
     out.set(
       chart.id,
-      chartFingerprint({
-        tiers: tiersByChart.get(chart.id) ?? [],
-        lengthSec: chart.lengthSec,
-        instruments: instrumentKeysByChart.get(chart.id) ?? [],
-      }),
+      chart.contentKey ??
+        chartFingerprint({
+          tiers: tiersByChart.get(chart.id) ?? [],
+          lengthSec: chart.lengthSec,
+          instruments: instrumentKeysByChart.get(chart.id) ?? [],
+        }),
     );
   }
   return out;
