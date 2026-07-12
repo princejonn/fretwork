@@ -1,5 +1,6 @@
 import { Box, Stack, Typography } from "@mui/material";
 import type { FC, PropsWithChildren, ReactNode } from "react";
+import { LETTER_RAIL_GUTTER, LETTER_RAIL_QUERY } from "./LetterBar";
 import { SearchField } from "./SearchField";
 import { GRID_PAGE_MAX_WIDTH } from "./SongGrid";
 
@@ -43,7 +44,17 @@ export const SearchLayout: FC<SearchLayoutProps> = ({
   children,
   footer,
 }) => (
-  <Box sx={{ maxWidth: GRID_PAGE_MAX_WIDTH, mx: "auto" }}>
+  <Box
+    sx={{
+      maxWidth: GRID_PAGE_MAX_WIDTH,
+      mx: "auto",
+      // Reserve room for the A–Z rail (position: fixed at the right edge) so the widened grid tiles
+      // don't slide under it — only when a letter bar is present and only where it renders as the rail.
+      ...(letterBar && {
+        [`@media ${LETTER_RAIL_QUERY}`]: { pr: `${LETTER_RAIL_GUTTER}px` },
+      }),
+    }}
+  >
     {title ? (
       <Typography
         variant="h4"

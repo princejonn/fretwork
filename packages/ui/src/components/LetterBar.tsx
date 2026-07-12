@@ -11,6 +11,17 @@ import { useTranslation } from "react-i18next";
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
+/** Viewport at which the A–Z bar becomes the fixed right-edge rail (below it, an inline dropdown).
+ *  Pages that host the bar reserve space with the SAME query so the gutter appears exactly when the
+ *  rail does. */
+export const LETTER_RAIL_QUERY = "(min-width:1024px) and (min-height:680px)";
+
+/** Horizontal space (px) the fixed rail occupies at the right edge — its 14px offset + 28px button,
+ *  plus a small gap so the (centered) letter glyphs clear the tiles. Since the rail is
+ *  `position: fixed` it floats over content; a page reserves this as right padding so grid tiles
+ *  don't slide under it. */
+export const LETTER_RAIL_GUTTER = 36;
+
 export interface LetterBarProps {
   /** The active letter (A–Z), or null when no letter filter is applied. */
   value: string | null;
@@ -24,7 +35,7 @@ export interface LetterBarProps {
  *  Presentational — it just reports the picked letter; the page maps it to the browse query. */
 export const LetterBar = ({ value, onChange }: LetterBarProps) => {
   const { t } = useTranslation();
-  const railFits = useMediaQuery("(min-width:1024px) and (min-height:680px)");
+  const railFits = useMediaQuery(LETTER_RAIL_QUERY);
 
   if (!railFits) {
     return (
