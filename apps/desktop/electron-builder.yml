@@ -1,0 +1,79 @@
+# electron-builder — packaging for the Fretwork desktop app (mac + windows + linux).
+# v1 builds are UNSIGNED (electron-plan.md: mac signing/notarization needs an Apple Developer ID and
+# Windows needs a code-signing cert — both deferred). `main` (out/main/index.js) + the renderer/preload
+# come from electron-vite's `out/`.
+#
+# ⚠ CROSS-BUILDING: a mac host can produce the mac + linux artifacts, but **Windows NSIS needs Wine**
+# and linux `deb`/`AppImage` can need extra native tooling. The reliable way to ship all three is a CI
+# matrix building each platform on its own runner (macos-/windows-/ubuntu-latest). Locally, prefer
+# `npm run package` (host platform).
+appId: us.doriantull.fretwork
+productName: Fretwork
+# The npm package is SCOPED (@fretwork/desktop). Left alone, electron-builder derives the linux/windows
+# executable name from it and produces an invalid `@fretworkdesktop` (the `@` and `/` aren't legal in a
+# file path) — the AppImage build hard-fails. Pin it.
+executableName: fretwork
+# electron is `^43.1.0` in package.json; electron-builder needs the exact resolved version (it fetches
+# per-release binaries). Kept in sync with the installed electron devDep.
+electronVersion: 43.1.0
+
+directories:
+  output: release
+  buildResources: build
+
+# electron-vite emits everything to out/. The renderer bundles its own deps (React, MUI, @fretwork
+# renderer packages), so only the MAIN process's runtime deps ship as node_modules — @fretwork/core
+# (chartFingerprint), parse-sng, scan-chart. Those are the only entries in package.json `dependencies`;
+# everything the renderer bundles is a devDependency, which keeps electron-builder from shipping the
+# whole tree.
+files:
+  - out/**
+  - package.json
+
+# ⚠ artifactName is set PER PLATFORM, and must carry the platform. The default template keys off the
+# package `name`, which is SCOPED (@fretwork/desktop) — the deb would land at
+# `release/@fretwork/desktop_…deb`, a `/` path fpm can't create. And a platform-less template collides:
+# the mac x64 zip and the windows x64 zip both resolve to `Fretwork-<v>-x64.zip`, so one silently
+# overwrites the other in a `--mac --win` run.
+mac:
+  category: public.app-category.music
+  # Unsigned local build — no Developer ID identity.
+  identity: null
+  artifactName: ${productName}-${version}-mac-${arch}.${ext}
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+    - target: zip
+      arch:
+        - arm64
+        - x64
+
+win:
+  # `nsis` is the installer; `zip` is a no-install portable fallback. Both cross-build fine from a mac
+  # (no Wine needed with electron-builder 26).
+  artifactName: ${productName}-${version}-win-${arch}.${ext}
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+
+linux:
+  category: Game
+  artifactName: ${productName}-${version}-linux-${arch}.${ext}
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64

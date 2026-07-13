@@ -1,6 +1,10 @@
 import { join } from "node:path";
 import { app, BrowserWindow, shell } from "electron";
 import { registerIpc } from "./ipc";
+import { APP_ORIGIN, handleAppScheme, registerAppScheme } from "./protocol";
+
+// Register `app://` as a privileged scheme — must happen before the app is ready.
+registerAppScheme();
 
 // Security posture, locked from day one (electron-plan.md §2): the renderer is untrusted Chromium —
 // no Node, isolated context, sandboxed, web security on. This process (main) holds all privilege.
@@ -32,16 +36,18 @@ const createWindow = (): void => {
     return { action: "deny" };
   });
 
-  // Dev: electron-vite serves the renderer over HTTP (HMR). Prod: the built file — Phase 7 swaps
-  // this for an `app://` protocol so the i18n http-backend can fetch `/locales`.
+  // Dev: electron-vite serves the renderer over HTTP (HMR). Prod: the built renderer over `app://`
+  // (a clean secure origin so the i18n http-backend can fetch `/locales`; `file://` can't).
   if (process.env.ELECTRON_RENDERER_URL) {
     void window.loadURL(process.env.ELECTRON_RENDERER_URL);
   } else {
-    void window.loadFile(join(import.meta.dirname, "../renderer/index.html"));
+    void window.loadURL(`${APP_ORIGIN}/index.html`);
   }
 };
 
 void app.whenReady().then(() => {
+  // Serve the built renderer (+ /locales) over app://. No-op in dev (loaded from the Vite server).
+  handleAppScheme(join(import.meta.dirname, "../renderer"));
   registerIpc();
   createWindow();
   // macOS: re-open a window from the dock when none are open.

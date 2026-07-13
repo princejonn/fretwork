@@ -8,9 +8,12 @@ is the chronological _done_ + decisions history (read it after a compact to catc
 Discipline: add a line as soon as a thread is raised; tick/delete it when done (move milestones to the
 worklog). Keep it current — same reflex as committing.
 
-## Downloads manager (Phase 6b) — BUILT + green, PENDING PO VISUAL, UNCOMMITTED (2026-07-12)
+## Downloads manager (Phase 6b) + BULK download — COMMITTED (`e4db433`, 2026-07-13), PO-VERIFIED ✅
 
-Full download-management UX (desktop). The `DownloadProvider` (from 6a) became the store.
+Full download-management UX (desktop) + bulk download (setlist/album/artist). The `DownloadProvider`
+(from 6a) is the store. Committed with tests + the full locale pass (`2ab0592`). See the worklog.
+**PO-verified end-to-end (2026-07-13):** downloaded a song → rescan flipped it to installed → Clone
+Hero found it. The download → contentKey-match chain works; nothing outstanding here.
 
 - [x] **Downloads page** (`/downloads`) — `ui/DownloadsTable`: one row per attempt (title · artist/charter ·
       status), **"Clear successful"** + **"Clear all"** (clear-all keeps in-flight rows). Bound to the store.
@@ -24,10 +27,83 @@ Full download-management UX (desktop). The `DownloadProvider` (from 6a) became t
 - **Store:** `DownloadProvider` holds `items: DownloadItem[]` (newest-first, status downloading/done/error),
   `active`/`failed`/`visible`, `download` (enqueues + runs + rescans on success), `clearSuccessful`/`clearAll`.
   `already-exists` → done (no false failure). No nav item (top-bar button + widget are the entry points).
-- **PO VISUAL TODO:** desktop → download a few charts → the top-bar badge + bottom widget appear; open
-  `/downloads` → list + clear actions; both hide once all successful; with the MiniPlayer active too, it
-  sits above the widget. **Per-byte progress: NOT WANTED (PO 2026-07-12)** — the indeterminate/count-based
-  bar is enough. **Deferred:** cancel/retry; DownloadStatusBar/DownloadsTable stories+tests + 11 locales — commit sweep.
+- **✅ PO-verified (2026-07-13):** download → snackbar "1 downloaded" → rescan → installed badge →
+  Clone Hero found the chart. Installed-detection-after-download chain confirmed working.
+- **Per-byte progress: NOT WANTED (PO 2026-07-12).** **Deferred:** cancel/retry.
+- **DONE in the commit sweep:** stories/tests (BulkDownloadButton, DownloadStatusBar, DownloadProvider,
+  useCollectionSongs, GlobalSearchContainer) + all 12 locales (`2ab0592`).
+
+## Setlists: dead entries FIXED, tree-duplicates OPEN (2026-07-13, UNCOMMITTED)
+
+PO hit "songs" in setlists that can't be clicked (no art/instruments) — e.g. RB4 "Recession by Noelle
+LeBlanc". Diagnosed: of 26,053 setlist entries, 145 were unmatched; **141 legitimately uncharted** (no
+chart on enchor) and **3 real matcher misses** — the curated tracklist credits the FEATURED artist as
+primary while the catalog credits the real primary with a `(feat. …)` clause in the NAME.
+
+- [x] **Feat.-aware matching** (`setlist/match-catalog.ts`) — third fallback: index by folded base name
+      (trailing `feat.`/`ft.`/`featuring` clause stripped) carrying primary + featured artists; match only
+      if the curated artist is the primary OR a credited feature. Explicitly does NOT treat non-feat
+      parentheticals as features (guards the real "Uptown Funk (… **Cover**)" false positive).
+- [x] **Uncharted entries hidden** (PO call) — `setlist-songs-handler` serves only `song_id IS NOT NULL`;
+      `refresh-setlist-counts` counts only matched, so `song_count` agrees with what's shown.
+- [x] Rebuilt (`run-setlists.ts`): unmatched 145 → **142**; proxy green (219 tests).
+- ⚠ **NOTE: shared with the FESTIVAL worker** — `matchSong` + `refreshSetlistCounts` are also used by
+  `festival/build-festival.ts`, so festival leaves now hide their uncharted rows too (consistent, but
+  it wasn't setlist-only).
+- [x] **Tree-duplicates FIXED (7 → 0).** Root cause was an identity mismatch INSIDE `build-setlists`, not a
+      missing dedupe: the chart loop already implements "wiki wins" (a wiki-listed song goes to `official`,
+      not `store`) but tested membership with the raw **`song_key`**, while the wiki loop resolved via
+      **`matchSong`**. Those disagree on exactly the feat.-artist case → the chart landed in `store`, the
+      wiki row in `official`, and the parent union showed both. Fix: resolve every wiki entry to a catalog
+      **songId** up front and key BOTH loops on it (`matchSong` is the single identity). PO call honoured —
+      the wiki's placement wins (`official`); the song no longer appears under the chart's `store` tag.
+      Verified: `setlistSongs` 25773 → 25766, tree-dupes 0, RB4 "Recession" now one row in `— official`.
+
+## Apple Music API (keyed) for richer matching — FUTURE (PO idea, 2026-07-13)
+
+PO: with an Apple Developer account, could we hit a richer Apple API at ingest — normalise the chart's
+artist/title, search Apple, and take the metadata from there? Slower ingest, accepted.
+
+- **Yes, and it's already the documented upgrade path**: `CLAUDE.md` notes artist artwork is the one thing
+  the KEYLESS iTunes Search API can't give us (we use Deezer `picture_xl` instead); Apple artist artwork
+  lives behind the **keyed Apple Music / MusicKit API (JWT, needs a paid Developer account)**. A key would
+  unlock artist art + richer/canonical metadata (ISRC, canonical names) and better matching.
+- **But it can NOT replace enchor as the base.** The catalog is full of customs/covers/game music that
+  simply isn't on Apple Music — Apple stays an ENRICHMENT provider over enchor's chart truth, not the
+  source of record. Our existing "Apple > Deezer" provider-priority rule already anticipates this.
+- **Check before building:** (1) Apple Music API terms on _caching/storing_ catalog metadata in our DB
+  (may be constrained); (2) rate limits vs a ~90k-chart ingest (pacing, like the current enrichment
+  workers); (3) storefront/country — currently hardcoded US (see the multi-country backlog item).
+
+## Desktop packaging (Phase 8) — DONE + PO-verified (2026-07-13)
+
+`apps/desktop` now packages for **mac + windows + linux**, all cross-built from a mac host.
+
+- **`app://` protocol** (`main/protocol.ts`) — the packaged renderer can't load over `file://` (blocks
+  fetch + can't resolve the absolute `/locales` paths the i18n http-backend uses). Registered as a
+  privileged scheme (standard/secure/supportFetchAPI) and serves `out/renderer` + `/locales`, with the
+  **CSP** set as a response header. HashRouter keeps every route on one document, so the handler only
+  ever serves real files.
+- ⚠ **CSP is the thing that bites** (dev has NO CSP, so a missing origin only breaks the _packaged_
+  app — silently). Image hosts, by kind: `*.enchor.us` (album art `files.` AND instrument icons
+  `static.`), `*.dzcdn.net` / `*.mzstatic.com` (Deezer/Apple artist + cover enrichment), and the proxy
+  origin (setlist art under `/cdn/…`). `frame-src` = the Deezer + Apple embed players. PO-verified all
+  images load.
+- **Dependency split matters for size.** The renderer bundles its own deps (Vite), so ONLY main-process
+  runtime deps belong in `dependencies` (`@fretwork/core`, `parse-sng`, `scan-chart`) — everything else
+  is a devDependency. Otherwise electron-builder ships the whole tree: **436 MB → 307 MB**, 115 → 24
+  bundled packages.
+- ⚠ **The scoped package name (`@fretwork/desktop`) breaks two electron-builder defaults**: it derives
+  an invalid linux `executableName` (`@fretworkdesktop`) and a deb artifact path with a `/` in it. Both
+  are pinned in `electron-builder.yml` (`executableName` + per-platform `artifactName`). The
+  `artifactName` MUST carry the platform, or the mac x64 zip and win x64 zip collide and overwrite.
+- Scripts: `package` (host/mac) · `package:win` · `package:linux` · `package:all` · `package:dir` (fast
+  unpacked). Output → `release/` (gitignored). **Unsigned** — mac notarization needs an Apple Developer
+  ID, Windows needs a cert; both deferred.
+- [ ] **Follow-ups:** an app **icon** (default Electron icon today); the packaged build points at
+      `http://localhost:53000` — swap the renderer's `API_BASE_URL` _and_ the CSP's `API_ORIGIN` for the
+      deployed proxy at release; a **CI matrix** (macos/windows/ubuntu runners) if we'd rather not
+      cross-build from a mac.
 
 ## Bridge feature parity (backlog — raised 2026-07-12)
 
