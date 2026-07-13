@@ -200,7 +200,28 @@ export const buildSetlists = async (
   type Row = { setlistId: string; songId: string | null; artist: string; name: string };
   const rows: Row[] = [];
   const seen = new Set<string>(); // `${songId}|${setlistId}` dedupe
-  const matchedWiki = new Set<string>(); // `${game}|${songKey}` we resolved
+  const matchedWiki = new Set<string>(); // `${game}|${songId}` — a wiki song already placed
+
+  // Resolve every wiki tracklist entry to a catalog songId UP FRONT so both loops below key on the
+  // SAME identity. The chart loop used to test wiki membership by raw `song_key`, which misses a
+  // feat.-artist attribution (wiki "Recession / Noelle LeBlanc" vs the catalog's "Recession (feat.
+  // …) / Jeff Allen"): the chart then landed in `store` while the wiki row landed in `official`, so
+  // the parent listed the song twice. Keyed on the RESOLVED songId the two agree, and the wiki's
+  // placement (`official`) wins — `matchSong` is the single identity.
+  const index = await buildCatalogIndex(client);
+  const wikiSongIds = new Map<string, Set<string>>(); // game → catalog songIds its tracklist resolves to
+  const wikiResolved = new Map<string, Map<string, string | null>>(); // game → wikiKey → songId|null
+  for (const [game, wiki] of wikiByGame) {
+    const ids = new Set<string>();
+    const resolved = new Map<string, string | null>();
+    for (const [key, song] of wiki) {
+      const songId = matchSong(index, song.artist, song.name);
+      resolved.set(key, songId);
+      if (songId) ids.add(songId);
+    }
+    wikiSongIds.set(game, ids);
+    wikiResolved.set(game, resolved);
+  }
 
   for (const f of facts) {
     const sm = roleBySource.get(f.source);
@@ -209,9 +230,10 @@ export const buildSetlists = async (
     if (!game) continue;
     let role: string;
     if (game.category === "custom") role = "track";
-    else if (wikiByGame.get(sm.game)?.has(f.song_key)) {
+    else if (wikiSongIds.get(sm.game)?.has(f.song_id)) {
+      // The game's tracklist lists this song → an official disc track, not a store item.
       role = "official";
-      matchedWiki.add(`${sm.game}|${f.song_key}`);
+      matchedWiki.add(`${sm.game}|${f.song_id}`);
     } else role = storeKind(sm.role, wikiByGame.has(sm.game));
     const setlistId = idByKey.get(`${sm.game}|${role}`);
     if (!setlistId) continue;
@@ -221,25 +243,19 @@ export const buildSetlists = async (
     rows.push({ setlistId, songId: f.song_id, artist: f.artist, name: f.name });
   }
 
-  // A wiki song we don't have from the game's own source may still exist under
-  // another (a community rip of a disc song). Match those against the whole
-  // catalog too — for a tracklist, "do we have this disc song" is what matters,
-  // not the rip's source.
-  const index = await buildCatalogIndex(client);
-
+  // A wiki song we don't have from the game's own source may still exist under another (a community
+  // rip of a disc song) — those are `recovered` here. Anything the chart loop already placed into
+  // `official` is skipped (no duplicate). Anything that resolves to nothing is a `missing` row: kept
+  // as data, but the API hides uncharted entries (and they're excluded from song_count).
   let missing = 0;
   let recovered = 0;
   for (const [game, wiki] of wikiByGame) {
     const child = idByKey.get(`${game}|official`);
     if (!child) continue;
+    const resolved = wikiResolved.get(game);
     for (const [key, song] of wiki) {
-      if (matchedWiki.has(`${game}|${key}`)) continue;
-      const songId = matchSong(index, song.artist, song.name);
-      if (songId && !seen.has(`${songId}|${child}`)) {
-        seen.add(`${songId}|${child}`);
-        rows.push({ setlistId: child, songId, artist: song.artist, name: song.name });
-        recovered++;
-      } else if (!songId) {
+      const songId = resolved?.get(key) ?? null;
+      if (!songId) {
         rows.push({
           setlistId: child,
           songId: null,
@@ -247,7 +263,13 @@ export const buildSetlists = async (
           name: song.name,
         });
         missing++;
+        continue;
       }
+      if (matchedWiki.has(`${game}|${songId}`)) continue; // the chart loop already placed it
+      if (seen.has(`${songId}|${child}`)) continue;
+      seen.add(`${songId}|${child}`);
+      rows.push({ setlistId: child, songId, artist: song.artist, name: song.name });
+      recovered++;
     }
   }
 

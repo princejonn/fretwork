@@ -17,8 +17,14 @@ import { loadSongCardData } from "../utils/song-card-data.js";
  * its children (memberships hang off children/leaves, never parents), tagging each
  * row with the child's role; a child/leaf reads its own. The matched Song rides
  * along via the `song` relation; album names are one further batched, cached read
- * (a second hop). Unmatched ("missing") rows keep their curated artist/name. 404
- * when the setlist is unknown.
+ * (a second hop). 404 when the setlist is unknown.
+ *
+ * **Uncharted entries are hidden.** A curated tracklist row we couldn't resolve to a
+ * catalog song (`songId IS NULL` — the song is on the list but nobody has charted it)
+ * is NOT served: it would render as a dead, unclickable card. We keep the rows (the
+ * curated data is preserved) but only serve resolved ones — on BOTH paths, since the
+ * filter rides the single union query. `Setlist.songCount` counts the same rows
+ * (`refreshSetlistCounts`), so the count always agrees with what's shown.
  */
 export const setlistSongsHandler: ServerHandler<
   typeof setlistSongsRequestSchema,
@@ -53,7 +59,7 @@ export const setlistSongsHandler: ServerHandler<
   const { data: members, ...pagination } = await ctx.db
     .repository(SetlistSong)
     .findPaginated(
-      { setlistId: { $in: targets.map((t) => t.id) } },
+      { setlistId: { $in: targets.map((t) => t.id) }, songId: { $exists: true } },
       { order: orderBy, relations: ["song"], page, pageSize },
     );
 

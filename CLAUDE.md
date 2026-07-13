@@ -285,6 +285,29 @@ Promise.reject("Context has not been initialised") })` with rejecting/throwing d
   coarse `hasIssues`; the per-chart list rides song detail only (search returns `[]` + `issueCount`).
   Backfill = `scan:load` (reprocess captures) — delta ingest won't re-touch existing charts.
 
+## Setlists (`workers/ingest/setlist/`) — rebuild with `runners/run-setlists.ts`
+
+- **Two membership sources, ONE identity.** A `SetlistSong` row comes either from a **chart's `source`
+  pack tag** (enchor) or from the **curated wiki tracklist** (`data/tracklists.json`). The wiki is
+  authoritative for placement: a wiki-listed song lands in the game's `official` child, everything else
+  we have for that game lands in `store`. ⚠ **Both loops in `build-setlists` MUST key on the resolved
+  catalog `songId` (via `matchSong`)** — an earlier version tested wiki membership with the raw
+  `songKey`, which disagrees with `matchSong` on feat.-artist credits, so the same song landed in BOTH
+  `official` (wiki row) and `store` (chart row) and the parent union showed it twice. Keep the single
+  identity.
+- **`matchSong` is feat.-aware** (`match-catalog.ts`): exact `songKey` → same-folded-artist fuzzy
+  (≥0.9) → **feat. fallback** (index by folded base name with a trailing `feat.`/`ft.`/`featuring`
+  clause stripped; accept only if the curated artist is the primary OR a _credited feature_). This is
+  what links wiki "Recession / **Noelle LeBlanc**" to the catalog's "Recession (feat. Noelle LeBlanc…) /
+  **Jeff Allen**". Only explicit feat clauses count — a "(… **Cover**)" parenthetical must NOT
+  contribute featured artists (real false-positive: "Uptown Funk (Mark Ronson & Bruno Mars Cover)").
+- **Uncharted entries are STORED but HIDDEN** (PO, 2026-07-13). A tracklist song with no chart on
+  enchor keeps its `song_id: null` row (data preserved), but `setlist-songs-handler` serves only
+  `song_id IS NOT NULL` and `refresh-setlist-counts` counts only matched — so `song_count` always
+  agrees with what's shown. No dead, unclickable cards. (~142 such entries.)
+- ⚠ `matchSong` + `refreshSetlistCounts` are **shared with the festival worker**
+  (`ingest/festival/build-festival.ts`), so these rules apply to the Festival lists too.
+
 ## Enrichment workers
 
 - External music-service links + artist images, as extra `LindormWorker`s in `pylon.workers`
