@@ -199,14 +199,40 @@ never quote a roadmap without checking; see the corrected roadmap in `CLAUDE.md`
       NEGATED flag. Fix = a client affordance for "not X" (tri-state chips, or a dedicated "No BG"
       toggle that sends `hasVideoBackground: false`). No proxy work. Also worth confirming what Bridge's
       filter actually excludes (video bg only, or any background image?).
-- [ ] **Lyrics feature — still unscoped.** We have the `hasLyrics`/`hasVocals` flags (filterable). Figure
-      out WHAT Bridge does (display synced lyrics in-app? ensure charts include a lyrics track? fetch
-      missing lyrics?), then decide proxy vs client. Prefer proxy-automatic if it's a data/enrichment thing.
-- [ ] **Art feature — still an INSPECT (unverified either way).** We DO enrich _display_ art: album/song
-      covers (Deezer `cover_xl` / Apple `artworkUrl100`→600, `Album.artUrl` propagated to songs) + artist
-      images (Deezer `picture_xl`). Bridge's "art" feature is probably embedding album art INTO the chart
-      FOLDER at download time — a different, download-time concern. Inspect Bridge's actual behaviour
-      before building anything; the download-into-folder side would ride the download path.
+
+### ✅ Bridge SCOPED — read its source at `../Bridge` (2026-07-13). No more guessing.
+
+> ⚠ **The "prefer doing it in the PROXY" instinct does NOT hold for lyrics/art.** We are a metadata-only
+> proxy: we never host or modify chart files, and downloads go **straight from the client to enchor's
+> CDN**. So the **injection half is inherently CLIENT-SIDE (desktop main, at download time)**. The proxy
+> can only supply the DATA (the LRCLIB match, the art URL) — i.e. our existing enrichment pattern.
+
+- [ ] **Art — Bridge = `src-electron/ipc/art-studio/`.** It searches the **keyless iTunes Search API**
+      (`itunes.apple.com/search?entity=album`) for album art, then `downloadImage()` **writes the image
+      INTO the chart folder**. ✅ **Cheap for us: we skip Bridge's entire search half** — we ALREADY enrich
+      the album art URL onto every song (Deezer `cover_xl` / Apple `artworkUrl100`→600 on `Album.artUrl`,
+      propagated to songs). So this is just: at download time, fetch our known `artUrl` and write it into
+      the chart folder (`album.png`). A small `apps/desktop/src/main/downloader.ts` change + a setting.
+      Gate on a `downloadAlbumArt` pref. **Recommended next — best value/effort left.**
+- [ ] **Lyrics — Bridge = `src-electron/ipc/lyrics/LyricsService.ts` ("ILS").** Source is **LRCLIB**
+      (`https://lrclib.net/api`) — **free, keyless, SYNCED** lyrics (LRC with `[mm:ss.xx]` timestamps;
+      Bridge filters to `syncedLyrics && !instrumental`, disambiguating with artist/title/album/duration).
+      Flow: search/get → `parseLrc()` → convert to `.chart` event format → **`injectLyricsIntoChart()`
+      writes the local `notes.chart`** (handles `notes.mid` + `.sng` too), with an `offsetMs` nudge. Also
+      has `ilsGetChartsMissing` + batch download.
+      **Our state:** we hold ZERO lyric text — `chart.has_lyrics` is the only lyric column in the schema.
+      **41,081 of 93,323 charts have NO lyrics** (52,242 do; 41,688 of those have lyrics but no vocals).
+      **Split:** (a) PROXY — a new LRCLIB enrichment worker (keyless + free, so it fits the existing
+      Deezer/Apple/Odesli pattern exactly: popular-first, self-throttled, raw-capture); store the LRCLIB
+      id/synced text per song. (b) CLIENT — LRC→chart-event conversion + injection into the downloaded
+      chart file. The injection is real `.chart`/`.mid` manipulation — the bulk of the work.
+      ⚠ Injecting lyrics changes the chart's **md5** but NOT its **contentKey** (lyrics/vocals aren't part
+      of the fret-instrument fingerprint), so installed-matching survives — see the contentKey note above.
+- [ ] **Video-sync (NEW — wasn't on our list).** Bridge `src-electron/ipc/video-sync/YouTubeService.ts`
+      downloads a **YouTube** video via **yt-dlp** and trims/syncs it with **ffmpeg** as a chart background
+      — i.e. it SOURCES a background for charts that have none. Distinct from our video-background download
+      (which fetches enchor's existing video; DONE). ⚠ Heavy: needs yt-dlp + ffmpeg binaries shipped, plus
+      YouTube ToS/licensing questions. Deliberately parked — raise with the PO before any work.
 
 ## In-flight features
 
