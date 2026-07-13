@@ -33,7 +33,7 @@ Hero found it. The download → contentKey-match chain works; nothing outstandin
 - **DONE in the commit sweep:** stories/tests (BulkDownloadButton, DownloadStatusBar, DownloadProvider,
   useCollectionSongs, GlobalSearchContainer) + all 12 locales (`2ab0592`).
 
-## Setlists: dead entries FIXED, tree-duplicates OPEN (2026-07-13, UNCOMMITTED)
+## Setlists: dead entries + tree-duplicates — FIXED, COMMITTED (`ab1a80e`, 2026-07-13) ✅
 
 PO hit "songs" in setlists that can't be clicked (no art/instruments) — e.g. RB4 "Recession by Noelle
 LeBlanc". Diagnosed: of 26,053 setlist entries, 145 were unmatched; **141 legitimately uncharted** (no
@@ -123,21 +123,34 @@ call — "makes most sense"). Investigate each at pickup.
 > OR'd so md5 can't even refine a contentKey false-positive) — kept only for future non-matching uses
 > (enchor's canonical file id, post-download integrity check, content-addressing if we ever host files).
 
-- [ ] **Video-background download.** Bridge downloads chart video backgrounds. We already have the
-      `Chart.hasVideoBackground` flag + a `_novideo` download variant + a `settings.downloadVideos` pref
-      (desktop). So this is mostly a **Phase-6 download-time** concern: when `downloadVideos` is on and a
-      chart has a video, fetch the full (non-`_novideo`) `.sng`. Confirm enchor serves the video variant.
-- [ ] **Lyrics feature.** Bridge has some lyrics feature — figure out WHAT (display synced lyrics in-app?
-      ensure charts include a lyrics track? fetch missing lyrics?). We have `Chart.hasLyrics`/`hasVocals`
-      flags. Scope it, then decide proxy vs client. Prefer proxy-automatic if it's a data/enrichment thing.
-- [ ] **Art feature — INSPECT (PO thinks we may already cover it).** We DO enrich display art: album/song
+**⚠ VERIFIED against the code 2026-07-13** (a stale roadmap line had listed two BUILT things as pending —
+never quote a roadmap without checking; see the corrected roadmap in `CLAUDE.md`). Findings below.
+
+- [ ] **Video-background download — CONFIRMED MISSING, and it's a live BUG, not just a gap.**
+      `settings.downloadVideos` **exists and is exposed in the UI** (`platform/settings-store.ts`, default
+      **true**; `SettingsPage`; `ui/DownloadPreferences` toggle) — but it is read **ZERO times** in the
+      download path (`DownloadProvider`, `use-bulk-download`, desktop `main/downloader.ts` all: 0 hits).
+      So today it is a **dead toggle**: the user flips it and nothing happens, and video charts always
+      download as the `_novideo` variant. Fix: when `downloadVideos` is on and the chart
+      `hasVideoBackground`, request the FULL (non-`_novideo`) `.sng`. The proxy builds `downloadUrl` as
+      `_novideo` when a chart has video, so the full-variant URL has to be available to the client too
+      (either a second field on the chart DTO or a documented URL transform). Confirm enchor serves it.
+- [ ] **"No BG" filter — BACKEND ALREADY DONE; client-only gap.** `flagFilterSchema` (contract
+      `flags.ts`) is **tri-state** per flag (`z.boolean().nullish()`), so `hasVideoBackground: false`
+      ("no background") is ALREADY a supported search filter server-side. The gap is purely UI: the client
+      maps its flag multi-select with `Object.fromEntries(flags.map((f) => [f, true]))`
+      (`hooks/useSearchControls.ts`), so it can **only ever send `true`** — there's no way to express a
+      NEGATED flag. Fix = a client affordance for "not X" (tri-state chips, or a dedicated "No BG"
+      toggle that sends `hasVideoBackground: false`). No proxy work. Also worth confirming what Bridge's
+      filter actually excludes (video bg only, or any background image?).
+- [ ] **Lyrics feature — still unscoped.** We have the `hasLyrics`/`hasVocals` flags (filterable). Figure
+      out WHAT Bridge does (display synced lyrics in-app? ensure charts include a lyrics track? fetch
+      missing lyrics?), then decide proxy vs client. Prefer proxy-automatic if it's a data/enrichment thing.
+- [ ] **Art feature — still an INSPECT (unverified either way).** We DO enrich _display_ art: album/song
       covers (Deezer `cover_xl` / Apple `artworkUrl100`→600, `Album.artUrl` propagated to songs) + artist
-      images (Deezer `picture_xl`). Bridge's "art" feature is likely fetching/embedding album art INTO the
-      chart FOLDER at download time (a download concern), which is different from our display enrichment.
-      Inspect Bridge's exact behaviour + confirm our coverage; the download-into-folder side would ride Phase 6.
-- [ ] **"No BG" filter (Bridge).** Bridge has a filter for charts without a background. We store
-      `hasVideoBackground` (+ facet). Check what Bridge's filter actually excludes (video bg only? any bg
-      image?) and add the matching search filter (contract `hasVideoBackground` / a `noBackground` flag).
+      images (Deezer `picture_xl`). Bridge's "art" feature is probably embedding album art INTO the chart
+      FOLDER at download time — a different, download-time concern. Inspect Bridge's actual behaviour
+      before building anything; the download-into-folder side would ride the download path.
 
 ## In-flight features
 
@@ -590,9 +603,9 @@ help sentences flagged) — a native-speaker review pass is the only follow-up.
 
 ## Known gaps / optional
 
-- [ ] **Live browser verification** — restart the proxy dev server (rebuilt contract + new
-      `/songs/:id/preview` endpoint + narrow-chart list DTOs + cache/rate-limit change), then eyeball the
-      client end-to-end (player, cards, 1/2/3 grid, MiniPlayer, detail).
+- [x] **Live browser verification — OBSOLETE/DONE (verified 2026-07-13).** Superseded: the PO has since
+      driven the client end-to-end repeatedly (browse/search/detail/player, downloads + bulk download,
+      installed-matching, the packaged desktop app). Nothing left to eyeball from that old change.
 - [x] **/songs/:id completeness** — DONE (commit `5398a17`). `setlists` now filled from SetlistSong
       (id + role, detail-only; search stays `[]`). `versions` dropped from the contract — enchor
       exposes no re-upload history and ingest overwrites a chart in place, so it could only ever be

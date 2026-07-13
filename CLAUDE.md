@@ -367,9 +367,21 @@ workers.ts` from config) so the pure `odesli-client` test imports without pylon 
   (canonical tracker, outside this repo — see the STOP rule above). The old
   `.tmp/docs/lindorm-ecosystem-findings.md` (gitignored) is HISTORY ONLY now; don't append there.
 - `.tmp/docs/` is gitignored scratch (docs moved out of a tracked `docs/`).
-- Roadmap: ~~catalog enrichment~~ (DONE — Deezer + Apple + Odesli links + artist images;
-  `.tmp/docs/enrichment-plan.md`) → **client** (web-first — `.tmp/docs/client-plan.md`) → cache
-  search/browse → setlist/DLC ingestion → users (OIDC IdP).
+- Roadmap (corrected 2026-07-13 — the old line listed two things as pending that were already BUILT;
+  verify against the code before quoting a roadmap):
+  - ~~catalog enrichment~~ **DONE** (Deezer + Apple + Odesli links + artist images; `.tmp/docs/enrichment-plan.md`)
+  - ~~client~~ **DONE** (web + desktop; `.tmp/docs/client-plan.md`) — incl. downloads, bulk download,
+    local-library scan, 12 locales, and **packaging** for mac/win/linux (Phase 8, `389767e`).
+  - ~~cache search/browse~~ **DONE** — every search/browse/detail route carries pylon `useCache("1d","public")`
+    (30 routes). Deliberately UNcached: `cdn`, `config`, `stats`, and the two user-specific `library/*`
+    routes. (NB proteus caches repository reads; `queryBuilder` reads — search/browse relevance — are not
+    proteus-cached, which is exactly why the HTTP-level `useCache` matters.)
+  - ~~setlist/DLC ingestion~~ **DONE** — `workers/ingest/setlist/` builds 97 setlists: 22 game parents each
+    split into `official` (disc) + **`store` (= the DLC layer)**, plus `bonus`/`demo`/`tutorial`/`track`,
+    22 custom lists, and the 2 Fortnite Festival leaves.
+  - **NEXT: deploy the proxy** (Podman + Caddy + Hetzner — designed, not shipped; the packaged desktop app
+    still points at `localhost:53000`), then **users (OIDC IdP)** — Phase 2 (login, subscriptions,
+    cross-device sync; unlocks the deferred "play this next" queue + multi-country enrichment).
 - Backlog:
   - **Responsive-pages audit — DONE (2026-07-08).** Swept every page for phone layout; all responsive
     (grid `SONG_CARD_COLUMNS` xs:1/md:2/lg:3, `DetailHeader` stacks `{xs:"column",sm:"row"}`, filter
