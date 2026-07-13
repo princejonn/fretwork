@@ -7,7 +7,7 @@ import "@testing-library/jest-dom/vitest";
 import "@fretwork/i18n";
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import { GlobalSearchContainer } from "./GlobalSearchContainer";
 
@@ -19,6 +19,19 @@ afterEach(cleanup);
 const LocationDisplay = () => {
   const { pathname, search } = useLocation();
   return <div data-testid="location">{`${pathname}${search}`}</div>;
+};
+
+/** Stands in for clicking a search result — navigates to a song detail route. */
+const GoToSong = () => {
+  const navigate = useNavigate();
+  return (
+    <button
+      data-testid="go-song"
+      onClick={() => navigate("/songs/abc")}
+    >
+      open song
+    </button>
+  );
 };
 
 const renderAt = (entry: string) =>
@@ -61,6 +74,28 @@ describe("GlobalSearchContainer", () => {
     renderAt("/search?q=metallica");
 
     expect(screen.getByRole("textbox")).toHaveValue("metallica");
+  });
+
+  it("keeps the field and stays put when leaving /search for a result (no bounce)", async () => {
+    render(
+      <MemoryRouter initialEntries={["/search?q=paramore"]}>
+        <GlobalSearchContainer />
+        <GoToSong />
+        <LocationDisplay />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("textbox")).toHaveValue("paramore");
+
+    fireEvent.click(screen.getByTestId("go-song"));
+
+    // Immediately on the song page with the field intact...
+    expect(screen.getByTestId("location")).toHaveTextContent("/songs/abc");
+    expect(screen.getByRole("textbox")).toHaveValue("paramore");
+
+    // ...and it stays there past the debounce window — no bounce back to /search, no cleared ?q.
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(screen.getByTestId("location")).toHaveTextContent("/songs/abc");
+    expect(screen.getByRole("textbox")).toHaveValue("paramore");
   });
 
   it("renders the translated placeholder from the bundled locale", () => {

@@ -173,7 +173,8 @@ export const SongDetailPage = () => {
                     canView && pinned ? () => chartPlayer.open(pinned.id) : undefined
                   }
                   onDownload={
-                    download.available && pinned
+                    // Hide once the pinned chart is in the library — nothing left to download.
+                    download.available && pinned && !isChartInstalled(pinned)
                       ? () => void download.download(s, pinned)
                       : undefined
                   }

@@ -189,7 +189,8 @@
   },
   "listen": {
     "play": "Voorbeeld afspelen",
-    "pause": "Pauzeren"
+    "pause": "Pauzeren",
+    "preview": "Voorbeeld"
   },
   "provider": {
     "appleMusic": "Apple Music",

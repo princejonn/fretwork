@@ -48,7 +48,7 @@ const Shell: FC<PropsWithChildren> = ({ children }) => {
   const { pathname } = useLocation();
   const navItems = useNavItems();
   // The download status widget sits at the bottom; lift the MiniPlayer above it when both are shown.
-  const { visible: downloadsVisible } = useDownload();
+  const { snackbarVisible: downloadsVisible } = useDownload();
   return (
     <>
       <AppShell

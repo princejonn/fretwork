@@ -13,6 +13,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { useHistoryBack } from "../hooks/use-history-back";
+import { BulkDownloadContainer } from "../containers/BulkDownloadContainer";
 import { SongCardContainer } from "../containers/SongCardContainer";
 
 export const SetlistDetailPage = () => {
@@ -67,7 +68,14 @@ export const SetlistDetailPage = () => {
         subtitle={detail && t("browse.songCount", { count: detail.songCount })}
         imageUrl={detail?.artUrl ?? null}
         imageTiles={detail?.coverTiles}
-      />
+      >
+        {detail ? (
+          <BulkDownloadContainer
+            kind="setlist"
+            id={id}
+          />
+        ) : null}
+      </DetailHeader>
 
       {isParent ? (
         children.map((child, index) => {

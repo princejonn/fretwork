@@ -325,6 +325,9 @@ const ChartAction = ({
   onSubscribe?: (chartId: string) => void;
 }) => {
   if (!onDownload && !onSubscribe) return null;
+  // Already in the local library → the installed badge stands in for the download/subscribe button,
+  // in the same action slot (not beside the author).
+  if (row.installed) return <InstalledBadge installed />;
   return onDownload ? (
     <DownloadButton
       onClick={() => onDownload(row.id)}
@@ -386,14 +389,6 @@ const ChartRow = ({
           sx={{ fontWeight: 600 }}
         >
           <AuthorNames authors={row.authors} />
-          {row.installed ? (
-            <Box
-              component="span"
-              sx={{ ml: 0.5 }}
-            >
-              <InstalledBadge installed />
-            </Box>
-          ) : null}
         </Typography>
         {row.source ? (
           <Typography
@@ -494,7 +489,6 @@ const ChartCard = ({
         spacing={0.5}
         sx={{ flexShrink: 0, alignItems: "center" }}
       >
-        <InstalledBadge installed={row.installed} />
         {onWatch ? (
           <WatchButton
             chartId={row.id}

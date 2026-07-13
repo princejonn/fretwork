@@ -41,6 +41,10 @@ export {
   type ActionColor,
 } from "./components/ActionButton";
 export { DownloadButton, type DownloadButtonProps } from "./components/DownloadButton";
+export {
+  BulkDownloadButton,
+  type BulkDownloadButtonProps,
+} from "./components/BulkDownloadButton";
 export { SubscribeButton, type SubscribeButtonProps } from "./components/SubscribeButton";
 export { ViewButton, type ViewButtonProps } from "./components/ViewButton";
 export { RemindButton, type RemindButtonProps } from "./components/RemindButton";

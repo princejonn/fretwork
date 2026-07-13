@@ -16,10 +16,21 @@ export {
   useGenreAlbums,
   useGenreSongs,
 } from "./hooks/use-genre";
-export { useArtist, useArtistAlbums, useArtistGenres } from "./hooks/use-artist";
+export {
+  useArtist,
+  useArtistAlbums,
+  useArtistGenres,
+  useArtistSongs,
+} from "./hooks/use-artist";
 export { useAlbum, useAlbumSongs } from "./hooks/use-album";
 export { useSetlist, useSetlistSongs, useSetlistPreviews } from "./hooks/use-setlist";
 export { useSong } from "./hooks/use-song";
+export {
+  useCollectionSongs,
+  type BulkCollectionKind,
+  type CollectionSong,
+} from "./hooks/use-collection-songs";
+export { useFetchSongCharts } from "./hooks/use-song-charts";
 export { useRecentCharts } from "./hooks/use-recent-charts";
 export { useSearchSongs } from "./hooks/use-search-songs";
 export { useSearchArtists } from "./hooks/use-search-artists";

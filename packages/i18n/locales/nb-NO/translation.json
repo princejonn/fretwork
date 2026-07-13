@@ -189,7 +189,8 @@
   },
   "listen": {
     "play": "Spill av smakebit",
-    "pause": "Pause"
+    "pause": "Pause",
+    "preview": "Smakebit"
   },
   "provider": {
     "appleMusic": "Apple Music",

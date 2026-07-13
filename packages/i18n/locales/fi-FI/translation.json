@@ -189,7 +189,8 @@
   },
   "listen": {
     "play": "Toista esikatselu",
-    "pause": "Keskeytä"
+    "pause": "Keskeytä",
+    "preview": "Esikatselu"
   },
   "provider": {
     "appleMusic": "Apple Music",

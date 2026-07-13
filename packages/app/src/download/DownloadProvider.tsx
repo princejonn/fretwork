@@ -34,6 +34,8 @@ export type DownloadStatus = "downloading" | "done" | "error";
 export interface DownloadItem {
   /** Unique per attempt (a chart can be re-downloaded). */
   id: string;
+  /** Monotonic enqueue order — lets the snackbar count only downloads since it was last dismissed. */
+  seq: number;
   chartId: string;
   title: string;
   subtitle: string;
@@ -45,14 +47,33 @@ interface DownloadContextValue {
   available: boolean;
   /** All download attempts this session, newest first (the Downloads page). */
   items: DownloadItem[];
-  /** In-flight count. */
+  /** In-progress count — the whole enqueued batch, not just what's transferring right now (a bulk
+   *  download enqueues every item upfront, so this shows e.g. "6", counting down as they finish). */
   active: number;
   /** Failed (uncleared) count. */
   failed: number;
-  /** Show the entry button + status widget: while anything is downloading OR failed-and-uncleared. */
+  /** Completed-and-uncleared count. */
+  done: number;
+  /** Show the top-bar entry button while there's ANY un-cleared download history. Cleared on the
+   *  Downloads page. */
   visible: boolean;
+  /** Snackbar counts — scoped to downloads SINCE it was last dismissed, so re-opening it after a
+   *  dismiss shows just the new batch (not the whole history, which the Downloads page still keeps). */
+  snackbarActive: number;
+  snackbarFailed: number;
+  snackbarDone: number;
+  /** Show the bottom snackbar — there are downloads since the last dismiss. */
+  snackbarVisible: boolean;
+  /** Hide the snackbar WITHOUT touching the history (the Downloads page keeps every row). A new
+   *  download re-opens it, counting fresh. */
+  dismissSnackbar: () => void;
   /** Download a chart into the local library. Never throws (feedback rides the manager / snackbar). */
   download: (song: DownloadSong, chart: DownloadChart) => Promise<void>;
+  /** Bulk download (a setlist/album/artist) — enqueues every entry, runs them a few at a time, and
+   *  re-scans once at the end. One up-front no-folder check. Never throws. */
+  downloadMany: (
+    entries: { song: DownloadSong; chart: DownloadChart }[],
+  ) => Promise<void>;
   /** This chart has a download in flight. */
   isDownloading: (chartId: string) => boolean;
   /** Remove the successfully-completed rows. */
@@ -66,8 +87,15 @@ const initial: DownloadContextValue = {
   items: [],
   active: 0,
   failed: 0,
+  done: 0,
   visible: false,
+  snackbarActive: 0,
+  snackbarFailed: 0,
+  snackbarDone: 0,
+  snackbarVisible: false,
+  dismissSnackbar: () => undefined,
   download: () => Promise.resolve(),
+  downloadMany: () => Promise.resolve(),
   isDownloading: () => false,
   clearSuccessful: () => undefined,
   clearAll: () => undefined,
@@ -75,6 +103,10 @@ const initial: DownloadContextValue = {
 const DownloadContext = createContext<DownloadContextValue>(initial);
 
 type Toast = { severity: "error"; message: string } | null;
+
+/** How many charts a bulk download runs at once — enough to keep the pipe busy without hammering the
+ *  CDN or the disk. */
+const DOWNLOAD_CONCURRENCY = 3;
 
 /**
  * Chart download + the manager store. Each `download` enqueues a {@link DownloadItem} and runs it
@@ -91,35 +123,59 @@ export const DownloadProvider: FC<PropsWithChildren> = ({ children }) => {
   const { rescan } = useInstalledLibrary();
   const [items, setItems] = useState<DownloadItem[]>([]);
   const [toast, setToast] = useState<Toast>(null);
+  // Snackbar counts only items enqueued AFTER this seq (bumped to the latest on dismiss). The full
+  // `items` list is untouched, so the Downloads page still shows everything.
+  const [dismissBaseline, setDismissBaseline] = useState(0);
   const seq = useRef(0);
 
   const setStatus = useCallback((id: string, status: DownloadStatus) => {
     setItems((list) => list.map((it) => (it.id === id ? { ...it, status } : it)));
   }, []);
 
-  const download = useCallback(
-    async (song: DownloadSong, chart: DownloadChart) => {
-      if (!downloadService) return;
-      const dest = settings.libraryFolders.find((f) => f.isDefault);
-      if (!dest) {
-        setToast({ severity: "error", message: t("download.noFolder") });
-        return;
-      }
-      const id = `${chart.id}-${(seq.current += 1)}`;
-      setItems((list) => [
-        {
-          id,
-          chartId: chart.id,
-          title: song.name,
-          subtitle: [song.artist, chart.authors[0]].filter(Boolean).join(" · "),
-          status: "downloading",
-        },
-        ...list,
-      ]);
+  // The default library folder path, or a toast + null when none is set — the single up-front guard
+  // shared by `download` and `downloadMany`.
+  const resolveDest = useCallback((): string | null => {
+    const dest = settings.libraryFolders.find((f) => f.isDefault);
+    if (!dest) {
+      setToast({ severity: "error", message: t("download.noFolder") });
+      return null;
+    }
+    return dest.path;
+  }, [settings.libraryFolders, t]);
+
+  // Add a download row (status "downloading" upfront — so a whole bulk batch shows its real total
+  // immediately instead of trickling in as workers reach each item). Returns the row id.
+  const enqueue = useCallback((song: DownloadSong, chart: DownloadChart): string => {
+    const s = (seq.current += 1);
+    const id = `${chart.id}-${s}`;
+    setItems((list) => [
+      {
+        id,
+        seq: s,
+        chartId: chart.id,
+        title: song.name,
+        subtitle: [song.artist, chart.authors[0]].filter(Boolean).join(" · "),
+        status: "downloading",
+      },
+      ...list,
+    ]);
+    return id;
+  }, []);
+
+  // Run an already-enqueued row to completion (set done/error). No rescan (the caller batches it).
+  // Returns true only on a FRESH download (not "already-exists"/error). Never throws.
+  const runItem = useCallback(
+    async (
+      id: string,
+      song: DownloadSong,
+      chart: DownloadChart,
+      destPath: string,
+    ): Promise<boolean> => {
+      if (!downloadService) return false;
       try {
         await downloadService.download({
           url: chart.downloadUrl,
-          destFolder: dest.path,
+          destFolder: destPath,
           name: resolveChartFolderName(settings.chartFolderName, {
             artist: song.artist,
             name: song.name,
@@ -128,27 +184,73 @@ export const DownloadProvider: FC<PropsWithChildren> = ({ children }) => {
           isSng: settings.isSng,
         });
         setStatus(id, "done");
-        rescan();
+        return true;
       } catch (err) {
-        // "already-exists" means you already have it → treat as done (no false failure); everything
-        // else is a genuine error.
+        // "already-exists" means you already have it → treat as done (no false failure), but nothing
+        // fresh landed; everything else is a genuine error.
         const reason = err instanceof DownloadError ? err.reason : "unknown";
         setStatus(id, reason === "already-exists" ? "done" : "error");
+        return false;
       }
     },
-    [downloadService, settings, rescan, setStatus, t],
+    [downloadService, settings, setStatus],
+  );
+
+  const download = useCallback(
+    async (song: DownloadSong, chart: DownloadChart) => {
+      if (!downloadService) return;
+      const destPath = resolveDest();
+      if (!destPath) return;
+      const id = enqueue(song, chart);
+      if (await runItem(id, song, chart, destPath)) rescan();
+    },
+    [downloadService, resolveDest, enqueue, runItem, rescan],
+  );
+
+  const downloadMany = useCallback(
+    async (entries: { song: DownloadSong; chart: DownloadChart }[]) => {
+      if (!downloadService || entries.length === 0) return;
+      const destPath = resolveDest();
+      if (!destPath) return;
+      // Enqueue the WHOLE batch first so the count reflects the real total (e.g. "6"), then a fixed
+      // pool of workers pulls off the shared cursor — caps concurrency at DOWNLOAD_CONCURRENCY.
+      const queued = entries.map((e) => ({ ...e, id: enqueue(e.song, e.chart) }));
+      let landed = false;
+      let next = 0;
+      const worker = async () => {
+        while (next < queued.length) {
+          const q = queued[next++];
+          if (await runItem(q.id, q.song, q.chart, destPath)) landed = true;
+        }
+      };
+      await Promise.all(
+        Array.from({ length: Math.min(DOWNLOAD_CONCURRENCY, queued.length) }, worker),
+      );
+      if (landed) rescan();
+    },
+    [downloadService, resolveDest, enqueue, runItem, rescan],
   );
 
   const value = useMemo<DownloadContextValue>(() => {
     const active = items.filter((it) => it.status === "downloading").length;
     const failed = items.filter((it) => it.status === "error").length;
+    const done = items.filter((it) => it.status === "done").length;
+    // Snackbar view: only what's happened since it was last dismissed.
+    const session = items.filter((it) => it.seq > dismissBaseline);
     return {
       available: Boolean(downloadService),
       items,
       active,
       failed,
-      visible: active > 0 || failed > 0,
+      done,
+      visible: items.length > 0,
+      snackbarActive: session.filter((it) => it.status === "downloading").length,
+      snackbarFailed: session.filter((it) => it.status === "error").length,
+      snackbarDone: session.filter((it) => it.status === "done").length,
+      snackbarVisible: session.length > 0,
+      dismissSnackbar: () => setDismissBaseline(seq.current),
       download,
+      downloadMany,
       isDownloading: (chartId) =>
         items.some((it) => it.chartId === chartId && it.status === "downloading"),
       clearSuccessful: () =>
@@ -156,7 +258,7 @@ export const DownloadProvider: FC<PropsWithChildren> = ({ children }) => {
       clearAll: () =>
         setItems((list) => list.filter((it) => it.status === "downloading")),
     };
-  }, [downloadService, items, download]);
+  }, [downloadService, items, dismissBaseline, download, downloadMany]);
 
   return (
     <DownloadContext.Provider value={value}>

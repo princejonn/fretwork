@@ -1,16 +1,26 @@
-import { useArtist, useArtistAlbums, useArtistGenres } from "@fretwork/api-client";
+import {
+  useArtist,
+  useArtistAlbums,
+  useArtistGenres,
+  useArtistSongs,
+} from "@fretwork/api-client";
 import {
   Breadcrumbs,
   BrowseRow,
   DetailHeader,
   GRID_PAGE_MAX_WIDTH,
   MediaCard,
+  PaginationBar,
+  SONG_CARD_MIN_WIDTH,
 } from "@fretwork/ui";
-import { Box, Button } from "@mui/material";
+import { Box } from "@mui/material";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { useHistoryBack } from "../hooks/use-history-back";
 import { useRequiredParams } from "../hooks/use-required-params";
+import { BulkDownloadContainer } from "../containers/BulkDownloadContainer";
+import { SongCardContainer } from "../containers/SongCardContainer";
 import { searchUrl } from "../utils/search-url";
 
 export const ArtistDetailPage = () => {
@@ -20,6 +30,8 @@ export const ArtistDetailPage = () => {
   const id = useParams().artistId ?? "";
   const artist = useArtist(id);
   const required = useRequiredParams();
+  const [page, setPage] = useState(1);
+  const songs = useArtistSongs(id, required, page);
   const albums = useArtistAlbums(id, required);
   const genres = useArtistGenres(id, required);
 
@@ -43,13 +55,10 @@ export const ArtistDetailPage = () => {
         imageUrl={artist.data?.imageUrl ?? artist.data?.artUrl}
       >
         {artist.data ? (
-          <Button
-            variant="contained"
-            sx={{ mt: 2 }}
-            onClick={() => navigate(searchUrl({ artist: artist.data?.id }))}
-          >
-            {t("browse.seeAllSongs")}
-          </Button>
+          <BulkDownloadContainer
+            kind="artist"
+            id={id}
+          />
         ) : null}
       </DetailHeader>
 
@@ -87,6 +96,31 @@ export const ArtistDetailPage = () => {
           />
         ))}
       </BrowseRow>
+
+      <BrowseRow
+        title={t("browse.songs")}
+        loading={songs.isPending}
+        error={songs.isError}
+        minColWidth={SONG_CARD_MIN_WIDTH}
+      >
+        {songs.data?.data.map((song) => (
+          <SongCardContainer
+            key={song.id}
+            id={song.id}
+            title={song.name}
+            subtitle={song.album ?? undefined}
+            imageUrl={song.artUrl}
+            charts={song.charts}
+            hasPreview={song.hasPreview}
+            onOpen={() => navigate(`/songs/${song.id}`)}
+          />
+        ))}
+      </BrowseRow>
+      <PaginationBar
+        page={page}
+        totalPages={songs.data?.totalPages ?? 1}
+        onChange={setPage}
+      />
     </Box>
   );
 };

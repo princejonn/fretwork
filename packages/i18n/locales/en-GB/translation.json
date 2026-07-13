@@ -212,7 +212,8 @@
   },
   "listen": {
     "play": "Play preview",
-    "pause": "Pause preview"
+    "pause": "Pause preview",
+    "preview": "Preview"
   },
   "provider": {
     "appleMusic": "Apple Music",
@@ -311,7 +312,14 @@
       "downloading": "Downloading",
       "done": "Done",
       "error": "Failed"
-    }
+    },
+    "bulk_one": "Download {{count, number}} song",
+    "bulk_other": "Download {{count, number}} songs",
+    "bulkAllOwned": "All in your library",
+    "bulkChecking": "Checking library…",
+    "doneCount_one": "{{count, number}} downloaded",
+    "doneCount_other": "{{count, number}} downloaded",
+    "dismiss": "Dismiss"
   },
   "severity": {
     "error": "Errors",

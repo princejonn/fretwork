@@ -27,7 +27,7 @@ export const PreviewButton = ({
   return (
     <ActionButton
       icon={active ? <PauseIcon /> : <PlayArrowIcon />}
-      label={active ? t("listen.pause") : t("listen.play")}
+      label={active ? t("listen.pause") : t("listen.preview")}
       color="primary"
       onClick={onClick}
       size={size}

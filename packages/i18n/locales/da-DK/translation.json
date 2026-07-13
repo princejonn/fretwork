@@ -189,7 +189,8 @@
   },
   "listen": {
     "play": "Afspil smuglyt",
-    "pause": "Sæt på pause"
+    "pause": "Sæt på pause",
+    "preview": "Smuglyt"
   },
   "provider": {
     "appleMusic": "Apple Music",

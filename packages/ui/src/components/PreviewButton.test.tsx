@@ -15,10 +15,10 @@ const wrap = (props: Partial<PreviewButtonProps> = {}) =>
   );
 
 describe("PreviewButton", () => {
-  it("shows Play and fires onClick when idle", () => {
+  it("shows Preview and fires onClick when idle", () => {
     const onClick = vi.fn();
     wrap({ onClick });
-    const btn = screen.getByRole("button", { name: /play/i });
+    const btn = screen.getByRole("button", { name: /preview/i });
     fireEvent.click(btn);
     expect(onClick).toHaveBeenCalledTimes(1);
   });

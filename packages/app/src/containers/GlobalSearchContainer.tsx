@@ -10,6 +10,8 @@ import { useDebounced } from "../hooks/use-debounced";
  * resetting the page); from anywhere else it navigates to `/search?q=`. The Search page reads `?q`, so
  * this is the single query input for the whole app. A `lastWritten` ref distinguishes our own writes
  * from external `?q` changes (back/forward, Clear, deep links) so in-progress typing isn't clobbered.
+ * Adoption only runs WHILE on /search, so drilling into a result (clicking a song) keeps the field and
+ * doesn't get misread as "search cleared" — which used to wipe it and bounce back to /search.
  */
 export const GlobalSearchContainer = () => {
   const { t } = useTranslation();
@@ -17,18 +19,20 @@ export const GlobalSearchContainer = () => {
   const { pathname } = useLocation();
   const [params, setParams] = useSearchParams();
   const onSearch = pathname === "/search";
-  const urlQuery = onSearch ? (params.get("q") ?? "") : "";
+  const urlQuery = params.get("q") ?? "";
 
   const [value, setValue] = useState(urlQuery);
   const lastWritten = useRef(urlQuery);
 
-  // Adopt an EXTERNAL `?q` change (landing on /search, back/forward, Clear) into the field.
+  // Adopt an EXTERNAL `?q` change (landing on /search, back/forward, Clear) into the field — but only
+  // while on /search. Leaving it (into a song/artist page) drops `?q`, which must NOT clear the field.
   useEffect(() => {
+    if (!onSearch) return;
     if (urlQuery !== lastWritten.current) {
       lastWritten.current = urlQuery;
       setValue(urlQuery);
     }
-  }, [urlQuery]);
+  }, [onSearch, urlQuery]);
 
   const debounced = useDebounced(value, 300);
   useEffect(() => {

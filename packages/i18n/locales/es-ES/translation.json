@@ -189,7 +189,8 @@
   },
   "listen": {
     "play": "Reproducir vista previa",
-    "pause": "Pausar"
+    "pause": "Pausar",
+    "preview": "Vista previa"
   },
   "provider": {
     "appleMusic": "Apple Music",

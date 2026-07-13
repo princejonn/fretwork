@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { useHistoryBack } from "../hooks/use-history-back";
 import { useRequiredParams } from "../hooks/use-required-params";
+import { BulkDownloadContainer } from "../containers/BulkDownloadContainer";
 import { SongCardContainer } from "../containers/SongCardContainer";
 
 export const AlbumDetailPage = () => {
@@ -50,7 +51,14 @@ export const AlbumDetailPage = () => {
         title={album.data?.name}
         subtitle={subtitle || undefined}
         imageUrl={album.data?.artUrl}
-      />
+      >
+        {album.data ? (
+          <BulkDownloadContainer
+            kind="album"
+            id={id}
+          />
+        ) : null}
+      </DetailHeader>
 
       <BrowseRow
         title={t("browse.songs")}
