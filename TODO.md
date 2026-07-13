@@ -182,15 +182,15 @@ call — "makes most sense"). Investigate each at pickup.
 **⚠ VERIFIED against the code 2026-07-13** (a stale roadmap line had listed two BUILT things as pending —
 never quote a roadmap without checking; see the corrected roadmap in `CLAUDE.md`). Findings below.
 
-- [ ] **Video-background download — CONFIRMED MISSING, and it's a live BUG, not just a gap.**
-      `settings.downloadVideos` **exists and is exposed in the UI** (`platform/settings-store.ts`, default
-      **true**; `SettingsPage`; `ui/DownloadPreferences` toggle) — but it is read **ZERO times** in the
-      download path (`DownloadProvider`, `use-bulk-download`, desktop `main/downloader.ts` all: 0 hits).
-      So today it is a **dead toggle**: the user flips it and nothing happens, and video charts always
-      download as the `_novideo` variant. Fix: when `downloadVideos` is on and the chart
-      `hasVideoBackground`, request the FULL (non-`_novideo`) `.sng`. The proxy builds `downloadUrl` as
-      `_novideo` when a chart has video, so the full-variant URL has to be available to the client too
-      (either a second field on the chart DTO or a documented URL transform). Confirm enchor serves it.
+- [x] **Video-background download — DONE (2026-07-13).** It was a **dead toggle**: `downloadVideos` was
+      exposed in the UI (default true) but read ZERO times in the download path, so video charts always
+      came down `_novideo`. Verified live that enchor serves the with-video chart at the un-suffixed
+      `<base>/<md5>.sng` (200; 46 MB vs 1.6 MB for `_novideo`). Fix: proxy exposes `videoDownloadUrl` on
+      the chart DTO — **derived at projection time** from `md5` + `hasVideoBackground` (no second column,
+      so **no migration**), null when there's no video; `DownloadProvider` picks it when `downloadVideos`
+      is on (client never string-strips `_novideo` — the proxy owns media URLs). PO call: **default stays
+      ON** (Bridge parity; ~7.4% of charts have video). Installed-matching unaffected (`contentKey` is
+      video-invariant; the scanner strips video files). Tests pin all three cases.
 - [ ] **"No BG" filter — BACKEND ALREADY DONE; client-only gap.** `flagFilterSchema` (contract
       `flags.ts`) is **tri-state** per flag (`z.boolean().nullish()`), so `hasVideoBackground: false`
       ("no background") is ALREADY a supported search filter server-side. The gap is purely UI: the client

@@ -109,6 +109,18 @@ to `TODO-MONOREPO.md` (2026-07-11); don't add new findings there.
 - v1 is public: browse/search/download + (desktop) local library scan/management — **no auth
   needed**. Phase 2 (OIDC IdP) _enhances_ with login + subscriptions + cross-device sync; it does
   NOT gate the local features. Full plan: `.tmp/docs/client-plan.md`.
+- **Chart downloads come in two variants, and the proxy owns both URLs.** enchor serves a chart at
+  `<base>/<md5>.sng`; when it has a video background, `<base>/<md5>_novideo.sng` is the same chart with
+  the (large) video stripped — **10–30× smaller** (verified: 46 MB vs 1.6 MB). `Chart.downloadUrl` is a
+  STORED column, baked to the `_novideo` variant at ingest, so it is always the video-stripped default.
+  The opt-in with-video URL rides the chart DTO as **`videoDownloadUrl`** — _derived at projection time_
+  from `md5` + `hasVideoBackground` (no second column, hence no migration), null when the chart has no
+  video. The client selects it via the **`downloadVideos`** setting (**defaults ON** — Bridge parity;
+  ~7.4% of charts have video). ⚠ The client must NEVER string-strip `_novideo` to get the video URL —
+  media URLs are the proxy's (a CDN move is a `media.baseUrl` change, not a client release). Downloading
+  the video does NOT affect installed-matching: `contentKey` is video-invariant and the desktop scanner
+  strips video files before fingerprinting. The chart-preview player deliberately uses the `_novideo`
+  URL (the renderer ignores the video track).
 - **Installed-library matching (desktop).** A chart's rename-proof **content fingerprint**
   (`@fretwork/core` `chartFingerprint`: sorted per-tier `noteCount:maxNps` + audio length + instrument
   set, a normalised STRING not a hash) is stored indexed on `Chart.contentKey` (computed in JS at load

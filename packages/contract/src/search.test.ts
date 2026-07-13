@@ -164,7 +164,10 @@ describe("songDetailSchema", () => {
         {
           id: "cht_abc",
           enchorChartId: 401313,
+          // A video-background chart: the default download is the `_novideo` variant; the with-video
+          // download is the plain un-suffixed URL (null for charts with no video background).
           downloadUrl: "https://files.enchor.us/m_novideo.sng",
+          videoDownloadUrl: "https://files.enchor.us/m.sng",
           md5: "m",
           contentKey: "500:9|515|guitar",
           chartHash: "h",
@@ -200,8 +203,12 @@ describe("songDetailSchema", () => {
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.charts[0].issues).toEqual([]); // defaulted (omitted in input)
+      // The default download strips the video; the opt-in with-video download is the un-suffixed URL.
       expect(result.data.charts[0].downloadUrl).toBe(
         "https://files.enchor.us/m_novideo.sng",
+      );
+      expect(result.data.charts[0].videoDownloadUrl).toBe(
+        "https://files.enchor.us/m.sng",
       );
     }
   });

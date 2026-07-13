@@ -63,6 +63,7 @@ export const useBulkDownload = (kind: BulkCollectionKind, id: string): BulkDownl
             chart: {
               id: chart.id,
               downloadUrl: chart.downloadUrl,
+              videoDownloadUrl: chart.videoDownloadUrl,
               authors: chart.authors,
             },
           },

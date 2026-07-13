@@ -24,7 +24,11 @@ export interface DownloadSong {
 /** The chart fields a download needs (the proxy url + the primary author). */
 export interface DownloadChart {
   id: string;
+  /** The default download — always the `_novideo` variant when the chart has a video background. */
   downloadUrl: string;
+  /** The WITH-VIDEO download (proxy-supplied), or null when the chart has no video background. Used
+   *  instead of `downloadUrl` when the user's `downloadVideos` setting is on. */
+  videoDownloadUrl?: string | null;
   authors: string[];
 }
 
@@ -172,9 +176,16 @@ export const DownloadProvider: FC<PropsWithChildren> = ({ children }) => {
       destPath: string,
     ): Promise<boolean> => {
       if (!downloadService) return false;
+      // Honour the `downloadVideos` setting: a chart with a video background has a second, much
+      // larger with-video URL (the proxy supplies it — we never string-strip `_novideo` ourselves).
+      // Falls back to the default when the setting is off or the chart has no video.
+      const url =
+        settings.downloadVideos && chart.videoDownloadUrl
+          ? chart.videoDownloadUrl
+          : chart.downloadUrl;
       try {
         await downloadService.download({
-          url: chart.downloadUrl,
+          url,
           destFolder: destPath,
           name: resolveChartFolderName(settings.chartFolderName, {
             artist: song.artist,

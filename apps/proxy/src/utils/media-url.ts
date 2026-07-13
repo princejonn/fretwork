@@ -10,10 +10,27 @@ export const artUrl = (albumArtMd5?: string | null): string | null =>
 
 /**
  * enchor serves the chart at `<base>/<md5>.sng`; the `_novideo` variant strips the (large)
- * video background when the chart has one.
+ * video background when the chart has one. This is the DEFAULT we hand out (video backgrounds are
+ * 10–30× the size), and it's the URL stored on `Chart.downloadUrl` at ingest.
  */
 export const downloadUrl = (md5: string, hasVideoBackground: boolean): string =>
   `${config.media.baseUrl}/${md5}${hasVideoBackground ? "_novideo" : ""}.sng`;
+
+/**
+ * The WITH-VIDEO download for a chart that has a video background — enchor serves it at the plain,
+ * un-suffixed `<base>/<md5>.sng` (verified: it 200s and is 10–30× the `_novideo` size). null when the
+ * chart has no video background (nothing extra to fetch) or has no md5 (pre-md5 rows).
+ *
+ * The client opts in via the `downloadVideos` setting; it must NEVER derive this by string-stripping
+ * `_novideo` off `downloadUrl` — the proxy owns media URLs (a CDN move is a `media.baseUrl` change,
+ * not a client release). Downloading the video does NOT affect installed-matching: `contentKey` is
+ * video-invariant and the desktop scanner strips video files before fingerprinting.
+ */
+export const videoDownloadUrl = (
+  md5: string | null,
+  hasVideoBackground: boolean,
+): string | null =>
+  hasVideoBackground && md5 ? `${config.media.baseUrl}/${md5}.sng` : null;
 
 /**
  * Our own image CDN (pylon serves `cdn.rootDir` at `/cdn/*`). A curated cover is stored as a

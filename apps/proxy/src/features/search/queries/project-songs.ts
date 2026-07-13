@@ -30,6 +30,7 @@ import {
 import type { Song } from "../../../proteus/postgres/entities/index.js";
 import { contentKeysByChart } from "../../../utils/chart-content-key.js";
 import { embedUrl } from "../../../utils/embed-url.js";
+import { videoDownloadUrl } from "../../../utils/media-url.js";
 import { DISPLAY_PROVIDERS } from "../../../utils/providers.js";
 import { fetchCoverTiles } from "../../../utils/setlist-cover-tiles.js";
 import type { SetlistNode } from "./setlist-fragment.js";
@@ -116,6 +117,9 @@ const toSongChart = (
   id: chart.id,
   enchorChartId: chart.enchorChartId,
   downloadUrl: chart.downloadUrl,
+  // Derived, not stored: `Chart.downloadUrl` was baked to the `_novideo` variant at ingest, so the
+  // with-video URL is computed from md5 + the flag (no migration, and the proxy still owns the URL).
+  videoDownloadUrl: videoDownloadUrl(chart.md5, chart.hasVideoBackground),
   md5: chart.md5,
   contentKey,
   chartHash: chart.chartHash,

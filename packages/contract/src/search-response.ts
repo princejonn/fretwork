@@ -21,6 +21,13 @@ export const songChartSchema = z.object({
   id: z.string(), // our lindorm id (cht_…)
   enchorChartId: z.number(), // stable chart identity (survives re-uploads); for /report
   downloadUrl: z.string(),
+  /** The WITH-VIDEO download, for a chart that has a video background — `downloadUrl` above is always
+   *  the `_novideo` variant (video backgrounds are 10–30× the size, so stripped is the default).
+   *  null when the chart has no video background. The client uses this instead of `downloadUrl` when
+   *  the user's `downloadVideos` setting is on; it must never string-strip `_novideo` itself — the
+   *  proxy owns media URLs. Downloading the video does NOT affect installed-matching (`contentKey` is
+   *  video-invariant; the desktop scanner strips video files before fingerprinting). */
+  videoDownloadUrl: z.string().nullable(),
   /** enchor's file-content MD5 (the `<md5>.sng` download identity). The desktop scanner matches an
    *  installed chart's scan-chart md5 against this to flag "installed". Nullable only for pre-md5 rows
    *  (backfilled); new ingests always carry it. */
