@@ -7,7 +7,8 @@
     "albums": "Album",
     "setlists": "Setlist",
     "festival": "Festival",
-    "settings": "Impostazioni"
+    "settings": "Impostazioni",
+    "library": "Libreria"
   },
   "home": {
     "recent": "Aggiornati di recente",
@@ -121,7 +122,8 @@
     "chartByLabel": "Chart di",
     "inSetlists": "Nelle setlist",
     "hiddenCharts_one": "{{count, number}} chart nascosto",
-    "hiddenCharts_other": "{{count, number}} chart nascosti"
+    "hiddenCharts_other": "{{count, number}} chart nascosti",
+    "installed": "Già nella tua libreria"
   },
   "issue": {
     "albumArtSize": "Dimensione copertina",
@@ -251,11 +253,77 @@
       "title": "Esplora",
       "showAll": "Mostra tutto",
       "showAllHelp": "Esplora tutto — inclusi artisti, album e generi senza alcun chart che corrisponda alle tue impostazioni richieste. Le pagine dei brani continuano a nascondere i chart non corrispondenti."
+    },
+    "library": {
+      "title": "Cartelle della libreria",
+      "help": "Le tue cartelle dei brani di Clone Hero. Fretwork le scansiona per mostrare quali chart hai già, e i download finiscono nella cartella predefinita.",
+      "add": "Aggiungi cartella…",
+      "default": "Cartella di download predefinita",
+      "empty": "Ancora nessuna cartella della libreria — aggiungine una per scansionare la tua collezione e scaricare chart."
+    },
+    "download": {
+      "title": "Download",
+      "videos": "Scarica i video di sfondo",
+      "sng": "Scarica come singolo file .sng",
+      "folderName": "Denominazione delle cartelle",
+      "folderNameHelp": "Come vengono denominati i chart scaricati, ad es. {artist} - {name} ({charter})."
+    },
+    "reset": {
+      "title": "Ripristino",
+      "help": "Ripristina tutte le impostazioni ai valori predefiniti. Su desktop questo cancella anche la cache della libreria locale, così la tua libreria viene riscansionata da zero.",
+      "action": "Ripristina tutte le impostazioni",
+      "confirmTitle": "Ripristinare tutte le impostazioni?",
+      "confirmBody": "Questo riporta ogni impostazione al valore predefinito e cancella le cartelle della libreria e la cache. Non può essere annullato.",
+      "cancel": "Annulla"
     }
   },
   "severity": {
     "error": "Errori",
     "warning": "Avvisi",
     "info": "Info"
+  },
+  "library": {
+    "title": "La tua libreria",
+    "colTitle": "Titolo",
+    "colArtist": "Artista",
+    "colCharter": "Charter",
+    "colInstruments": "Strumenti",
+    "colLength": "Durata",
+    "untitled": "Senza titolo",
+    "empty": "Ancora nessun brano corrispondente nella tua libreria.",
+    "desktopOnly": "La tua libreria locale è disponibile nell’app desktop.",
+    "noFolders": "Aggiungi una cartella della libreria nelle Impostazioni per vedere i tuoi chart installati.",
+    "scanning": "Scansione della libreria…",
+    "scanningCount": "Scansione della libreria… {{done, number}} / {{total, number}}",
+    "reload": "Riscansiona la libreria",
+    "error": "Impossibile caricare la libreria — il proxy è in esecuzione? Prova a riscansionare.",
+    "unmatchedCount_one": "{{count, number}} chart non nel catalogo",
+    "unmatchedCount_other": "{{count, number}} chart non nel catalogo",
+    "unmatchedTitle": "Chart non nel catalogo",
+    "unmatchedHelp": "Questi chart locali non corrispondono a nessun brano del catalogo — potrebbero essere chart personalizzati o differire dalla copia del catalogo.",
+    "allMatched": "Ogni chart della tua libreria corrisponde al catalogo."
+  },
+  "download": {
+    "title": "Download",
+    "noFolder": "Aggiungi prima una cartella della libreria nelle Impostazioni.",
+    "activeCount_one": "Download di {{count, number}} chart in corso",
+    "activeCount_other": "Download di {{count, number}} chart in corso",
+    "failedCount_one": "{{count, number}} download non riuscito",
+    "failedCount_other": "{{count, number}} download non riusciti",
+    "clearSuccessful": "Rimuovi completati",
+    "clearAll": "Rimuovi tutto",
+    "empty": "Ancora nessun download.",
+    "status": {
+      "downloading": "Download in corso",
+      "done": "Completato",
+      "error": "Non riuscito"
+    },
+    "bulk_one": "Scarica {{count, number}} brano",
+    "bulk_other": "Scarica {{count, number}} brani",
+    "bulkAllOwned": "Tutti nella tua libreria",
+    "bulkChecking": "Controllo della libreria…",
+    "doneCount_one": "{{count, number}} scaricato",
+    "doneCount_other": "{{count, number}} scaricati",
+    "dismiss": "Ignora"
   }
 }

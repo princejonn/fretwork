@@ -7,7 +7,8 @@
     "albums": "Álbumes",
     "setlists": "Setlists",
     "festival": "Festival",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "library": "Biblioteca"
   },
   "home": {
     "recent": "Actualizado recientemente",
@@ -121,7 +122,8 @@
     "chartByLabel": "Chart de",
     "inSetlists": "En setlists",
     "hiddenCharts_one": "{{count, number}} chart oculto",
-    "hiddenCharts_other": "{{count, number}} charts ocultos"
+    "hiddenCharts_other": "{{count, number}} charts ocultos",
+    "installed": "Ya está en tu biblioteca"
   },
   "issue": {
     "albumArtSize": "Tamaño de la carátula",
@@ -251,11 +253,77 @@
       "title": "Explorar",
       "showAll": "Mostrar todo",
       "showAllHelp": "Explora todo, incluidos artistas, álbumes y géneros sin ningún chart que coincida con tus ajustes obligatorios. Las páginas de canciones siguen ocultando los charts que no coinciden."
+    },
+    "library": {
+      "title": "Carpetas de biblioteca",
+      "help": "Tus carpetas de canciones de Clone Hero. Fretwork las escanea para mostrar qué charts ya tienes, y las descargas van a la carpeta predeterminada.",
+      "add": "Añadir carpeta…",
+      "default": "Carpeta de descargas predeterminada",
+      "empty": "Aún no hay carpetas de biblioteca — añade una para escanear tu colección y descargar charts."
+    },
+    "download": {
+      "title": "Descargas",
+      "videos": "Descargar vídeos de fondo",
+      "sng": "Descargar como un único archivo .sng",
+      "folderName": "Nombre de carpeta",
+      "folderNameHelp": "Cómo se nombran los charts descargados, p. ej. {artist} - {name} ({charter})."
+    },
+    "reset": {
+      "title": "Restablecer",
+      "help": "Restaura todos los ajustes a sus valores predeterminados. En escritorio también borra la caché de la biblioteca local, así que tu biblioteca se vuelve a escanear desde cero.",
+      "action": "Restablecer todos los ajustes",
+      "confirmTitle": "¿Restablecer todos los ajustes?",
+      "confirmBody": "Esto restaura todos los ajustes a su valor predeterminado y borra tus carpetas de biblioteca y la caché. No se puede deshacer.",
+      "cancel": "Cancelar"
     }
   },
   "severity": {
     "error": "Errores",
     "warning": "Advertencias",
     "info": "Información"
+  },
+  "library": {
+    "title": "Tu biblioteca",
+    "colTitle": "Título",
+    "colArtist": "Artista",
+    "colCharter": "Charter",
+    "colInstruments": "Instrumentos",
+    "colLength": "Duración",
+    "untitled": "Sin título",
+    "empty": "Aún no hay canciones coincidentes en tu biblioteca.",
+    "desktopOnly": "Tu biblioteca local está disponible en la aplicación de escritorio.",
+    "noFolders": "Añade una carpeta de biblioteca en Ajustes para ver tus charts instalados.",
+    "scanning": "Escaneando tu biblioteca…",
+    "scanningCount": "Escaneando tu biblioteca… {{done, number}} / {{total, number}}",
+    "reload": "Volver a escanear la biblioteca",
+    "error": "No se pudo cargar tu biblioteca — ¿está el proxy en marcha? Prueba a volver a escanear.",
+    "unmatchedCount_one": "{{count, number}} chart no está en el catálogo",
+    "unmatchedCount_other": "{{count, number}} charts no están en el catálogo",
+    "unmatchedTitle": "Charts que no están en el catálogo",
+    "unmatchedHelp": "Estos charts locales no coincidieron con ninguna canción del catálogo — pueden ser charts personalizados o diferir de la copia del catálogo.",
+    "allMatched": "Todos los charts de tu biblioteca coincidieron con el catálogo."
+  },
+  "download": {
+    "title": "Descargas",
+    "noFolder": "Añade primero una carpeta de biblioteca en Ajustes.",
+    "activeCount_one": "Descargando {{count, number}} chart",
+    "activeCount_other": "Descargando {{count, number}} charts",
+    "failedCount_one": "{{count, number}} descarga fallida",
+    "failedCount_other": "{{count, number}} descargas fallidas",
+    "clearSuccessful": "Borrar completadas",
+    "clearAll": "Borrar todo",
+    "empty": "Aún no hay descargas.",
+    "status": {
+      "downloading": "Descargando",
+      "done": "Hecho",
+      "error": "Fallida"
+    },
+    "bulk_one": "Descargar {{count, number}} canción",
+    "bulk_other": "Descargar {{count, number}} canciones",
+    "bulkAllOwned": "Todas en tu biblioteca",
+    "bulkChecking": "Comprobando la biblioteca…",
+    "doneCount_one": "{{count, number}} descargada",
+    "doneCount_other": "{{count, number}} descargadas",
+    "dismiss": "Descartar"
   }
 }

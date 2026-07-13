@@ -7,7 +7,8 @@
     "albums": "Album",
     "setlists": "Låtlistor",
     "festival": "Festival",
-    "settings": "Inställningar"
+    "settings": "Inställningar",
+    "library": "Bibliotek"
   },
   "home": {
     "recent": "Nyligen uppdaterade",
@@ -121,7 +122,8 @@
     "chartByLabel": "Chart av",
     "inSetlists": "I setlistor",
     "hiddenCharts_one": "{{count, number}} dolt notblad",
-    "hiddenCharts_other": "{{count, number}} dolda notblad"
+    "hiddenCharts_other": "{{count, number}} dolda notblad",
+    "installed": "Finns redan i ditt bibliotek"
   },
   "issue": {
     "albumArtSize": "Omslagsstorlek",
@@ -251,11 +253,77 @@
       "title": "Bläddra",
       "showAll": "Visa alla",
       "showAllHelp": "Bläddra bland allt — inklusive artister, album och genrer utan något notblad som matchar dina obligatoriska inställningar. Låtsidor döljer fortfarande notblad som inte matchar."
+    },
+    "library": {
+      "title": "Biblioteksmappar",
+      "help": "Dina Clone Hero-låtmappar. Fretwork skannar dem för att visa vilka charts du redan har, och nedladdningar hamnar i standardmappen.",
+      "add": "Lägg till mapp…",
+      "default": "Standardmapp för nedladdningar",
+      "empty": "Inga biblioteksmappar ännu — lägg till en för att skanna din samling och ladda ner charts."
+    },
+    "download": {
+      "title": "Nedladdningar",
+      "videos": "Ladda ner bakgrundsvideor",
+      "sng": "Ladda ner som en enda .sng-fil",
+      "folderName": "Mappnamn",
+      "folderNameHelp": "Hur nedladdade charts namnges, t.ex. {artist} - {name} ({charter})."
+    },
+    "reset": {
+      "title": "Återställ",
+      "help": "Återställ alla inställningar till standardvärdena. På skrivbordet rensas även den lokala biblioteks-cachen, så ditt bibliotek skannas om från början.",
+      "action": "Återställ alla inställningar",
+      "confirmTitle": "Återställa alla inställningar?",
+      "confirmBody": "Detta återställer varje inställning till standard och rensar dina biblioteksmappar och cache. Det kan inte ångras.",
+      "cancel": "Avbryt"
     }
   },
   "severity": {
     "error": "Fel",
     "warning": "Varningar",
     "info": "Info"
+  },
+  "library": {
+    "title": "Ditt bibliotek",
+    "colTitle": "Titel",
+    "colArtist": "Artist",
+    "colCharter": "Chartare",
+    "colInstruments": "Instrument",
+    "colLength": "Längd",
+    "untitled": "Namnlös",
+    "empty": "Inga matchade låtar i ditt bibliotek ännu.",
+    "desktopOnly": "Ditt lokala bibliotek är tillgängligt i skrivbordsappen.",
+    "noFolders": "Lägg till en biblioteksmapp i Inställningar för att se dina installerade charts.",
+    "scanning": "Skannar ditt bibliotek…",
+    "scanningCount": "Skannar ditt bibliotek… {{done, number}} / {{total, number}}",
+    "reload": "Skanna om biblioteket",
+    "error": "Kunde inte läsa in ditt bibliotek — körs proxyn? Försök att skanna om.",
+    "unmatchedCount_one": "{{count, number}} chart saknas i katalogen",
+    "unmatchedCount_other": "{{count, number}} charts saknas i katalogen",
+    "unmatchedTitle": "Charts som saknas i katalogen",
+    "unmatchedHelp": "Dessa lokala charts matchade ingen låt i katalogen — de kan vara egna charts eller skilja sig från katalogens version.",
+    "allMatched": "Alla charts i ditt bibliotek matchade katalogen."
+  },
+  "download": {
+    "title": "Nedladdningar",
+    "noFolder": "Lägg till en biblioteksmapp i Inställningar först.",
+    "activeCount_one": "Laddar ner {{count, number}} chart",
+    "activeCount_other": "Laddar ner {{count, number}} charts",
+    "failedCount_one": "{{count, number}} nedladdning misslyckades",
+    "failedCount_other": "{{count, number}} nedladdningar misslyckades",
+    "clearSuccessful": "Rensa lyckade",
+    "clearAll": "Rensa alla",
+    "empty": "Inga nedladdningar ännu.",
+    "status": {
+      "downloading": "Laddar ner",
+      "done": "Klar",
+      "error": "Misslyckades"
+    },
+    "bulk_one": "Ladda ner {{count, number}} låt",
+    "bulk_other": "Ladda ner {{count, number}} låtar",
+    "bulkAllOwned": "Alla finns i ditt bibliotek",
+    "bulkChecking": "Kontrollerar biblioteket…",
+    "doneCount_one": "{{count, number}} nedladdad",
+    "doneCount_other": "{{count, number}} nedladdade",
+    "dismiss": "Avfärda"
   }
 }

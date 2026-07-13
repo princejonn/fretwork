@@ -7,7 +7,8 @@
     "albums": "Albums",
     "setlists": "Setlists",
     "festival": "Festival",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "library": "Bibliothèque"
   },
   "home": {
     "recent": "Récemment mis à jour",
@@ -121,7 +122,8 @@
     "chartByLabel": "Chart par",
     "inSetlists": "Dans les setlists",
     "hiddenCharts_one": "{{count, number}} partition masquée",
-    "hiddenCharts_other": "{{count, number}} partitions masquées"
+    "hiddenCharts_other": "{{count, number}} partitions masquées",
+    "installed": "Déjà dans votre bibliothèque"
   },
   "issue": {
     "albumArtSize": "Taille de la pochette",
@@ -251,11 +253,77 @@
       "title": "Navigation",
       "showAll": "Tout afficher",
       "showAllHelp": "Parcourez tout — y compris les artistes, albums et genres sans aucune partition correspondant à vos réglages requis. Les pages de morceaux masquent toujours les partitions non conformes."
+    },
+    "library": {
+      "title": "Dossiers de bibliothèque",
+      "help": "Vos dossiers de morceaux Clone Hero. Fretwork les analyse pour indiquer quels charts vous possédez déjà, et les téléchargements arrivent dans le dossier par défaut.",
+      "add": "Ajouter un dossier…",
+      "default": "Dossier de téléchargement par défaut",
+      "empty": "Aucun dossier de bibliothèque pour le moment — ajoutez-en un pour analyser votre collection et télécharger des charts."
+    },
+    "download": {
+      "title": "Téléchargements",
+      "videos": "Télécharger les fonds vidéo",
+      "sng": "Télécharger dans un seul fichier .sng",
+      "folderName": "Nommage des dossiers",
+      "folderNameHelp": "Comment les charts téléchargés sont nommés, par ex. {artist} - {name} ({charter})."
+    },
+    "reset": {
+      "title": "Réinitialiser",
+      "help": "Rétablit tous les paramètres par défaut. Sur ordinateur, cela vide aussi le cache de la bibliothèque locale, qui est donc réanalysée de zéro.",
+      "action": "Réinitialiser tous les paramètres",
+      "confirmTitle": "Réinitialiser tous les paramètres ?",
+      "confirmBody": "Cela rétablit chaque paramètre par défaut et vide vos dossiers de bibliothèque et le cache. Cette action est irréversible.",
+      "cancel": "Annuler"
     }
   },
   "severity": {
     "error": "Erreurs",
     "warning": "Avertissements",
     "info": "Infos"
+  },
+  "library": {
+    "title": "Votre bibliothèque",
+    "colTitle": "Titre",
+    "colArtist": "Artiste",
+    "colCharter": "Charter",
+    "colInstruments": "Instruments",
+    "colLength": "Durée",
+    "untitled": "Sans titre",
+    "empty": "Aucun morceau correspondant dans votre bibliothèque pour le moment.",
+    "desktopOnly": "Votre bibliothèque locale est disponible dans l’application de bureau.",
+    "noFolders": "Ajoutez un dossier de bibliothèque dans les Paramètres pour voir vos charts installés.",
+    "scanning": "Analyse de votre bibliothèque…",
+    "scanningCount": "Analyse de votre bibliothèque… {{done, number}} / {{total, number}}",
+    "reload": "Réanalyser la bibliothèque",
+    "error": "Impossible de charger votre bibliothèque — le proxy est-il actif ? Essayez de réanalyser.",
+    "unmatchedCount_one": "{{count, number}} chart hors catalogue",
+    "unmatchedCount_other": "{{count, number}} charts hors catalogue",
+    "unmatchedTitle": "Charts absents du catalogue",
+    "unmatchedHelp": "Ces charts locaux ne correspondent à aucun morceau du catalogue — ce sont peut-être des charts personnalisés, ou ils diffèrent de la version du catalogue.",
+    "allMatched": "Tous les charts de votre bibliothèque correspondent au catalogue."
+  },
+  "download": {
+    "title": "Téléchargements",
+    "noFolder": "Ajoutez d’abord un dossier de bibliothèque dans les Paramètres.",
+    "activeCount_one": "Téléchargement de {{count, number}} chart",
+    "activeCount_other": "Téléchargement de {{count, number}} charts",
+    "failedCount_one": "{{count, number}} téléchargement échoué",
+    "failedCount_other": "{{count, number}} téléchargements échoués",
+    "clearSuccessful": "Effacer les réussis",
+    "clearAll": "Tout effacer",
+    "empty": "Aucun téléchargement pour le moment.",
+    "status": {
+      "downloading": "Téléchargement",
+      "done": "Terminé",
+      "error": "Échec"
+    },
+    "bulk_one": "Télécharger {{count, number}} morceau",
+    "bulk_other": "Télécharger {{count, number}} morceaux",
+    "bulkAllOwned": "Tous dans votre bibliothèque",
+    "bulkChecking": "Vérification de la bibliothèque…",
+    "doneCount_one": "{{count, number}} téléchargé",
+    "doneCount_other": "{{count, number}} téléchargés",
+    "dismiss": "Ignorer"
   }
 }

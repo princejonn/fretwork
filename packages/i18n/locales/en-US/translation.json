@@ -7,7 +7,8 @@
     "albums": "Albums",
     "setlists": "Setlists",
     "festival": "Festival",
-    "settings": "Settings"
+    "settings": "Settings",
+    "library": "Library"
   },
   "home": {
     "recent": "Recently updated",
@@ -121,7 +122,8 @@
     "chartByLabel": "Chart by",
     "inSetlists": "In setlists",
     "hiddenCharts_one": "{{count, number}} hidden chart",
-    "hiddenCharts_other": "{{count, number}} hidden charts"
+    "hiddenCharts_other": "{{count, number}} hidden charts",
+    "installed": "Already in your library"
   },
   "issue": {
     "albumArtSize": "Album art size",
@@ -251,11 +253,77 @@
       "title": "Browsing",
       "showAll": "Show all",
       "showAllHelp": "Browse everything — including artists, albums and genres with no chart matching your required settings. Song pages still hide charts that don’t match."
+    },
+    "library": {
+      "title": "Library folders",
+      "help": "Your Clone Hero song folders. Fretwork scans them to show which charts you already have, and downloads land in the default folder.",
+      "add": "Add folder…",
+      "default": "Default download folder",
+      "empty": "No library folders yet — add one to scan your collection and download charts."
+    },
+    "download": {
+      "title": "Downloads",
+      "videos": "Download background videos",
+      "sng": "Download as a single .sng file",
+      "folderName": "Folder naming",
+      "folderNameHelp": "How downloaded charts are named, e.g. {artist} - {name} ({charter})."
+    },
+    "reset": {
+      "title": "Reset",
+      "help": "Restore all settings to their defaults. On desktop this also clears the local library cache, so your library is rescanned from scratch.",
+      "action": "Reset all settings",
+      "confirmTitle": "Reset all settings?",
+      "confirmBody": "This restores every setting to its default and clears your library folders and cache. It can't be undone.",
+      "cancel": "Cancel"
     }
   },
   "severity": {
     "error": "Errors",
     "warning": "Warnings",
     "info": "Info"
+  },
+  "library": {
+    "title": "Your library",
+    "colTitle": "Title",
+    "colArtist": "Artist",
+    "colCharter": "Charter",
+    "colInstruments": "Instruments",
+    "colLength": "Length",
+    "untitled": "Untitled",
+    "empty": "No matched songs in your library yet.",
+    "desktopOnly": "Your local library is available in the desktop app.",
+    "noFolders": "Add a library folder in Settings to see your installed charts.",
+    "scanning": "Scanning your library…",
+    "scanningCount": "Scanning your library… {{done, number}} / {{total, number}}",
+    "reload": "Rescan library",
+    "error": "Couldn't load your library — is the proxy running? Try rescanning.",
+    "unmatchedCount_one": "{{count, number}} chart not in catalog",
+    "unmatchedCount_other": "{{count, number}} charts not in catalog",
+    "unmatchedTitle": "Charts not in the catalog",
+    "unmatchedHelp": "These local charts didn't match a catalog song — they may be custom charts, or differ from the catalog's copy.",
+    "allMatched": "Every chart in your library matched the catalog."
+  },
+  "download": {
+    "title": "Downloads",
+    "noFolder": "Add a library folder in Settings first.",
+    "activeCount_one": "Downloading {{count, number}} chart",
+    "activeCount_other": "Downloading {{count, number}} charts",
+    "failedCount_one": "{{count, number}} download failed",
+    "failedCount_other": "{{count, number}} downloads failed",
+    "clearSuccessful": "Clear successful",
+    "clearAll": "Clear all",
+    "empty": "No downloads yet.",
+    "status": {
+      "downloading": "Downloading",
+      "done": "Done",
+      "error": "Failed"
+    },
+    "bulk_one": "Download {{count, number}} song",
+    "bulk_other": "Download {{count, number}} songs",
+    "bulkAllOwned": "All in your library",
+    "bulkChecking": "Checking library…",
+    "doneCount_one": "{{count, number}} downloaded",
+    "doneCount_other": "{{count, number}} downloaded",
+    "dismiss": "Dismiss"
   }
 }

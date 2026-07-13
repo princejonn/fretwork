@@ -7,7 +7,8 @@
     "albums": "Alben",
     "setlists": "Setlists",
     "festival": "Festival",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "library": "Bibliothek"
   },
   "home": {
     "recent": "Kürzlich aktualisiert",
@@ -121,7 +122,8 @@
     "chartByLabel": "Chart von",
     "inSetlists": "In Setlists",
     "hiddenCharts_one": "{{count, number}} ausgeblendete Chart",
-    "hiddenCharts_other": "{{count, number}} ausgeblendete Charts"
+    "hiddenCharts_other": "{{count, number}} ausgeblendete Charts",
+    "installed": "Bereits in deiner Bibliothek"
   },
   "issue": {
     "albumArtSize": "Coverbild-Größe",
@@ -251,11 +253,77 @@
       "title": "Durchsuchen",
       "showAll": "Alle anzeigen",
       "showAllHelp": "Alles durchsuchen — auch Künstler, Alben und Genres ohne eine Chart, die deinen erforderlichen Einstellungen entspricht. Songseiten blenden nicht passende Charts weiterhin aus."
+    },
+    "library": {
+      "title": "Bibliotheksordner",
+      "help": "Deine Clone-Hero-Songordner. Fretwork scannt sie, um dir zu zeigen, welche Charts du bereits hast, und Downloads landen im Standardordner.",
+      "add": "Ordner hinzufügen…",
+      "default": "Standard-Download-Ordner",
+      "empty": "Noch keine Bibliotheksordner — füge einen hinzu, um deine Sammlung zu scannen und Charts herunterzuladen."
+    },
+    "download": {
+      "title": "Downloads",
+      "videos": "Hintergrundvideos herunterladen",
+      "sng": "Als einzelne .sng-Datei herunterladen",
+      "folderName": "Ordnerbenennung",
+      "folderNameHelp": "Wie heruntergeladene Charts benannt werden, z. B. {artist} - {name} ({charter})."
+    },
+    "reset": {
+      "title": "Zurücksetzen",
+      "help": "Alle Einstellungen auf die Standardwerte zurücksetzen. Auf dem Desktop wird dabei auch der lokale Bibliotheks-Cache geleert, sodass deine Bibliothek von Grund auf neu gescannt wird.",
+      "action": "Alle Einstellungen zurücksetzen",
+      "confirmTitle": "Alle Einstellungen zurücksetzen?",
+      "confirmBody": "Dies setzt jede Einstellung auf ihren Standardwert zurück und löscht deine Bibliotheksordner und den Cache. Es kann nicht rückgängig gemacht werden.",
+      "cancel": "Abbrechen"
     }
   },
   "severity": {
     "error": "Fehler",
     "warning": "Warnungen",
     "info": "Infos"
+  },
+  "library": {
+    "title": "Deine Bibliothek",
+    "colTitle": "Titel",
+    "colArtist": "Künstler",
+    "colCharter": "Charter",
+    "colInstruments": "Instrumente",
+    "colLength": "Länge",
+    "untitled": "Ohne Titel",
+    "empty": "Noch keine passenden Songs in deiner Bibliothek.",
+    "desktopOnly": "Deine lokale Bibliothek ist in der Desktop-App verfügbar.",
+    "noFolders": "Füge in den Einstellungen einen Bibliotheksordner hinzu, um deine installierten Charts zu sehen.",
+    "scanning": "Deine Bibliothek wird gescannt…",
+    "scanningCount": "Deine Bibliothek wird gescannt… {{done, number}} / {{total, number}}",
+    "reload": "Bibliothek neu scannen",
+    "error": "Deine Bibliothek konnte nicht geladen werden — läuft der Proxy? Versuche es mit einem erneuten Scan.",
+    "unmatchedCount_one": "{{count, number}} Chart nicht im Katalog",
+    "unmatchedCount_other": "{{count, number}} Charts nicht im Katalog",
+    "unmatchedTitle": "Charts nicht im Katalog",
+    "unmatchedHelp": "Diese lokalen Charts passten zu keinem Song im Katalog — es könnten eigene Charts sein oder sie unterscheiden sich von der Katalog-Version.",
+    "allMatched": "Jedes Chart in deiner Bibliothek passte zum Katalog."
+  },
+  "download": {
+    "title": "Downloads",
+    "noFolder": "Füge zuerst in den Einstellungen einen Bibliotheksordner hinzu.",
+    "activeCount_one": "{{count, number}} Chart wird heruntergeladen",
+    "activeCount_other": "{{count, number}} Charts werden heruntergeladen",
+    "failedCount_one": "{{count, number}} Download fehlgeschlagen",
+    "failedCount_other": "{{count, number}} Downloads fehlgeschlagen",
+    "clearSuccessful": "Erfolgreiche entfernen",
+    "clearAll": "Alle entfernen",
+    "empty": "Noch keine Downloads.",
+    "status": {
+      "downloading": "Wird heruntergeladen",
+      "done": "Fertig",
+      "error": "Fehlgeschlagen"
+    },
+    "bulk_one": "{{count, number}} Song herunterladen",
+    "bulk_other": "{{count, number}} Songs herunterladen",
+    "bulkAllOwned": "Alle in deiner Bibliothek",
+    "bulkChecking": "Bibliothek wird geprüft…",
+    "doneCount_one": "{{count, number}} heruntergeladen",
+    "doneCount_other": "{{count, number}} heruntergeladen",
+    "dismiss": "Schließen"
   }
 }

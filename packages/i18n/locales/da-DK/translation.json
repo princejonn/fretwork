@@ -7,7 +7,8 @@
     "albums": "Album",
     "setlists": "Sætlister",
     "festival": "Festival",
-    "settings": "Indstillinger"
+    "settings": "Indstillinger",
+    "library": "Bibliotek"
   },
   "home": {
     "recent": "Senest opdateret",
@@ -121,7 +122,8 @@
     "chartByLabel": "Chart af",
     "inSetlists": "I setlister",
     "hiddenCharts_one": "{{count, number}} skjult nodeark",
-    "hiddenCharts_other": "{{count, number}} skjulte nodeark"
+    "hiddenCharts_other": "{{count, number}} skjulte nodeark",
+    "installed": "Allerede i dit bibliotek"
   },
   "issue": {
     "albumArtSize": "Albumcover-størrelse",
@@ -251,11 +253,77 @@
       "title": "Gennemse",
       "showAll": "Vis alle",
       "showAllHelp": "Gennemse alt — også kunstnere, album og genrer uden et nodeark, der matcher dine påkrævede indstillinger. Sangsider skjuler stadig noder, der ikke matcher."
+    },
+    "library": {
+      "title": "Biblioteksmapper",
+      "help": "Dine Clone Hero-sangmapper. Fretwork skanner dem for at vise, hvilke charts du allerede har, og downloads lander i standardmappen.",
+      "add": "Tilføj mappe…",
+      "default": "Standard-downloadmappe",
+      "empty": "Ingen biblioteksmapper endnu — tilføj en for at skanne din samling og downloade charts."
+    },
+    "download": {
+      "title": "Downloads",
+      "videos": "Download baggrundsvideoer",
+      "sng": "Download som en enkelt .sng-fil",
+      "folderName": "Mappenavngivning",
+      "folderNameHelp": "Hvordan downloadede charts navngives, f.eks. {artist} - {name} ({charter})."
+    },
+    "reset": {
+      "title": "Nulstil",
+      "help": "Gendan alle indstillinger til deres standard. På desktop rydder dette også den lokale biblioteks-cache, så dit bibliotek skannes forfra.",
+      "action": "Nulstil alle indstillinger",
+      "confirmTitle": "Nulstil alle indstillinger?",
+      "confirmBody": "Dette gendanner alle indstillinger til deres standard og rydder dine biblioteksmapper og cache. Det kan ikke fortrydes.",
+      "cancel": "Annullér"
     }
   },
   "severity": {
     "error": "Fejl",
     "warning": "Advarsler",
     "info": "Info"
+  },
+  "library": {
+    "title": "Dit bibliotek",
+    "colTitle": "Titel",
+    "colArtist": "Kunstner",
+    "colCharter": "Charter",
+    "colInstruments": "Instrumenter",
+    "colLength": "Længde",
+    "untitled": "Uden titel",
+    "empty": "Ingen matchede sange i dit bibliotek endnu.",
+    "desktopOnly": "Dit lokale bibliotek er tilgængeligt i desktop-appen.",
+    "noFolders": "Tilføj en biblioteksmappe i Indstillinger for at se dine installerede charts.",
+    "scanning": "Skanner dit bibliotek…",
+    "scanningCount": "Skanner dit bibliotek… {{done, number}} / {{total, number}}",
+    "reload": "Skan bibliotek igen",
+    "error": "Kunne ikke indlæse dit bibliotek — kører proxyen? Prøv at skanne igen.",
+    "unmatchedCount_one": "{{count, number}} chart ikke i kataloget",
+    "unmatchedCount_other": "{{count, number}} charts ikke i kataloget",
+    "unmatchedTitle": "Charts der ikke er i kataloget",
+    "unmatchedHelp": "Disse lokale charts matchede ikke en sang i kataloget — de kan være tilpassede charts eller afvige fra katalogets udgave.",
+    "allMatched": "Alle charts i dit bibliotek matchede kataloget."
+  },
+  "download": {
+    "title": "Downloads",
+    "noFolder": "Tilføj først en biblioteksmappe i Indstillinger.",
+    "activeCount_one": "Downloader {{count, number}} chart",
+    "activeCount_other": "Downloader {{count, number}} charts",
+    "failedCount_one": "{{count, number}} download mislykkedes",
+    "failedCount_other": "{{count, number}} downloads mislykkedes",
+    "clearSuccessful": "Ryd gennemførte",
+    "clearAll": "Ryd alle",
+    "empty": "Ingen downloads endnu.",
+    "status": {
+      "downloading": "Downloader",
+      "done": "Færdig",
+      "error": "Mislykkedes"
+    },
+    "bulk_one": "Download {{count, number}} sang",
+    "bulk_other": "Download {{count, number}} sange",
+    "bulkAllOwned": "Alle i dit bibliotek",
+    "bulkChecking": "Tjekker bibliotek…",
+    "doneCount_one": "{{count, number}} downloadet",
+    "doneCount_other": "{{count, number}} downloadet",
+    "dismiss": "Afvis"
   }
 }

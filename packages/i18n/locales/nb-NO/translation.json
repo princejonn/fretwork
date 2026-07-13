@@ -7,7 +7,8 @@
     "albums": "Album",
     "setlists": "Spillelister",
     "festival": "Festival",
-    "settings": "Innstillinger"
+    "settings": "Innstillinger",
+    "library": "Bibliotek"
   },
   "home": {
     "recent": "Nylig oppdatert",
@@ -121,7 +122,8 @@
     "chartByLabel": "Chart av",
     "inSetlists": "I setlister",
     "hiddenCharts_one": "{{count, number}} skjult noteark",
-    "hiddenCharts_other": "{{count, number}} skjulte noteark"
+    "hiddenCharts_other": "{{count, number}} skjulte noteark",
+    "installed": "Allerede i biblioteket ditt"
   },
   "issue": {
     "albumArtSize": "Albumcover-størrelse",
@@ -251,11 +253,77 @@
       "title": "Bla gjennom",
       "showAll": "Vis alle",
       "showAllHelp": "Bla gjennom alt — også artister, album og sjangere uten et noteark som samsvarer med de påkrevde innstillingene dine. Sangsider skjuler fortsatt noter som ikke samsvarer."
+    },
+    "library": {
+      "title": "Biblioteksmapper",
+      "help": "Clone Hero-sangmappene dine. Fretwork skanner dem for å vise hvilke charts du allerede har, og nedlastinger havner i standardmappen.",
+      "add": "Legg til mappe…",
+      "default": "Standard nedlastingsmappe",
+      "empty": "Ingen biblioteksmapper ennå — legg til en for å skanne samlingen din og laste ned charts."
+    },
+    "download": {
+      "title": "Nedlastinger",
+      "videos": "Last ned bakgrunnsvideoer",
+      "sng": "Last ned som én .sng-fil",
+      "folderName": "Navngiving av mapper",
+      "folderNameHelp": "Hvordan nedlastede charts navngis, f.eks. {artist} - {name} ({charter})."
+    },
+    "reset": {
+      "title": "Tilbakestill",
+      "help": "Gjenopprett alle innstillinger til standardverdiene. På skrivebord tømmer dette også den lokale bibliotekshurtiglageret, slik at biblioteket ditt skannes på nytt fra bunnen av.",
+      "action": "Tilbakestill alle innstillinger",
+      "confirmTitle": "Tilbakestille alle innstillinger?",
+      "confirmBody": "Dette gjenoppretter hver innstilling til standardverdien og tømmer biblioteksmappene og hurtiglageret ditt. Det kan ikke angres.",
+      "cancel": "Avbryt"
     }
   },
   "severity": {
     "error": "Feil",
     "warning": "Advarsler",
     "info": "Info"
+  },
+  "library": {
+    "title": "Biblioteket ditt",
+    "colTitle": "Tittel",
+    "colArtist": "Artist",
+    "colCharter": "Charter",
+    "colInstruments": "Instrumenter",
+    "colLength": "Lengde",
+    "untitled": "Uten tittel",
+    "empty": "Ingen samsvarende sanger i biblioteket ditt ennå.",
+    "desktopOnly": "Det lokale biblioteket ditt er tilgjengelig i skrivebordsappen.",
+    "noFolders": "Legg til en biblioteksmappe i Innstillinger for å se de installerte chartene dine.",
+    "scanning": "Skanner biblioteket ditt…",
+    "scanningCount": "Skanner biblioteket ditt… {{done, number}} / {{total, number}}",
+    "reload": "Skann biblioteket på nytt",
+    "error": "Kunne ikke laste biblioteket ditt — kjører proxyen? Prøv å skanne på nytt.",
+    "unmatchedCount_one": "{{count, number}} chart ikke i katalogen",
+    "unmatchedCount_other": "{{count, number}} charts ikke i katalogen",
+    "unmatchedTitle": "Charts som ikke er i katalogen",
+    "unmatchedHelp": "Disse lokale chartene samsvarte ikke med en sang i katalogen — de kan være egendefinerte charts, eller skille seg fra katalogens versjon.",
+    "allMatched": "Alle charts i biblioteket ditt samsvarte med katalogen."
+  },
+  "download": {
+    "title": "Nedlastinger",
+    "noFolder": "Legg til en biblioteksmappe i Innstillinger først.",
+    "activeCount_one": "Laster ned {{count, number}} chart",
+    "activeCount_other": "Laster ned {{count, number}} charts",
+    "failedCount_one": "{{count, number}} nedlasting mislyktes",
+    "failedCount_other": "{{count, number}} nedlastinger mislyktes",
+    "clearSuccessful": "Fjern fullførte",
+    "clearAll": "Fjern alle",
+    "empty": "Ingen nedlastinger ennå.",
+    "status": {
+      "downloading": "Laster ned",
+      "done": "Ferdig",
+      "error": "Mislyktes"
+    },
+    "bulk_one": "Last ned {{count, number}} sang",
+    "bulk_other": "Last ned {{count, number}} sanger",
+    "bulkAllOwned": "Alle i biblioteket ditt",
+    "bulkChecking": "Sjekker biblioteket…",
+    "doneCount_one": "{{count, number}} lastet ned",
+    "doneCount_other": "{{count, number}} lastet ned",
+    "dismiss": "Lukk"
   }
 }

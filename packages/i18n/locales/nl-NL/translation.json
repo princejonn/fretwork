@@ -7,7 +7,8 @@
     "albums": "Albums",
     "setlists": "Setlists",
     "festival": "Festival",
-    "settings": "Instellingen"
+    "settings": "Instellingen",
+    "library": "Bibliotheek"
   },
   "home": {
     "recent": "Onlangs bijgewerkt",
@@ -121,7 +122,8 @@
     "chartByLabel": "Chart door",
     "inSetlists": "In setlists",
     "hiddenCharts_one": "{{count, number}} verborgen chart",
-    "hiddenCharts_other": "{{count, number}} verborgen charts"
+    "hiddenCharts_other": "{{count, number}} verborgen charts",
+    "installed": "Al in je bibliotheek"
   },
   "issue": {
     "albumArtSize": "Hoesafmeting",
@@ -251,11 +253,77 @@
       "title": "Bladeren",
       "showAll": "Toon alles",
       "showAllHelp": "Blader door alles — inclusief artiesten, albums en genres zonder chart die aan je vereiste instellingen voldoet. Songpaginas verbergen niet-overeenkomende charts nog steeds."
+    },
+    "library": {
+      "title": "Bibliotheekmappen",
+      "help": "Je Clone Hero-nummermappen. Fretwork scant ze om te tonen welke charts je al hebt, en downloads komen in de standaardmap terecht.",
+      "add": "Map toevoegen…",
+      "default": "Standaard downloadmap",
+      "empty": "Nog geen bibliotheekmappen — voeg er een toe om je collectie te scannen en charts te downloaden."
+    },
+    "download": {
+      "title": "Downloads",
+      "videos": "Achtergrondvideo's downloaden",
+      "sng": "Downloaden als één .sng-bestand",
+      "folderName": "Mapnaamgeving",
+      "folderNameHelp": "Hoe gedownloade charts een naam krijgen, bijv. {artist} - {name} ({charter})."
+    },
+    "reset": {
+      "title": "Resetten",
+      "help": "Zet alle instellingen terug naar de standaardwaarden. Op desktop wist dit ook de lokale bibliotheekcache, zodat je bibliotheek helemaal opnieuw wordt gescand.",
+      "action": "Alle instellingen resetten",
+      "confirmTitle": "Alle instellingen resetten?",
+      "confirmBody": "Dit zet elke instelling terug naar de standaardwaarde en wist je bibliotheekmappen en cache. Dit kan niet ongedaan worden gemaakt.",
+      "cancel": "Annuleren"
     }
   },
   "severity": {
     "error": "Fouten",
     "warning": "Waarschuwingen",
     "info": "Info"
+  },
+  "library": {
+    "title": "Je bibliotheek",
+    "colTitle": "Titel",
+    "colArtist": "Artiest",
+    "colCharter": "Charter",
+    "colInstruments": "Instrumenten",
+    "colLength": "Lengte",
+    "untitled": "Naamloos",
+    "empty": "Nog geen overeenkomende nummers in je bibliotheek.",
+    "desktopOnly": "Je lokale bibliotheek is beschikbaar in de desktop-app.",
+    "noFolders": "Voeg een bibliotheekmap toe in Instellingen om je geïnstalleerde charts te zien.",
+    "scanning": "Je bibliotheek scannen…",
+    "scanningCount": "Je bibliotheek scannen… {{done, number}} / {{total, number}}",
+    "reload": "Bibliotheek opnieuw scannen",
+    "error": "Kon je bibliotheek niet laden — draait de proxy? Probeer opnieuw te scannen.",
+    "unmatchedCount_one": "{{count, number}} chart niet in catalogus",
+    "unmatchedCount_other": "{{count, number}} charts niet in catalogus",
+    "unmatchedTitle": "Charts niet in de catalogus",
+    "unmatchedHelp": "Deze lokale charts kwamen niet overeen met een nummer in de catalogus — het kunnen eigen charts zijn, of ze verschillen van de versie in de catalogus.",
+    "allMatched": "Elke chart in je bibliotheek kwam overeen met de catalogus."
+  },
+  "download": {
+    "title": "Downloads",
+    "noFolder": "Voeg eerst een bibliotheekmap toe in Instellingen.",
+    "activeCount_one": "{{count, number}} chart downloaden",
+    "activeCount_other": "{{count, number}} charts downloaden",
+    "failedCount_one": "{{count, number}} download mislukt",
+    "failedCount_other": "{{count, number}} downloads mislukt",
+    "clearSuccessful": "Geslaagde wissen",
+    "clearAll": "Alles wissen",
+    "empty": "Nog geen downloads.",
+    "status": {
+      "downloading": "Bezig met downloaden",
+      "done": "Klaar",
+      "error": "Mislukt"
+    },
+    "bulk_one": "{{count, number}} nummer downloaden",
+    "bulk_other": "{{count, number}} nummers downloaden",
+    "bulkAllOwned": "Alles in je bibliotheek",
+    "bulkChecking": "Bibliotheek controleren…",
+    "doneCount_one": "{{count, number}} gedownload",
+    "doneCount_other": "{{count, number}} gedownload",
+    "dismiss": "Sluiten"
   }
 }

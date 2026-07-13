@@ -7,7 +7,8 @@
     "albums": "Albumit",
     "setlists": "Settilistat",
     "festival": "Festivaali",
-    "settings": "Asetukset"
+    "settings": "Asetukset",
+    "library": "Kirjasto"
   },
   "home": {
     "recent": "Äskettäin päivitetyt",
@@ -121,7 +122,8 @@
     "chartByLabel": "Chartin tekijä",
     "inSetlists": "Setlisteissä",
     "hiddenCharts_one": "{{count, number}} piilotettu nuotti",
-    "hiddenCharts_other": "{{count, number}} piilotettua nuottia"
+    "hiddenCharts_other": "{{count, number}} piilotettua nuottia",
+    "installed": "Jo kirjastossasi"
   },
   "issue": {
     "albumArtSize": "Kansikuvan koko",
@@ -251,11 +253,77 @@
       "title": "Selailu",
       "showAll": "Näytä kaikki",
       "showAllHelp": "Selaa kaikkea — myös artisteja, albumeita ja genrejä, joilla ei ole pakollisia asetuksiasi vastaavaa nuottia. Kappalesivut piilottavat silti nuotit, jotka eivät täsmää."
+    },
+    "library": {
+      "title": "Kirjastokansiot",
+      "help": "Clone Hero -kappalekansiosi. Fretwork skannaa ne näyttääkseen, mitkä chartit sinulla jo on, ja lataukset tallentuvat oletuskansioon.",
+      "add": "Lisää kansio…",
+      "default": "Latausten oletuskansio",
+      "empty": "Ei vielä kirjastokansioita — lisää yksi skannataksesi kokoelmasi ja ladataksesi charteja."
+    },
+    "download": {
+      "title": "Lataukset",
+      "videos": "Lataa taustavideot",
+      "sng": "Lataa yhtenä .sng-tiedostona",
+      "folderName": "Kansion nimeäminen",
+      "folderNameHelp": "Miten ladatut chartit nimetään, esim. {artist} - {name} ({charter})."
+    },
+    "reset": {
+      "title": "Nollaus",
+      "help": "Palauta kaikki asetukset oletuksiin. Työpöydällä tämä tyhjentää myös paikallisen kirjaston välimuistin, joten kirjastosi skannataan alusta.",
+      "action": "Nollaa kaikki asetukset",
+      "confirmTitle": "Nollataanko kaikki asetukset?",
+      "confirmBody": "Tämä palauttaa jokaisen asetuksen oletukseen ja tyhjentää kirjastokansiosi ja välimuistin. Toimintoa ei voi peruuttaa.",
+      "cancel": "Peruuta"
     }
   },
   "severity": {
     "error": "Virheet",
     "warning": "Varoitukset",
     "info": "Tiedot"
+  },
+  "library": {
+    "title": "Kirjastosi",
+    "colTitle": "Nimi",
+    "colArtist": "Artisti",
+    "colCharter": "Chartaaja",
+    "colInstruments": "Soittimet",
+    "colLength": "Kesto",
+    "untitled": "Nimetön",
+    "empty": "Kirjastossasi ei ole vielä täsmääviä kappaleita.",
+    "desktopOnly": "Paikallinen kirjastosi on käytettävissä työpöytäsovelluksessa.",
+    "noFolders": "Lisää kirjastokansio asetuksissa nähdäksesi asennetut chartisi.",
+    "scanning": "Skannataan kirjastoasi…",
+    "scanningCount": "Skannataan kirjastoasi… {{done, number}} / {{total, number}}",
+    "reload": "Skannaa kirjasto uudelleen",
+    "error": "Kirjaston lataus epäonnistui — onko proxy käynnissä? Kokeile skannata uudelleen.",
+    "unmatchedCount_one": "{{count, number}} nuotti ei ole luettelossa",
+    "unmatchedCount_other": "{{count, number}} nuottia ei ole luettelossa",
+    "unmatchedTitle": "Nuotit, jotka eivät ole luettelossa",
+    "unmatchedHelp": "Nämä paikalliset chartit eivät täsmänneet luettelon kappaleeseen — ne voivat olla omia charteja tai poiketa luettelon versiosta.",
+    "allMatched": "Kaikki kirjastosi chartit täsmäsivät luetteloon."
+  },
+  "download": {
+    "title": "Lataukset",
+    "noFolder": "Lisää ensin kirjastokansio asetuksissa.",
+    "activeCount_one": "Ladataan {{count, number}} nuottia",
+    "activeCount_other": "Ladataan {{count, number}} nuottia",
+    "failedCount_one": "{{count, number}} lataus epäonnistui",
+    "failedCount_other": "{{count, number}} latausta epäonnistui",
+    "clearSuccessful": "Tyhjennä onnistuneet",
+    "clearAll": "Tyhjennä kaikki",
+    "empty": "Ei vielä latauksia.",
+    "status": {
+      "downloading": "Ladataan",
+      "done": "Valmis",
+      "error": "Epäonnistui"
+    },
+    "bulk_one": "Lataa {{count, number}} kappale",
+    "bulk_other": "Lataa {{count, number}} kappaletta",
+    "bulkAllOwned": "Kaikki kirjastossasi",
+    "bulkChecking": "Tarkistetaan kirjastoa…",
+    "doneCount_one": "{{count, number}} ladattu",
+    "doneCount_other": "{{count, number}} ladattu",
+    "dismiss": "Hylkää"
   }
 }
