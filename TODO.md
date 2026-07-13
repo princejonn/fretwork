@@ -8,6 +8,62 @@ is the chronological _done_ + decisions history (read it after a compact to catc
 Discipline: add a line as soon as a thread is raised; tick/delete it when done (move milestones to the
 worklog). Keep it current — same reflex as committing.
 
+**⚠ THIS FILE IS THE ROADMAP.** `CLAUDE.md` carries **no status** — no roadmap, no phases, no
+DONE/PENDING (it went stale twice and misled us: it claimed caching + setlist/DLC ingestion were pending
+long after both shipped, and that Electron phases 6–8 "remained" after all three had). Anything with a
+done/pending/next quality belongs **here** (pending) or in the **worklog** (done). Before quoting status
+from anywhere, verify it against the code.
+
+---
+
+# 🗺 ROADMAP
+
+**Where we are:** the proxy (catalog + enrichment + search/browse + caching + setlists/DLC + festival)
+and the client (web + desktop: browse/search, player, downloads + bulk download, local-library
+installed-matching, 12 locales, mac/win/linux packaging) are all **built and committed**. Everything
+below is what's left.
+
+### 1. NEXT — Deploy the proxy 🚀
+
+The real unlock, and it gates most of the rest. Everything is built but points at `localhost:53000`:
+the packaged desktop app is not distributable until there's a real origin. Design already exists in
+`CLAUDE.md` ("Deploy": Podman + Caddy + Hetzner, DNS via Gandi, port 3000, liveness-only `/health`,
+sliding rate limit). Ships with: swap the renderer's `API_BASE_URL` **and** the CSP's `API_ORIGIN`
+(`apps/desktop/src/main/protocol.ts`) to the deployed origin; prod CDN storage (below).
+
+### 2. Bridge feature parity (see the section below for the VERIFIED state of each)
+
+Video-background download (a live bug — dead toggle) · "No BG" filter (client-only) · lyrics (unscoped)
+· art (needs an inspect).
+
+### 3. Users — OIDC IdP (Phase 2)
+
+Login + subscriptions + cross-device sync. The proxy becomes a resource server; v1's public
+browse/search/download and the desktop local-library features are NOT gated by it. Unlocks the two
+deferred backlog items below ("play this next" sync, multi-country enrichment).
+
+## Backlog (moved out of CLAUDE.md — no home in a facts file)
+
+- **"Play this next" list** — a personal reminder/queue the PO builds while mobile ("out and about"),
+  to play later. v1 can be device-local (localStorage web / local store desktop, **no auth needed**);
+  cross-device (add on phone → play on desktop) needs sync → rides Phase 2 (OIDC IdP + per-user data).
+  Decide storage + shape (ordered list of songKeys) when picked up.
+- **Multi-country enrichment (needs `User.country` + `User.locale`)** — provider storefronts are
+  **hardcoded to US** in the enrichment clients (Apple's `country` param, Odesli's `userCountry`), which
+  resolves wrong links for non-US users. ⚠ **When building this, first audit the enrichment clients for
+  ALL hardcoded storefront/country/region values — more may have been added since this note.** Fix:
+  query US first, then the DISTINCT set of countries our users actually have — so the `User` entity
+  (lands with Phase 2) needs a `country` (and probably `locale`) column to source that set from the DB.
+  `SongLink` already carries a `country` column (`NOT NULL DEFAULT 'US'`), so today's links are all
+  stamped US; the remaining work is (a) query the extra countries, (b) widen the unique constraint from
+  `(song, provider)` to `(song, provider, country)` so markets coexist, (c) serve with the caller's
+  country → US fallback. Deferred until users exist.
+- **i18n native review** — all 12 locales are at full parity, but non-English copy is machine-quality
+  (two sweeps). A native-speaker pass is the only outstanding i18n work.
+- **App icon** — the packaged desktop app still ships the default Electron icon.
+
+---
+
 ## Downloads manager (Phase 6b) + BULK download — COMMITTED (`e4db433`, 2026-07-13), PO-VERIFIED ✅
 
 Full download-management UX (desktop) + bulk download (setlist/album/artist). The `DownloadProvider`

@@ -1,16 +1,34 @@
 # Fretwork proxy — Claude working context
 
-**Read this first.** It's the durable project context that survives compaction; keep it
-current — whenever a decision, convention, or gotcha lands, add it here (same discipline as
-committing). Personal/cross-conversation notes live in Claude memory; project facts that
-belong with the code live here.
+**Read this first.** The durable project context that survives compaction: **architecture, conventions,
+strategy, and gotchas — the _why_ and the _how_.** Keep it current: whenever a decision, convention, or
+gotcha lands, add it here (same discipline as committing). Personal/cross-conversation notes live in
+Claude memory; project facts that belong with the code live here.
 
-**Context is cleared between tasks.** The PO expects to be able to `/clear` at any point, so nothing
-may live only in the conversation. When a task spawns side-threads or follow-ups, capture each in
-`TODO.md` (next to this file) the moment it's raised. Split of responsibility: **`CLAUDE.md`** = durable
-project facts/conventions · **`TODO.md`** = what's still pending (the outstanding-work tracker) ·
-**`.tmp/docs/worklog.md`** = chronological _done_ + decisions history. Read `TODO.md` + the worklog
-first after a clear to pick back up.
+> ### ⛔ NO STATUS IN THIS FILE
+>
+> **Nothing here may be capable of becoming false through progress.** No roadmap, no phase numbers, no
+> `DONE`/`BUILT`/`PENDING`/`next`, no backlog, no "not yet". This file is re-read fresh after every
+> `/clear`, so a stale status here doesn't merely rot — it actively misleads the next decision.
+>
+> This has already bitten us twice: a stale roadmap line claimed _cache search/browse_ and _setlist/DLC
+> ingestion_ were still pending when both had long been built, and the client section claimed Electron
+> "phases 6/7/8 remain" after all three had shipped. Both were quoted back as fact.
+>
+> If a statement has a **done / pending / next** quality, it does NOT belong here:
+>
+> - **what's next + what's still pending** → **`TODO.md`** (the roadmap + outstanding-work tracker)
+> - **what we did, and why** → **`.tmp/docs/worklog.md`** (chronological, newest-first)
+>
+> Write **facts, not progress**. ✅ "the proxy builds `downloadUrl` as the `_novideo` variant when a chart
+> has a video background" (durable). ❌ "video download isn't wired up yet" (rots the moment it is).
+
+**Context is cleared between tasks.** The PO expects to be able to `/clear` at any point, so nothing may
+live only in the conversation. When a task spawns side-threads or follow-ups, capture each in `TODO.md`
+(next to this file) the moment it's raised. Split of responsibility: **`CLAUDE.md`** = durable facts /
+conventions / strategy, **no status** · **`TODO.md`** = the roadmap + what's still pending ·
+**`.tmp/docs/worklog.md`** = chronological _done_ + decisions history. Read `TODO.md` + the worklog first
+after a clear to pick back up.
 
 ## What this is
 
@@ -74,16 +92,16 @@ to `TODO-MONOREPO.md` (2026-07-11); don't add new findings there.
 
 - No users/auth/sessions/subscriptions. pylon session + kryptos are OFF; amphora is KEK-less.
   `/health` and `/v1/*` are public, no cookies are set.
-- That model was built then removed (2026-07-02) and deferred to a dedicated OIDC IdP, where
-  the proxy becomes a resource server. As-built design: `.tmp/docs/users-and-auth-asbuilt-DEFERRED.md`.
+- Auth is deliberately deferred to a dedicated **OIDC IdP**, where the proxy becomes a resource server.
+  A full users/auth model was built once and deliberately removed before v1 — the as-built design is
+  kept (`.tmp/docs/users-and-auth-asbuilt-DEFERRED.md`) so it can be revived rather than redesigned.
 
-## Client (BUILT — web + desktop; downloads/locales = later phases, see TODO)
+## Client — web + desktop
 
 - React + Electron client, in this monorepo — `apps/web`, `apps/desktop`, the shared renderer
   `packages/app` (`FretworkApp`), + `packages/ui` + `api-client` + `platform`. Apple Music/Spotify
-  feel: standard left sidebar, browse-first + image-rich (album art), NOT Bridge-like. Electron phases
-  0–5 done (shared renderer, native settings, local-library "installed" matching); Phases 6 (download) /
-  7 (locales) / 8 remain — see `TODO.md`.
+  feel: standard left sidebar, browse-first + image-rich (album art), NOT Bridge-like. (The phased
+  build plan lives in `.tmp/docs/client-plan.md`; what's still pending is in `TODO.md`.)
 - Stack: Vite, React Router + use-query-params, TanStack Query, MUI + Emotion, `@lindorm/conduit`
   - `@lindorm/errors`, Storybook. `ui`/`api-client` stay platform-agnostic; platform capabilities
     are injected via `packages/platform` (presence = feature gate; e.g. `libraryScanner`/`fileSystem`
@@ -120,6 +138,11 @@ to `TODO-MONOREPO.md` (2026-07-11); don't add new findings there.
   screen size — check responsiveness by flipping any story with Storybook's built-in viewport toolbar.
   Responsive behaviour that has logic (e.g. a `useMediaQuery` layout switch) gets a unit test that
   forces the media query, not a `Mobile` story.
+- **Every page is phone-responsive; a DENSE TABLE is the one thing that isn't automatically.** The
+  page-level grids/headers/filter rows already handle it (auto-fill grids, `DetailHeader` stacks
+  `{xs:"column",sm:"row"}`, filter rows `flexWrap`, `minWidth:0` throughout). A wide table can't reflow,
+  so **`ChartTable` is the reference pattern: stacked cards below `sm`, the real table (inside a
+  `TableContainer`) at `sm`+.** Reuse that shape for any new dense table rather than inventing one.
 - **Dumb (presentational) → `packages/ui`.** Props in, callbacks out. Internal _UI_ state is fine
   (drawer open, hover, a controlled input). **No `api-client` hooks, no `platform`, no IO/fetch.**
   `useTranslation` (i18n) IS allowed — it's presentational, not IO. Components default their own
@@ -196,7 +219,7 @@ Promise.reject("Context has not been initialised") })` with rejecting/throwing d
   others (keep them in sync; there's no automatic English fallback into the fetched locales beyond
   i18next's `fallbackLng`).
 - **12 locales**, plural keys use `_one`/`_other`, interpolation `{{count, number}}` / `{{list}}`.
-  Non-English copy for the recent sweep is machine-quality — a native review pass is outstanding.
+  Non-English copy is machine-quality (a native review is tracked in `TODO.md`).
 
 ## Deploy
 
@@ -367,40 +390,5 @@ workers.ts` from config) so the pure `odesli-client` test imports without pylon 
   (canonical tracker, outside this repo — see the STOP rule above). The old
   `.tmp/docs/lindorm-ecosystem-findings.md` (gitignored) is HISTORY ONLY now; don't append there.
 - `.tmp/docs/` is gitignored scratch (docs moved out of a tracked `docs/`).
-- Roadmap (corrected 2026-07-13 — the old line listed two things as pending that were already BUILT;
-  verify against the code before quoting a roadmap):
-  - ~~catalog enrichment~~ **DONE** (Deezer + Apple + Odesli links + artist images; `.tmp/docs/enrichment-plan.md`)
-  - ~~client~~ **DONE** (web + desktop; `.tmp/docs/client-plan.md`) — incl. downloads, bulk download,
-    local-library scan, 12 locales, and **packaging** for mac/win/linux (Phase 8, `389767e`).
-  - ~~cache search/browse~~ **DONE** — every search/browse/detail route carries pylon `useCache("1d","public")`
-    (30 routes). Deliberately UNcached: `cdn`, `config`, `stats`, and the two user-specific `library/*`
-    routes. (NB proteus caches repository reads; `queryBuilder` reads — search/browse relevance — are not
-    proteus-cached, which is exactly why the HTTP-level `useCache` matters.)
-  - ~~setlist/DLC ingestion~~ **DONE** — `workers/ingest/setlist/` builds 97 setlists: 22 game parents each
-    split into `official` (disc) + **`store` (= the DLC layer)**, plus `bonus`/`demo`/`tutorial`/`track`,
-    22 custom lists, and the 2 Fortnite Festival leaves.
-  - **NEXT: deploy the proxy** (Podman + Caddy + Hetzner — designed, not shipped; the packaged desktop app
-    still points at `localhost:53000`), then **users (OIDC IdP)** — Phase 2 (login, subscriptions,
-    cross-device sync; unlocks the deferred "play this next" queue + multi-country enrichment).
-- Backlog:
-  - **Responsive-pages audit — DONE (2026-07-08).** Swept every page for phone layout; all responsive
-    (grid `SONG_CARD_COLUMNS` xs:1/md:2/lg:3, `DetailHeader` stacks `{xs:"column",sm:"row"}`, filter
-    rows `flexWrap`, `minWidth:0` throughout). The **ChartTable** (the known wide-table offender) now
-    renders stacked cards below `sm` and the table (in a `TableContainer`) at `sm`+ — the pattern to
-    reuse if another dense table appears. (Author/instrument highlighting on song cards, if wanted, is
-    a separate follow-up — not a layout issue.)
-  - **"Play this next" list** — a personal reminder/queue the user builds while mobile ("out and
-    about"), to play later. v1 can be device-local (localStorage web / local store desktop, no auth);
-    cross-device add-on-phone-play-on-desktop needs sync → rides Phase 2 (OIDC IdP + per-user data).
-    Decide storage + shape (ordered list of songKeys) when picked up.
-  - **Multi-country enrichment (needs `User.country` + `User.locale`)** — provider storefronts are
-    hardcoded to US in the enrichment clients (e.g. Apple's `country` param, Odesli's `userCountry`),
-    which resolves wrong links for non-US users. **When building this, first audit the enrichment
-    clients for ALL hardcoded storefront/country/region values — more may have been added since this
-    note.** Fix: query US first, then the DISTINCT set of countries our users actually have — so the
-    User entity (lands with Phase 2 OIDC IdP) needs a `country` (and probably `locale`) column to
-    source that set from the DB. `SongLink` already carries a `country` column (`NOT NULL DEFAULT
-'US'`), so today's links are all stamped 'US'; the remaining work is to (a) query the extra
-    countries, (b) extend the unique constraint from `(song, provider)` to `(song, provider, country)`
-    so multiple markets coexist, and (c) serve with the caller's country → 'US' fallback. Deferred
-    until users exist.
+- **Roadmap + backlog live in `TODO.md`, NOT here** (see the ⛔ rule at the top — a roadmap in this file
+  went stale and misled us twice). `TODO.md` is the roadmap; the worklog is the history.
