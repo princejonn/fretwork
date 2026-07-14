@@ -237,11 +237,22 @@ never quote a roadmap without checking; see the corrected roadmap in `CLAUDE.md`
         `msToTick`/`tickToMs` are inverses (not that they map to true audio time), and a "ground truth"
         check compared OUR injection against the LRC it came from. Ground truth = a chart with a real
         charted MELODY (≥4 distinct pitches); ours is a flat note-60 + phrase-105.
-  - [x] **Manual per-chart offset (Bridge parity) — the interim fix.** `Settings.lyricsOffsetMs` (global,
-        positive = later) + `Settings.lyricsOffsets` (per-chart override, keyed by `contentKey`), applied
-        at download time and on re-inject. Plus a REMOVE pass to undo a bad injection — guarded: a track
-        with a real melody is the CHARTER's and is never deleted. `downloadLyrics` back to **default OFF**
-        until an offset is dialled in.
+  - [~] **Offset plumbing — BUILT. Per-chart offset UI — deliberately NOT BUILT (PO, 2026-07-14).**
+    Built and working: `Settings.lyricsOffsetMs` (global, positive = later) with a field in Settings →
+    Downloads; `Settings.lyricsOffsets` (per-chart override, keyed by `contentKey`), honoured by BOTH
+    the download path and the Library "Re-time lyrics" re-inject; and a REMOVE pass (guarded — a
+    `PART VOCALS` with a real melody is the CHARTER's and is never deleted; verified byte-exact on the
+    real library). `downloadLyrics` is back to **default OFF**.
+    ⚠ **Read this before assuming the offset is usable:**
+    - **`Settings.lyricsOffsets` is READ but never WRITTEN — there is no per-chart UI.** It is dead from
+      the user's side. `use-library-lyrics.ts` + `DownloadProvider.tsx` consume it; nothing sets it.
+    - **The global field is gated on `downloadLyrics`** (`DownloadPreferences.tsx`), so today an offset
+      can't be set without first enabling download-time injection. Backwards — ungate it if this is ever
+      revived.
+    - **PO's call: PARK IT (2026-07-14).** A global offset still leaves every chart 1–2 s out (the real
+      offsets span 2–6 s and differ per chart), and tuning ~100 charts by ear is precisely the chore the
+      crowd-sourced calibration below exists to eliminate. The PO REMOVED the 106 injected charts, so
+      nothing is in a bad state. **Don't build the per-chart UI as a stopgap — do the calibration.**
   - [ ] ⭐ **AUTOMATIC OFFSET VIA CROWD-SOURCED CALIBRATION (PO, 2026-07-14) — rides Phase 2 (OIDC users).**
         The real fix. A signed-in user tunes a chart's offset by ear; we store it; every later user who
         downloads that chart gets an offset that probably just works. Turns a per-user chore into a
