@@ -214,20 +214,23 @@ never quote a roadmap without checking; see the corrected roadmap in `CLAUDE.md`
       propagated to songs). So this is just: at download time, fetch our known `artUrl` and write it into
       the chart folder (`album.png`). A small `apps/desktop/src/main/downloader.ts` change + a setting.
       Gate on a `downloadAlbumArt` pref. **Recommended next — best value/effort left.**
-- [ ] **Lyrics — Bridge = `src-electron/ipc/lyrics/LyricsService.ts` ("ILS").** Source is **LRCLIB**
-      (`https://lrclib.net/api`) — **free, keyless, SYNCED** lyrics (LRC with `[mm:ss.xx]` timestamps;
-      Bridge filters to `syncedLyrics && !instrumental`, disambiguating with artist/title/album/duration).
-      Flow: search/get → `parseLrc()` → convert to `.chart` event format → **`injectLyricsIntoChart()`
-      writes the local `notes.chart`** (handles `notes.mid` + `.sng` too), with an `offsetMs` nudge. Also
-      has `ilsGetChartsMissing` + batch download.
-      **Our state:** we hold ZERO lyric text — `chart.has_lyrics` is the only lyric column in the schema.
-      **41,081 of 93,323 charts have NO lyrics** (52,242 do; 41,688 of those have lyrics but no vocals).
-      **Split:** (a) PROXY — a new LRCLIB enrichment worker (keyless + free, so it fits the existing
-      Deezer/Apple/Odesli pattern exactly: popular-first, self-throttled, raw-capture); store the LRCLIB
-      id/synced text per song. (b) CLIENT — LRC→chart-event conversion + injection into the downloaded
-      chart file. The injection is real `.chart`/`.mid` manipulation — the bulk of the work.
-      ⚠ Injecting lyrics changes the chart's **md5** but NOT its **contentKey** (lyrics/vocals aren't part
-      of the fret-instrument fingerprint), so installed-matching survives — see the contentKey note above.
+- [x] **Lyrics — DONE (2026-07-14).** LRCLIB synced lyrics, enriched by the proxy and injected into
+      charts by the desktop (download-time + an "Add lyrics" pass over the already-installed library).
+      PO-verified in-game on Foo Fighters "All My Life" (464 tempo events); `downloadLyrics` defaults ON.
+      Full detail, measurements and gotchas: **`.tmp/docs/worklog.md` (2026-07-14)** + the "Lyrics" and
+      "Downloads are ALWAYS extracted to a folder" sections of `CLAUDE.md`.
+  - [ ] **Enrichment is a long tail.** Only ~250 songs are enriched so far (the coverage probe + the PO's
+        library). A full catalog pass over the ~35k lyric-less songs is DAYS of background running (a
+        `/api/get` miss falls through to a ~6s `/api/search`). Turn the worker on
+        (`ENRICHMENT__LRCLIB__ENABLED`) and let it drain, or target a specific set with
+        `runners/run-lyrics-for-songs.ts`.
+  - [ ] **Follow-up:** a `lyrics = True`/vocals hint in `song.ini` — not written today; CH derives vocals
+        from the chart itself, so probably unnecessary. Confirm in-game and delete this line.
+- [ ] **Video-sync (NEW — wasn't on our list).** Bridge `src-electron/ipc/video-sync/YouTubeService.ts`
+      downloads a **YouTube** video via **yt-dlp** and trims/syncs it with **ffmpeg** as a chart background
+      — i.e. it SOURCES a background for charts that have none. Distinct from our video-background download
+      (which fetches enchor's existing video; DONE). ⚠ Heavy: needs yt-dlp + ffmpeg binaries shipped, plus
+      YouTube ToS/licensing questions. Deliberately parked — raise with the PO before any work.
 - [ ] **Video-sync (NEW — wasn't on our list).** Bridge `src-electron/ipc/video-sync/YouTubeService.ts`
       downloads a **YouTube** video via **yt-dlp** and trims/syncs it with **ffmpeg** as a chart background
       — i.e. it SOURCES a background for charts that have none. Distinct from our video-background download

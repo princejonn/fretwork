@@ -382,12 +382,113 @@ workers.ts` from config) so the pure `odesli-client` test imports without pylon 
   responses fetched AFTER this landed (2026-07-05) are on disk; anything enriched earlier re-fetches
   (and captures) on a rebuild.
 
+## Lyrics (LRCLIB → chart injection)
+
+- **Lyrics are a property of the SONG, not the chart.** Every chart of a song shares the same words, and
+  LRCLIB matches on artist+title+duration (= song identity). So `SongLyrics` is **one row per song**
+  (unique on `song_id`, unbounded `text` for the LRC), NOT a column on the 93k-row `chart` table — which
+  would duplicate the blob per chart, re-ask LRCLIB per chart, and need an `ALTER` on a big table (the
+  `synchronize` hang). Same cursor design as `SongLink`: `matched`/`no_match`/`error` + `attempts` +
+  `enrichedAt`, so a miss is recorded and not retried until `ttlDays`.
+- **The proxy supplies the DATA; the CLIENT does the injection.** We're a metadata-only proxy (downloads
+  go client→enchor CDN, we never host or modify chart files), so the injection half is inherently
+  desktop-main, at download time. Proxy: `GET /v1/songs/:songId/lyrics` (only `status='matched'` rows;
+  404 = no lyrics, the ORDINARY case). Renderer (`DownloadProvider`) fetches the LRC and passes it in
+  `DownloadRequest.lyrics`; main just writes what it's given.
+- **Two lyrics reads, by shape of the need.** The single-song `GET /v1/songs/:songId/lyrics` serves the
+  whole match (`plainLyrics`/`duration`/`lrclibId` too) for the download path. **`POST /v1/library/lyrics`**
+  is the BATCH read for charts ALREADY INSTALLED (Bridge's `ilsGetChartsMissing`): scan → `POST
+/v1/library/resolve` → ≤200 song ids → `[{songId, syncedLyrics}]`. It serves ONLY what can actually be
+  injected — `status='matched'` AND synced AND not instrumental, all pushed into the WHERE — and a song
+  with no usable lyrics is simply ABSENT (no nulls, no 404), so `length` reads as "we have lyrics for N
+  of them". Like every `/v1/library/*` route it is **NOT cached**: the cache key is the body, and the body
+  is one user's library, so it would store a multi-KB LRC payload per unique library and never hit.
+  (`/v1/songs/charts` IS cached because its body enumerates a SHARED collection.)
+- **Two-tier match**: exact `/api/get` (artist+title+duration) → `/api/search` fallback validated through
+  the existing `isSongMatch`. The fallback is worth it (~1 in 4 of our matches) but is SLOW (~6s/call), so
+  a full catalog pass is days of background running.
+- ⚠ **`baseURL` must be a BARE HOST.** A leading-slash path replaces the base path per standard URL
+  resolution, so `baseURL: "https://lrclib.net/api"` + `get("/get")` resolves to `lrclib.net/get` — **the
+  WEBSITE, which answers 200 OK with HTML**, never a 404. Nothing throws, the truthy unparsed string
+  stores as a "match", and every lookup looks like a hit (this produced a fake 100% hit rate once).
+  `lrclib-client` therefore uses a bare-host baseURL + `/api/*` paths, **plus a guard that a record
+  without a numeric LRCLIB `id` can never be stored as a match.** Deezer/Apple only dodge this because
+  their baseURLs happen to be bare hosts — watch it on any new provider.
+- ⚠ **WRONG-LANGUAGE / WRONG-RECORDING LYRICS ARE UNACCEPTABLE (PO, 2026-07-13).** Lyrics get a stricter
+  matcher than links do: **`lyric-title-match.ts` `lyricTitleMatches`**, applied to BOTH LRCLIB tiers.
+  Why it's needed: **`fold()` DROPS parentheticals** (`\([^)]*\)` → " "), so "LATATA" and "LATATA
+  (Japanese ver.)" both fold to `latata` and `isSongMatch` happily accepts — which is CORRECT for linking
+  a song to Deezer/Apple (it is the same song) and WRONG for lyrics (different language, different words).
+  The rule: base titles must fold-match AND the qualifier sets must be equal, **except feat.-credits**
+  (a performer, not a different recording). Everything else — `(Japanese ver.)`, `(Live)`, `(Acoustic)`,
+  `- 2011 Remaster`, `(Karaoke)`, `(Sped Up)` — is rejected, in BOTH directions (a live chart must not
+  take the studio words either). We do NOT enumerate markers: anything that isn't a feat.-credit is
+  treated as a different recording. **Losing a match costs coverage; taking a wrong one puts the wrong
+  words in someone's game.** Re-audit stored rows with `runners/purge-bad-lyrics.ts` (deletes offenders
+  so the worker re-queries them).
+- ⚠ **ms→ticks needs a REAL tempo map** (`main/lyrics/tempo-map.ts`): a piecewise curve over ALL tempo
+  events. Bridge converts with a SINGLE bpm (the first tempo event) — correct only for a constant-tempo
+  chart; every later tempo change bends the curve, so lyrics drift progressively out of sync.
+- **contentKey is invariant under injection** (VERIFIED, not assumed): scan-chart's `instruments`/
+  `noteCounts` only ever cover the 10 FRET instruments — of 400 real charts scanned, 332 have vocals and
+  **none** list vocals as an instrument. So injecting `[Events]` lyrics / a `PART VOCALS` track moves the
+  **md5** but never the **contentKey** → installed-matching survives. Proven end-to-end (download → inject
+  → rescan → same contentKey, md5 changed).
+- **Never overwrite a charter's own lyrics**: injection is gated on `chart.flags.hasLyrics === false`.
+  Injection happens in the temp dir BEFORE the atomic rename, and a lyrics failure never fails the
+  download (the chart is the point; lyrics are a bonus).
+- Setting: **`downloadLyrics`, defaults ON** (PO, 2026-07-14, after verifying in-game). It rewrites the
+  chart's notes file, but only ever ADDS to a chart that has none — a chart with the charter's own lyrics
+  is never touched, and a chart we have no lyrics for downloads unchanged — so the worst case is "no
+  different from before".
+- **Already-installed charts get lyrics too** (a Bridge library never went through our downloader). The
+  desktop scanner therefore reports `path` (the chart's absolute FOLDER — the write handle) and
+  `hasLyrics` (scan-chart `notesData.hasLyrics`) on every `ScannedLibraryChart`, and the
+  **`lyricsInjector`** platform capability (desktop-only, presence = the feature gate) takes a batch of
+  `{path, lrc}` → one `LyricsInjectResult` per chart (`path` + `injected` + `status` + a `message`), so
+  one bad chart never aborts the batch. Main stays DUMB: the renderer resolves the LRC from the proxy,
+  picks the charts, and **must skip `hasLyrics: true`** — injection REPLACES the notes file's lyric
+  events, so injecting into a chart with the charter's own words destroys them. (Real library: 1588 of
+  1756 charts already have lyrics.)
+- ⚠ `apps/desktop/src/main/scanner.ts` has a `CACHE_VERSION` — bump it whenever `ScannedLibraryChart`
+  changes shape, or every existing user's cached records come back missing the new fields.
+- **NEVER offer a fix we can't make.** LRCLIB covers only ~41% of lyric-less songs, so "charts that COULD
+  get lyrics" wildly overstates what we can deliver — a library can hold 168 lyric-less charts and we may
+  have lyrics for NONE of them. So the Library's "Add lyrics (N)" action counts only charts the proxy has
+  CONFIRMED it can serve (**`POST /v1/library/lyrics/available`** — the ids-only twin of
+  `/v1/library/lyrics`, same WHERE so the two can never disagree), and the button does not exist at zero.
+  Ids-only because counting via the full endpoint would haul every multi-KB LRC across on page load. A
+  failed probe ⇒ offer nothing (never a button that dies on click).
+- **Targeted enrichment**: the lyrics worker's queue is catalog-wide + popularity-first, so one user's
+  library sits behind ~35k songs. `enrichLyrics(..., onlySongIds)` + `runners/run-lyrics-for-songs.ts`
+  (contentKeys → song ids → enrich exactly those) is how you make a specific library's charts fixable.
+
+## Downloads are ALWAYS extracted to a folder — there is no `.sng` mode
+
+**A downloaded chart is always an extracted FOLDER.** enchor serves `.sng` archives and we unpack them
+with `parse-sng` (generating `song.ini`), but we deliberately do NOT offer "keep it as a single `.sng`"
+— the `isSng` setting was **removed** (PO, 2026-07-13). Reason: `parse-sng` exports only `SngStream`, a
+READER with no writer, so a `.sng` is an **opaque archive we cannot extend**. Anything that enriches a
+downloaded chart — lyrics injection today, album art or whatever comes next — is impossible on a `.sng`.
+Folder-only keeps every future enhancement automatic and cheap; a `.sng` mode would fork every one of
+them into a "doesn't work here" branch. (Bridge has the same hole and never solved it.) **Don't
+reintroduce a raw-`.sng` download option** without first writing an SNG encoder.
+
 ## Gotchas / workarounds (bite in builds/tests, hidden in dev because tsx runs `src`)
 
 - vitest externalizes registry-installed `@lindorm` copies as native ESM → route-scan tests break;
   fix with `test.server.deps.inline: [/@lindorm\/(pylon|scanner)/]` in the vitest config. Only bites the
   REGISTRY install — harmless under the current `file:` symlinks; re-check when back on the registry.
 - tsc doesn't copy JSON assets; the proxy `build` `cp`s setlist data into dist and `rm -rf dist` first.
+- **`@fretwork/contract` resolves to its BUILT `dist`** (its `exports` map points at `dist/index.d.ts`,
+  unlike the other workspace packages, which export `src`). So a new contract type is invisible to every
+  dependent's typecheck until `npm run build -w @fretwork/contract` runs — the error reads "has no
+  exported member", pointing at a symbol that plainly exists in the source.
+- **Catching an API error client-side: match on `err.status`, NEVER `instanceof NotFoundError`.** Conduit
+  reconstructs the proxy's error envelope into a real `@lindorm/errors` instance, but built from ITS copy
+  of the module — under vitest that's a different module instance than the test/source imports, so
+  `instanceof` is `false` while `constructor.name` is `"NotFoundError"` (verified). `status` lives on
+  `LindormError` and survives the boundary. `api-client`'s `getSongLyrics` (404 → null) does it this way.
 - Fixed upstream 2026-07-03, workarounds removed: pylon route scanner importing `.js.map`, `EntityScanner`
   ENOENT on empty scan dirs, and the `sliding` rate-limit `timestamps[]` deserialization. History in
   `.tmp/docs/lindorm-ecosystem-findings.md`.
