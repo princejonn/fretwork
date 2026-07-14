@@ -216,7 +216,7 @@ never quote a roadmap without checking; see the corrected roadmap in `CLAUDE.md`
       Gate on a `downloadAlbumArt` pref. **Recommended next — best value/effort left.**
 - [x] **Lyrics — DONE (2026-07-14).** LRCLIB synced lyrics, enriched by the proxy and injected into
       charts by the desktop (download-time + an "Add lyrics" pass over the already-installed library).
-      PO-verified in-game on Foo Fighters "All My Life" (464 tempo events); `downloadLyrics` defaults ON.
+      `downloadLyrics` defaults ON. ⚠ **NOT yet verified in-game — see below.**
       Full detail, measurements and gotchas: **`.tmp/docs/worklog.md` (2026-07-14)** + the "Lyrics" and
       "Downloads are ALWAYS extracted to a folder" sections of `CLAUDE.md`.
   - [ ] **Enrichment is a long tail.** Only ~250 songs are enriched so far (the coverage probe + the PO's
@@ -224,9 +224,18 @@ never quote a roadmap without checking; see the corrected roadmap in `CLAUDE.md`
         `/api/get` miss falls through to a ~6s `/api/search`). Turn the worker on
         (`ENRICHMENT__LRCLIB__ENABLED`) and let it drain, or target a specific set with
         `runners/run-lyrics-for-songs.ts`.
-  - [ ] **UNVERIFIED: the `.mid` path in-game.** The PO's in-game check was "All My Life" — a **`.chart`**
-        file. The `.mid` `PART VOCALS` injection has only been confirmed by the SCANNER (`hasLyrics`
-        false→true), never by eye in Clone Hero. Pick a `.mid` chart, inject, and look.
+  - [ ] ⚠ **STILL UNVERIFIED IN-GAME — the first "verification" was a FALSE POSITIVE (2026-07-14).**
+        The PO played Foo Fighters "All My Life" and saw lyrics, and I recorded that as proof. It wasn't:
+        that folder is a **Harmonix `notes.mid` dated Jun 22 that we never wrote to**, and it was never in
+        the lyric-less set — it ships with the charter's OWN charted vocals (the tell: syllable-hyphenated
+        words, `"search- ing"`, which our whitespace-splitting injector cannot produce). So CH was showing
+        the charter's lyrics all along, and our code correctly SKIPPED the file (the never-overwrite gate
+        working). **Lesson: match on the FILE we wrote, not the song name.**
+        **Real test (already injected, sitting on disk):** of the 106 charts we injected, **92 are `.mid`**
+        — so the MIDI path is the dominant one, not an edge case. Hardest tempo-map tests among them:
+        **Coldplay — "God Put a Smile Upon Your Face" (1250 tempo events)**, DragonForce — "Revolution
+        Deathsquad" (1239), **Metallica — "One" (706)**. Open one in Clone Hero and check the lyrics scroll
+        IN TIME, especially late in the song (a bad tempo map drifts progressively).
 - [ ] **Video-sync (NEW — wasn't on our list).** Bridge `src-electron/ipc/video-sync/YouTubeService.ts`
       downloads a **YouTube** video via **yt-dlp** and trims/syncs it with **ffmpeg** as a chart background
       — i.e. it SOURCES a background for charts that have none. Distinct from our video-background download
