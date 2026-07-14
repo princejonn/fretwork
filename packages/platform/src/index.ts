@@ -33,6 +33,7 @@ export {
   type DifficultyPref,
   type LibraryFolder,
 } from "./settings-store";
+export { LYRICS_ENABLED } from "./feature-flags";
 export {
   pickBestChart,
   satisfiesRequired,

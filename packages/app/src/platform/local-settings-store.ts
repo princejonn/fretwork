@@ -1,4 +1,9 @@
-import { DEFAULT_SETTINGS, type Settings, type SettingsStore } from "@fretwork/platform";
+import {
+  DEFAULT_SETTINGS,
+  LYRICS_ENABLED,
+  type Settings,
+  type SettingsStore,
+} from "@fretwork/platform";
 
 const KEY = "fretwork.settings";
 const listeners = new Set<() => void>();
@@ -27,6 +32,11 @@ const read = (): Settings => {
           difficulties: Array.isArray(i.difficulties) ? i.difficulties : [],
         }))
       : [];
+    // Lyrics injection is PARKED (see LYRICS_ENABLED): the words land seconds early and there's no
+    // automatic fix yet. Pin the setting off rather than merely hiding its toggle — a user who turned it
+    // ON before the park has `true` persisted, and would otherwise keep silently injecting misaligned
+    // lyrics into every download with no UI left to stop it.
+    if (!LYRICS_ENABLED) merged.downloadLyrics = false;
     cached = merged;
   } catch {
     cached = DEFAULT_SETTINGS;

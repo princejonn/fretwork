@@ -25,12 +25,16 @@ export interface DownloadPreferencesValue {
 export interface DownloadPreferencesProps {
   value: DownloadPreferencesValue;
   onChange: (patch: Partial<DownloadPreferencesValue>) => void;
+  /** Show the lyrics controls. Off by default — lyrics injection is PARKED (the words land seconds early
+   *  and there's no automatic fix yet), so the app passes `LYRICS_ENABLED`. */
+  lyricsEnabled?: boolean;
 }
 
 /** Presentational download-preference controls. Props in, callbacks out; no IO. */
 export const DownloadPreferences: FC<DownloadPreferencesProps> = ({
   value,
   onChange,
+  lyricsEnabled = false,
 }) => {
   const { t } = useTranslation();
   return (
@@ -44,30 +48,33 @@ export const DownloadPreferences: FC<DownloadPreferencesProps> = ({
         }
         label={t("settings.download.videos")}
       />
-      <div>
-        <FormControlLabel
-          control={
-            <Switch
-              checked={value.downloadLyrics}
-              onChange={(e) => onChange({ downloadLyrics: e.target.checked })}
+      {/* Lyrics injection is PARKED: the words land seconds early (LRC is timed to the commercial
+          recording, not the chart's audio) and there is no automatic correction yet, so we expose
+          nothing rather than something wrong. Re-appears with the crowd-sourced calibration. */}
+      {lyricsEnabled && (
+        <>
+          <div>
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={value.downloadLyrics}
+                  onChange={(e) => onChange({ downloadLyrics: e.target.checked })}
+                />
+              }
+              label={t("settings.download.lyrics")}
             />
-          }
-          label={t("settings.download.lyrics")}
-        />
-        <FormHelperText>{t("settings.download.lyricsHelp")}</FormHelperText>
-      </div>
-      {/* The offset only matters once lyrics are being injected. It exists because LRC timing can't be
-          aligned automatically — see settings.download.lyricsOffsetHelp. */}
-      {value.downloadLyrics && (
-        <TextField
-          type="number"
-          label={t("settings.download.lyricsOffset")}
-          helperText={t("settings.download.lyricsOffsetHelp")}
-          value={value.lyricsOffsetMs}
-          onChange={(e) => onChange({ lyricsOffsetMs: Number(e.target.value) || 0 })}
-          slotProps={{ htmlInput: { step: 100 } }}
-          fullWidth
-        />
+            <FormHelperText>{t("settings.download.lyricsHelp")}</FormHelperText>
+          </div>
+          <TextField
+            type="number"
+            label={t("settings.download.lyricsOffset")}
+            helperText={t("settings.download.lyricsOffsetHelp")}
+            value={value.lyricsOffsetMs}
+            onChange={(e) => onChange({ lyricsOffsetMs: Number(e.target.value) || 0 })}
+            slotProps={{ htmlInput: { step: 100 } }}
+            fullWidth
+          />
+        </>
       )}
       <TextField
         label={t("settings.download.folderName")}

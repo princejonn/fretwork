@@ -1,4 +1,5 @@
 import { useLibrarySongs } from "@fretwork/api-client";
+import { LYRICS_ENABLED } from "@fretwork/platform";
 import {
   BrowseRow,
   GRID_PAGE_MAX_WIDTH,
@@ -107,7 +108,7 @@ export const LibraryPage = () => {
           holds usable lyrics for N of the charts you own that lack them. `fixable` is that confirmed
           count — never a count of charts we merely *might* be able to fix (LRCLIB covers ~41%, so that
           would routinely promise a fix we can't make). At zero, the button doesn't exist. */}
-      {lyrics.available && lyrics.fixable > 0 ? (
+      {LYRICS_ENABLED && lyrics.available && lyrics.fixable > 0 ? (
         <Button
           size="small"
           startIcon={
@@ -123,7 +124,7 @@ export const LibraryPage = () => {
       ) : null}
       {/* Lyrics WE added. They start out seconds early (LRC is timed to the commercial recording, not the
           chart's audio), so the loop is: set the offset in Settings → re-apply → listen → adjust. */}
-      {lyrics.available && lyrics.injected > 0 ? (
+      {LYRICS_ENABLED && lyrics.available && lyrics.injected > 0 ? (
         <>
           <Button
             size="small"

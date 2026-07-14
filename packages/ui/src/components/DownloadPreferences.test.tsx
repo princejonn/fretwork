@@ -33,11 +33,28 @@ describe("DownloadPreferences", () => {
     expect(onChange).toHaveBeenCalledWith({ downloadVideos: false });
   });
 
-  it("toggles the lyrics pref", () => {
+  // Lyrics injection is PARKED — the words land seconds early and there's no automatic fix yet, so the
+  // controls are not offered at all. We ship nothing rather than something wrong.
+  it("hides the lyrics controls by default (feature parked)", () => {
+    wrap(base);
+    expect(screen.queryByLabelText(/missing lyrics/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/timing offset/i)).not.toBeInTheDocument();
+  });
+
+  it("shows and toggles the lyrics controls when enabled", () => {
     const onChange = vi.fn();
-    wrap(base, onChange);
+    render(
+      <ThemeProvider theme={theme}>
+        <DownloadPreferences
+          value={base}
+          onChange={onChange}
+          lyricsEnabled
+        />
+      </ThemeProvider>,
+    );
     fireEvent.click(screen.getByLabelText(/missing lyrics/i));
     expect(onChange).toHaveBeenCalledWith({ downloadLyrics: true });
+    expect(screen.getByLabelText(/timing offset/i)).toBeInTheDocument();
   });
 
   // Charts are always extracted to a folder — there is deliberately no "save as a single .sng"

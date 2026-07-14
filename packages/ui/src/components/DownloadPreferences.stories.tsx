@@ -22,9 +22,10 @@ export const Default: Story = {
   },
 };
 
-/** Everything on — background videos + missing-lyrics injection. */
-export const AllEnabled: Story = {
+/** Lyrics injection is PARKED, so its controls are hidden unless `lyricsEnabled` is passed. */
+export const LyricsEnabled: Story = {
   args: {
+    lyricsEnabled: true,
     value: {
       downloadVideos: true,
       downloadLyrics: true,

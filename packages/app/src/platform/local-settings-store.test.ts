@@ -65,4 +65,18 @@ describe("localSettingsStore", () => {
       { key: "guitar", required: true, difficulties: [] },
     ]);
   });
+
+  // Lyrics injection is PARKED (LYRICS_ENABLED=false): the words land seconds early and there's no
+  // automatic fix yet. Hiding the toggle is NOT enough — a user who turned it on BEFORE the park has
+  // `true` persisted, and would keep silently injecting misaligned lyrics into every download with no UI
+  // left to stop it. So the store pins it off.
+  it("pins downloadLyrics OFF while the feature is parked, even if it was stored true", () => {
+    localStorage.setItem(
+      "fretwork.settings",
+      JSON.stringify({ downloadLyrics: true, downloadVideos: true }),
+    );
+    expect(localSettingsStore.get().downloadLyrics).toBe(false);
+    // …and it doesn't trample the rest of the blob.
+    expect(localSettingsStore.get().downloadVideos).toBe(true);
+  });
 });

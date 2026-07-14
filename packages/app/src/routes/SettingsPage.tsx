@@ -1,4 +1,5 @@
 import { useConfig, useSuggest } from "@fretwork/api-client";
+import { LYRICS_ENABLED } from "@fretwork/platform";
 import {
   DownloadPreferences,
   InstrumentPreferences,
@@ -315,6 +316,7 @@ export const SettingsPage = () => {
                 chartFolderName: settings.chartFolderName,
               }}
               onChange={(patch) => update(patch)}
+              lyricsEnabled={LYRICS_ENABLED}
             />
           </Box>
         </>
