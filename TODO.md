@@ -40,7 +40,10 @@ Video-background download (a live bug — dead toggle) · "No BG" filter (client
 
 Login + subscriptions + cross-device sync. The proxy becomes a resource server; v1's public
 browse/search/download and the desktop local-library features are NOT gated by it. Unlocks the two
-deferred backlog items below ("play this next" sync, multi-country enrichment).
+deferred backlog items below ("play this next" sync, multi-country enrichment) — **and the
+crowd-sourced lyric-offset calibration, which is the only automatic fix for the lyrics misalignment
+that currently blocks that feature** (design under "Lyrics" below; needs a per-user offset store, so it
+cannot ship before users do).
 
 ## Backlog (moved out of CLAUDE.md — no home in a facts file)
 
@@ -214,28 +217,73 @@ never quote a roadmap without checking; see the corrected roadmap in `CLAUDE.md`
       propagated to songs). So this is just: at download time, fetch our known `artUrl` and write it into
       the chart folder (`album.png`). A small `apps/desktop/src/main/downloader.ts` change + a setting.
       Gate on a `downloadAlbumArt` pref. **Recommended next — best value/effort left.**
-- [x] **Lyrics — DONE (2026-07-14).** LRCLIB synced lyrics, enriched by the proxy and injected into
-      charts by the desktop (download-time + an "Add lyrics" pass over the already-installed library).
-      `downloadLyrics` defaults ON. ⚠ **NOT yet verified in-game — see below.**
-      Full detail, measurements and gotchas: **`.tmp/docs/worklog.md` (2026-07-14)** + the "Lyrics" and
-      "Downloads are ALWAYS extracted to a folder" sections of `CLAUDE.md`.
+- [~] **Lyrics — BUILT, but MISALIGNED. Auto-injection does NOT work yet (2026-07-14).**
+  LRCLIB synced lyrics, enriched by the proxy and injected into charts by the desktop (at download
+  time + an "Add lyrics" pass over the installed library). The MECHANICS are correct and verified —
+  tempo map, MIDI/`.chart` encoding, `contentKey` invariance, never-overwrite gate. **The TIMING is
+  not.** Detail + the false-positive story: `.tmp/docs/worklog.md` (2026-07-14) + CLAUDE.md "Lyrics".
+  - [ ] 🔴 **THE BLOCKER — LRC timing ≠ chart audio timing.** LRCLIB timestamps are anchored to the
+        **commercial recording**; a Clone Hero chart's audio is a different rip. Measured against charts
+        where the CHARTER's own melody is ground truth, the words land **2–6 s early, varying per chart**
+        (The Outsider −2.1s · School's Out −3.0s · All My Life −3.9s · Sweet Emotion −5.1s).
+        **No automatic fix is available:** the only reliable signal is a **vocals stem** (Bridge detects
+        vocal onset with ffmpeg) — and of the 106 charts we injected, **exactly 2 have one**. That's
+        structural, not luck: charts WITHOUT lyrics are Guitar Hero rips (guitar/rhythm/song stems, no
+        vocals track); charts WITH a vocals stem are Rock Band rips that already have lyrics and we skip.
+        **The charts that need lyrics are precisely the ones we cannot align.** Deriving the offset from
+        `chart_length − lrclib_duration` was tested and FAILS (predicts −9s where the truth is −3.0s;
+        duration diffs include outro/fade, not just lead-in).
+        ⚠ **Beware circular verification.** Two of my "proofs" were vacuous: a tick round-trip only shows
+        `msToTick`/`tickToMs` are inverses (not that they map to true audio time), and a "ground truth"
+        check compared OUR injection against the LRC it came from. Ground truth = a chart with a real
+        charted MELODY (≥4 distinct pitches); ours is a flat note-60 + phrase-105.
+  - [x] **Manual per-chart offset (Bridge parity) — the interim fix.** `Settings.lyricsOffsetMs` (global,
+        positive = later) + `Settings.lyricsOffsets` (per-chart override, keyed by `contentKey`), applied
+        at download time and on re-inject. Plus a REMOVE pass to undo a bad injection — guarded: a track
+        with a real melody is the CHARTER's and is never deleted. `downloadLyrics` back to **default OFF**
+        until an offset is dialled in.
+  - [ ] ⭐ **AUTOMATIC OFFSET VIA CROWD-SOURCED CALIBRATION (PO, 2026-07-14) — rides Phase 2 (OIDC users).**
+        The real fix. A signed-in user tunes a chart's offset by ear; we store it; every later user who
+        downloads that chart gets an offset that probably just works. Turns a per-user chore into a
+        one-time, catalog-wide calibration.
+    - **Key on the CHART, not the song.** The offset is a property of _that chart's audio rip_ — two
+      charts of the same song can have different audio (and thus different offsets), while the LRC is
+      song-level. Use `chart_id` (or `content_key`, which is rip-stable and survives our own injection).
+    - **Also key on the LRC.** Tie the offset to the `lrclib_id` it was tuned against — if the song
+      re-matches to a different LRCLIB record, the old offsets are meaningless and must not be inherited.
+    - **PROVENANCE IS THE WHOLE GAME (PO called this out).** Every stored offset carries a `source`:
+      - **`user`** — a human tuned it by ear. The only thing that may set the value.
+      - **`confirmed`** — a human was served an offset and explicitly said _"this is correct"_ (PO,
+        2026-07-14). Real evidence: someone listened and verified. Distinct from silence — **passive
+        non-adjustment must NEVER count**, since users ignore things they don't care about.
+      - **`derived`** — we served a computed guess. **Never fed back into the aggregate.** Otherwise the
+        derived value is written back, re-averaged, and the estimate collapses onto its own output: a
+        feedback loop that looks like consensus but is just our first guess echoing, gaining confidence
+        while carrying no new information.
+    - ⚠ **Confirmations raise CONFIDENCE, they must not ANCHOR the value.** A `confirmed` row agrees with
+      whatever we served, so counting confirmations as offset samples would pin the median to the first
+      estimate and make a slightly-wrong seed self-reinforcing (people accept "close enough"). So:
+      **compute the median over `user` rows only; use `confirmed` purely as a confidence/quorum boost**
+      (e.g. 1 tune + 2 confirmations clears the floor). Store the offset each confirmation was made
+      AGAINST, so a confirmation of a value we no longer serve is identifiable and can be discounted.
+    - **UX for it:** after a chart is injected with a derived offset, ask once — _"did the lyrics line
+      up?"_ → **[Yes, correct]** (`confirmed`) / **[Adjust…]** (`user`). Anything else is silence.
+    - **Aggregate with a MEDIAN (or trimmed mean), not a raw mean.** One user who tunes badly — or whose
+      chart is a different rip under the same key — should not move the value. Serve the aggregate only
+      above a confidence floor (e.g. ≥3 independent `user` offsets, agreeing within a tolerance); below
+      that, serve nothing rather than a bad guess (see the "never offer a fix we can't make" rule).
+    - **Bootstrap.** Until a chart has enough `user` offsets, fall back to the global prior (the measured
+      distribution centres around **+3000 ms**), clearly flagged as a guess, or serve nothing.
+    - **Shape:** a `ChartLyricOffset` table (`chart_id` × `user_id` → `offset_ms`, `source`, `lrclib_id`,
+      timestamps), a derived per-chart aggregate (median + n + spread) served on the chart DTO, and
+      `POST /v1/charts/:id/lyric-offset` for a user's own value. Client keeps today's local
+      `Settings.lyricsOffsets` as the pre-auth path and syncs it up on login.
+    - ⚠ **Abuse/poisoning:** offsets are user-writable, so trim outliers and cap one row per (user, chart).
   - [ ] **Enrichment is a long tail.** Only ~250 songs are enriched so far (the coverage probe + the PO's
         library). A full catalog pass over the ~35k lyric-less songs is DAYS of background running (a
         `/api/get` miss falls through to a ~6s `/api/search`). Turn the worker on
         (`ENRICHMENT__LRCLIB__ENABLED`) and let it drain, or target a specific set with
         `runners/run-lyrics-for-songs.ts`.
-  - [ ] ⚠ **STILL UNVERIFIED IN-GAME — the first "verification" was a FALSE POSITIVE (2026-07-14).**
-        The PO played Foo Fighters "All My Life" and saw lyrics, and I recorded that as proof. It wasn't:
-        that folder is a **Harmonix `notes.mid` dated Jun 22 that we never wrote to**, and it was never in
-        the lyric-less set — it ships with the charter's OWN charted vocals (the tell: syllable-hyphenated
-        words, `"search- ing"`, which our whitespace-splitting injector cannot produce). So CH was showing
-        the charter's lyrics all along, and our code correctly SKIPPED the file (the never-overwrite gate
-        working). **Lesson: match on the FILE we wrote, not the song name.**
-        **Real test (already injected, sitting on disk):** of the 106 charts we injected, **92 are `.mid`**
-        — so the MIDI path is the dominant one, not an edge case. Hardest tempo-map tests among them:
-        **Coldplay — "God Put a Smile Upon Your Face" (1250 tempo events)**, DragonForce — "Revolution
-        Deathsquad" (1239), **Metallica — "One" (706)**. Open one in Clone Hero and check the lyrics scroll
-        IN TIME, especially late in the song (a bad tempo map drifts progressively).
 - [ ] **Video-sync (NEW — wasn't on our list).** Bridge `src-electron/ipc/video-sync/YouTubeService.ts`
       downloads a **YouTube** video via **yt-dlp** and trims/syncs it with **ffmpeg** as a chart background
       — i.e. it SOURCES a background for charts that have none. Distinct from our video-background download

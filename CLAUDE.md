@@ -450,6 +450,25 @@ workers.ts` from config) so the pure `odesli-client` test imports without pylon 
   picks the charts, and **must skip `hasLyrics: true`** — injection REPLACES the notes file's lyric
   events, so injecting into a chart with the charter's own words destroys them. (Real library: 1588 of
   1756 charts already have lyrics.)
+- ⚠ **LRC timing is anchored to the COMMERCIAL recording, a chart's audio is a different rip** — so
+  injected lyrics run EARLY by a per-chart **2–6 s** (measured). The correction is a manual per-chart
+  **`offsetMs`** nudge (positive = later), Bridge's model: it rides `LyricsInjectRequest.offsetMs` /
+  `DownloadRequest.lyricsOffsetMs` into `parseLrc`, on TOP of the LRC's own `[offset:]` tag. There is no
+  right global constant — the offset varies per chart.
+- **Injection is UNDOABLE: `lyricsInjector.remove(paths)` → `removeLyrics` (`main/lyrics/remove-lyrics.ts`),
+  the exact inverse.** `.mid`: drop the `PART VOCALS` track (matched by its `FF 03` name) + fix the header
+  track count; `.chart`: strip the `lyric`/`phrase_start`/`phrase_end` events, dropping an `[Events]`
+  section the strip leaves empty. Both land BYTE-IDENTICAL on the pre-injection file — so the undo
+  restores the chart's original md5, not just its contentKey. Remove → re-inject is how a bad offset is
+  fixed.
+- 🚨 **The `not-ours` guard — never delete a charter's vocals chart.** Ours is SYNTHETIC (LRC times LINES,
+  so every fabricated word note is the same pitch, `VOCAL_NOTE` 60, under `PHRASE_NOTE` 105 markers); a
+  charter's is a real MELODY. `remove-midi.ts` therefore refuses any `PART VOCALS` whose melodic pitches
+  (< 100 — markers are ignored) aren't ALL `VOCAL_NOTE`, and a refusal vetoes the WHOLE folder, `.chart`
+  included (a `.chart`'s lyric events carry no such fingerprint, so the folder is judged by its strongest
+  evidence). Status `not-ours`, nothing written. The guard is deliberately stricter than "4+ distinct
+  pitches = theirs": a bare count would delete a near-flat charted part (a rap, a chant), and refusing a
+  removal is recoverable while deleting someone's vocals chart is not.
 - ⚠ `apps/desktop/src/main/scanner.ts` has a `CACHE_VERSION` — bump it whenever `ScannedLibraryChart`
   changes shape, or every existing user's cached records come back missing the new fields.
 - **We do NOT write `song.ini` on injection, and shouldn't (settled 2026-07-14 — don't re-raise).**
