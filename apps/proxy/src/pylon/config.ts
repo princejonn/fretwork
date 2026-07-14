@@ -121,6 +121,18 @@ export const config = configuration(
             apiKey: z.string().optional(),
           })
           .prefault({}),
+        // LRCLIB (lrclib.net) — free, keyless, community SYNCED lyrics; the source Bridge uses.
+        // Song-level (see the SongLyrics entity). Donation-funded and rate-limit-free in practice, so
+        // we self-pace conservatively rather than lean on it. A `no_match` is terminal (LRCLIB either
+        // knows the track or doesn't), so `ttlDays` re-asks only occasionally as its corpus grows.
+        lrclib: z
+          .object({
+            enabled: z.boolean().default(false),
+            interval: z.string().default("30m"),
+            ttlDays: z.number().default(90),
+            batchSize: z.number().default(100),
+          })
+          .prefault({}),
         ttlDays: z.number().default(30),
         // Raw-capture dir for provider responses (host-namespaced, same tree as ingest's
         // `data/raw`), so a DB loss rebuilds from disk instead of re-hitting Deezer/Apple/Odesli.

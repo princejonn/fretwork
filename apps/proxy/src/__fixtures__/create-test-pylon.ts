@@ -13,7 +13,26 @@ export type BrowseRows = {
   Artist?: unknown[];
   Album?: unknown[];
   Genre?: unknown[];
+  Song?: unknown[];
+  SongLyrics?: unknown[];
 };
+
+/** Scalar equality on every key of the criteria — so `{ id }` and `{ songId, status }` both work — plus
+ *  the two operators the batch reads use: `$in` (a batch of ids) and `$neq: null` (proteus compiles it
+ *  to `IS NOT NULL`). Anything richer belongs in a live query, not this stub. */
+const matches = (row: any, criteria: any): boolean =>
+  Object.entries(criteria ?? {}).every(([key, value]) => {
+    if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+      const ops = value as Record<string, unknown>;
+      if ("$in" in ops && !(ops.$in as unknown[]).includes(row[key])) return false;
+      if ("$neq" in ops) {
+        if (ops.$neq === null && row[key] === null) return false;
+        if (ops.$neq !== null && row[key] === ops.$neq) return false;
+      }
+      return true;
+    }
+    return row[key] === value;
+  });
 
 const paginate = (rows: any[], criteria: any, opts: any, entityName: string) => {
   const page = opts?.page ?? 1;
@@ -56,7 +75,10 @@ export const createTestPylon = async (rows: BrowseRows = {}): Promise<Pylon> => 
     );
     repo.findOne.mockImplementation(
       (criteria: any) =>
-        (rowsFor(entity).find((row) => row.id === criteria?.id) ?? null) as never,
+        (rowsFor(entity).find((row) => matches(row, criteria)) ?? null) as never,
+    );
+    repo.find.mockImplementation(
+      (criteria: any) => rowsFor(entity).filter((row) => matches(row, criteria)) as never,
     );
     return repo;
   });

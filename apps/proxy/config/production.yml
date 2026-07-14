@@ -37,3 +37,5 @@ enrichment:
     enabled: true
   odesli:
     enabled: true
+  lrclib:
+    enabled: true

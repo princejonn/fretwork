@@ -19,6 +19,7 @@ import { Chart } from "./Chart.js";
 import { Genre } from "./Genre.js";
 import { SetlistSong } from "./SetlistSong.js";
 import { SongLink } from "./SongLink.js";
+import { SongLyrics } from "./SongLyrics.js";
 
 @Entity()
 export class Song extends BaseEntity {
@@ -120,4 +121,8 @@ export class Song extends BaseEntity {
 
   @OneToMany(() => SongLink, "song")
   links!: SongLink[];
+
+  /** LRCLIB lyrics — at most one row (SongLyrics is unique on songId); see SongLyrics. */
+  @OneToMany(() => SongLyrics, "song")
+  lyrics!: SongLyrics[];
 }

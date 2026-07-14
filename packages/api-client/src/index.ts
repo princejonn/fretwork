@@ -31,6 +31,8 @@ export {
   type CollectionSong,
 } from "./hooks/use-collection-songs";
 export { useFetchSongCharts } from "./hooks/use-song-charts";
+export { getSongLyrics } from "./song-lyrics";
+export { useFetchSongLyrics } from "./hooks/use-song-lyrics";
 export { useRecentCharts } from "./hooks/use-recent-charts";
 export { useSearchSongs } from "./hooks/use-search-songs";
 export { useSearchArtists } from "./hooks/use-search-artists";
@@ -40,3 +42,8 @@ export { useSearchSetlists } from "./hooks/use-search-setlists";
 export { useSuggest, useResolveSuggest } from "./hooks/use-suggest";
 export { useConfig } from "./hooks/use-config";
 export { useLibrarySongs } from "./hooks/use-library-songs";
+export { getAvailableLibraryLyrics, getLibraryLyrics } from "./library-lyrics";
+export {
+  useFetchAvailableLibraryLyrics,
+  useFetchLibraryLyrics,
+} from "./hooks/use-library-lyrics";
