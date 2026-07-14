@@ -452,7 +452,14 @@ workers.ts` from config) so the pure `odesli-client` test imports without pylon 
   1756 charts already have lyrics.)
 - ⚠ `apps/desktop/src/main/scanner.ts` has a `CACHE_VERSION` — bump it whenever `ScannedLibraryChart`
   changes shape, or every existing user's cached records come back missing the new fields.
-- **NEVER offer a fix we can't make.** LRCLIB covers only ~41% of lyric-less songs, so "charts that COULD
+- **We do NOT write `song.ini` on injection, and shouldn't (settled 2026-07-14 — don't re-raise).**
+  There is **no `lyrics` field** in the format; the only vocals-related key is **`diff_vocals`, which is a
+  DIFFICULTY RATING for a playable vocals chart**, not a "has lyrics" flag. Two reasons to leave it alone:
+  (1) it isn't needed — measured on 500 real charts, **51 have working lyrics with no `diff_vocals` at
+  all** (all 22 lyric-less charts also lack it), so `song.ini` plainly doesn't gate lyrics; the chart file
+  does. (2) Writing it would LIE: LRC gives line-level timings only, so our `PART VOCALS` pitches are
+  fabricated (every word = note 60, spread evenly across the line). Clone Hero ignores vocals, but **YARG
+  does not** — it would present that synthetic chart as a real one. Bridge doesn't touch `song.ini` either. LRCLIB covers only ~41% of lyric-less songs, so "charts that COULD
   get lyrics" wildly overstates what we can deliver — a library can hold 168 lyric-less charts and we may
   have lyrics for NONE of them. So the Library's "Add lyrics (N)" action counts only charts the proxy has
   CONFIRMED it can serve (**`POST /v1/library/lyrics/available`** — the ids-only twin of

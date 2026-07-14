@@ -224,8 +224,9 @@ never quote a roadmap without checking; see the corrected roadmap in `CLAUDE.md`
         `/api/get` miss falls through to a ~6s `/api/search`). Turn the worker on
         (`ENRICHMENT__LRCLIB__ENABLED`) and let it drain, or target a specific set with
         `runners/run-lyrics-for-songs.ts`.
-  - [ ] **Follow-up:** a `lyrics = True`/vocals hint in `song.ini` — not written today; CH derives vocals
-        from the chart itself, so probably unnecessary. Confirm in-game and delete this line.
+  - [ ] **UNVERIFIED: the `.mid` path in-game.** The PO's in-game check was "All My Life" — a **`.chart`**
+        file. The `.mid` `PART VOCALS` injection has only been confirmed by the SCANNER (`hasLyrics`
+        false→true), never by eye in Clone Hero. Pick a `.mid` chart, inject, and look.
 - [ ] **Video-sync (NEW — wasn't on our list).** Bridge `src-electron/ipc/video-sync/YouTubeService.ts`
       downloads a **YouTube** video via **yt-dlp** and trims/syncs it with **ffmpeg** as a chart background
       — i.e. it SOURCES a background for charts that have none. Distinct from our video-background download
