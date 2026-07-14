@@ -1,14 +1,22 @@
-import { FormControlLabel, Stack, Switch, TextField } from "@mui/material";
+import {
+  FormControlLabel,
+  FormHelperText,
+  Stack,
+  Switch,
+  TextField,
+} from "@mui/material";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
-/** Download preferences (desktop). Mirrors the fields the download service reads at fetch time. */
+/** Download preferences (desktop). Mirrors the fields the download service reads at fetch time.
+ *  Charts are always extracted to a FOLDER — there's deliberately no "keep as a single .sng" option,
+ *  since an opaque archive can't be extended (lyrics injection, and whatever comes next). */
 export interface DownloadPreferencesValue {
   /** Download the (large) background video when a chart has one. */
   downloadVideos: boolean;
-  /** Save as a single `.sng` file (true) or an extracted chart folder (false). */
-  isSng: boolean;
-  /** Naming template for the downloaded folder/file, e.g. `{artist} - {name} ({charter})`. */
+  /** Add synced lyrics (LRCLIB) to a chart that has none. */
+  downloadLyrics: boolean;
+  /** Naming template for the downloaded folder, e.g. `{artist} - {name} ({charter})`. */
   chartFolderName: string;
 }
 
@@ -34,25 +42,25 @@ export const DownloadPreferences: FC<DownloadPreferencesProps> = ({
         }
         label={t("settings.download.videos")}
       />
-      <FormControlLabel
-        control={
-          <Switch
-            checked={value.isSng}
-            onChange={(e) => onChange({ isSng: e.target.checked })}
-          />
-        }
-        label={t("settings.download.sng")}
-      />
-      {/* Only meaningful for a chart FOLDER — a single .sng file needs no folder name. */}
-      {!value.isSng && (
-        <TextField
-          label={t("settings.download.folderName")}
-          helperText={t("settings.download.folderNameHelp")}
-          value={value.chartFolderName}
-          onChange={(e) => onChange({ chartFolderName: e.target.value })}
-          fullWidth
+      <div>
+        <FormControlLabel
+          control={
+            <Switch
+              checked={value.downloadLyrics}
+              onChange={(e) => onChange({ downloadLyrics: e.target.checked })}
+            />
+          }
+          label={t("settings.download.lyrics")}
         />
-      )}
+        <FormHelperText>{t("settings.download.lyricsHelp")}</FormHelperText>
+      </div>
+      <TextField
+        label={t("settings.download.folderName")}
+        helperText={t("settings.download.folderNameHelp")}
+        value={value.chartFolderName}
+        onChange={(e) => onChange({ chartFolderName: e.target.value })}
+        fullWidth
+      />
     </Stack>
   );
 };

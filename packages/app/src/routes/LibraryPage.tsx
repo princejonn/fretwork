@@ -5,14 +5,17 @@ import {
   PaginationBar,
   SONG_CARD_MIN_WIDTH,
 } from "@fretwork/ui";
+import LyricsOutlinedIcon from "@mui/icons-material/LyricsOutlined";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import ReportProblemOutlinedIcon from "@mui/icons-material/ReportProblemOutlined";
 import {
+  Alert,
   Box,
   Button,
   CircularProgress,
   IconButton,
   LinearProgress,
+  Snackbar,
   Stack,
   Typography,
 } from "@mui/material";
@@ -22,6 +25,7 @@ import { useNavigate } from "react-router-dom";
 import { SongCardContainer } from "../containers/SongCardContainer";
 import { useSettings } from "../hooks/use-settings";
 import { useInstalledLibrary } from "../library/LibraryProvider";
+import { useLibraryLyrics } from "../library/use-library-lyrics";
 import { usePlatform } from "../platform/platform-context";
 
 const PAGE_SIZE_OPTIONS = [20, 40, 60, 80, 100, 120, 140, 160, 180, 200];
@@ -50,6 +54,19 @@ export const LibraryPage = () => {
   );
   const songs = useLibrarySongs(songIds, page, pageSize);
 
+  // "Add lyrics to the charts I already own" — a library built elsewhere (or downloaded before the
+  // feature existed) never went through the download-time injection.
+  const lyrics = useLibraryLyrics();
+  const [lyricsToast, setLyricsToast] = useState<string | null>(null);
+
+  const onAddLyrics = async () => {
+    const { injected, failed } = await lyrics.addLyrics();
+    // The button only exists when we KNOW we can fix charts, so there's no "we have none" case left to
+    // report here — only success, or a genuine failure.
+    if (failed) setLyricsToast(t("library.lyricsFailed"));
+    else setLyricsToast(t("library.lyricsAdded", { count: injected }));
+  };
+
   // Reset to page 1 when the owned set changes (a re-scan) or the page size changes.
   useEffect(() => setPage(1), [songIds, pageSize]);
 
@@ -70,6 +87,24 @@ export const LibraryPage = () => {
         </Typography>
       ) : null}
       <Box sx={{ flexGrow: 1 }} />
+      {/* Shown ONLY when we can really do something: the host can inject, and the proxy has confirmed it
+          holds usable lyrics for N of the charts you own that lack them. `fixable` is that confirmed
+          count — never a count of charts we merely *might* be able to fix (LRCLIB covers ~41%, so that
+          would routinely promise a fix we can't make). At zero, the button doesn't exist. */}
+      {lyrics.available && lyrics.fixable > 0 ? (
+        <Button
+          size="small"
+          startIcon={
+            lyrics.busy ? <CircularProgress size={16} /> : <LyricsOutlinedIcon />
+          }
+          onClick={() => void onAddLyrics()}
+          disabled={lyrics.busy || scanning}
+        >
+          {lyrics.busy
+            ? t("library.addingLyrics")
+            : t("library.addLyrics", { count: lyrics.fixable })}
+        </Button>
+      ) : null}
       {unmatchedCount > 0 ? (
         <Button
           size="small"
@@ -201,6 +236,23 @@ export const LibraryPage = () => {
           />
         </>
       )}
+
+      <Snackbar
+        open={lyricsToast != null}
+        autoHideDuration={6000}
+        onClose={() => setLyricsToast(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        {lyricsToast ? (
+          <Alert
+            severity="info"
+            variant="filled"
+            onClose={() => setLyricsToast(null)}
+          >
+            {lyricsToast}
+          </Alert>
+        ) : undefined}
+      </Snackbar>
     </Box>
   );
 };

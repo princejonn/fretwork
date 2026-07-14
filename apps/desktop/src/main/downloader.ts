@@ -5,6 +5,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as NodeWebReadableStream } from "node:stream/web";
 import { SngStream } from "parse-sng";
+import { injectLyrics } from "./lyrics";
 
 // fetch's `res.body` and parse-sng's file streams are web ReadableStreams typed against lib.dom, which
 // TS sees as distinct from Node's `stream/web` type that `Readable.fromWeb` wants — bridge the boundary.
@@ -16,10 +17,11 @@ export interface DownloadChartArgs {
   url: string;
   /** Absolute library folder to download into. */
   destFolder: string;
-  /** Resolved (unsanitized) folder/file name. */
+  /** Resolved (unsanitized) folder name. */
   name: string;
-  /** Single `.sng` file (true) or extracted folder (false). */
-  isSng: boolean;
+  /** Synced lyrics (LRC) to inject into the chart's notes file. The RENDERER decides whether to send
+   *  any (setting on + the chart has none of its own); we just write what we're given. */
+  lyrics?: string | null;
 }
 
 // Replace only the filesystem-reserved chars (keep spaces / hyphens / parens); trim trailing dots +
@@ -41,35 +43,27 @@ const exists = (path: string): Promise<boolean> =>
   );
 
 /**
- * Download one chart into the local library. Fetches the `.sng` and either writes it as a single file
- * (`isSng`) or extracts it to a folder (via `parse-sng`, generating `song.ini` as Clone Hero expects).
- * Writes to a temp path first, then atomically renames into place, so an interrupted download never
- * leaves a half-written chart. Throws `Error("already-exists")` if the target is already there, or
- * `Error("http-<status>")` on a bad response — the renderer maps these to a `DownloadError`.
+ * Download one chart into the local library. Fetches enchor's `.sng` and ALWAYS extracts it to a folder
+ * (via `parse-sng`, generating `song.ini` as Clone Hero expects). Writes to a temp dir first, then
+ * atomically renames into place, so an interrupted download never leaves a half-written chart. Throws
+ * `Error("already-exists")` if the target is already there, or `Error("http-<status>")` on a bad
+ * response — the renderer maps these to a `DownloadError`.
+ *
+ * We deliberately never keep the raw `.sng`: it's an opaque archive with no writer, so anything that
+ * needs to EXTEND a downloaded chart (lyrics injection today, more later) would be impossible.
  */
 export const downloadChart = async (
   args: DownloadChartArgs,
-): Promise<{ path: string }> => {
+): Promise<{ path: string; lyricsInjected: boolean }> => {
   const base = sanitize(args.name);
-  const finalPath = join(args.destFolder, args.isSng ? `${base}.sng` : base);
+  const finalPath = join(args.destFolder, base);
   if (await exists(finalPath)) throw new Error("already-exists");
 
   const res = await fetch(args.url);
   if (!res.ok || !res.body) throw new Error(`http-${res.status}`);
 
-  if (args.isSng) {
-    const tmp = `${finalPath}.part`;
-    try {
-      await pipeline(Readable.fromWeb(toNodeStream(res.body)), createWriteStream(tmp));
-      await rename(tmp, finalPath);
-    } catch (err) {
-      await rm(tmp, { force: true });
-      throw err;
-    }
-    return { path: finalPath };
-  }
-
-  // Folder mode: extract each file from the .sng stream into a temp dir, then move it into place.
+  // Extract each file from the .sng stream into a temp dir, then move it into place.
+  let lyricsInjected = false;
   const tmpDir = join(args.destFolder, `.${base}.part`);
   await rm(tmpDir, { recursive: true, force: true });
   await mkdir(tmpDir, { recursive: true });
@@ -90,10 +84,27 @@ export const downloadChart = async (
       sng.on("error", reject);
       sng.start();
     });
+
+    // Inject BEFORE the rename, so the chart only lands in the library once it's complete — and a
+    // failed injection can never leave a half-written notes file in place. Lyrics are a bonus, not the
+    // point: an injection failure is logged and the chart still lands (hence no throw here).
+    if (args.lyrics) {
+      const result = await injectLyrics({ folder: tmpDir, lrc: args.lyrics });
+      lyricsInjected = result.status === "injected" || result.status === "partial";
+      if (!lyricsInjected) {
+        console.warn(`[download] lyrics not injected (${result.status}) for ${base}`);
+      }
+      for (const failure of result.failures) {
+        console.warn(
+          `[download] lyrics injection failed: ${failure.path}: ${failure.message}`,
+        );
+      }
+    }
+
     await rename(tmpDir, finalPath);
   } catch (err) {
     await rm(tmpDir, { recursive: true, force: true });
     throw err;
   }
-  return { path: finalPath };
+  return { path: finalPath, lyricsInjected };
 };

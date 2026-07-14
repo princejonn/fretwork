@@ -1,23 +1,32 @@
 /** What the host needs to download one chart. The renderer resolves these from the chart + the user's
- *  settings (the proxy-built `url`, the default library folder, the naming-template result, the `.sng`
- *  vs folder preference); the host writes it to disk. The URL is always the proxy's `downloadUrl` — the
- *  client never constructs a CDN URL. */
+ *  settings (the proxy-built `url`, the default library folder, the naming-template result); the host
+ *  writes it to disk. The URL is always the proxy's `downloadUrl` — the client never constructs a CDN URL.
+ *
+ *  A chart is ALWAYS extracted to a folder. enchor serves `.sng` archives and we unpack them (parse-sng);
+ *  we deliberately do NOT offer "keep it as a single `.sng`", because a `.sng` is an opaque archive with
+ *  no writer — nothing downstream (lyrics injection today, album art / anything else later) can extend a
+ *  chart we can't open. Folder-only keeps every future enhancement possible. */
 export interface DownloadRequest {
   /** The proxy's `downloadUrl` for the chart (`<md5>.sng` / `<md5>_novideo.sng`). */
   url: string;
   /** Absolute path of the library folder to download into (the user's default target). */
   destFolder: string;
-  /** Resolved (unsanitized) folder/file name from the naming template, e.g. "Metallica - One (Harmonix)".
+  /** Resolved (unsanitized) folder name from the naming template, e.g. "Metallica - One (Harmonix)".
    *  The host sanitizes it for the filesystem. */
   name: string;
-  /** Write a single `.sng` file (true) or an extracted chart folder (false). */
-  isSng: boolean;
+  /** Synced lyrics (LRC text) to inject into the chart's notes file, or null/absent to inject none.
+   *  The RENDERER resolves this (proxy `GET /v1/songs/:songId/lyrics`, gated on the `downloadLyrics`
+   *  setting) and hands the text over — the host just writes it, and never talks to the proxy itself. */
+  lyrics?: string | null;
 }
 
 /** Where the chart landed. */
 export interface DownloadResult {
-  /** Absolute path written (the `.sng` file or the extracted folder). */
+  /** Absolute path of the extracted chart folder. */
   path: string;
+  /** Lyrics were injected into the chart's notes file. False when none were supplied, the chart
+   *  already had lyrics, or no notes file was found. */
+  lyricsInjected?: boolean;
 }
 
 /** Reason a download failed, so the client can show a specific message. */

@@ -264,7 +264,8 @@
     "download": {
       "title": "Downloads",
       "videos": "Hintergrundvideos herunterladen",
-      "sng": "Als einzelne .sng-Datei herunterladen",
+      "lyrics": "Fehlende Songtexte ergänzen",
+      "lyricsHelp": "Fügt Charts ohne Songtext synchronisierte Texte von LRCLIB hinzu, damit sie im Spiel mitlaufen. Für etwa 4 von 10 Songs verfügbar. Charts mit eigenem Songtext werden nie verändert.",
       "folderName": "Ordnerbenennung",
       "folderNameHelp": "Wie heruntergeladene Charts benannt werden, z. B. {artist} - {name} ({charter})."
     },
@@ -301,7 +302,14 @@
     "unmatchedCount_other": "{{count, number}} Charts nicht im Katalog",
     "unmatchedTitle": "Charts nicht im Katalog",
     "unmatchedHelp": "Diese lokalen Charts passten zu keinem Song im Katalog — es könnten eigene Charts sein oder sie unterscheiden sich von der Katalog-Version.",
-    "allMatched": "Jedes Chart in deiner Bibliothek passte zum Katalog."
+    "allMatched": "Jedes Chart in deiner Bibliothek passte zum Katalog.",
+    "addLyrics_one": "Songtext hinzufügen ({{count, number}} Chart)",
+    "addLyrics_other": "Songtexte hinzufügen ({{count, number}} Charts)",
+    "addingLyrics": "Songtexte werden hinzugefügt…",
+    "lyricsAdded_one": "Songtext zu {{count, number}} Chart hinzugefügt",
+    "lyricsAdded_other": "Songtexte zu {{count, number}} Charts hinzugefügt",
+    "lyricsNone": "Für diese Charts sind keine Songtexte verfügbar.",
+    "lyricsFailed": "Songtexte konnten nicht hinzugefügt werden — versuche es mit einem erneuten Scan."
   },
   "download": {
     "title": "Downloads",

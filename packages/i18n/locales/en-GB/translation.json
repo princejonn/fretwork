@@ -29,7 +29,14 @@
     "unmatchedCount_other": "{{count, number}} charts not in catalog",
     "unmatchedTitle": "Charts not in the catalog",
     "unmatchedHelp": "These local charts didn't match a catalog song — they may be custom charts, or differ from the catalog's copy.",
-    "allMatched": "Every chart in your library matched the catalog."
+    "allMatched": "Every chart in your library matched the catalog.",
+    "addLyrics_one": "Add lyrics ({{count, number}} chart)",
+    "addLyrics_other": "Add lyrics ({{count, number}} charts)",
+    "addingLyrics": "Adding lyrics…",
+    "lyricsAdded_one": "Added lyrics to {{count, number}} chart",
+    "lyricsAdded_other": "Added lyrics to {{count, number}} charts",
+    "lyricsNone": "No lyrics available for those charts.",
+    "lyricsFailed": "Couldn't add lyrics — try rescanning."
   },
   "home": {
     "recent": "Recently updated",
@@ -285,7 +292,8 @@
     "download": {
       "title": "Downloads",
       "videos": "Download background videos",
-      "sng": "Download as a single .sng file",
+      "lyrics": "Add missing lyrics",
+      "lyricsHelp": "Adds synced lyrics from LRCLIB to charts that have none, so they scroll in-game. Available for roughly 4 in 10 songs. Charts that already have lyrics are never changed.",
       "folderName": "Folder naming",
       "folderNameHelp": "How downloaded charts are named, e.g. {artist} - {name} ({charter})."
     },

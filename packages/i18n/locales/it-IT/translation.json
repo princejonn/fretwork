@@ -264,7 +264,8 @@
     "download": {
       "title": "Download",
       "videos": "Scarica i video di sfondo",
-      "sng": "Scarica come singolo file .sng",
+      "lyrics": "Aggiungi i testi mancanti",
+      "lyricsHelp": "Aggiunge testi sincronizzati da LRCLIB ai chart che non li hanno, così scorrono durante il gioco. Disponibile per circa 4 brani su 10. I chart che hanno già un testo non vengono mai modificati.",
       "folderName": "Denominazione delle cartelle",
       "folderNameHelp": "Come vengono denominati i chart scaricati, ad es. {artist} - {name} ({charter})."
     },
@@ -301,7 +302,14 @@
     "unmatchedCount_other": "{{count, number}} chart non nel catalogo",
     "unmatchedTitle": "Chart non nel catalogo",
     "unmatchedHelp": "Questi chart locali non corrispondono a nessun brano del catalogo — potrebbero essere chart personalizzati o differire dalla copia del catalogo.",
-    "allMatched": "Ogni chart della tua libreria corrisponde al catalogo."
+    "allMatched": "Ogni chart della tua libreria corrisponde al catalogo.",
+    "addLyrics_one": "Aggiungi testo ({{count, number}} chart)",
+    "addLyrics_other": "Aggiungi testi ({{count, number}} chart)",
+    "addingLyrics": "Aggiunta dei testi…",
+    "lyricsAdded_one": "Testo aggiunto a {{count, number}} chart",
+    "lyricsAdded_other": "Testi aggiunti a {{count, number}} chart",
+    "lyricsNone": "Nessun testo disponibile per questi chart.",
+    "lyricsFailed": "Impossibile aggiungere i testi — riprova con una nuova scansione."
   },
   "download": {
     "title": "Download",

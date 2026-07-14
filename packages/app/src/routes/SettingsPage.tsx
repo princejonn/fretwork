@@ -310,7 +310,7 @@ export const SettingsPage = () => {
             <DownloadPreferences
               value={{
                 downloadVideos: settings.downloadVideos,
-                isSng: settings.isSng,
+                downloadLyrics: settings.downloadLyrics,
                 chartFolderName: settings.chartFolderName,
               }}
               onChange={(patch) => update(patch)}

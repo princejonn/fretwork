@@ -264,7 +264,8 @@
     "download": {
       "title": "Downloads",
       "videos": "Download baggrundsvideoer",
-      "sng": "Download som en enkelt .sng-fil",
+      "lyrics": "Tilføj manglende sangtekster",
+      "lyricsHelp": "Tilføjer synkroniserede sangtekster fra LRCLIB til charts uden tekst, så de ruller i spillet. Tilgængeligt for cirka 4 ud af 10 sange. Charts, der allerede har tekst, ændres aldrig.",
       "folderName": "Mappenavngivning",
       "folderNameHelp": "Hvordan downloadede charts navngives, f.eks. {artist} - {name} ({charter})."
     },
@@ -301,7 +302,14 @@
     "unmatchedCount_other": "{{count, number}} charts ikke i kataloget",
     "unmatchedTitle": "Charts der ikke er i kataloget",
     "unmatchedHelp": "Disse lokale charts matchede ikke en sang i kataloget — de kan være tilpassede charts eller afvige fra katalogets udgave.",
-    "allMatched": "Alle charts i dit bibliotek matchede kataloget."
+    "allMatched": "Alle charts i dit bibliotek matchede kataloget.",
+    "addLyrics_one": "Tilføj sangtekst ({{count, number}} chart)",
+    "addLyrics_other": "Tilføj sangtekster ({{count, number}} charts)",
+    "addingLyrics": "Tilføjer sangtekster…",
+    "lyricsAdded_one": "Sangtekst tilføjet til {{count, number}} chart",
+    "lyricsAdded_other": "Sangtekster tilføjet til {{count, number}} charts",
+    "lyricsNone": "Ingen sangtekster tilgængelige for de charts.",
+    "lyricsFailed": "Kunne ikke tilføje sangtekster — prøv at scanne igen."
   },
   "download": {
     "title": "Downloads",

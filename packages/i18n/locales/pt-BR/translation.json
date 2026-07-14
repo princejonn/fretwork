@@ -264,7 +264,8 @@
     "download": {
       "title": "Downloads",
       "videos": "Baixar vídeos de fundo",
-      "sng": "Baixar como um único arquivo .sng",
+      "lyrics": "Adicionar letras ausentes",
+      "lyricsHelp": "Adiciona letras sincronizadas do LRCLIB a charts que não as têm, para que apareçam durante o jogo. Disponível para cerca de 4 em cada 10 músicas. Charts que já têm letra nunca são alterados.",
       "folderName": "Nomeação de pastas",
       "folderNameHelp": "Como os charts baixados são nomeados, por exemplo {artist} - {name} ({charter})."
     },
@@ -301,7 +302,14 @@
     "unmatchedCount_other": "{{count, number}} charts fora do catálogo",
     "unmatchedTitle": "Charts fora do catálogo",
     "unmatchedHelp": "Estes charts locais não corresponderam a nenhuma música do catálogo — podem ser charts personalizados ou diferentes da cópia do catálogo.",
-    "allMatched": "Todos os charts da sua biblioteca corresponderam ao catálogo."
+    "allMatched": "Todos os charts da sua biblioteca corresponderam ao catálogo.",
+    "addLyrics_one": "Adicionar letra ({{count, number}} chart)",
+    "addLyrics_other": "Adicionar letras ({{count, number}} charts)",
+    "addingLyrics": "Adicionando letras…",
+    "lyricsAdded_one": "Letra adicionada a {{count, number}} chart",
+    "lyricsAdded_other": "Letras adicionadas a {{count, number}} charts",
+    "lyricsNone": "Nenhuma letra disponível para esses charts.",
+    "lyricsFailed": "Não foi possível adicionar as letras — tente reescanear."
   },
   "download": {
     "title": "Downloads",

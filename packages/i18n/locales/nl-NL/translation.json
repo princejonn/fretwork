@@ -264,7 +264,8 @@
     "download": {
       "title": "Downloads",
       "videos": "Achtergrondvideo's downloaden",
-      "sng": "Downloaden als één .sng-bestand",
+      "lyrics": "Ontbrekende songteksten toevoegen",
+      "lyricsHelp": "Voegt gesynchroniseerde songteksten van LRCLIB toe aan charts zonder tekst, zodat ze in het spel meelopen. Beschikbaar voor ongeveer 4 van de 10 nummers. Charts die al een songtekst hebben, worden nooit gewijzigd.",
       "folderName": "Mapnaamgeving",
       "folderNameHelp": "Hoe gedownloade charts een naam krijgen, bijv. {artist} - {name} ({charter})."
     },
@@ -301,7 +302,14 @@
     "unmatchedCount_other": "{{count, number}} charts niet in catalogus",
     "unmatchedTitle": "Charts niet in de catalogus",
     "unmatchedHelp": "Deze lokale charts kwamen niet overeen met een nummer in de catalogus — het kunnen eigen charts zijn, of ze verschillen van de versie in de catalogus.",
-    "allMatched": "Elke chart in je bibliotheek kwam overeen met de catalogus."
+    "allMatched": "Elke chart in je bibliotheek kwam overeen met de catalogus.",
+    "addLyrics_one": "Songtekst toevoegen ({{count, number}} chart)",
+    "addLyrics_other": "Songteksten toevoegen ({{count, number}} charts)",
+    "addingLyrics": "Songteksten toevoegen…",
+    "lyricsAdded_one": "Songtekst toegevoegd aan {{count, number}} chart",
+    "lyricsAdded_other": "Songteksten toegevoegd aan {{count, number}} charts",
+    "lyricsNone": "Geen songteksten beschikbaar voor die charts.",
+    "lyricsFailed": "Songteksten konden niet worden toegevoegd — probeer opnieuw te scannen."
   },
   "download": {
     "title": "Downloads",

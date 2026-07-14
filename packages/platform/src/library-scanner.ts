@@ -6,6 +6,9 @@
  * name/artist trigram fallback for the ~1% whose content differs from the catalog's copy).
  */
 export interface ScannedLibraryChart {
+  /** Absolute path of the chart FOLDER on disk — the handle for anything that writes back into an
+   *  installed chart (e.g. {@link import("./lyrics-injector").LyricsInjector}). */
+  path: string;
   /** `@fretwork/core` `chartFingerprint`; null when the chart didn't parse (no notesData). */
   contentKey: string | null;
   /** scan-chart md5 (the byte-identical fast path, client-side only). */
@@ -17,6 +20,10 @@ export interface ScannedLibraryChart {
   charter: string;
   instruments: string[];
   lengthSec: number | null;
+  /** The chart already carries lyric events (scan-chart `notesData.hasLyrics`); false when it doesn't
+   *  or didn't parse. THE gate for lyrics injection into an installed chart — injecting REPLACES the
+   *  notes file's lyric events, so a chart that has its own must never be injected into. */
+  hasLyrics: boolean;
 }
 
 /** Scan progress — folders processed of the total found. */

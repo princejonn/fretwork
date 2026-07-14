@@ -10,23 +10,23 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Chart folder — the naming template is shown. */
-export const Folder: Story = {
+/** Defaults — lyrics injection off (it rewrites the chart's notes file). */
+export const Default: Story = {
   args: {
     value: {
       downloadVideos: true,
-      isSng: false,
+      downloadLyrics: false,
       chartFolderName: "{artist} - {name} ({charter})",
     },
   },
 };
 
-/** Single .sng file — the folder-naming field is hidden (a .sng needs no folder name). */
-export const Sng: Story = {
+/** Everything on — background videos + missing-lyrics injection. */
+export const AllEnabled: Story = {
   args: {
     value: {
       downloadVideos: true,
-      isSng: true,
+      downloadLyrics: true,
       chartFolderName: "{artist} - {name} ({charter})",
     },
   },

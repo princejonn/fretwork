@@ -1,3 +1,4 @@
+import { useFetchSongLyrics } from "@fretwork/api-client";
 import { DownloadError } from "@fretwork/platform";
 import { Alert, Snackbar } from "@mui/material";
 import {
@@ -18,6 +19,8 @@ import { resolveChartFolderName } from "../utils/resolve-chart-folder-name";
 
 /** The song fields a download needs (title + artist for the naming template + the item label). */
 export interface DownloadSong {
+  /** Song id — lyrics are keyed per SONG (`GET /v1/songs/:id/lyrics`), not per chart. */
+  id: string;
   name: string;
   artist: string;
 }
@@ -30,6 +33,9 @@ export interface DownloadChart {
    *  instead of `downloadUrl` when the user's `downloadVideos` setting is on. */
   videoDownloadUrl?: string | null;
   authors: string[];
+  /** The chart's OWN lyrics flag. We only inject when it's false — a chart that already has lyrics
+   *  keeps the charter's, which we must never clobber. */
+  flags?: { hasLyrics: boolean };
 }
 
 export type DownloadStatus = "downloading" | "done" | "error";
@@ -125,6 +131,7 @@ export const DownloadProvider: FC<PropsWithChildren> = ({ children }) => {
   const { downloadService } = usePlatform();
   const { settings } = useSettings();
   const { rescan } = useInstalledLibrary();
+  const fetchLyrics = useFetchSongLyrics();
   const [items, setItems] = useState<DownloadItem[]>([]);
   const [toast, setToast] = useState<Toast>(null);
   // Snackbar counts only items enqueued AFTER this seq (bumped to the latest on dismiss). The full
@@ -166,6 +173,23 @@ export const DownloadProvider: FC<PropsWithChildren> = ({ children }) => {
     return id;
   }, []);
 
+  // Synced lyrics (LRC) to inject into this chart, or null. Gated two ways: the setting is on, and the
+  // chart has NO lyrics of its own (never clobber the charter's). LRCLIB covers ~41% of lyric-less
+  // songs, so null is the ordinary case. A lyrics failure must NEVER fail the chart download — the
+  // chart is the point, the lyrics are a bonus.
+  const resolveLyrics = useCallback(
+    async (song: DownloadSong): Promise<string | null> => {
+      try {
+        const lyrics = await fetchLyrics(song.id);
+        if (!lyrics || lyrics.instrumental) return null;
+        return lyrics.syncedLyrics;
+      } catch {
+        return null;
+      }
+    },
+    [fetchLyrics],
+  );
+
   // Run an already-enqueued row to completion (set done/error). No rescan (the caller batches it).
   // Returns true only on a FRESH download (not "already-exists"/error). Never throws.
   const runItem = useCallback(
@@ -183,6 +207,7 @@ export const DownloadProvider: FC<PropsWithChildren> = ({ children }) => {
         settings.downloadVideos && chart.videoDownloadUrl
           ? chart.videoDownloadUrl
           : chart.downloadUrl;
+      const wantsLyrics = settings.downloadLyrics && !chart.flags?.hasLyrics;
       try {
         await downloadService.download({
           url,
@@ -192,7 +217,7 @@ export const DownloadProvider: FC<PropsWithChildren> = ({ children }) => {
             name: song.name,
             charter: chart.authors[0] ?? "",
           }),
-          isSng: settings.isSng,
+          lyrics: wantsLyrics ? await resolveLyrics(song) : null,
         });
         setStatus(id, "done");
         return true;
@@ -204,7 +229,7 @@ export const DownloadProvider: FC<PropsWithChildren> = ({ children }) => {
         return false;
       }
     },
-    [downloadService, settings, setStatus],
+    [downloadService, settings, setStatus, resolveLyrics],
   );
 
   const download = useCallback(

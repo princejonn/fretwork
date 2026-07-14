@@ -264,7 +264,8 @@
     "download": {
       "title": "Lataukset",
       "videos": "Lataa taustavideot",
-      "sng": "Lataa yhtenä .sng-tiedostona",
+      "lyrics": "Lisää puuttuvat sanoitukset",
+      "lyricsHelp": "Lisää synkronoidut sanoitukset LRCLIB-palvelusta chartteihin, joista ne puuttuvat, jotta ne näkyvät pelissä. Saatavilla noin 4 kappaleelle 10:stä. Chartteja, joissa on jo sanoitukset, ei koskaan muuteta.",
       "folderName": "Kansion nimeäminen",
       "folderNameHelp": "Miten ladatut chartit nimetään, esim. {artist} - {name} ({charter})."
     },
@@ -301,7 +302,14 @@
     "unmatchedCount_other": "{{count, number}} nuottia ei ole luettelossa",
     "unmatchedTitle": "Nuotit, jotka eivät ole luettelossa",
     "unmatchedHelp": "Nämä paikalliset chartit eivät täsmänneet luettelon kappaleeseen — ne voivat olla omia charteja tai poiketa luettelon versiosta.",
-    "allMatched": "Kaikki kirjastosi chartit täsmäsivät luetteloon."
+    "allMatched": "Kaikki kirjastosi chartit täsmäsivät luetteloon.",
+    "addLyrics_one": "Lisää sanoitus ({{count, number}} chart)",
+    "addLyrics_other": "Lisää sanoitukset ({{count, number}} chartia)",
+    "addingLyrics": "Lisätään sanoituksia…",
+    "lyricsAdded_one": "Sanoitus lisätty {{count, number}} charttiin",
+    "lyricsAdded_other": "Sanoitukset lisätty {{count, number}} charttiin",
+    "lyricsNone": "Näille charteille ei ole saatavilla sanoituksia.",
+    "lyricsFailed": "Sanoituksia ei voitu lisätä — kokeile uutta skannausta."
   },
   "download": {
     "title": "Lataukset",

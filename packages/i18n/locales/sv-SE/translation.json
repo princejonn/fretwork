@@ -264,7 +264,8 @@
     "download": {
       "title": "Nedladdningar",
       "videos": "Ladda ner bakgrundsvideor",
-      "sng": "Ladda ner som en enda .sng-fil",
+      "lyrics": "Lägg till saknade låttexter",
+      "lyricsHelp": "Lägger till synkroniserade låttexter från LRCLIB i charts som saknar dem, så att de rullar i spelet. Tillgängligt för ungefär 4 av 10 låtar. Charts som redan har text ändras aldrig.",
       "folderName": "Mappnamn",
       "folderNameHelp": "Hur nedladdade charts namnges, t.ex. {artist} - {name} ({charter})."
     },
@@ -301,7 +302,14 @@
     "unmatchedCount_other": "{{count, number}} charts saknas i katalogen",
     "unmatchedTitle": "Charts som saknas i katalogen",
     "unmatchedHelp": "Dessa lokala charts matchade ingen låt i katalogen — de kan vara egna charts eller skilja sig från katalogens version.",
-    "allMatched": "Alla charts i ditt bibliotek matchade katalogen."
+    "allMatched": "Alla charts i ditt bibliotek matchade katalogen.",
+    "addLyrics_one": "Lägg till låttext ({{count, number}} chart)",
+    "addLyrics_other": "Lägg till låttexter ({{count, number}} charts)",
+    "addingLyrics": "Lägger till låttexter…",
+    "lyricsAdded_one": "Låttext tillagd i {{count, number}} chart",
+    "lyricsAdded_other": "Låttexter tillagda i {{count, number}} charts",
+    "lyricsNone": "Inga låttexter tillgängliga för dessa charts.",
+    "lyricsFailed": "Kunde inte lägga till låttexter — prova att skanna om."
   },
   "download": {
     "title": "Nedladdningar",

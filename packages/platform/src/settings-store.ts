@@ -60,9 +60,12 @@ export interface Settings {
   libraryFolders: LibraryFolder[];
   /** Download the (large) background video when a chart has one. */
   downloadVideos: boolean;
-  /** Download as a single `.sng` file (true) or an extracted chart folder (false). */
-  isSng: boolean;
-  /** Folder/file naming template for downloads, e.g. `{artist} - {name} ({charter})`. */
+  /** Inject synced lyrics (LRCLIB, via the proxy) into a chart that has none, at download time.
+   *  Defaults ON: it only ever ADDS lyrics to a chart that has none (a chart with the charter's own is
+   *  never touched), and a chart we have no lyrics for is downloaded unchanged — so the worst case is
+   *  "no different from before". Verified in-game, including on a 464-tempo-event chart. */
+  downloadLyrics: boolean;
+  /** Folder naming template for downloads, e.g. `{artist} - {name} ({charter})`. */
   chartFolderName: string;
 }
 
@@ -72,7 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showAllInBrowse: false,
   libraryFolders: [],
   downloadVideos: true,
-  isSng: false,
+  downloadLyrics: true,
   chartFolderName: "{artist} - {name} ({charter})",
 };
 

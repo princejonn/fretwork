@@ -2,6 +2,7 @@ import type { AuthService } from "./auth-service";
 import type { DownloadService } from "./download-service";
 import type { FileSystemService } from "./file-system-service";
 import type { LibraryScanner } from "./library-scanner";
+import type { LyricsInjector } from "./lyrics-injector";
 import type { SettingsStore } from "./settings-store";
 
 /**
@@ -23,4 +24,7 @@ export interface Platform {
   /** Native filesystem operations (folder picker; later has/scan/download). Desktop-only — its presence
    *  gates the Settings page's native section (library folders + download prefs). */
   fileSystem?: FileSystemService;
+  /** Lyrics injection into charts already installed in the local library (the ones that never went
+   *  through our downloader). Desktop-only — its presence gates that UI. */
+  lyricsInjector?: LyricsInjector;
 }

@@ -264,7 +264,8 @@
     "download": {
       "title": "Téléchargements",
       "videos": "Télécharger les fonds vidéo",
-      "sng": "Télécharger dans un seul fichier .sng",
+      "lyrics": "Ajouter les paroles manquantes",
+      "lyricsHelp": "Ajoute des paroles synchronisées de LRCLIB aux charts qui n'en ont pas, pour qu'elles défilent en jeu. Disponible pour environ 4 morceaux sur 10. Les charts qui ont déjà des paroles ne sont jamais modifiés.",
       "folderName": "Nommage des dossiers",
       "folderNameHelp": "Comment les charts téléchargés sont nommés, par ex. {artist} - {name} ({charter})."
     },
@@ -301,7 +302,14 @@
     "unmatchedCount_other": "{{count, number}} charts hors catalogue",
     "unmatchedTitle": "Charts absents du catalogue",
     "unmatchedHelp": "Ces charts locaux ne correspondent à aucun morceau du catalogue — ce sont peut-être des charts personnalisés, ou ils diffèrent de la version du catalogue.",
-    "allMatched": "Tous les charts de votre bibliothèque correspondent au catalogue."
+    "allMatched": "Tous les charts de votre bibliothèque correspondent au catalogue.",
+    "addLyrics_one": "Ajouter les paroles ({{count, number}} chart)",
+    "addLyrics_other": "Ajouter les paroles ({{count, number}} charts)",
+    "addingLyrics": "Ajout des paroles…",
+    "lyricsAdded_one": "Paroles ajoutées à {{count, number}} chart",
+    "lyricsAdded_other": "Paroles ajoutées à {{count, number}} charts",
+    "lyricsNone": "Aucune parole disponible pour ces charts.",
+    "lyricsFailed": "Impossible d'ajouter les paroles — réessayez une analyse."
   },
   "download": {
     "title": "Téléchargements",

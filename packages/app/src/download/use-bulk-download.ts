@@ -59,12 +59,13 @@ export const useBulkDownload = (kind: BulkCollectionKind, id: string): BulkDownl
         if (!chart) return [];
         return [
           {
-            song: { name: m.name, artist: m.artist },
+            song: { id: m.id, name: m.name, artist: m.artist },
             chart: {
               id: chart.id,
               downloadUrl: chart.downloadUrl,
               videoDownloadUrl: chart.videoDownloadUrl,
               authors: chart.authors,
+              flags: chart.flags,
             },
           },
         ];

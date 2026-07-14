@@ -264,7 +264,8 @@
     "download": {
       "title": "Nedlastinger",
       "videos": "Last ned bakgrunnsvideoer",
-      "sng": "Last ned som én .sng-fil",
+      "lyrics": "Legg til manglende sangtekster",
+      "lyricsHelp": "Legger til synkroniserte sangtekster fra LRCLIB i charts som mangler dem, slik at de ruller i spillet. Tilgjengelig for omtrent 4 av 10 sanger. Charts som allerede har tekst, endres aldri.",
       "folderName": "Navngiving av mapper",
       "folderNameHelp": "Hvordan nedlastede charts navngis, f.eks. {artist} - {name} ({charter})."
     },
@@ -301,7 +302,14 @@
     "unmatchedCount_other": "{{count, number}} charts ikke i katalogen",
     "unmatchedTitle": "Charts som ikke er i katalogen",
     "unmatchedHelp": "Disse lokale chartene samsvarte ikke med en sang i katalogen — de kan være egendefinerte charts, eller skille seg fra katalogens versjon.",
-    "allMatched": "Alle charts i biblioteket ditt samsvarte med katalogen."
+    "allMatched": "Alle charts i biblioteket ditt samsvarte med katalogen.",
+    "addLyrics_one": "Legg til sangtekst ({{count, number}} chart)",
+    "addLyrics_other": "Legg til sangtekster ({{count, number}} charts)",
+    "addingLyrics": "Legger til sangtekster…",
+    "lyricsAdded_one": "Sangtekst lagt til i {{count, number}} chart",
+    "lyricsAdded_other": "Sangtekster lagt til i {{count, number}} charts",
+    "lyricsNone": "Ingen sangtekster tilgjengelig for disse chartene.",
+    "lyricsFailed": "Kunne ikke legge til sangtekster — prøv å skanne på nytt."
   },
   "download": {
     "title": "Nedlastinger",

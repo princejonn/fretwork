@@ -15,6 +15,12 @@ export type {
   ScannedLibraryChart,
   ScanProgress,
 } from "./library-scanner";
+export type {
+  LyricsInjector,
+  LyricsInjectRequest,
+  LyricsInjectResult,
+  LyricsInjectStatus,
+} from "./lyrics-injector";
 export type { Platform } from "./platform";
 export {
   DEFAULT_SETTINGS,

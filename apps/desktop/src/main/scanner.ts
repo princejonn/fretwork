@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { scanChartFolder, type ScannedChart } from "scan-chart";
+import { mapPool } from "./map-pool";
 
 const CHART_FILE = /\.(chart|mid)$/i;
 // Video backgrounds are large and irrelevant to the fingerprint (contentKey is notes/length/instruments)
@@ -11,7 +12,8 @@ const CHART_FILE = /\.(chart|mid)$/i;
 const VIDEO_FILE = /\.(mp4|webm|avi|mpe?g|mkv|ogv|m4v|mov)$/i;
 
 // Bump when the record shape or the fingerprint algorithm changes, to invalidate stale caches.
-const CACHE_VERSION = 1;
+// 2: records gained `path` + `hasLyrics` (lyrics injection into already-installed charts).
+const CACHE_VERSION = 2;
 
 interface ScanCacheEntry {
   /** Cheap folder fingerprint (per-file name:size:mtime) — unchanged ⇒ reuse `rec` without re-reading. */
@@ -114,6 +116,7 @@ const scanDir = async (dir: string): Promise<ScannedLibraryChart | null> => {
     );
     const scanned = scanChartFolder(files, { includeMd5: false, includeBChart: false });
     return {
+      path: dir,
       contentKey: contentKeyOf(scanned),
       md5: "", // not computed (dead weight); contentKey is the match key
       name: scanned.name ?? "",
@@ -124,6 +127,9 @@ const scanDir = async (dir: string): Promise<ScannedLibraryChart | null> => {
         typeof scanned.song_length === "number"
           ? Math.round(scanned.song_length / 1000)
           : null,
+      // The chart's own lyric events. False when it didn't parse — we only ever SKIP on true, so an
+      // unparsable chart is treated as "no lyrics of its own" (injecting into it fails harmlessly).
+      hasLyrics: scanned.notesData?.hasLyrics ?? false,
     };
   } catch (err) {
     console.warn(`[library:scan] scan failed ${dir}: ${(err as Error).message}`);
@@ -154,25 +160,6 @@ const saveCache = async (
   } catch (err) {
     console.warn(`[library:scan] cache write failed: ${(err as Error).message}`);
   }
-};
-
-// Run `worker` over `items` with at most `limit` in flight.
-const mapPool = async <T, R>(
-  items: T[],
-  limit: number,
-  worker: (item: T, index: number) => Promise<R>,
-): Promise<R[]> => {
-  const results: R[] = [];
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(limit, items.length) }, async () => {
-      while (next < items.length) {
-        const idx = next++;
-        results[idx] = await worker(items[idx], idx);
-      }
-    }),
-  );
-  return results;
 };
 
 /**

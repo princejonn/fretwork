@@ -9,7 +9,7 @@ import {
 
 const base: DownloadPreferencesValue = {
   downloadVideos: true,
-  isSng: false,
+  downloadLyrics: false,
   chartFolderName: "{artist}",
 };
 
@@ -24,7 +24,7 @@ const wrap = (value: DownloadPreferencesValue, onChange = vi.fn()) =>
   );
 
 describe("DownloadPreferences", () => {
-  it("shows the folder-naming field for a chart folder and toggles a pref", () => {
+  it("shows the folder-naming field and toggles a pref", () => {
     const onChange = vi.fn();
     wrap(base, onChange);
     expect(screen.getByLabelText(/folder naming/i)).toBeInTheDocument();
@@ -32,8 +32,17 @@ describe("DownloadPreferences", () => {
     expect(onChange).toHaveBeenCalledWith({ downloadVideos: false });
   });
 
-  it("hides the folder-naming field when downloading as a single .sng", () => {
-    wrap({ ...base, isSng: true });
-    expect(screen.queryByLabelText(/folder naming/i)).not.toBeInTheDocument();
+  it("toggles the lyrics pref", () => {
+    const onChange = vi.fn();
+    wrap(base, onChange);
+    fireEvent.click(screen.getByLabelText(/missing lyrics/i));
+    expect(onChange).toHaveBeenCalledWith({ downloadLyrics: true });
+  });
+
+  // Charts are always extracted to a folder — there is deliberately no "save as a single .sng"
+  // option, because an opaque archive can't be extended (lyrics injection, and whatever comes next).
+  it("offers no .sng option", () => {
+    wrap(base);
+    expect(screen.queryByLabelText(/\.sng/i)).not.toBeInTheDocument();
   });
 });
