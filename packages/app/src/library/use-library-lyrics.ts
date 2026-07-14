@@ -3,67 +3,87 @@ import {
   useFetchLibraryLyrics,
 } from "@fretwork/api-client";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSettings } from "../hooks/use-settings";
 import { usePlatform } from "../platform/platform-context";
-import { useInstalledLibrary } from "./LibraryProvider";
+import { useInstalledLibrary, type LibraryEntry } from "./LibraryProvider";
 
-export interface AddLyricsOutcome {
-  /** Charts we actually wrote lyrics into. */
-  injected: number;
-  /** Charts we tried. `injected < attempted` ⇒ some writes failed. */
+export interface LyricsOutcome {
+  /** Charts actually written. */
+  changed: number;
+  /** Charts we tried. `changed < attempted` ⇒ some writes failed or were refused. */
   attempted: number;
-  /** The lookup or the injection blew up entirely. */
   failed: boolean;
 }
 
 export interface LibraryLyricsValue {
-  /** The host can inject (desktop). Web has no `lyricsInjector`, so the action stays hidden. */
+  /** The host can inject (desktop). Web has no `lyricsInjector`, so every action stays hidden. */
   available: boolean;
-  /** Installed charts we can ACTUALLY add lyrics to — the proxy has confirmed it holds usable lyrics for
-   *  each one. This is the number the UI shows, and the action is hidden at zero: never offer something
-   *  we can't deliver. */
+  /** Installed charts we can ACTUALLY add lyrics to — the proxy has CONFIRMED it holds usable lyrics for
+   *  each. Hidden at zero: never offer a fix we can't make. */
   fixable: number;
+  /** Charts WE injected into — the catalog says they ship without lyrics, but the local copy has them.
+   *  What "re-apply at the current offset" and "remove" operate on. */
+  injected: number;
   busy: boolean;
-  /** Write the lyrics into the fixable charts on disk, then re-scan. */
-  addLyrics: () => Promise<AddLyricsOutcome>;
+  /** Inject into the fixable charts, at each chart's offset. */
+  addLyrics: () => Promise<LyricsOutcome>;
+  /** Re-inject the charts we already did, at the CURRENT offset — how a bad offset is corrected.
+   *  Injection is idempotent (it replaces its own previous output), so this simply rewrites them. */
+  reapplyLyrics: () => Promise<LyricsOutcome>;
+  /** Strip the lyrics we added. The host REFUSES any vocals track carrying a real melody (a charter's),
+   *  so this can never destroy someone's charted vocals. */
+  removeLyrics: () => Promise<LyricsOutcome>;
 }
 
 /**
- * "Add lyrics to charts I already own" (Bridge's `ilsGetChartsMissing`). A chart only gets lyrics at
- * DOWNLOAD time, so a library built elsewhere — or downloaded before the feature existed — never gets
- * them. This closes that: scan → resolve → fetch the LRC → inject in place.
+ * Add / re-time / remove lyrics on the charts the user owns.
  *
- * **The count is what we can REALLY fix, not what we might.** LRCLIB covers ~41% of lyric-less songs, so
- * "candidate charts" wildly overstates it — a library can have 168 lyric-less charts and we hold lyrics
- * for none of them. So on load we ask `POST /v1/library/lyrics/available` (ids only, no LRC blobs) and
- * count only the confirmed ones; the action hides at zero rather than promising a fix we can't make.
+ * ⚠ **LRC timing does not match a chart's audio.** LRCLIB times lyrics against the COMMERCIAL recording;
+ * a Clone Hero chart's audio is a different rip, so the words land **2–6 s early — by a different amount
+ * per chart**. No automatic correction exists: the only reliable signal is a vocals stem, and the charts
+ * that lack lyrics are precisely the ones that lack a stem (Guitar Hero rips). So, like Bridge, the user
+ * nudges it — `Settings.lyricsOffsetMs`, overridable per chart in `Settings.lyricsOffsets` — and
+ * {@link LibraryLyricsValue.reapplyLyrics} makes that iterable: tune, re-apply, listen, repeat.
  *
- * Two hard rules, both enforced here (main is deliberately dumb and does not re-check):
- *  - **Never touch a chart that has its own lyrics** (`hasLyrics`) — injection REPLACES the notes file's
- *    lyric events, so it would destroy the charter's work. In the PO's real library that's 1588 of 1756
- *    charts, so this gate is load-bearing, not theoretical.
- *  - Only charts matched to a catalog song can be looked up at all (`songId`).
- *
- * Injection is idempotent and moves the chart's md5 but NOT its `contentKey`, so the re-scan afterwards
- * still matches the catalog and "installed" badges survive.
+ * Two hard rules, enforced here (main is deliberately dumb):
+ *  - **Never touch a chart that has its own lyrics.** Injection REPLACES the notes file's lyric events.
+ *  - **Only ever re-apply/remove OUR OWN injections** — identified by the catalog saying the chart ships
+ *    without lyrics while the local copy has them.
  */
 export const useLibraryLyrics = (): LibraryLyricsValue => {
   const { lyricsInjector } = usePlatform();
   const { entries, rescan } = useInstalledLibrary();
+  const { settings } = useSettings();
   const fetchLyrics = useFetchLibraryLyrics();
   const fetchAvailable = useFetchAvailableLibraryLyrics();
   const [busy, setBusy] = useState(false);
   /** Song ids the proxy has confirmed it can serve injectable lyrics for. */
   const [servable, setServable] = useState<ReadonlySet<string>>(new Set());
 
-  // A chart is a candidate when it matched the catalog (so we can look it up) and has no lyrics of its
-  // own (so we're adding, never overwriting). Candidacy is necessary but NOT sufficient — see `fixable`.
+  const offsetFor = useCallback(
+    (e: LibraryEntry): number =>
+      (e.contentKey ? settings.lyricsOffsets[e.contentKey] : undefined) ??
+      settings.lyricsOffsetMs,
+    [settings.lyricsOffsets, settings.lyricsOffsetMs],
+  );
+
+  // Charts we could ADD to: matched to a catalog song, carrying no lyrics of their own.
   const candidates = useMemo(
     () => entries.filter((e) => e.songId != null && !e.hasLyrics),
     [entries],
   );
 
-  // Keyed on the CONTENT of the id set, not the array identity — a re-scan rebuilds `entries` every
-  // time, so an identity-based dep would re-probe the proxy on every scan even when nothing changed.
+  // Charts WE injected: the catalog says the chart ships WITHOUT lyrics, yet the local file has them.
+  // A chart the charter gave lyrics to has `catalogHasLyrics === true` and is never in this set.
+  const injectedEntries = useMemo(
+    () =>
+      entries.filter(
+        (e) => e.songId != null && e.hasLyrics && e.catalogHasLyrics === false,
+      ),
+    [entries],
+  );
+
+  // Keyed on the CONTENT of the id set, not the array identity — a re-scan rebuilds `entries` every time.
   const candidateKey = useMemo(
     () => [...new Set(candidates.map((c) => c.songId as string))].sort().join(","),
     [candidates],
@@ -73,8 +93,7 @@ export const useLibraryLyrics = (): LibraryLyricsValue => {
     [candidateKey],
   );
 
-  // Ask which of the candidates we can actually serve. Ids only — counting via the full lyrics endpoint
-  // would pull every LRC blob across on page load.
+  // Ids only — counting via the full lyrics endpoint would haul every LRC blob across on page load.
   useEffect(() => {
     if (!lyricsInjector || candidateSongIds.length === 0) {
       setServable(new Set());
@@ -100,38 +119,77 @@ export const useLibraryLyrics = (): LibraryLyricsValue => {
     [candidates, servable],
   );
 
-  const addLyrics = useCallback(async (): Promise<AddLyricsOutcome> => {
-    if (!lyricsInjector || fixableCharts.length === 0) {
-      return { injected: 0, attempted: 0, failed: false };
+  /** Fetch each target's LRC and write it, at that chart's offset. Shared by add + re-apply. */
+  const injectInto = useCallback(
+    async (targets: LibraryEntry[]): Promise<LyricsOutcome> => {
+      if (!lyricsInjector || targets.length === 0) {
+        return { changed: 0, attempted: 0, failed: false };
+      }
+      setBusy(true);
+      try {
+        const songIds = [...new Set(targets.map((t) => t.songId as string))];
+        const lyrics = await fetchLyrics(songIds);
+        const bySong = new Map(lyrics.map((l) => [l.songId, l.syncedLyrics]));
+
+        const requests = targets.flatMap((t) => {
+          const lrc = bySong.get(t.songId as string);
+          return lrc ? [{ path: t.path, lrc, offsetMs: offsetFor(t) }] : [];
+        });
+        if (requests.length === 0) return { changed: 0, attempted: 0, failed: false };
+
+        const results = await lyricsInjector.inject(requests);
+        rescan();
+        return {
+          changed: results.filter((r) => r.injected).length,
+          attempted: requests.length,
+          failed: false,
+        };
+      } catch {
+        return { changed: 0, attempted: 0, failed: true };
+      } finally {
+        setBusy(false);
+      }
+    },
+    [lyricsInjector, fetchLyrics, offsetFor, rescan],
+  );
+
+  const addLyrics = useCallback(
+    () => injectInto(fixableCharts),
+    [injectInto, fixableCharts],
+  );
+
+  const reapplyLyrics = useCallback(
+    () => injectInto(injectedEntries),
+    [injectInto, injectedEntries],
+  );
+
+  const removeLyrics = useCallback(async (): Promise<LyricsOutcome> => {
+    if (!lyricsInjector || injectedEntries.length === 0) {
+      return { changed: 0, attempted: 0, failed: false };
     }
     setBusy(true);
     try {
-      const songIds = [...new Set(fixableCharts.map((c) => c.songId as string))];
-      const lyrics = await fetchLyrics(songIds);
-      const bySong = new Map(lyrics.map((l) => [l.songId, l.syncedLyrics]));
-
-      const requests = fixableCharts.flatMap((c) => {
-        const lrc = bySong.get(c.songId as string);
-        return lrc ? [{ path: c.path, lrc }] : [];
-      });
-      if (requests.length === 0) return { injected: 0, attempted: 0, failed: false };
-
-      const results = await lyricsInjector.inject(requests);
-      const injected = results.filter((r) => r.injected).length;
-      // Re-scan so `hasLyrics` flips and the count drops — the button reflects reality next render.
+      const results = await lyricsInjector.remove(injectedEntries.map((e) => e.path));
       rescan();
-      return { injected, attempted: requests.length, failed: false };
+      return {
+        changed: results.filter((r) => r.removed).length,
+        attempted: injectedEntries.length,
+        failed: false,
+      };
     } catch {
-      return { injected: 0, attempted: 0, failed: true };
+      return { changed: 0, attempted: 0, failed: true };
     } finally {
       setBusy(false);
     }
-  }, [lyricsInjector, fixableCharts, fetchLyrics, rescan]);
+  }, [lyricsInjector, injectedEntries, rescan]);
 
   return {
     available: Boolean(lyricsInjector),
     fixable: fixableCharts.length,
+    injected: injectedEntries.length,
     busy,
     addLyrics,
+    reapplyLyrics,
+    removeLyrics,
   };
 };

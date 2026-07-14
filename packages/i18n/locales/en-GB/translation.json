@@ -36,7 +36,15 @@
     "lyricsAdded_one": "Added lyrics to {{count, number}} chart",
     "lyricsAdded_other": "Added lyrics to {{count, number}} charts",
     "lyricsNone": "No lyrics available for those charts.",
-    "lyricsFailed": "Couldn't add lyrics — try rescanning."
+    "lyricsFailed": "Couldn't add lyrics — try rescanning.",
+    "retimeLyrics_one": "Re-time lyrics ({{count, number}})",
+    "retimeLyrics_other": "Re-time lyrics ({{count, number}})",
+    "removeLyrics_one": "Remove added lyrics ({{count, number}})",
+    "removeLyrics_other": "Remove added lyrics ({{count, number}})",
+    "lyricsRetimed_one": "Re-timed {{count, number}} chart",
+    "lyricsRetimed_other": "Re-timed {{count, number}} charts",
+    "lyricsRemoved_one": "Removed lyrics from {{count, number}} chart",
+    "lyricsRemoved_other": "Removed lyrics from {{count, number}} charts"
   },
   "home": {
     "recent": "Recently updated",
@@ -293,9 +301,11 @@
       "title": "Downloads",
       "videos": "Download background videos",
       "lyrics": "Add missing lyrics",
-      "lyricsHelp": "Adds synced lyrics from LRCLIB to charts that have none, so they scroll in-game. Available for roughly 4 in 10 songs. Charts that already have lyrics are never changed.",
+      "lyricsHelp": "Adds synced lyrics from LRCLIB to charts that have none. ⚠ The lyrics are timed to the commercial recording, not the chart's audio, so they land a few seconds early until you set an offset below. Charts that already have lyrics are never changed.",
       "folderName": "Folder naming",
-      "folderNameHelp": "How downloaded charts are named, e.g. {artist} - {name} ({charter})."
+      "folderNameHelp": "How downloaded charts are named, e.g. {artist} - {name} ({charter}).",
+      "lyricsOffset": "Lyrics timing offset (ms)",
+      "lyricsOffsetHelp": "How much later the lyrics should appear. Charts typically need +2000 to +6000 ms, and it differs per chart — tune it by ear, then re-apply from your Library."
     },
     "reset": {
       "title": "Reset",

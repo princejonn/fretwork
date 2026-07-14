@@ -61,10 +61,22 @@ export interface Settings {
   /** Download the (large) background video when a chart has one. */
   downloadVideos: boolean;
   /** Inject synced lyrics (LRCLIB, via the proxy) into a chart that has none, at download time.
-   *  Defaults ON: it only ever ADDS lyrics to a chart that has none (a chart with the charter's own is
-   *  never touched), and a chart we have no lyrics for is downloaded unchanged — so the worst case is
-   *  "no different from before". Verified in-game, including on a 464-tempo-event chart. */
+   *  ⚠ **Defaults OFF, and should stay off until you've tuned {@link lyricsOffsetMs}.** LRC timestamps are
+   *  anchored to the COMMERCIAL recording; a chart's audio is a different rip, so the words land
+   *  2–6s early (measured, varying per chart). Injecting is only useful once an offset is dialled in. */
   downloadLyrics: boolean;
+  /** Milliseconds to shift injected lyrics by. **Positive = later.** The global default; a chart can
+   *  override it via {@link lyricsOffsets}.
+   *
+   *  This exists because LRC timing CANNOT be aligned automatically: the LRC is timed to the commercial
+   *  release, the chart's audio is a game rip, and the gap is 2–6s and differs per chart. The only signal
+   *  that could measure it is a vocals stem, and the charts that need lyrics are precisely the ones
+   *  without one (Guitar Hero rips) — so, like Bridge, we let the user nudge it by ear. */
+  lyricsOffsetMs: number;
+  /** Per-chart lyric offsets in ms, keyed by the chart's `contentKey` (stable across renames and across
+   *  the injection itself — injecting changes the md5 but not the contentKey). Overrides
+   *  {@link lyricsOffsetMs}. */
+  lyricsOffsets: Record<string, number>;
   /** Folder naming template for downloads, e.g. `{artist} - {name} ({charter})`. */
   chartFolderName: string;
 }
@@ -75,7 +87,9 @@ export const DEFAULT_SETTINGS: Settings = {
   showAllInBrowse: false,
   libraryFolders: [],
   downloadVideos: true,
-  downloadLyrics: true,
+  downloadLyrics: false,
+  lyricsOffsetMs: 0,
+  lyricsOffsets: {},
   chartFolderName: "{artist} - {name} ({charter})",
 };
 

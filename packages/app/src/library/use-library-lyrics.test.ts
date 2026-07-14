@@ -2,19 +2,31 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useLibraryLyrics } from "./use-library-lyrics";
 
-const { mockInject, mockFetch, mockAvailable, mockRescan, state } = vi.hoisted(() => ({
-  mockInject: vi.fn(),
-  mockFetch: vi.fn(),
-  mockAvailable: vi.fn(),
-  mockRescan: vi.fn(),
-  state: {
-    entries: [] as Array<{ path: string; hasLyrics: boolean; songId: string | null }>,
-    lyricsInjector: {} as unknown,
-  },
-}));
+const { mockInject, mockRemove, mockFetch, mockAvailable, mockRescan, state } =
+  vi.hoisted(() => ({
+    mockInject: vi.fn(),
+    mockRemove: vi.fn(),
+    mockFetch: vi.fn(),
+    mockAvailable: vi.fn(),
+    mockRescan: vi.fn(),
+    state: {
+      entries: [] as Array<{
+        path: string;
+        contentKey: string | null;
+        hasLyrics: boolean;
+        songId: string | null;
+        catalogHasLyrics: boolean | null;
+      }>,
+      lyricsInjector: {} as unknown,
+      settings: { lyricsOffsetMs: 0, lyricsOffsets: {} as Record<string, number> },
+    },
+  }));
 
 vi.mock("../platform/platform-context", () => ({
   usePlatform: () => ({ lyricsInjector: state.lyricsInjector }),
+}));
+vi.mock("../hooks/use-settings", () => ({
+  useSettings: () => ({ settings: state.settings }),
 }));
 vi.mock("./LibraryProvider", () => ({
   useInstalledLibrary: () => ({ entries: state.entries, rescan: mockRescan }),
@@ -28,33 +40,69 @@ const LRC = "[00:10.00] words";
 
 beforeEach(() => {
   mockInject.mockReset();
+  mockRemove.mockReset();
   mockFetch.mockReset();
   mockAvailable.mockReset();
   mockRescan.mockReset();
-  state.lyricsInjector = { inject: mockInject };
+  state.lyricsInjector = { inject: mockInject, remove: mockRemove };
+  state.settings = { lyricsOffsetMs: 0, lyricsOffsets: {} };
   state.entries = [
-    // candidate: matched + no lyrics of its own
-    { path: "/lib/a", hasLyrics: false, songId: "sng_a" },
-    // candidate too, but the proxy has no lyrics for it
-    { path: "/lib/d", hasLyrics: false, songId: "sng_d" },
-    // ALREADY has the charter's lyrics — must never be touched
-    { path: "/lib/b", hasLyrics: true, songId: "sng_b" },
-    // unmatched — no song to look lyrics up by
-    { path: "/lib/c", hasLyrics: false, songId: null },
+    // no lyrics + matched ⇒ a candidate to ADD to
+    {
+      path: "/a",
+      contentKey: "ka",
+      hasLyrics: false,
+      songId: "sng_a",
+      catalogHasLyrics: false,
+    },
+    // candidate too, but the proxy holds no lyrics for it
+    {
+      path: "/d",
+      contentKey: "kd",
+      hasLyrics: false,
+      songId: "sng_d",
+      catalogHasLyrics: false,
+    },
+    // has lyrics AND the catalog says it ships with them ⇒ the CHARTER's. Never ours.
+    {
+      path: "/b",
+      contentKey: "kb",
+      hasLyrics: true,
+      songId: "sng_b",
+      catalogHasLyrics: true,
+    },
+    // has lyrics but the catalog says it ships WITHOUT ⇒ WE injected these
+    {
+      path: "/c",
+      contentKey: "kc",
+      hasLyrics: true,
+      songId: "sng_c",
+      catalogHasLyrics: false,
+    },
+    // unmatched — nothing to look up
+    {
+      path: "/e",
+      contentKey: "ke",
+      hasLyrics: false,
+      songId: null,
+      catalogHasLyrics: null,
+    },
   ];
   mockAvailable.mockResolvedValue(["sng_a"]);
 });
 
 describe("useLibraryLyrics", () => {
-  // The bug this fixes: the count used to be "charts that COULD have lyrics", which offered an action we
-  // often couldn't deliver — a library with 168 lyric-less charts and 0 usable lyrics still showed
-  // "Add lyrics (168)", then reported "no lyrics available" on click.
   it("counts only charts we can ACTUALLY fix — not every lyric-less chart", async () => {
     const { result } = renderHook(() => useLibraryLyrics());
-    // Only the matched, lyric-less charts are even asked about.
     await waitFor(() => expect(mockAvailable).toHaveBeenCalledWith(["sng_a", "sng_d"]));
-    // …and only the one the proxy confirmed it can serve is counted.
-    await waitFor(() => expect(result.current.fixable).toBe(1));
+    await waitFor(() => expect(result.current.fixable).toBe(1)); // only sng_a is servable
+  });
+
+  // The signal that makes re-apply and remove possible at all: after injection a chart looks like any
+  // chart with lyrics, so the CATALOG (which says it ships without) is what identifies our own work.
+  it("identifies OUR injections via the catalog, never the charter's", async () => {
+    const { result } = renderHook(() => useLibraryLyrics());
+    await waitFor(() => expect(result.current.injected).toBe(1)); // /c only — never /b
   });
 
   it("offers nothing when the proxy has lyrics for NONE of them", async () => {
@@ -71,13 +119,9 @@ describe("useLibraryLyrics", () => {
     expect(result.current.fixable).toBe(0);
   });
 
-  // Injection REPLACES the notes file's lyric events, so a chart with the charter's own lyrics would be
-  // destroyed. (1588 of the PO's 1756 charts are in that state.)
   it("NEVER injects into a chart that already has lyrics, and never even looks it up", async () => {
     mockFetch.mockResolvedValue([{ songId: "sng_a", syncedLyrics: LRC }]);
-    mockInject.mockResolvedValue([
-      { path: "/lib/a", injected: true, status: "injected" },
-    ]);
+    mockInject.mockResolvedValue([{ path: "/a", injected: true, status: "injected" }]);
 
     const { result } = renderHook(() => useLibraryLyrics());
     await waitFor(() => expect(result.current.fixable).toBe(1));
@@ -85,8 +129,54 @@ describe("useLibraryLyrics", () => {
       await result.current.addLyrics();
     });
 
-    expect(mockFetch).toHaveBeenCalledWith(["sng_a"]); // never sng_b (has lyrics) or sng_d (no lyrics held)
-    expect(mockInject).toHaveBeenCalledWith([{ path: "/lib/a", lrc: LRC }]);
+    expect(mockFetch).toHaveBeenCalledWith(["sng_a"]); // never sng_b (charter's) or sng_d (no lyrics held)
+    expect(mockInject).toHaveBeenCalledWith([{ path: "/a", lrc: LRC, offsetMs: 0 }]);
+    expect(mockRescan).toHaveBeenCalled();
+  });
+
+  // LRC is timed to the commercial recording, so lyrics land seconds early until the offset is tuned.
+  it("applies the global offset, and lets a per-chart offset override it", async () => {
+    state.settings = { lyricsOffsetMs: 3000, lyricsOffsets: { ka: 4500 } };
+    mockFetch.mockResolvedValue([{ songId: "sng_a", syncedLyrics: LRC }]);
+    mockInject.mockResolvedValue([{ path: "/a", injected: true, status: "injected" }]);
+
+    const { result } = renderHook(() => useLibraryLyrics());
+    await waitFor(() => expect(result.current.fixable).toBe(1));
+    await act(async () => {
+      await result.current.addLyrics();
+    });
+
+    expect(mockInject).toHaveBeenCalledWith([{ path: "/a", lrc: LRC, offsetMs: 4500 }]);
+  });
+
+  // Re-applying is how a bad offset gets corrected — injection is idempotent, so it just rewrites.
+  it("re-applies only OUR charts, at the current offset", async () => {
+    state.settings = { lyricsOffsetMs: 3200, lyricsOffsets: {} };
+    mockFetch.mockResolvedValue([{ songId: "sng_c", syncedLyrics: LRC }]);
+    mockInject.mockResolvedValue([{ path: "/c", injected: true, status: "injected" }]);
+
+    const { result } = renderHook(() => useLibraryLyrics());
+    await waitFor(() => expect(result.current.injected).toBe(1));
+    await act(async () => {
+      await result.current.reapplyLyrics();
+    });
+
+    expect(mockFetch).toHaveBeenCalledWith(["sng_c"]);
+    expect(mockInject).toHaveBeenCalledWith([{ path: "/c", lrc: LRC, offsetMs: 3200 }]);
+  });
+
+  it("removes only OUR charts — never the charter's", async () => {
+    mockRemove.mockResolvedValue([{ path: "/c", removed: true, status: "removed" }]);
+
+    const { result } = renderHook(() => useLibraryLyrics());
+    await waitFor(() => expect(result.current.injected).toBe(1));
+    let outcome!: Awaited<ReturnType<typeof result.current.removeLyrics>>;
+    await act(async () => {
+      outcome = await result.current.removeLyrics();
+    });
+
+    expect(mockRemove).toHaveBeenCalledWith(["/c"]); // never "/b"
+    expect(outcome).toEqual({ changed: 1, attempted: 1, failed: false });
     expect(mockRescan).toHaveBeenCalled();
   });
 
@@ -97,8 +187,8 @@ describe("useLibraryLyrics", () => {
       { songId: "sng_d", syncedLyrics: LRC },
     ]);
     mockInject.mockResolvedValue([
-      { path: "/lib/a", injected: true, status: "injected" },
-      { path: "/lib/d", injected: false, status: "failed" },
+      { path: "/a", injected: true, status: "injected" },
+      { path: "/d", injected: false, status: "failed" },
     ]);
 
     const { result } = renderHook(() => useLibraryLyrics());
@@ -108,7 +198,7 @@ describe("useLibraryLyrics", () => {
       outcome = await result.current.addLyrics();
     });
 
-    expect(outcome).toEqual({ injected: 1, attempted: 2, failed: false });
+    expect(outcome).toEqual({ changed: 1, attempted: 2, failed: false });
   });
 
   it("surfaces a lookup failure instead of silently claiming success", async () => {

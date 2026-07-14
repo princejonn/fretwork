@@ -14,6 +14,10 @@ import type { LyricLine } from "./parse-lrc";
 /** Events we own: injecting REPLACES these, everything else in `[Events]` is kept. */
 const LYRIC_EVENT = /^E\s+"?(?:lyric\b|phrase_start\b|phrase_end\b)/i;
 
+/** True for an `[Events]` body we own — the event's part after `<tick> = `, e.g. `E "lyric la"`. The one
+ *  definition of "a lyric event", shared by injection (replaces them) and removal (strips them). */
+export const isLyricEvent = (body: string): boolean => LYRIC_EVENT.test(body);
+
 interface ChartEvent {
   tick: number;
   /** The part after `<tick> = `, e.g. `E "lyric la"`. */
@@ -95,7 +99,7 @@ export const injectChartLyrics = (
       continue;
     }
     const body = match[2];
-    if (LYRIC_EVENT.test(body)) continue;
+    if (isLyricEvent(body)) continue;
     existing.push({ tick: Number(match[1]), body });
   }
 

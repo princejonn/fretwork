@@ -5,8 +5,10 @@ import {
   PaginationBar,
   SONG_CARD_MIN_WIDTH,
 } from "@fretwork/ui";
+import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import LyricsOutlinedIcon from "@mui/icons-material/LyricsOutlined";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
+import TimerOutlinedIcon from "@mui/icons-material/TimerOutlined";
 import ReportProblemOutlinedIcon from "@mui/icons-material/ReportProblemOutlined";
 import {
   Alert,
@@ -60,11 +62,25 @@ export const LibraryPage = () => {
   const [lyricsToast, setLyricsToast] = useState<string | null>(null);
 
   const onAddLyrics = async () => {
-    const { injected, failed } = await lyrics.addLyrics();
+    const { changed, failed } = await lyrics.addLyrics();
     // The button only exists when we KNOW we can fix charts, so there's no "we have none" case left to
     // report here — only success, or a genuine failure.
     if (failed) setLyricsToast(t("library.lyricsFailed"));
-    else setLyricsToast(t("library.lyricsAdded", { count: injected }));
+    else setLyricsToast(t("library.lyricsAdded", { count: changed }));
+  };
+
+  // Re-write the lyrics we already added, at the CURRENT offset. This is how a bad offset is fixed:
+  // LRC is timed to the commercial recording, so the words land seconds early until it's tuned.
+  const onReapplyLyrics = async () => {
+    const { changed, failed } = await lyrics.reapplyLyrics();
+    if (failed) setLyricsToast(t("library.lyricsFailed"));
+    else setLyricsToast(t("library.lyricsRetimed", { count: changed }));
+  };
+
+  const onRemoveLyrics = async () => {
+    const { changed, failed } = await lyrics.removeLyrics();
+    if (failed) setLyricsToast(t("library.lyricsFailed"));
+    else setLyricsToast(t("library.lyricsRemoved", { count: changed }));
   };
 
   // Reset to page 1 when the owned set changes (a re-scan) or the page size changes.
@@ -104,6 +120,29 @@ export const LibraryPage = () => {
             ? t("library.addingLyrics")
             : t("library.addLyrics", { count: lyrics.fixable })}
         </Button>
+      ) : null}
+      {/* Lyrics WE added. They start out seconds early (LRC is timed to the commercial recording, not the
+          chart's audio), so the loop is: set the offset in Settings → re-apply → listen → adjust. */}
+      {lyrics.available && lyrics.injected > 0 ? (
+        <>
+          <Button
+            size="small"
+            startIcon={<TimerOutlinedIcon />}
+            onClick={() => void onReapplyLyrics()}
+            disabled={lyrics.busy || scanning}
+          >
+            {t("library.retimeLyrics", { count: lyrics.injected })}
+          </Button>
+          <Button
+            size="small"
+            color="warning"
+            startIcon={<DeleteOutlinedIcon />}
+            onClick={() => void onRemoveLyrics()}
+            disabled={lyrics.busy || scanning}
+          >
+            {t("library.removeLyrics", { count: lyrics.injected })}
+          </Button>
+        </>
       ) : null}
       {unmatchedCount > 0 ? (
         <Button

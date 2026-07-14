@@ -265,9 +265,11 @@
       "title": "Downloads",
       "videos": "Baixar vídeos de fundo",
       "lyrics": "Adicionar letras ausentes",
-      "lyricsHelp": "Adiciona letras sincronizadas do LRCLIB a charts que não as têm, para que apareçam durante o jogo. Disponível para cerca de 4 em cada 10 músicas. Charts que já têm letra nunca são alterados.",
+      "lyricsHelp": "Adiciona letras sincronizadas do LRCLIB a charts que não as têm. ⚠ As letras são sincronizadas com a gravação comercial, não com o áudio do chart: sem um deslocamento, aparecem alguns segundos antes. Charts que já têm letra nunca são alterados.",
       "folderName": "Nomeação de pastas",
-      "folderNameHelp": "Como os charts baixados são nomeados, por exemplo {artist} - {name} ({charter})."
+      "folderNameHelp": "Como os charts baixados são nomeados, por exemplo {artist} - {name} ({charter}).",
+      "lyricsOffset": "Deslocamento das letras (ms)",
+      "lyricsOffsetHelp": "Quanto atrasar as letras. Normalmente são necessários +2000 a +6000 ms, e varia por chart — ajuste de ouvido e reaplique pela sua biblioteca."
     },
     "reset": {
       "title": "Redefinir",
@@ -309,7 +311,15 @@
     "lyricsAdded_one": "Letra adicionada a {{count, number}} chart",
     "lyricsAdded_other": "Letras adicionadas a {{count, number}} charts",
     "lyricsNone": "Nenhuma letra disponível para esses charts.",
-    "lyricsFailed": "Não foi possível adicionar as letras — tente reescanear."
+    "lyricsFailed": "Não foi possível adicionar as letras — tente reescanear.",
+    "retimeLyrics_one": "Reajustar letras ({{count, number}})",
+    "retimeLyrics_other": "Reajustar letras ({{count, number}})",
+    "removeLyrics_one": "Remover letras adicionadas ({{count, number}})",
+    "removeLyrics_other": "Remover letras adicionadas ({{count, number}})",
+    "lyricsRetimed_one": "{{count, number}} chart reajustado",
+    "lyricsRetimed_other": "{{count, number}} charts reajustados",
+    "lyricsRemoved_one": "Letras removidas de {{count, number}} chart",
+    "lyricsRemoved_other": "Letras removidas de {{count, number}} charts"
   },
   "download": {
     "title": "Downloads",

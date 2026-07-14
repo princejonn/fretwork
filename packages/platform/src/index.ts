@@ -20,6 +20,8 @@ export type {
   LyricsInjectRequest,
   LyricsInjectResult,
   LyricsInjectStatus,
+  LyricsRemoveResult,
+  LyricsRemoveStatus,
 } from "./lyrics-injector";
 export type { Platform } from "./platform";
 export {

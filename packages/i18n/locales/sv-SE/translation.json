@@ -265,9 +265,11 @@
       "title": "Nedladdningar",
       "videos": "Ladda ner bakgrundsvideor",
       "lyrics": "Lägg till saknade låttexter",
-      "lyricsHelp": "Lägger till synkroniserade låttexter från LRCLIB i charts som saknar dem, så att de rullar i spelet. Tillgängligt för ungefär 4 av 10 låtar. Charts som redan har text ändras aldrig.",
+      "lyricsHelp": "Lägger till synkroniserade låttexter från LRCLIB i charts som saknar dem. ⚠ Texterna är tajmade mot den kommersiella inspelningen, inte chartets ljud — utan en förskjutning kommer de några sekunder för tidigt. Charts som redan har text ändras aldrig.",
       "folderName": "Mappnamn",
-      "folderNameHelp": "Hur nedladdade charts namnges, t.ex. {artist} - {name} ({charter})."
+      "folderNameHelp": "Hur nedladdade charts namnges, t.ex. {artist} - {name} ({charter}).",
+      "lyricsOffset": "Textförskjutning (ms)",
+      "lyricsOffsetHelp": "Hur mycket senare texterna ska visas. Oftast krävs +2000 till +6000 ms, och det varierar per chart — justera på gehör och tillämpa igen från biblioteket."
     },
     "reset": {
       "title": "Återställ",
@@ -309,7 +311,15 @@
     "lyricsAdded_one": "Låttext tillagd i {{count, number}} chart",
     "lyricsAdded_other": "Låttexter tillagda i {{count, number}} charts",
     "lyricsNone": "Inga låttexter tillgängliga för dessa charts.",
-    "lyricsFailed": "Kunde inte lägga till låttexter — prova att skanna om."
+    "lyricsFailed": "Kunde inte lägga till låttexter — prova att skanna om.",
+    "retimeLyrics_one": "Justera texttajming ({{count, number}})",
+    "retimeLyrics_other": "Justera texttajming ({{count, number}})",
+    "removeLyrics_one": "Ta bort tillagda låttexter ({{count, number}})",
+    "removeLyrics_other": "Ta bort tillagda låttexter ({{count, number}})",
+    "lyricsRetimed_one": "{{count, number}} chart justerad",
+    "lyricsRetimed_other": "{{count, number}} charts justerade",
+    "lyricsRemoved_one": "Låttext borttagen från {{count, number}} chart",
+    "lyricsRemoved_other": "Låttexter borttagna från {{count, number}} charts"
   },
   "download": {
     "title": "Nedladdningar",

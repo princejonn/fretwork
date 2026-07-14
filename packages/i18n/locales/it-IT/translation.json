@@ -265,9 +265,11 @@
       "title": "Download",
       "videos": "Scarica i video di sfondo",
       "lyrics": "Aggiungi i testi mancanti",
-      "lyricsHelp": "Aggiunge testi sincronizzati da LRCLIB ai chart che non li hanno, così scorrono durante il gioco. Disponibile per circa 4 brani su 10. I chart che hanno già un testo non vengono mai modificati.",
+      "lyricsHelp": "Aggiunge testi sincronizzati da LRCLIB ai chart che non li hanno. ⚠ I testi sono sincronizzati sulla registrazione commerciale, non sull'audio del chart: senza uno sfasamento arrivano qualche secondo in anticipo. I chart che hanno già un testo non vengono mai modificati.",
       "folderName": "Denominazione delle cartelle",
-      "folderNameHelp": "Come vengono denominati i chart scaricati, ad es. {artist} - {name} ({charter})."
+      "folderNameHelp": "Come vengono denominati i chart scaricati, ad es. {artist} - {name} ({charter}).",
+      "lyricsOffset": "Sfasamento dei testi (ms)",
+      "lyricsOffsetHelp": "Di quanto ritardare i testi. Di solito servono da +2000 a +6000 ms e varia da chart a chart: regola a orecchio e riapplica dalla libreria."
     },
     "reset": {
       "title": "Ripristino",
@@ -309,7 +311,15 @@
     "lyricsAdded_one": "Testo aggiunto a {{count, number}} chart",
     "lyricsAdded_other": "Testi aggiunti a {{count, number}} chart",
     "lyricsNone": "Nessun testo disponibile per questi chart.",
-    "lyricsFailed": "Impossibile aggiungere i testi — riprova con una nuova scansione."
+    "lyricsFailed": "Impossibile aggiungere i testi — riprova con una nuova scansione.",
+    "retimeLyrics_one": "Risincronizza i testi ({{count, number}})",
+    "retimeLyrics_other": "Risincronizza i testi ({{count, number}})",
+    "removeLyrics_one": "Rimuovi i testi aggiunti ({{count, number}})",
+    "removeLyrics_other": "Rimuovi i testi aggiunti ({{count, number}})",
+    "lyricsRetimed_one": "{{count, number}} chart risincronizzato",
+    "lyricsRetimed_other": "{{count, number}} chart risincronizzati",
+    "lyricsRemoved_one": "Testo rimosso da {{count, number}} chart",
+    "lyricsRemoved_other": "Testi rimossi da {{count, number}} chart"
   },
   "download": {
     "title": "Download",

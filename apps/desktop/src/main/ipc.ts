@@ -3,7 +3,7 @@ import { app, dialog, ipcMain } from "electron";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { downloadChart, type DownloadChartArgs } from "./downloader";
-import { injectLyricsBatch } from "./lyrics-injector";
+import { injectLyricsBatch, removeLyricsBatch } from "./lyrics-injector";
 import { scanLibrary } from "./scanner";
 
 const scanCachePath = (): string =>
@@ -48,10 +48,15 @@ export const registerIpc = (): void => {
   );
 
   // Inject lyrics into charts already installed in the library (the ones that never went through the
-  // downloader). Main is dumb — the renderer supplies the folder path + the LRC text and has already
-  // skipped the charts that carry their own lyrics. Never rejects: one result per request, so one bad
-  // chart doesn't abort the batch.
+  // downloader). Main is dumb — the renderer supplies the folder path, the LRC text and the sync
+  // `offsetMs`, and has already skipped the charts that carry their own lyrics. Never rejects: one
+  // result per request, so one bad chart doesn't abort the batch.
   ipcMain.handle("lyrics:inject", (_event, requests: LyricsInjectRequest[]) =>
     injectLyricsBatch(requests),
   );
+
+  // Undo an injection: strip the lyrics WE wrote from each chart folder (the fix for lyrics that landed
+  // out of sync — remove, then re-inject with a corrected offset). A charter's own vocals chart is
+  // refused (`not-ours`), never deleted. Never rejects: one result per path.
+  ipcMain.handle("lyrics:remove", (_event, paths: string[]) => removeLyricsBatch(paths));
 };

@@ -265,9 +265,11 @@
       "title": "Downloads",
       "videos": "Achtergrondvideo's downloaden",
       "lyrics": "Ontbrekende songteksten toevoegen",
-      "lyricsHelp": "Voegt gesynchroniseerde songteksten van LRCLIB toe aan charts zonder tekst, zodat ze in het spel meelopen. Beschikbaar voor ongeveer 4 van de 10 nummers. Charts die al een songtekst hebben, worden nooit gewijzigd.",
+      "lyricsHelp": "Voegt gesynchroniseerde songteksten van LRCLIB toe aan charts zonder tekst. ⚠ De teksten zijn getimed op de commerciële opname, niet op de audio van de chart: zonder offset verschijnen ze enkele seconden te vroeg. Charts die al een songtekst hebben, worden nooit gewijzigd.",
       "folderName": "Mapnaamgeving",
-      "folderNameHelp": "Hoe gedownloade charts een naam krijgen, bijv. {artist} - {name} ({charter})."
+      "folderNameHelp": "Hoe gedownloade charts een naam krijgen, bijv. {artist} - {name} ({charter}).",
+      "lyricsOffset": "Tekst-tijdsverschuiving (ms)",
+      "lyricsOffsetHelp": "Hoeveel later de teksten moeten verschijnen. Meestal is +2000 tot +6000 ms nodig, en het verschilt per chart — stel op gehoor in en pas opnieuw toe vanuit je bibliotheek."
     },
     "reset": {
       "title": "Resetten",
@@ -309,7 +311,15 @@
     "lyricsAdded_one": "Songtekst toegevoegd aan {{count, number}} chart",
     "lyricsAdded_other": "Songteksten toegevoegd aan {{count, number}} charts",
     "lyricsNone": "Geen songteksten beschikbaar voor die charts.",
-    "lyricsFailed": "Songteksten konden niet worden toegevoegd — probeer opnieuw te scannen."
+    "lyricsFailed": "Songteksten konden niet worden toegevoegd — probeer opnieuw te scannen.",
+    "retimeLyrics_one": "Songteksten opnieuw timen ({{count, number}})",
+    "retimeLyrics_other": "Songteksten opnieuw timen ({{count, number}})",
+    "removeLyrics_one": "Toegevoegde songteksten verwijderen ({{count, number}})",
+    "removeLyrics_other": "Toegevoegde songteksten verwijderen ({{count, number}})",
+    "lyricsRetimed_one": "{{count, number}} chart opnieuw getimed",
+    "lyricsRetimed_other": "{{count, number}} charts opnieuw getimed",
+    "lyricsRemoved_one": "Songtekst verwijderd uit {{count, number}} chart",
+    "lyricsRemoved_other": "Songteksten verwijderd uit {{count, number}} charts"
   },
   "download": {
     "title": "Downloads",

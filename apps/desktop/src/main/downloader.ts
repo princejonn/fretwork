@@ -22,6 +22,8 @@ export interface DownloadChartArgs {
   /** Synced lyrics (LRC) to inject into the chart's notes file. The RENDERER decides whether to send
    *  any (setting on + the chart has none of its own); we just write what we're given. */
   lyrics?: string | null;
+  /** Shift the lyrics by this many ms (positive = later) — the renderer's resolved offset. */
+  lyricsOffsetMs?: number;
 }
 
 // Replace only the filesystem-reserved chars (keep spaces / hyphens / parens); trim trailing dots +
@@ -89,7 +91,11 @@ export const downloadChart = async (
     // failed injection can never leave a half-written notes file in place. Lyrics are a bonus, not the
     // point: an injection failure is logged and the chart still lands (hence no throw here).
     if (args.lyrics) {
-      const result = await injectLyrics({ folder: tmpDir, lrc: args.lyrics });
+      const result = await injectLyrics({
+        folder: tmpDir,
+        lrc: args.lyrics,
+        offsetMs: args.lyricsOffsetMs,
+      });
       lyricsInjected = result.status === "injected" || result.status === "partial";
       if (!lyricsInjected) {
         console.warn(`[download] lyrics not injected (${result.status}) for ${base}`);

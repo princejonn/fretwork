@@ -265,9 +265,11 @@
       "title": "Nedlastinger",
       "videos": "Last ned bakgrunnsvideoer",
       "lyrics": "Legg til manglende sangtekster",
-      "lyricsHelp": "Legger til synkroniserte sangtekster fra LRCLIB i charts som mangler dem, slik at de ruller i spillet. Tilgjengelig for omtrent 4 av 10 sanger. Charts som allerede har tekst, endres aldri.",
+      "lyricsHelp": "Legger til synkroniserte sangtekster fra LRCLIB i charts som mangler dem. ⚠ Tekstene er timet til den kommersielle innspillingen, ikke chartets lyd — uten forskyvning kommer de noen sekunder for tidlig. Charts som allerede har tekst, endres aldri.",
       "folderName": "Navngiving av mapper",
-      "folderNameHelp": "Hvordan nedlastede charts navngis, f.eks. {artist} - {name} ({charter})."
+      "folderNameHelp": "Hvordan nedlastede charts navngis, f.eks. {artist} - {name} ({charter}).",
+      "lyricsOffset": "Tekstforskyvning (ms)",
+      "lyricsOffsetHelp": "Hvor mye senere tekstene skal vises. Vanligvis trengs +2000 til +6000 ms, og det varierer per chart — juster etter gehør, og bruk på nytt fra biblioteket."
     },
     "reset": {
       "title": "Tilbakestill",
@@ -309,7 +311,15 @@
     "lyricsAdded_one": "Sangtekst lagt til i {{count, number}} chart",
     "lyricsAdded_other": "Sangtekster lagt til i {{count, number}} charts",
     "lyricsNone": "Ingen sangtekster tilgjengelig for disse chartene.",
-    "lyricsFailed": "Kunne ikke legge til sangtekster — prøv å skanne på nytt."
+    "lyricsFailed": "Kunne ikke legge til sangtekster — prøv å skanne på nytt.",
+    "retimeLyrics_one": "Juster tekst-timing ({{count, number}})",
+    "retimeLyrics_other": "Juster tekst-timing ({{count, number}})",
+    "removeLyrics_one": "Fjern lagte til sangtekster ({{count, number}})",
+    "removeLyrics_other": "Fjern lagte til sangtekster ({{count, number}})",
+    "lyricsRetimed_one": "{{count, number}} chart justert",
+    "lyricsRetimed_other": "{{count, number}} charts justert",
+    "lyricsRemoved_one": "Sangtekst fjernet fra {{count, number}} chart",
+    "lyricsRemoved_other": "Sangtekster fjernet fra {{count, number}} charts"
   },
   "download": {
     "title": "Nedlastinger",

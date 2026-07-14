@@ -18,6 +18,10 @@ export interface DownloadRequest {
    *  The RENDERER resolves this (proxy `GET /v1/songs/:songId/lyrics`, gated on the `downloadLyrics`
    *  setting) and hands the text over — the host just writes it, and never talks to the proxy itself. */
   lyrics?: string | null;
+  /** Shift the injected lyrics by this many ms (positive = later). LRC is timed to the commercial
+   *  recording and a chart's audio is a different rip, so the words land seconds early without a nudge —
+   *  see `Settings.lyricsOffsetMs`. Ignored when `lyrics` is absent. */
+  lyricsOffsetMs?: number;
 }
 
 /** Where the chart landed. */

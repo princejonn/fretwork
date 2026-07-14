@@ -10,6 +10,7 @@ import {
 const base: DownloadPreferencesValue = {
   downloadVideos: true,
   downloadLyrics: false,
+  lyricsOffsetMs: 0,
   chartFolderName: "{artist}",
 };
 

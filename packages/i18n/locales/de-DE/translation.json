@@ -265,9 +265,11 @@
       "title": "Downloads",
       "videos": "Hintergrundvideos herunterladen",
       "lyrics": "Fehlende Songtexte ergänzen",
-      "lyricsHelp": "Fügt Charts ohne Songtext synchronisierte Texte von LRCLIB hinzu, damit sie im Spiel mitlaufen. Für etwa 4 von 10 Songs verfügbar. Charts mit eigenem Songtext werden nie verändert.",
+      "lyricsHelp": "Fügt Charts ohne Songtext synchronisierte Texte von LRCLIB hinzu. ⚠ Die Texte sind auf die kommerzielle Aufnahme getaktet, nicht auf das Audio des Charts — ohne Offset erscheinen sie einige Sekunden zu früh. Charts mit eigenem Songtext werden nie verändert.",
       "folderName": "Ordnerbenennung",
-      "folderNameHelp": "Wie heruntergeladene Charts benannt werden, z. B. {artist} - {name} ({charter})."
+      "folderNameHelp": "Wie heruntergeladene Charts benannt werden, z. B. {artist} - {name} ({charter}).",
+      "lyricsOffset": "Songtext-Zeitversatz (ms)",
+      "lyricsOffsetHelp": "Wie viel später die Texte erscheinen sollen. Meist sind +2000 bis +6000 ms nötig, je nach Chart unterschiedlich — nach Gehör einstellen und aus der Bibliothek erneut anwenden."
     },
     "reset": {
       "title": "Zurücksetzen",
@@ -309,7 +311,15 @@
     "lyricsAdded_one": "Songtext zu {{count, number}} Chart hinzugefügt",
     "lyricsAdded_other": "Songtexte zu {{count, number}} Charts hinzugefügt",
     "lyricsNone": "Für diese Charts sind keine Songtexte verfügbar.",
-    "lyricsFailed": "Songtexte konnten nicht hinzugefügt werden — versuche es mit einem erneuten Scan."
+    "lyricsFailed": "Songtexte konnten nicht hinzugefügt werden — versuche es mit einem erneuten Scan.",
+    "retimeLyrics_one": "Songtexte neu takten ({{count, number}})",
+    "retimeLyrics_other": "Songtexte neu takten ({{count, number}})",
+    "removeLyrics_one": "Hinzugefügte Songtexte entfernen ({{count, number}})",
+    "removeLyrics_other": "Hinzugefügte Songtexte entfernen ({{count, number}})",
+    "lyricsRetimed_one": "{{count, number}} Chart neu getaktet",
+    "lyricsRetimed_other": "{{count, number}} Charts neu getaktet",
+    "lyricsRemoved_one": "Songtext aus {{count, number}} Chart entfernt",
+    "lyricsRemoved_other": "Songtexte aus {{count, number}} Charts entfernt"
   },
   "download": {
     "title": "Downloads",

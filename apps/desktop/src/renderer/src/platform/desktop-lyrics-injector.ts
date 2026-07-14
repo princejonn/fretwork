@@ -6,4 +6,5 @@ import type { LyricsInjector } from "@fretwork/platform";
  *  no error mapping here (unlike the download service, this never rejects per chart). */
 export const desktopLyricsInjector: LyricsInjector = {
   inject: (requests) => window.fretwork.lyrics.inject(requests),
+  remove: (paths) => window.fretwork.lyrics.remove(paths),
 };

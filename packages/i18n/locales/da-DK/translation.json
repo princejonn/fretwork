@@ -265,9 +265,11 @@
       "title": "Downloads",
       "videos": "Download baggrundsvideoer",
       "lyrics": "Tilføj manglende sangtekster",
-      "lyricsHelp": "Tilføjer synkroniserede sangtekster fra LRCLIB til charts uden tekst, så de ruller i spillet. Tilgængeligt for cirka 4 ud af 10 sange. Charts, der allerede har tekst, ændres aldrig.",
+      "lyricsHelp": "Tilføjer synkroniserede sangtekster fra LRCLIB til charts uden tekst. ⚠ Teksterne er timet til den kommercielle indspilning, ikke chartets lyd — uden et forskyd kommer de nogle sekunder for tidligt. Charts, der allerede har tekst, ændres aldrig.",
       "folderName": "Mappenavngivning",
-      "folderNameHelp": "Hvordan downloadede charts navngives, f.eks. {artist} - {name} ({charter})."
+      "folderNameHelp": "Hvordan downloadede charts navngives, f.eks. {artist} - {name} ({charter}).",
+      "lyricsOffset": "Tekstforskydning (ms)",
+      "lyricsOffsetHelp": "Hvor meget senere teksterne skal vises. Typisk kræves +2000 til +6000 ms, og det varierer fra chart til chart — juster efter gehør, og anvend igen fra dit bibliotek."
     },
     "reset": {
       "title": "Nulstil",
@@ -309,7 +311,15 @@
     "lyricsAdded_one": "Sangtekst tilføjet til {{count, number}} chart",
     "lyricsAdded_other": "Sangtekster tilføjet til {{count, number}} charts",
     "lyricsNone": "Ingen sangtekster tilgængelige for de charts.",
-    "lyricsFailed": "Kunne ikke tilføje sangtekster — prøv at scanne igen."
+    "lyricsFailed": "Kunne ikke tilføje sangtekster — prøv at scanne igen.",
+    "retimeLyrics_one": "Justér tekst-timing ({{count, number}})",
+    "retimeLyrics_other": "Justér tekst-timing ({{count, number}})",
+    "removeLyrics_one": "Fjern tilføjede sangtekster ({{count, number}})",
+    "removeLyrics_other": "Fjern tilføjede sangtekster ({{count, number}})",
+    "lyricsRetimed_one": "{{count, number}} chart justeret",
+    "lyricsRetimed_other": "{{count, number}} charts justeret",
+    "lyricsRemoved_one": "Sangtekst fjernet fra {{count, number}} chart",
+    "lyricsRemoved_other": "Sangtekster fjernet fra {{count, number}} charts"
   },
   "download": {
     "title": "Downloads",

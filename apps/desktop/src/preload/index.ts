@@ -3,6 +3,7 @@ import type {
   DownloadResult,
   LyricsInjectRequest,
   LyricsInjectResult,
+  LyricsRemoveResult,
   ScannedLibraryChart,
   ScanProgress,
 } from "@fretwork/platform";
@@ -39,6 +40,8 @@ const api = {
   lyrics: {
     inject: (requests: LyricsInjectRequest[]): Promise<LyricsInjectResult[]> =>
       ipcRenderer.invoke("lyrics:inject", requests),
+    remove: (paths: string[]): Promise<LyricsRemoveResult[]> =>
+      ipcRenderer.invoke("lyrics:remove", paths),
   },
 };
 

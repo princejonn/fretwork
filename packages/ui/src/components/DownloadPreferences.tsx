@@ -16,6 +16,8 @@ export interface DownloadPreferencesValue {
   downloadVideos: boolean;
   /** Add synced lyrics (LRCLIB) to a chart that has none. */
   downloadLyrics: boolean;
+  /** Shift injected lyrics by this many ms (positive = later). Only meaningful with `downloadLyrics`. */
+  lyricsOffsetMs: number;
   /** Naming template for the downloaded folder, e.g. `{artist} - {name} ({charter})`. */
   chartFolderName: string;
 }
@@ -54,6 +56,19 @@ export const DownloadPreferences: FC<DownloadPreferencesProps> = ({
         />
         <FormHelperText>{t("settings.download.lyricsHelp")}</FormHelperText>
       </div>
+      {/* The offset only matters once lyrics are being injected. It exists because LRC timing can't be
+          aligned automatically — see settings.download.lyricsOffsetHelp. */}
+      {value.downloadLyrics && (
+        <TextField
+          type="number"
+          label={t("settings.download.lyricsOffset")}
+          helperText={t("settings.download.lyricsOffsetHelp")}
+          value={value.lyricsOffsetMs}
+          onChange={(e) => onChange({ lyricsOffsetMs: Number(e.target.value) || 0 })}
+          slotProps={{ htmlInput: { step: 100 } }}
+          fullWidth
+        />
+      )}
       <TextField
         label={t("settings.download.folderName")}
         helperText={t("settings.download.folderNameHelp")}

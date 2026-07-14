@@ -16,6 +16,7 @@ export const Default: Story = {
     value: {
       downloadVideos: true,
       downloadLyrics: false,
+      lyricsOffsetMs: 0,
       chartFolderName: "{artist} - {name} ({charter})",
     },
   },
@@ -27,6 +28,7 @@ export const AllEnabled: Story = {
     value: {
       downloadVideos: true,
       downloadLyrics: true,
+      lyricsOffsetMs: 3000,
       chartFolderName: "{artist} - {name} ({charter})",
     },
   },

@@ -16,6 +16,15 @@ export interface LyricsInjectRequest {
   path: string;
   /** The LRC text (the proxy's `syncedLyrics`). */
   lrc: string;
+  /**
+   * Sync correction in milliseconds — POSITIVE moves the lyrics LATER. Absent = 0.
+   *
+   * An LRC's timestamps are anchored to the COMMERCIAL recording, while a chart's audio is a different
+   * rip (a different intro, a different master), so injected lyrics run EARLY: the correction is
+   * typically a positive nudge of a few THOUSAND ms, and it varies per chart — hence a per-chart
+   * control rather than one global constant.
+   */
+  offsetMs?: number;
 }
 
 /** What became of one chart's injection. */
@@ -44,8 +53,48 @@ export interface LyricsInjectResult {
   message?: string;
 }
 
+/** What became of one chart's removal. */
+export type LyricsRemoveStatus =
+  /** Every notes file that carried our lyrics is clean again. */
+  | "removed"
+  /** At least one notes file was cleaned, at least one failed. */
+  | "partial"
+  /**
+   * REFUSED: the chart's `PART VOCALS` is a real, charted MELODY — the charter's own vocals part, not
+   * the flat synthetic track we generate. Nothing in the folder was touched.
+   */
+  | "not-ours"
+  /** Nothing of ours to remove (the chart never carried our lyrics). */
+  | "no-lyrics"
+  /** The folder holds neither a `.chart` nor a `.mid`. */
+  | "no-chart-file"
+  /** The folder (or every notes file in it) could not be read/written. */
+  | "failed";
+
+/** The outcome for ONE chart. One result per path, in request order. */
+export interface LyricsRemoveResult {
+  /** Echoes the requested folder path, so a caller can match results back to charts. */
+  path: string;
+  /** True when the chart's notes file(s) no longer carry our lyrics (`removed` or `partial`). */
+  removed: boolean;
+  /** Why it worked / why it didn't — the reason to show when `removed` is false. */
+  status: LyricsRemoveStatus;
+  /** The first failure's message (`partial` / `failed`), for the UI + logs. Absent when nothing failed. */
+  message?: string;
+}
+
 export interface LyricsInjector {
   /** Inject the given LRC into each chart folder. Resolves to one {@link LyricsInjectResult} per request,
    *  in request order; never rejects for a per-chart failure. */
   inject(requests: LyricsInjectRequest[]): Promise<LyricsInjectResult[]>;
+  /**
+   * Undo an injection: strip the lyrics WE wrote from each chart folder, leaving the rest of the notes
+   * file byte-identical — the escape hatch for lyrics that landed out of sync, and the first half of a
+   * re-inject with a corrected {@link LyricsInjectRequest.offsetMs}.
+   *
+   * A charter's OWN vocals chart is never removed: such a folder comes back `not-ours`, untouched.
+   * Resolves to one {@link LyricsRemoveResult} per path, in request order; never rejects for a per-chart
+   * failure.
+   */
+  remove(paths: string[]): Promise<LyricsRemoveResult[]>;
 }

@@ -36,6 +36,8 @@ export interface DownloadChart {
   /** The chart's OWN lyrics flag. We only inject when it's false — a chart that already has lyrics
    *  keeps the charter's, which we must never clobber. */
   flags?: { hasLyrics: boolean };
+  /** Stable content fingerprint — the key a per-chart lyrics offset is stored under. */
+  contentKey?: string;
 }
 
 export type DownloadStatus = "downloading" | "done" | "error";
@@ -218,6 +220,11 @@ export const DownloadProvider: FC<PropsWithChildren> = ({ children }) => {
             charter: chart.authors[0] ?? "",
           }),
           lyrics: wantsLyrics ? await resolveLyrics(song) : null,
+          // LRC is timed to the COMMERCIAL recording; a chart's audio is a different rip, so the words
+          // land seconds early without a nudge. A per-chart override wins over the global default.
+          lyricsOffsetMs:
+            (chart.contentKey ? settings.lyricsOffsets[chart.contentKey] : undefined) ??
+            settings.lyricsOffsetMs,
         });
         setStatus(id, "done");
         return true;

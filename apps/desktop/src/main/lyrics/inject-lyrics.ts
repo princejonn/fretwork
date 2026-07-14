@@ -1,9 +1,12 @@
-import { readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { errorMessage } from "./error-message";
+import { findChartFiles } from "./find-chart-files";
 import type { GroupPhrasesOptions } from "./group-phrases";
 import { injectChartLyrics } from "./inject-chart";
 import { injectMidiLyrics } from "./inject-midi";
 import { parseLrc } from "./parse-lrc";
+import { writeAtomic } from "./write-atomic";
 
 export type LyricsTarget = "chart" | "midi";
 
@@ -46,40 +49,6 @@ export interface InjectLyricsArgs extends GroupPhrasesOptions {
   offsetMs?: number;
 }
 
-interface ChartFiles {
-  chart: string | null;
-  midi: string | null;
-}
-
-/** `notes.chart` / `notes.mid` (case-insensitive), falling back to any `.chart` / `.mid` in the folder
- *  — Bridge-renamed libraries do carry the odd `song.chart`. */
-const findChartFiles = (names: string[]): ChartFiles => {
-  const lower = names.map((name) => name.toLowerCase());
-  const pick = (exact: string, ext: string): string | null => {
-    const named = lower.indexOf(exact);
-    if (named !== -1) return names[named];
-    const any = lower.findIndex((name) => name.endsWith(ext));
-    return any === -1 ? null : names[any];
-  };
-
-  return { chart: pick("notes.chart", ".chart"), midi: pick("notes.mid", ".mid") };
-};
-
-const message = (err: unknown): string =>
-  err instanceof Error ? err.message : String(err);
-
-/** Write via a sibling temp file + rename, so a crash mid-write can never leave a half-written chart. */
-const writeAtomic = async (path: string, data: string | Buffer): Promise<void> => {
-  const tmp = `${path}.lyrics.tmp`;
-  try {
-    await writeFile(tmp, data);
-    await rename(tmp, path);
-  } catch (err) {
-    await rm(tmp, { force: true });
-    throw err;
-  }
-};
-
 /**
  * Inject LRC lyrics into a downloaded chart folder. Writes into `notes.chart` and/or `notes.mid` —
  * BOTH when the folder carries both, since Clone Hero picks one and we can't know which.
@@ -104,7 +73,7 @@ export const injectLyrics = async (
       status: "failed",
       lineCount: lines.length,
       injected: [],
-      failures: [{ path: folder, message: message(err) }],
+      failures: [{ path: folder, message: errorMessage(err) }],
     };
   }
 
@@ -121,7 +90,7 @@ export const injectLyrics = async (
       await writeAtomic(path, injectChartLyrics(content, lines, phrasing));
       injected.push({ path, target: "chart" });
     } catch (err) {
-      failures.push({ path, message: message(err) });
+      failures.push({ path, message: errorMessage(err) });
     }
   }
 
@@ -132,7 +101,7 @@ export const injectLyrics = async (
       await writeAtomic(path, injectMidiLyrics(buffer, lines, phrasing));
       injected.push({ path, target: "midi" });
     } catch (err) {
-      failures.push({ path, message: message(err) });
+      failures.push({ path, message: errorMessage(err) });
     }
   }
 

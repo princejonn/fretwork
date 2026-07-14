@@ -36,6 +36,13 @@ export interface SongForLibrary {
 export interface LibraryEntry extends ScannedLibraryChart {
   songId: string | null;
   chartId: string | null;
+  /** Does the chart have lyrics **as published** (enchor's truth)? Null when only a trigram match.
+   *
+   *  Combined with the LOCAL file's `hasLyrics`, this is how we identify lyrics WE injected: the catalog
+   *  says the chart ships without them but the local copy has them ⇒ ours. Needed because after injection
+   *  a chart is otherwise indistinguishable from one that always had lyrics, so nothing could find them
+   *  again to re-apply an offset or remove them. */
+  catalogHasLyrics: boolean | null;
 }
 
 interface LibraryContextState {
@@ -165,6 +172,7 @@ export const LibraryProvider: FC<PropsWithChildren> = ({ children }) => {
               ...c,
               songId: data.resolved[i]?.songId ?? null,
               chartId: data.resolved[i]?.chartId ?? null,
+              catalogHasLyrics: data.resolved[i]?.hasLyrics ?? null,
             }));
             return {
               ...s,

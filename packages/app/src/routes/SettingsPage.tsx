@@ -311,6 +311,7 @@ export const SettingsPage = () => {
               value={{
                 downloadVideos: settings.downloadVideos,
                 downloadLyrics: settings.downloadLyrics,
+                lyricsOffsetMs: settings.lyricsOffsetMs,
                 chartFolderName: settings.chartFolderName,
               }}
               onChange={(patch) => update(patch)}
