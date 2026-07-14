@@ -45,15 +45,22 @@ export const resolveLibrary = async (
         id: string;
         song_id: string;
         content_key: string;
+        has_lyrics: boolean;
       }>(
-        `SELECT id, song_id, content_key FROM "chart" WHERE content_key = ANY($1::text[])`,
+        `SELECT id, song_id, content_key, has_lyrics FROM "chart" WHERE content_key = ANY($1::text[])`,
         [contentKeys],
       );
       for (const row of exact.rows) {
         ownedChartIds.add(row.id);
         ownedSongIds.add(row.song_id);
         if (!matchByKey.has(row.content_key))
-          matchByKey.set(row.content_key, { songId: row.song_id, chartId: row.id });
+          matchByKey.set(row.content_key, {
+            songId: row.song_id,
+            chartId: row.id,
+            // enchor's truth. The desktop compares it to the LOCAL file's lyrics to tell its own
+            // injected lyrics from a charter's — see `libraryChartMatchSchema.hasLyrics`.
+            hasLyrics: row.has_lyrics,
+          });
       }
       charts.forEach((c, i) => {
         const match = c.contentKey ? matchByKey.get(c.contentKey) : undefined;
@@ -93,7 +100,13 @@ export const resolveLibrary = async (
       );
       for (const row of res.rows) {
         ownedSongIds.add(row.song_id);
-        resolved[missIndices[row.idx]] = { songId: row.song_id, chartId: null };
+        // Trigram = a song-only match: content differs, so no single chart is identified and we can't
+        // speak to its lyrics either.
+        resolved[missIndices[row.idx]] = {
+          songId: row.song_id,
+          chartId: null,
+          hasLyrics: null,
+        };
       }
     }
   } finally {

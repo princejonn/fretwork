@@ -26,6 +26,14 @@ export type LibraryResolveRequest = z.infer<typeof libraryResolveRequestSchema>;
 export const libraryChartMatchSchema = z.object({
   songId: z.string(),
   chartId: z.string().nullable(),
+  /** Does the chart have lyrics **as published** (enchor's truth)? Null when no single chart matched.
+   *
+   *  This is how the desktop tells ITS OWN injected lyrics from a charter's: the catalog says the chart
+   *  ships without lyrics, but the local copy has them ⇒ we wrote them. Exact, retroactive, and needs no
+   *  client bookkeeping — which matters because after injection a chart is otherwise indistinguishable
+   *  from one that always had lyrics, so neither "re-apply with a new offset" nor "remove" could find
+   *  them again. */
+  hasLyrics: z.boolean().nullable(),
 });
 export type LibraryChartMatch = z.infer<typeof libraryChartMatchSchema>;
 
