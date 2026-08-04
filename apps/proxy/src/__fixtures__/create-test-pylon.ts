@@ -61,27 +61,42 @@ const paginate = (rows: any[], criteria: any, opts: any, entityName: string) => 
  * `pylon.callback`, then `pylon.stop()`.
  */
 export const createTestPylon = async (rows: BrowseRows = {}): Promise<Pylon> => {
-  const proteus = createMockProteusSource();
-  const rowsFor = (entity: any): any[] =>
-    (rows as Record<string, any[]>)[entity.name] ?? [];
+  const proteus = await createMockProteusSource();
+  const rowsForName = (name: string): any[] =>
+    (rows as Record<string, any[]>)[name] ?? [];
 
-  // One mock session whose repository(Entity) dispatches the canned rows by name.
-  const session = createMockProteusSession();
-  session.repository.mockImplementation((entity: any) => {
-    const repo = createMockRepository();
+  // A repo whose reads serve the canned rows for one entity NAME (the behavior only
+  // depends on `entity.name`). Built with `await` OUTSIDE the sync repository() callback.
+  const buildRepo = async (name: string) => {
+    const repo = await createMockRepository();
     repo.findPaginated.mockImplementation(
       (criteria: any, opts: any) =>
-        paginate(rowsFor(entity), criteria, opts, entity.name) as never,
+        paginate(rowsForName(name), criteria, opts, name) as never,
     );
     repo.findOne.mockImplementation(
       (criteria: any) =>
-        (rowsFor(entity).find((row) => matches(row, criteria)) ?? null) as never,
+        (rowsForName(name).find((row) => matches(row, criteria)) ?? null) as never,
     );
     repo.find.mockImplementation(
-      (criteria: any) => rowsFor(entity).filter((row) => matches(row, criteria)) as never,
+      (criteria: any) =>
+        rowsForName(name).filter((row) => matches(row, criteria)) as never,
     );
     return repo;
-  });
+  };
+
+  // Pre-build a cached repo per supplied entity name + a shared empty fallback, then let
+  // the sync repository() callback just look them up by name.
+  const repoByName = new Map<string, Awaited<ReturnType<typeof buildRepo>>>();
+  for (const name of Object.keys(rows)) {
+    repoByName.set(name, await buildRepo(name));
+  }
+  const emptyRepo = await buildRepo("__none__");
+
+  // One mock session whose repository(Entity) dispatches the canned rows by name.
+  const session = await createMockProteusSession();
+  session.repository.mockImplementation(
+    (entity: any) => repoByName.get(entity.name) ?? emptyRepo,
+  );
   proteus.session.mockReturnValue(session);
 
   const pylon = new Pylon({

@@ -16,15 +16,18 @@ const page = (data: unknown[]) => ({
   hasMore: false,
 });
 
-const makeCtx = (data: unknown, repo: ReturnType<typeof createMockRepository>) => {
-  const proteus = createMockProteusSession();
+const makeCtx = async (
+  data: unknown,
+  repo: Awaited<ReturnType<typeof createMockRepository>>,
+) => {
+  const proteus = await createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
   return { data: albumsRequestSchema.parse(data), db: proteus } as never;
 };
 
 describe("albumsHandler", () => {
   it("defaults to an unfiltered songCount-DESC query and projects the album DTO", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findPaginated.mockResolvedValue(
       page([
         {
@@ -43,7 +46,7 @@ describe("albumsHandler", () => {
       { id: "art_1", name: "Metallica", version: 1 },
     ] as never);
 
-    const result = await albumsHandler(makeCtx({}, repo));
+    const result = await albumsHandler(await makeCtx({}, repo));
     if (!result?.body) throw new Error("handler returned no body");
 
     // no artistId -> empty criteria
@@ -66,10 +69,10 @@ describe("albumsHandler", () => {
   });
 
   it("narrows to one artist when artistId is present on ctx.data (from the path param)", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findPaginated.mockResolvedValue(page([]) as never);
 
-    await albumsHandler(makeCtx({ artistId: "art_42", sort: "year:asc" }, repo));
+    await albumsHandler(await makeCtx({ artistId: "art_42", sort: "year:asc" }, repo));
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       { artistId: "art_42" },
@@ -78,7 +81,7 @@ describe("albumsHandler", () => {
   });
 
   it("tolerates null year / album art in the projection", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findPaginated.mockResolvedValue(
       page([
         {
@@ -93,7 +96,7 @@ describe("albumsHandler", () => {
     );
     repo.find.mockResolvedValue([] as never); // artist lookup (name unresolved → "")
 
-    const result = await albumsHandler(makeCtx({}, repo));
+    const result = await albumsHandler(await makeCtx({}, repo));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(result.body.data[0]).toMatchObject({ year: null, artUrl: null });

@@ -7,15 +7,18 @@ import { describe, expect, it } from "vitest";
 import { genreRequestSchema } from "../schemas/genre-request.js";
 import { genreHandler } from "./genre-handler.js";
 
-const makeCtx = (genreId: string, repo: ReturnType<typeof createMockRepository>) => {
-  const proteus = createMockProteusSession();
+const makeCtx = async (
+  genreId: string,
+  repo: Awaited<ReturnType<typeof createMockRepository>>,
+) => {
+  const proteus = await createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
   return { data: genreRequestSchema.parse({ genreId }), db: proteus } as never;
 };
 
 describe("genreHandler", () => {
   it("looks up by id and projects the genre DTO", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findOne.mockResolvedValue({
       id: "gnr_1",
       name: "Metal",
@@ -24,7 +27,7 @@ describe("genreHandler", () => {
       version: 1,
     } as never);
 
-    const result = await genreHandler(makeCtx("gnr_1", repo));
+    const result = await genreHandler(await makeCtx("gnr_1", repo));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(repo.findOne).toHaveBeenCalledWith({ id: "gnr_1" });
@@ -39,10 +42,10 @@ describe("genreHandler", () => {
   });
 
   it("throws a NotFoundError (404) when the genre is unknown", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findOne.mockResolvedValue(null);
 
-    await expect(genreHandler(makeCtx("nope", repo))).rejects.toMatchObject({
+    await expect(genreHandler(await makeCtx("nope", repo))).rejects.toMatchObject({
       name: "NotFoundError",
       status: 404,
       code: "genre_not_found",

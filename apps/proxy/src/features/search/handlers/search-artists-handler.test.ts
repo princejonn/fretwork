@@ -12,8 +12,8 @@ const makeQb = (rows: unknown[], total: number) => ({
   getManyAndCount: vi.fn().mockResolvedValue([rows, total]),
 });
 
-const makeCtx = (data: unknown, qb: ReturnType<typeof makeQb>) => {
-  const proteus = createMockProteusSession();
+const makeCtx = async (data: unknown, qb: ReturnType<typeof makeQb>) => {
+  const proteus = await createMockProteusSession();
   proteus.queryBuilder.mockReturnValue(qb as never);
   return { data: dimensionSearchRequestSchema.parse(data), db: proteus } as never;
 };
@@ -34,7 +34,7 @@ describe("searchArtistsHandler", () => {
       1,
     );
 
-    const result = await searchArtistsHandler(makeCtx({ query: "metallica" }, qb));
+    const result = await searchArtistsHandler(await makeCtx({ query: "metallica" }, qb));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(qb.whereRaw).toHaveBeenCalled();
@@ -63,7 +63,7 @@ describe("searchArtistsHandler", () => {
     const qb = makeQb([], 45);
 
     const result = await searchArtistsHandler(
-      makeCtx({ query: "a", page: 1, pageSize: 20 }, qb),
+      await makeCtx({ query: "a", page: 1, pageSize: 20 }, qb),
     );
     if (!result?.body) throw new Error("handler returned no body");
 

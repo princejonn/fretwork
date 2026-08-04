@@ -7,15 +7,18 @@ import { describe, expect, it } from "vitest";
 import { albumRequestSchema } from "../schemas/album-request.js";
 import { albumHandler } from "./album-handler.js";
 
-const makeCtx = (albumId: string, repo: ReturnType<typeof createMockRepository>) => {
-  const proteus = createMockProteusSession();
+const makeCtx = async (
+  albumId: string,
+  repo: Awaited<ReturnType<typeof createMockRepository>>,
+) => {
+  const proteus = await createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
   return { data: albumRequestSchema.parse({ albumId }), db: proteus } as never;
 };
 
 describe("albumHandler", () => {
   it("looks up by id and projects the album DTO", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     // First findOne = the album; second = its artist (same mock repo backs both entities).
     repo.findOne
       .mockResolvedValueOnce({
@@ -29,7 +32,7 @@ describe("albumHandler", () => {
       } as never)
       .mockResolvedValueOnce({ id: "art_1", name: "Metallica", version: 1 } as never);
 
-    const result = await albumHandler(makeCtx("alb_1", repo));
+    const result = await albumHandler(await makeCtx("alb_1", repo));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(repo.findOne).toHaveBeenCalledWith({ id: "alb_1" });
@@ -46,10 +49,10 @@ describe("albumHandler", () => {
   });
 
   it("throws a NotFoundError (404) when the album is unknown", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findOne.mockResolvedValue(null);
 
-    await expect(albumHandler(makeCtx("nope", repo))).rejects.toMatchObject({
+    await expect(albumHandler(await makeCtx("nope", repo))).rejects.toMatchObject({
       name: "NotFoundError",
       status: 404,
       code: "album_not_found",

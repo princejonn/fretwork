@@ -17,15 +17,18 @@ const page = (data: unknown[], over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-const makeCtx = (data: unknown, repo: ReturnType<typeof createMockRepository>) => {
-  const proteus = createMockProteusSession();
+const makeCtx = async (
+  data: unknown,
+  repo: Awaited<ReturnType<typeof createMockRepository>>,
+) => {
+  const proteus = await createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
   return { data: artistsRequestSchema.parse(data), db: proteus } as never;
 };
 
 describe("artistsHandler", () => {
   it("defaults to songCount DESC and projects rows to the artist DTO", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     // extra entity fields (version) must be dropped by the projection
     repo.findPaginated.mockResolvedValue(
       page([
@@ -40,7 +43,7 @@ describe("artistsHandler", () => {
       ]) as never,
     );
 
-    const result = await artistsHandler(makeCtx({}, repo));
+    const result = await artistsHandler(await makeCtx({}, repo));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
@@ -61,10 +64,12 @@ describe("artistsHandler", () => {
   });
 
   it("maps dir=asc + order=name to an ASC order on the chosen field", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findPaginated.mockResolvedValue(page([]) as never);
 
-    await artistsHandler(makeCtx({ sort: "name:asc", page: 2, pageSize: 10 }, repo));
+    await artistsHandler(
+      await makeCtx({ sort: "name:asc", page: 2, pageSize: 10 }, repo),
+    );
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       {},
@@ -73,7 +78,7 @@ describe("artistsHandler", () => {
   });
 
   it("forwards proteus pagination metadata unchanged", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findPaginated.mockResolvedValue(
       page([], {
         total: 19971,
@@ -84,7 +89,7 @@ describe("artistsHandler", () => {
       }) as never,
     );
 
-    const result = await artistsHandler(makeCtx({ page: 3, pageSize: 25 }, repo));
+    const result = await artistsHandler(await makeCtx({ page: 3, pageSize: 25 }, repo));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(result.body).toMatchObject({

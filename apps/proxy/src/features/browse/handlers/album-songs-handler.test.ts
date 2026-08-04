@@ -25,8 +25,11 @@ const page = (data: unknown[], over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-const makeCtx = (data: unknown, repo: ReturnType<typeof createMockRepository>) => {
-  const proteus = createMockProteusSession();
+const makeCtx = async (
+  data: unknown,
+  repo: Awaited<ReturnType<typeof createMockRepository>>,
+) => {
+  const proteus = await createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
   return { data: albumSongsRequestSchema.parse(data), db: proteus } as never;
 };
@@ -45,12 +48,12 @@ const song = (over: Record<string, unknown> = {}) => ({
 
 describe("albumSongsHandler", () => {
   it("defaults to name ASC, scopes to the album, and excludes orphan songs", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findPaginated.mockResolvedValue(page([song()]) as never);
     // album name fetched once (same for every row on the album)
     repo.findOne.mockResolvedValue({ id: "alb_1", name: "Master of Puppets" } as never);
 
-    const result = await albumSongsHandler(makeCtx({ albumId: "alb_1" }, repo));
+    const result = await albumSongsHandler(await makeCtx({ albumId: "alb_1" }, repo));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(repo.findPaginated).toHaveBeenCalledWith(

@@ -26,18 +26,22 @@ describe("statsHandler", () => {
       [Genre, 120],
       [Setlist, 100],
     ]);
-    const repoFor = (entity: unknown) => {
-      const repo = createMockRepository();
+    // The factory is now async, so the per-entity repos must be built up-front (awaited) and
+    // looked up synchronously inside the repository() mock.
+    const repos = new Map<unknown, Awaited<ReturnType<typeof createMockRepository>>>();
+    for (const entity of [Song, Chart, Author, Artist, Album, Genre, Setlist]) {
+      const repo = await createMockRepository();
       // Author is counted twice: total, then { isOfficial: true }.
       repo.count.mockImplementation(async (criteria: unknown) =>
         entity === Author && criteria && (criteria as { isOfficial?: boolean }).isOfficial
           ? 3
           : (counts.get(entity) ?? 0),
       );
-      return repo;
-    };
-    const proteus = createMockProteusSession();
-    proteus.repository.mockImplementation((e: unknown) => repoFor(e));
+      repos.set(entity, repo);
+    }
+    const emptyRepo = await createMockRepository();
+    const proteus = await createMockProteusSession();
+    proteus.repository.mockImplementation((e: unknown) => repos.get(e) ?? emptyRepo);
 
     const result = await statsHandler({ db: proteus } as never);
     if (!result?.body) throw new Error("no body");

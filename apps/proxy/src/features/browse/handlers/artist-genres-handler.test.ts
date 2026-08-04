@@ -17,15 +17,18 @@ const page = (data: unknown[], over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-const makeCtx = (data: unknown, repo: ReturnType<typeof createMockRepository>) => {
-  const proteus = createMockProteusSession();
+const makeCtx = async (
+  data: unknown,
+  repo: Awaited<ReturnType<typeof createMockRepository>>,
+) => {
+  const proteus = await createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
   return { data: artistGenresRequestSchema.parse(data), db: proteus } as never;
 };
 
 describe("artistGenresHandler", () => {
   it("queries the junction by artistId and hydrates the genre name", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findPaginated.mockResolvedValue(
       page([{ genreId: "gnr_1", artistId: "art_1", songCount: 12, version: 1 }]) as never,
     );
@@ -33,7 +36,7 @@ describe("artistGenresHandler", () => {
       { id: "gnr_1", name: "Thrash Metal", songCount: 9, chartCount: 40, version: 5 },
     ] as never);
 
-    const result = await artistGenresHandler(makeCtx({ artistId: "art_1" }, repo));
+    const result = await artistGenresHandler(await makeCtx({ artistId: "art_1" }, repo));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(repo.findPaginated).toHaveBeenCalledWith(

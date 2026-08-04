@@ -19,39 +19,39 @@ import { loadSongCardData } from "./song-card-data.js";
 type Rows = Record<string, unknown[]>;
 
 /** A proteus session whose repositories resolve `find` from the per-entity rows table. */
-const makeSource = (rows: Rows) => {
-  const repoFor = (key: string) => {
-    const repo = createMockRepository();
+const makeSource = async (rows: Rows) => {
+  const repoFor = async (key: string) => {
+    const repo = await createMockRepository();
     repo.find.mockResolvedValue((rows[key] ?? []) as never);
     return repo;
   };
-  const byEntity = new Map<unknown, ReturnType<typeof repoFor>>([
-    [Instrument, repoFor("instruments")],
-    [Difficulty, repoFor("difficultyLookup")],
-    [Chart, repoFor("charts")],
-    [ChartInstrument, repoFor("chartInstruments")],
-    [ChartDifficulty, repoFor("chartDifficulties")],
-    [ChartAuthor, repoFor("chartAuthors")],
-    [ChartIssue, repoFor("chartIssues")],
-    [SongLink, repoFor("songLinks")],
-    [Author, repoFor("authors")],
+  const byEntity = new Map<unknown, Awaited<ReturnType<typeof repoFor>>>([
+    [Instrument, await repoFor("instruments")],
+    [Difficulty, await repoFor("difficultyLookup")],
+    [Chart, await repoFor("charts")],
+    [ChartInstrument, await repoFor("chartInstruments")],
+    [ChartDifficulty, await repoFor("chartDifficulties")],
+    [ChartAuthor, await repoFor("chartAuthors")],
+    [ChartIssue, await repoFor("chartIssues")],
+    [SongLink, await repoFor("songLinks")],
+    [Author, await repoFor("authors")],
   ]);
-  const empty = repoFor("__none");
-  const source = createMockProteusSession();
+  const empty = await repoFor("__none");
+  const source = await createMockProteusSession();
   source.repository.mockImplementation((e: unknown) => byEntity.get(e) ?? empty);
   return source;
 };
 
 describe("loadSongCardData", () => {
   it("short-circuits with empty maps for no song ids", async () => {
-    const source = makeSource({});
+    const source = await makeSource({});
     const { chartsBySong, hasPreview } = await loadSongCardData(source as never, []);
     expect(chartsBySong.size).toBe(0);
     expect(hasPreview.size).toBe(0);
   });
 
   it("groups charts per song and resolves instruments, position-ordered authors, official + issues", async () => {
-    const source = makeSource({
+    const source = await makeSource({
       instruments: [
         { id: "ins_g", key: "guitar" },
         { id: "ins_d", key: "drums" },
@@ -126,7 +126,7 @@ describe("loadSongCardData", () => {
   });
 
   it("omits a song from hasPreview when its matched links carry no previewUrl", async () => {
-    const source = makeSource({
+    const source = await makeSource({
       charts: [{ id: "cht_x", songId: "sng_2" }],
       songLinks: [{ songId: "sng_2", previewUrl: null }],
     });

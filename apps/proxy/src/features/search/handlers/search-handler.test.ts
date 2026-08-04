@@ -16,7 +16,7 @@ const emptyPage = (page: number, pageSize: number) => ({
 describe("searchHandler", () => {
   it("delegates to searchSongs and returns a contract-valid envelope", async () => {
     // empty Song page -> searchSongs short-circuits to the empty envelope
-    const proteus = createMockProteusSession();
+    const proteus = await createMockProteusSession();
     proteus.queryBuilder.mockReturnValue({
       where: vi.fn().mockReturnThis(),
       whereRaw: vi.fn().mockReturnThis(),

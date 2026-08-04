@@ -24,20 +24,20 @@ const makeQb = (result: [unknown[], number]) => {
   return b;
 };
 
-const makeCtx = (over: {
+const makeCtx = async (over: {
   author?: unknown;
   albums?: unknown[];
   qbResult?: [unknown[], number];
   data?: Record<string, unknown>;
 }) => {
-  const authorRepo = createMockRepository();
+  const authorRepo = await createMockRepository();
   authorRepo.findOne.mockResolvedValue(
     ("author" in over ? over.author : { id: "aut_1" }) as never,
   );
-  const albumRepo = createMockRepository();
+  const albumRepo = await createMockRepository();
   albumRepo.find.mockResolvedValue((over.albums ?? []) as never);
   const qb = makeQb(over.qbResult ?? [[], 0]);
-  const proteus = createMockProteusSession();
+  const proteus = await createMockProteusSession();
   proteus.repository.mockImplementation((e: unknown) =>
     e === Author ? authorRepo : e === Album ? albumRepo : authorRepo,
   );
@@ -48,14 +48,14 @@ const makeCtx = (over: {
 
 describe("authorSongsHandler", () => {
   it("404s when the author is unknown", async () => {
-    const { ctx } = makeCtx({ author: null });
+    const { ctx } = await makeCtx({ author: null });
     await expect(authorSongsHandler(ctx)).rejects.toMatchObject({
       code: "author_not_found",
     });
   });
 
   it("EXISTS-filters by authorId and projects BrowseSong with album hydration", async () => {
-    const { ctx, qb } = makeCtx({
+    const { ctx, qb } = await makeCtx({
       qbResult: [
         [
           {
@@ -111,7 +111,7 @@ describe("authorSongsHandler", () => {
   });
 
   it("orders by chartCount desc when asked", async () => {
-    const { ctx, qb } = makeCtx({ data: { sort: "chartCount:desc" } });
+    const { ctx, qb } = await makeCtx({ data: { sort: "chartCount:desc" } });
     await authorSongsHandler(ctx);
     expect(qb.orderBy).toHaveBeenCalledWith({ chartCount: "DESC", id: "ASC" });
   });

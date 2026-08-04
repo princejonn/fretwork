@@ -12,15 +12,15 @@ import {
 import { setlistRequestSchema } from "../schemas/setlist-request.js";
 import { setlistHandler } from "./setlist-handler.js";
 
-const makeCtx = (
+const makeCtx = async (
   setlistId: string,
   repos: {
-    setlist: ReturnType<typeof createMockRepository>;
-    category: ReturnType<typeof createMockRepository>;
-    role: ReturnType<typeof createMockRepository>;
+    setlist: Awaited<ReturnType<typeof createMockRepository>>;
+    category: Awaited<ReturnType<typeof createMockRepository>>;
+    role: Awaited<ReturnType<typeof createMockRepository>>;
   },
 ) => {
-  const proteus = createMockProteusSession();
+  const proteus = await createMockProteusSession();
   proteus.repository.mockImplementation((entity: unknown) => {
     if (entity === SetlistCategory) return repos.category;
     if (entity === SetlistRole) return repos.role;
@@ -36,12 +36,12 @@ const makeCtx = (
   return { data: setlistRequestSchema.parse({ setlistId }), db: proteus } as never;
 };
 
-const lookups = () => {
-  const category = createMockRepository();
+const lookups = async () => {
+  const category = await createMockRepository();
   category.find.mockResolvedValue([
     { id: "cat_g", key: "game", label: "Game", version: 1 },
   ] as never);
-  const role = createMockRepository();
+  const role = await createMockRepository();
   role.find.mockResolvedValue([
     { id: "rol_o", key: "official", label: "Official", version: 1 },
     { id: "rol_s", key: "store", label: "Store", version: 1 },
@@ -51,7 +51,7 @@ const lookups = () => {
 
 describe("setlistHandler", () => {
   it("projects the parent plus its children (role-resolved, displayOrder ASC)", async () => {
-    const setlist = createMockRepository();
+    const setlist = await createMockRepository();
     setlist.findOne.mockResolvedValue({
       id: "stl_rb3",
       slug: "rock-band-3",
@@ -82,7 +82,9 @@ describe("setlistHandler", () => {
       },
     ] as never);
 
-    const result = await setlistHandler(makeCtx("stl_rb3", { setlist, ...lookups() }));
+    const result = await setlistHandler(
+      await makeCtx("stl_rb3", { setlist, ...(await lookups()) }),
+    );
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(setlist.findOne).toHaveBeenCalledWith({ id: "stl_rb3" });
@@ -122,7 +124,7 @@ describe("setlistHandler", () => {
   });
 
   it("builds collage tiles for a coverless (no box art) setlist", async () => {
-    const setlist = createMockRepository();
+    const setlist = await createMockRepository();
     setlist.findOne.mockResolvedValue({
       id: "stl_comm",
       slug: "rock-band-network",
@@ -136,7 +138,9 @@ describe("setlistHandler", () => {
     } as never);
     setlist.find.mockResolvedValue([] as never);
 
-    const result = await setlistHandler(makeCtx("stl_comm", { setlist, ...lookups() }));
+    const result = await setlistHandler(
+      await makeCtx("stl_comm", { setlist, ...(await lookups()) }),
+    );
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(result.body.artUrl).toBeNull();
@@ -145,11 +149,11 @@ describe("setlistHandler", () => {
   });
 
   it("throws a NotFoundError (404) when the setlist is unknown", async () => {
-    const setlist = createMockRepository();
+    const setlist = await createMockRepository();
     setlist.findOne.mockResolvedValue(null);
 
     await expect(
-      setlistHandler(makeCtx("nope", { setlist, ...lookups() })),
+      setlistHandler(await makeCtx("nope", { setlist, ...(await lookups()) })),
     ).rejects.toMatchObject({
       name: "NotFoundError",
       status: 404,

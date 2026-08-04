@@ -12,8 +12,8 @@ const makeQb = (rows: unknown[], total: number) => ({
   getManyAndCount: vi.fn().mockResolvedValue([rows, total]),
 });
 
-const makeCtx = (data: unknown, qb: ReturnType<typeof makeQb>) => {
-  const proteus = createMockProteusSession();
+const makeCtx = async (data: unknown, qb: ReturnType<typeof makeQb>) => {
+  const proteus = await createMockProteusSession();
   proteus.queryBuilder.mockReturnValue(qb as never);
   return { data: dimensionSearchRequestSchema.parse(data), db: proteus } as never;
 };
@@ -25,7 +25,7 @@ describe("searchGenresHandler", () => {
       1,
     );
 
-    const result = await searchGenresHandler(makeCtx({ query: "metal" }, qb));
+    const result = await searchGenresHandler(await makeCtx({ query: "metal" }, qb));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(qb.whereRaw).toHaveBeenCalled();
@@ -47,7 +47,7 @@ describe("searchGenresHandler", () => {
     const qb = makeQb([{ id: "gnr_2", name: "Rock", songCount: 10, chartCount: 12 }], 41);
 
     const result = await searchGenresHandler(
-      makeCtx({ query: "rock", page: 2, pageSize: 20 }, qb),
+      await makeCtx({ query: "rock", page: 2, pageSize: 20 }, qb),
     );
     if (!result?.body) throw new Error("handler returned no body");
 

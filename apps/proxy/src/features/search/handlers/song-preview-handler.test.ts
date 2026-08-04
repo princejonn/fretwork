@@ -8,12 +8,12 @@ import { Song, SongLink } from "../../../proteus/postgres/entities/index.js";
 import { songRequestSchema } from "../schemas/song-request.js";
 import { songPreviewHandler } from "./song-preview-handler.js";
 
-const makeCtx = (over: { song?: unknown; links?: unknown[]; db?: null }) => {
-  const songRepo = createMockRepository();
+const makeCtx = async (over: { song?: unknown; links?: unknown[]; db?: null }) => {
+  const songRepo = await createMockRepository();
   songRepo.findOne.mockResolvedValue((over.song ?? null) as never);
-  const linkRepo = createMockRepository();
+  const linkRepo = await createMockRepository();
   linkRepo.find.mockResolvedValue((over.links ?? []) as never);
-  const proteus = createMockProteusSession();
+  const proteus = await createMockProteusSession();
   proteus.repository.mockImplementation((e: unknown) =>
     e === Song ? songRepo : e === SongLink ? linkRepo : songRepo,
   );
@@ -26,7 +26,7 @@ const makeCtx = (over: { song?: unknown; links?: unknown[]; db?: null }) => {
 describe("songPreviewHandler", () => {
   it("returns the lean preview payload (Apple preferred over Deezer)", async () => {
     const result = await songPreviewHandler(
-      makeCtx({
+      await makeCtx({
         song: {
           name: "One",
           artistCredit: "Metallica",
@@ -50,7 +50,7 @@ describe("songPreviewHandler", () => {
   });
 
   it("404s when the song is unknown", async () => {
-    await expect(songPreviewHandler(makeCtx({ song: null }))).rejects.toThrow(
+    await expect(songPreviewHandler(await makeCtx({ song: null }))).rejects.toThrow(
       /not found/i,
     );
   });
@@ -58,7 +58,7 @@ describe("songPreviewHandler", () => {
   it("404s when the song has no playable preview", async () => {
     await expect(
       songPreviewHandler(
-        makeCtx({
+        await makeCtx({
           song: { name: "One", artistCredit: "Metallica", artUrl: null },
           links: [{ provider: "tidal", url: "https://tidal/x", previewUrl: null }],
         }),
@@ -67,6 +67,8 @@ describe("songPreviewHandler", () => {
   });
 
   it("throws when no proteus source is configured", async () => {
-    await expect(songPreviewHandler(makeCtx({ db: null }))).rejects.toThrow(/proteus/i);
+    await expect(songPreviewHandler(await makeCtx({ db: null }))).rejects.toThrow(
+      /proteus/i,
+    );
   });
 });

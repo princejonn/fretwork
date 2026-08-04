@@ -24,12 +24,12 @@ const page = (data: unknown[]) => ({
   hasMore: false,
 });
 
-const makeCtx = (charts: unknown[], links: unknown[]) => {
-  const chartRepo = createMockRepository();
+const makeCtx = async (charts: unknown[], links: unknown[]) => {
+  const chartRepo = await createMockRepository();
   chartRepo.findPaginated.mockResolvedValue(page(charts) as never);
-  const linkRepo = createMockRepository();
+  const linkRepo = await createMockRepository();
   linkRepo.find.mockResolvedValue(links as never);
-  const proteus = createMockProteusSession();
+  const proteus = await createMockProteusSession();
   proteus.repository.mockImplementation((e: unknown) =>
     e === Chart ? chartRepo : e === ChartAuthor ? linkRepo : chartRepo,
   );
@@ -38,7 +38,7 @@ const makeCtx = (charts: unknown[], links: unknown[]) => {
 
 describe("recentChartsHandler", () => {
   it("orders by modifiedAt DESC with the song relation, projects credits + official", async () => {
-    const { ctx, chartRepo } = makeCtx(
+    const { ctx, chartRepo } = await makeCtx(
       [
         {
           id: "cht_1",
@@ -101,7 +101,7 @@ describe("recentChartsHandler", () => {
   });
 
   it("returns an empty page with no charts", async () => {
-    const { ctx } = makeCtx([], []);
+    const { ctx } = await makeCtx([], []);
     const result = await recentChartsHandler(ctx);
     expect(result?.body?.data).toEqual([]);
   });

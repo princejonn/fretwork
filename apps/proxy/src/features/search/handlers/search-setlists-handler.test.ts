@@ -21,13 +21,13 @@ const makeQb = (rows: unknown[], total: number) => ({
   getManyAndCount: vi.fn().mockResolvedValue([rows, total]),
 });
 
-const makeCtx = (data: unknown, qb: ReturnType<typeof makeQb>) => {
-  const categoryRepo = createMockRepository();
+const makeCtx = async (data: unknown, qb: ReturnType<typeof makeQb>) => {
+  const categoryRepo = await createMockRepository();
   categoryRepo.find.mockResolvedValue([{ id: "cat_1", key: "game" }] as never);
-  const roleRepo = createMockRepository();
+  const roleRepo = await createMockRepository();
   roleRepo.find.mockResolvedValue([{ id: "role_1", key: "official" }] as never);
 
-  const proteus = createMockProteusSession();
+  const proteus = await createMockProteusSession();
   proteus.queryBuilder.mockReturnValue(qb as never);
   proteus.repository.mockImplementation((entity: { name: string }) =>
     entity.name === "SetlistRole" ? roleRepo : categoryRepo,
@@ -54,7 +54,7 @@ describe("searchSetlistsHandler", () => {
       1,
     );
 
-    const result = await searchSetlistsHandler(makeCtx({ query: "guitar" }, qb));
+    const result = await searchSetlistsHandler(await makeCtx({ query: "guitar" }, qb));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(qb.whereRaw).toHaveBeenCalled();
@@ -101,7 +101,7 @@ describe("searchSetlistsHandler", () => {
       1,
     );
 
-    const result = await searchSetlistsHandler(makeCtx({ query: "customs" }, qb));
+    const result = await searchSetlistsHandler(await makeCtx({ query: "customs" }, qb));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(fetchCoverTiles).toHaveBeenCalledWith(expect.anything(), ["set_2"]);

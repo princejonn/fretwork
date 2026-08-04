@@ -25,8 +25,11 @@ const page = (data: unknown[], over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-const makeCtx = (data: unknown, repo: ReturnType<typeof createMockRepository>) => {
-  const proteus = createMockProteusSession();
+const makeCtx = async (
+  data: unknown,
+  repo: Awaited<ReturnType<typeof createMockRepository>>,
+) => {
+  const proteus = await createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
   return { data: artistSongsRequestSchema.parse(data), db: proteus } as never;
 };
@@ -46,7 +49,7 @@ const song = (over: Record<string, unknown> = {}) => ({
 
 describe("artistSongsHandler", () => {
   it("defaults to name ASC, scopes to the artist, excludes orphans, resolves per-row album names", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     // Two songs on different albums — album names resolved per-row.
     repo.findPaginated.mockResolvedValue(
       page([
@@ -65,7 +68,7 @@ describe("artistSongsHandler", () => {
       { id: "alb_2", name: "Ride the Lightning" },
     ] as never);
 
-    const result = await artistSongsHandler(makeCtx({ artistId: "art_1" }, repo));
+    const result = await artistSongsHandler(await makeCtx({ artistId: "art_1" }, repo));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
@@ -103,10 +106,10 @@ describe("artistSongsHandler", () => {
   });
 
   it("returns a null album when the song has no album", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findPaginated.mockResolvedValue(page([song({ albumId: null })]) as never);
 
-    const result = await artistSongsHandler(makeCtx({ artistId: "art_1" }, repo));
+    const result = await artistSongsHandler(await makeCtx({ artistId: "art_1" }, repo));
     if (!result?.body) throw new Error("handler returned no body");
 
     // No album ids ⇒ no album lookup at all.

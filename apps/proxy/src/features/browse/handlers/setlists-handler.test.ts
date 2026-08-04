@@ -21,15 +21,15 @@ const page = (data: unknown[]) => ({
   hasMore: false,
 });
 
-const makeCtx = (
+const makeCtx = async (
   data: unknown,
   repos: {
-    setlist: ReturnType<typeof createMockRepository>;
-    category: ReturnType<typeof createMockRepository>;
-    role: ReturnType<typeof createMockRepository>;
+    setlist: Awaited<ReturnType<typeof createMockRepository>>;
+    category: Awaited<ReturnType<typeof createMockRepository>>;
+    role: Awaited<ReturnType<typeof createMockRepository>>;
   },
 ) => {
-  const proteus = createMockProteusSession();
+  const proteus = await createMockProteusSession();
   proteus.repository.mockImplementation((entity: unknown) => {
     if (entity === SetlistCategory) return repos.category;
     if (entity === SetlistRole) return repos.role;
@@ -45,14 +45,14 @@ const makeCtx = (
   return { data: setlistsRequestSchema.parse(data), db: proteus } as never;
 };
 
-const lookups = () => {
-  const category = createMockRepository();
+const lookups = async () => {
+  const category = await createMockRepository();
   category.find.mockResolvedValue([
     { id: "cat_g", key: "game", label: "Game", version: 1 },
     { id: "cat_c", key: "custom", label: "Custom", version: 1 },
     { id: "cat_f", key: "festival", label: "Festival", version: 1 },
   ] as never);
-  const role = createMockRepository();
+  const role = await createMockRepository();
   role.find.mockResolvedValue([
     { id: "rol_t", key: "track", label: "Track", version: 1 },
   ] as never);
@@ -61,7 +61,7 @@ const lookups = () => {
 
 describe("setlistsHandler", () => {
   it("lists top-level setlists (parentId null), default displayOrder ASC, with keys resolved", async () => {
-    const setlist = createMockRepository();
+    const setlist = await createMockRepository();
     setlist.findPaginated.mockResolvedValue(
       page([
         {
@@ -89,7 +89,9 @@ describe("setlistsHandler", () => {
       ]) as never,
     );
 
-    const result = await setlistsHandler(makeCtx({}, { setlist, ...lookups() }));
+    const result = await setlistsHandler(
+      await makeCtx({}, { setlist, ...(await lookups()) }),
+    );
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(setlist.findPaginated).toHaveBeenCalledWith(
@@ -126,10 +128,12 @@ describe("setlistsHandler", () => {
   });
 
   it("supports ordering by songCount desc", async () => {
-    const setlist = createMockRepository();
+    const setlist = await createMockRepository();
     setlist.findPaginated.mockResolvedValue(page([]) as never);
 
-    await setlistsHandler(makeCtx({ sort: "songCount:desc" }, { setlist, ...lookups() }));
+    await setlistsHandler(
+      await makeCtx({ sort: "songCount:desc" }, { setlist, ...(await lookups()) }),
+    );
 
     expect(setlist.findPaginated).toHaveBeenCalledWith(
       { parentId: null, songCount: { $gt: 0 }, categoryId: { $neq: "cat_f" } },
@@ -138,10 +142,12 @@ describe("setlistsHandler", () => {
   });
 
   it("scopes to a category when requested (festival page)", async () => {
-    const setlist = createMockRepository();
+    const setlist = await createMockRepository();
     setlist.findPaginated.mockResolvedValue(page([]) as never);
 
-    await setlistsHandler(makeCtx({ category: "festival" }, { setlist, ...lookups() }));
+    await setlistsHandler(
+      await makeCtx({ category: "festival" }, { setlist, ...(await lookups()) }),
+    );
 
     expect(setlist.findPaginated).toHaveBeenCalledWith(
       { parentId: null, songCount: { $gt: 0 }, categoryId: "cat_f" },
@@ -150,7 +156,7 @@ describe("setlistsHandler", () => {
   });
 
   it("orders sections Guitar Hero → Rock Band → Other → Community", async () => {
-    const setlist = createMockRepository();
+    const setlist = await createMockRepository();
     const row = (id: string, name: string, categoryId: string) => ({
       id,
       slug: id,
@@ -171,7 +177,9 @@ describe("setlistsHandler", () => {
       ]) as never,
     );
 
-    const result = await setlistsHandler(makeCtx({}, { setlist, ...lookups() }));
+    const result = await setlistsHandler(
+      await makeCtx({}, { setlist, ...(await lookups()) }),
+    );
     if (!result?.body) throw new Error("handler returned no body");
     expect(result.body.data.map((s) => s.series)).toEqual([
       "guitarHero",

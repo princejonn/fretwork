@@ -24,8 +24,8 @@ const row = (over: Record<string, unknown>) => ({
 /** A session whose SongLyrics repo applies the criteria the way proteus's postgres driver does:
  *  scalar equality, `$in` (a batch of ids) and `$neq: null` (compiled to `IS NOT NULL`). So the test
  *  exercises the WHERE the query actually asks for, not a post-filter. */
-const sessionWith = (rows: Array<Record<string, any>>) => {
-  const repo = createMockRepository();
+const sessionWith = async (rows: Array<Record<string, any>>) => {
+  const repo = await createMockRepository();
   repo.find.mockImplementation(
     (criteria: any) =>
       rows.filter((r) =>
@@ -40,14 +40,14 @@ const sessionWith = (rows: Array<Record<string, any>>) => {
         }),
       ) as never,
   );
-  const session = createMockProteusSession();
+  const session = await createMockProteusSession();
   session.repository.mockReturnValue(repo);
   return { session, repo };
 };
 
 describe("libraryLyrics", () => {
   it("serves only the songId + LRC — injection needs nothing else", async () => {
-    const { session, repo } = sessionWith([row({})]);
+    const { session, repo } = await sessionWith([row({})]);
 
     await expect(libraryLyrics(session, ["son_1"])).resolves.toEqual([
       { songId: "son_1", syncedLyrics: "[00:17.12] Say your prayers, little one" },
@@ -63,7 +63,7 @@ describe("libraryLyrics", () => {
   });
 
   it("returns a row per requested song that has lyrics", async () => {
-    const { session } = sessionWith([
+    const { session } = await sessionWith([
       row({ id: "sly_1", songId: "son_1", syncedLyrics: "[00:01.00] one" }),
       row({ id: "sly_2", songId: "son_2", syncedLyrics: "[00:02.00] two" }),
     ]);
@@ -75,7 +75,7 @@ describe("libraryLyrics", () => {
   });
 
   it("excludes an instrumental match — a real match, but there are no words to inject", async () => {
-    const { session } = sessionWith([
+    const { session } = await sessionWith([
       row({ instrumental: true, syncedLyrics: null, plainLyrics: null }),
     ]);
 
@@ -83,14 +83,14 @@ describe("libraryLyrics", () => {
   });
 
   it("excludes a plain-only match — injection needs timestamps, so unsynced lyrics are useless", async () => {
-    const { session } = sessionWith([row({ syncedLyrics: null })]);
+    const { session } = await sessionWith([row({ syncedLyrics: null })]);
 
     await expect(libraryLyrics(session, ["son_1"])).resolves.toEqual([]);
   });
 
   it("excludes the worker's no_match / error cursor rows", async () => {
     // these rows exist only so the worker knows it already tried this song — they carry no lyrics
-    const { session } = sessionWith([
+    const { session } = await sessionWith([
       row({
         id: "sly_1",
         songId: "son_1",
@@ -111,7 +111,7 @@ describe("libraryLyrics", () => {
   });
 
   it("omits an unknown / lyric-less song id instead of erroring — absence IS the answer", async () => {
-    const { session } = sessionWith([row({ songId: "son_1" })]);
+    const { session } = await sessionWith([row({ songId: "son_1" })]);
 
     // 2 asked, 1 back: the client reads length as "we have lyrics for 1 of them"
     await expect(libraryLyrics(session, ["son_1", "son_unknown"])).resolves.toEqual([
@@ -120,7 +120,7 @@ describe("libraryLyrics", () => {
   });
 
   it("returns nothing when no requested song has usable lyrics", async () => {
-    const { session } = sessionWith([row({ songId: "son_other" })]);
+    const { session } = await sessionWith([row({ songId: "son_other" })]);
 
     await expect(libraryLyrics(session, ["son_1"])).resolves.toEqual([]);
   });

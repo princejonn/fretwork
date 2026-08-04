@@ -7,15 +7,18 @@ import { describe, expect, it } from "vitest";
 import { artistRequestSchema } from "../schemas/artist-request.js";
 import { artistHandler } from "./artist-handler.js";
 
-const makeCtx = (artistId: string, repo: ReturnType<typeof createMockRepository>) => {
-  const proteus = createMockProteusSession();
+const makeCtx = async (
+  artistId: string,
+  repo: Awaited<ReturnType<typeof createMockRepository>>,
+) => {
+  const proteus = await createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
   return { data: artistRequestSchema.parse({ artistId }), db: proteus } as never;
 };
 
 describe("artistHandler", () => {
   it("looks up by id and projects the artist DTO", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findOne.mockResolvedValue({
       id: "art_1",
       name: "Metallica",
@@ -25,7 +28,7 @@ describe("artistHandler", () => {
       version: 1,
     } as never);
 
-    const result = await artistHandler(makeCtx("art_1", repo));
+    const result = await artistHandler(await makeCtx("art_1", repo));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(repo.findOne).toHaveBeenCalledWith({ id: "art_1" });
@@ -41,10 +44,10 @@ describe("artistHandler", () => {
   });
 
   it("throws a NotFoundError (404) when the artist is unknown", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findOne.mockResolvedValue(null);
 
-    await expect(artistHandler(makeCtx("nope", repo))).rejects.toMatchObject({
+    await expect(artistHandler(await makeCtx("nope", repo))).rejects.toMatchObject({
       name: "NotFoundError",
       status: 404,
       code: "artist_not_found",

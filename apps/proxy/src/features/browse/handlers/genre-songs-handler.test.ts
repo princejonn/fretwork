@@ -25,8 +25,11 @@ const page = (data: unknown[], over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-const makeCtx = (data: unknown, repo: ReturnType<typeof createMockRepository>) => {
-  const proteus = createMockProteusSession();
+const makeCtx = async (
+  data: unknown,
+  repo: Awaited<ReturnType<typeof createMockRepository>>,
+) => {
+  const proteus = await createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
   return { data: genreSongsRequestSchema.parse(data), db: proteus } as never;
 };
@@ -46,11 +49,11 @@ const song = (over: Record<string, unknown> = {}) => ({
 
 describe("genreSongsHandler", () => {
   it("defaults to chartCount DESC and batch-loads the album name", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findPaginated.mockResolvedValue(page([song()]) as never);
     repo.find.mockResolvedValue([{ id: "alb_1", name: "Master of Puppets" }] as never);
 
-    const result = await genreSongsHandler(makeCtx({ genreId: "gnr_1" }, repo));
+    const result = await genreSongsHandler(await makeCtx({ genreId: "gnr_1" }, repo));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
@@ -75,13 +78,13 @@ describe("genreSongsHandler", () => {
   });
 
   it("maps order=name dir=asc and leaves album null when the song has none", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findPaginated.mockResolvedValue(
       page([song({ albumId: null, artUrl: null })]) as never,
     );
 
     const result = await genreSongsHandler(
-      makeCtx({ genreId: "gnr_1", sort: "name:asc" }, repo),
+      await makeCtx({ genreId: "gnr_1", sort: "name:asc" }, repo),
     );
     if (!result?.body) throw new Error("handler returned no body");
 

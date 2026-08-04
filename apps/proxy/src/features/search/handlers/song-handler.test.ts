@@ -5,18 +5,21 @@ import {
 import { describe, expect, it } from "vitest";
 import { songHandler } from "./song-handler.js";
 
-const makeCtx = (songId: string, repo: ReturnType<typeof createMockRepository>) => {
-  const proteus = createMockProteusSession();
+const makeCtx = async (
+  songId: string,
+  repo: Awaited<ReturnType<typeof createMockRepository>>,
+) => {
+  const proteus = await createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
   return { data: { songId }, db: proteus } as never;
 };
 
 describe("songHandler", () => {
   it("throws a NotFoundError (404) when the songId is unknown", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findOne.mockResolvedValue(null);
 
-    await expect(songHandler(makeCtx("nope", repo))).rejects.toMatchObject({
+    await expect(songHandler(await makeCtx("nope", repo))).rejects.toMatchObject({
       name: "NotFoundError",
       status: 404,
       code: "song_not_found",

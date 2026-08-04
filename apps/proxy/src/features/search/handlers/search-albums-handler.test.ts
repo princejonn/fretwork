@@ -15,12 +15,12 @@ const makeQb = (rows: unknown[], total: number) => ({
   getManyAndCount: vi.fn().mockResolvedValue([rows, total]),
 });
 
-const makeCtx = (
+const makeCtx = async (
   data: unknown,
   qb: ReturnType<typeof makeQb>,
-  artistRepo: ReturnType<typeof createMockRepository>,
+  artistRepo: Awaited<ReturnType<typeof createMockRepository>>,
 ) => {
-  const proteus = createMockProteusSession();
+  const proteus = await createMockProteusSession();
   proteus.queryBuilder.mockReturnValue(qb as never);
   proteus.repository.mockReturnValue(artistRepo);
   return { data: dimensionSearchRequestSchema.parse(data), db: proteus } as never;
@@ -41,11 +41,11 @@ describe("searchAlbumsHandler", () => {
       ],
       1,
     );
-    const artistRepo = createMockRepository();
+    const artistRepo = await createMockRepository();
     artistRepo.find.mockResolvedValue([{ id: "art_1", name: "Metallica" }] as never);
 
     const result = await searchAlbumsHandler(
-      makeCtx({ query: "puppets" }, qb, artistRepo),
+      await makeCtx({ query: "puppets" }, qb, artistRepo),
     );
     if (!result?.body) throw new Error("handler returned no body");
 
@@ -87,11 +87,11 @@ describe("searchAlbumsHandler", () => {
       ],
       1,
     );
-    const artistRepo = createMockRepository();
+    const artistRepo = await createMockRepository();
     artistRepo.find.mockResolvedValue([] as never);
 
     const result = await searchAlbumsHandler(
-      makeCtx({ query: "orphan" }, qb, artistRepo),
+      await makeCtx({ query: "orphan" }, qb, artistRepo),
     );
     if (!result?.body) throw new Error("handler returned no body");
 
@@ -100,9 +100,11 @@ describe("searchAlbumsHandler", () => {
 
   it("skips the artist lookup when the page is empty", async () => {
     const qb = makeQb([], 0);
-    const artistRepo = createMockRepository();
+    const artistRepo = await createMockRepository();
 
-    const result = await searchAlbumsHandler(makeCtx({ query: "none" }, qb, artistRepo));
+    const result = await searchAlbumsHandler(
+      await makeCtx({ query: "none" }, qb, artistRepo),
+    );
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(artistRepo.find).not.toHaveBeenCalled();

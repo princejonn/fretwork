@@ -16,22 +16,25 @@ const page = (data: unknown[]) => ({
   hasMore: false,
 });
 
-const makeCtx = (data: unknown, repo: ReturnType<typeof createMockRepository>) => {
-  const proteus = createMockProteusSession();
+const makeCtx = async (
+  data: unknown,
+  repo: Awaited<ReturnType<typeof createMockRepository>>,
+) => {
+  const proteus = await createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
   return { data: authorsRequestSchema.parse(data), db: proteus } as never;
 };
 
 describe("authorsHandler", () => {
   it("defaults to chartCount DESC and projects the author DTO", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findPaginated.mockResolvedValue(
       page([
         { id: "aut_1", name: "Harmonix", chartCount: 3000, isOfficial: true, version: 1 },
       ]) as never,
     );
 
-    const result = await authorsHandler(makeCtx({}, repo));
+    const result = await authorsHandler(await makeCtx({}, repo));
     if (!result?.body) throw new Error("no body");
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
@@ -45,10 +48,10 @@ describe("authorsHandler", () => {
   });
 
   it("narrows to official authors and orders by name asc", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findPaginated.mockResolvedValue(page([]) as never);
 
-    await authorsHandler(makeCtx({ official: true, sort: "name:asc" }, repo));
+    await authorsHandler(await makeCtx({ official: true, sort: "name:asc" }, repo));
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       { isOfficial: true },
@@ -57,10 +60,10 @@ describe("authorsHandler", () => {
   });
 
   it("filters by search (name contains) for the settings autocomplete", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findPaginated.mockResolvedValue(page([]) as never);
 
-    await authorsHandler(makeCtx({ search: "harm" }, repo));
+    await authorsHandler(await makeCtx({ search: "harm" }, repo));
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
       { name: { $ilike: "%harm%" } },

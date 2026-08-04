@@ -38,17 +38,18 @@ interface CtxOver {
   db?: null;
 }
 
-const makeCtx = (over: CtxOver) => {
-  const chartRepo = createMockRepository();
+const makeCtx = async (over: CtxOver) => {
+  const chartRepo = await createMockRepository();
   chartRepo.findOne.mockResolvedValue((over.chart ?? null) as never);
-  const songRepo = createMockRepository();
+  const songRepo = await createMockRepository();
   songRepo.findOne.mockResolvedValue((over.song ?? null) as never);
-  const ciRepo = createMockRepository();
+  const ciRepo = await createMockRepository();
   ciRepo.find.mockResolvedValue((over.instruments ?? []) as never);
-  const cdRepo = createMockRepository();
+  const cdRepo = await createMockRepository();
   cdRepo.find.mockResolvedValue((over.difficulties ?? []) as never);
+  const emptyRepo = await createMockRepository();
 
-  const proteus = createMockProteusSession();
+  const proteus = await createMockProteusSession();
   proteus.repository.mockImplementation((e: unknown) =>
     e === Chart
       ? chartRepo
@@ -58,7 +59,7 @@ const makeCtx = (over: CtxOver) => {
           ? ciRepo
           : e === ChartDifficulty
             ? cdRepo
-            : createMockRepository(),
+            : emptyRepo,
   );
   return {
     data: chartRequestSchema.parse({ chartId: "cht_1" }),
@@ -76,7 +77,7 @@ const SONG = { name: "One", artistCredit: "Metallica", artUrl: "https://f/a.jpg"
 describe("chartPreviewHandler", () => {
   it("returns the .sng url + playable instruments (vocals excluded), difficulties E→M→H→X", async () => {
     const result = await chartPreviewHandler(
-      makeCtx({
+      await makeCtx({
         chart: CHART,
         song: SONG,
         instruments: [
@@ -107,7 +108,7 @@ describe("chartPreviewHandler", () => {
   });
 
   it("404s when the chart is unknown", async () => {
-    await expect(chartPreviewHandler(makeCtx({ chart: null }))).rejects.toThrow(
+    await expect(chartPreviewHandler(await makeCtx({ chart: null }))).rejects.toThrow(
       /not found/i,
     );
   });
@@ -115,7 +116,7 @@ describe("chartPreviewHandler", () => {
   it("404s when the chart charts nothing playable (vocals only)", async () => {
     await expect(
       chartPreviewHandler(
-        makeCtx({
+        await makeCtx({
           chart: CHART,
           song: SONG,
           instruments: [{ chartId: "cht_1", instrumentId: "i_voc" }],
@@ -128,6 +129,8 @@ describe("chartPreviewHandler", () => {
   });
 
   it("throws when no proteus source is configured", async () => {
-    await expect(chartPreviewHandler(makeCtx({ db: null }))).rejects.toThrow(/proteus/i);
+    await expect(chartPreviewHandler(await makeCtx({ db: null }))).rejects.toThrow(
+      /proteus/i,
+    );
   });
 });

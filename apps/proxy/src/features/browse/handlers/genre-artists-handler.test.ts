@@ -17,15 +17,18 @@ const page = (data: unknown[], over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-const makeCtx = (data: unknown, repo: ReturnType<typeof createMockRepository>) => {
-  const proteus = createMockProteusSession();
+const makeCtx = async (
+  data: unknown,
+  repo: Awaited<ReturnType<typeof createMockRepository>>,
+) => {
+  const proteus = await createMockProteusSession();
   proteus.repository.mockReturnValue(repo);
   return { data: genreArtistsRequestSchema.parse(data), db: proteus } as never;
 };
 
 describe("genreArtistsHandler", () => {
   it("orders by the genre-scoped count and hydrates the artist name", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     // junction page (scoped songCount), then the batched artist hydrate
     repo.findPaginated.mockResolvedValue(
       page([{ genreId: "gnr_1", artistId: "art_1", songCount: 85, version: 2 }]) as never,
@@ -41,7 +44,7 @@ describe("genreArtistsHandler", () => {
       },
     ] as never);
 
-    const result = await genreArtistsHandler(makeCtx({ genreId: "gnr_1" }, repo));
+    const result = await genreArtistsHandler(await makeCtx({ genreId: "gnr_1" }, repo));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(repo.findPaginated).toHaveBeenCalledWith(
@@ -64,11 +67,11 @@ describe("genreArtistsHandler", () => {
   });
 
   it("dir=asc flips the scoped-count order and skips hydrate on an empty page", async () => {
-    const repo = createMockRepository();
+    const repo = await createMockRepository();
     repo.findPaginated.mockResolvedValue(page([]) as never);
 
     await genreArtistsHandler(
-      makeCtx({ genreId: "gnr_1", dir: "asc", page: 2, pageSize: 10 }, repo),
+      await makeCtx({ genreId: "gnr_1", dir: "asc", page: 2, pageSize: 10 }, repo),
     );
 
     expect(repo.findPaginated).toHaveBeenCalledWith(

@@ -22,14 +22,14 @@ vi.mock("../utils/song-card-data.js", () => ({
 }));
 
 type Repos = {
-  setlist: ReturnType<typeof createMockRepository>;
-  role: ReturnType<typeof createMockRepository>;
-  member: ReturnType<typeof createMockRepository>;
-  album: ReturnType<typeof createMockRepository>;
+  setlist: Awaited<ReturnType<typeof createMockRepository>>;
+  role: Awaited<ReturnType<typeof createMockRepository>>;
+  member: Awaited<ReturnType<typeof createMockRepository>>;
+  album: Awaited<ReturnType<typeof createMockRepository>>;
 };
 
-const makeCtx = (setlistId: string, repos: Repos) => {
-  const proteus = createMockProteusSession();
+const makeCtx = async (setlistId: string, repos: Repos) => {
+  const proteus = await createMockProteusSession();
   proteus.repository.mockImplementation((entity: unknown) => {
     if (entity === Setlist) return repos.setlist;
     if (entity === SetlistRole) return repos.role;
@@ -64,26 +64,59 @@ const uncharted = (setlistId: string, artist: string, name: string) => ({
   song: null,
 });
 
-// `members` seeds the SetlistSong repository: a seeded mock serves findPaginated through the
-// same predicate matcher a live repository uses, so the handler's `$exists` filter is really
-// exercised here — not just asserted on the call args.
-const base = (members: unknown[] = []): Repos => {
-  const role = createMockRepository();
+// `members` seeds the SetlistSong repository: `findPaginated` honours the handler's
+// `setlistId: { $in }` + `songId: { $exists: true }` predicate against the seeded rows, so the
+// handler's `$exists` filter is really exercised here — not just asserted on the call args.
+// (The factory's old seed-data argument is gone — its first arg is now an entity constructor
+// that hands back only that entity's repo, so the `song` relation cannot be seeded/hydrated
+// through it; we reproduce the predicate-honouring behaviour on a bare mock instead.)
+type MemberRow = { setlistId: string; songId: string | null };
+const seedMembers = (
+  repo: Awaited<ReturnType<typeof createMockRepository>>,
+  members: MemberRow[],
+) => {
+  repo.findPaginated.mockImplementation((async (where: unknown, opts: unknown) => {
+    const w = (where ?? {}) as {
+      setlistId?: { $in?: string[] };
+      songId?: { $exists?: boolean };
+    };
+    const o = (opts ?? {}) as { page?: number; pageSize?: number };
+    const ids = w.setlistId?.$in ?? [];
+    const rows = members.filter(
+      (m) => ids.includes(m.setlistId) && (w.songId?.$exists ? m.songId != null : true),
+    );
+    return {
+      data: rows,
+      total: rows.length,
+      page: o.page ?? 1,
+      pageSize: o.pageSize ?? 50,
+      totalPages: 1,
+      hasMore: false,
+    };
+  }) as never);
+};
+
+const base = async (members: MemberRow[] = []): Promise<Repos> => {
+  const role = await createMockRepository();
   role.find.mockResolvedValue([
     { id: "rol_o", key: "official", label: "Official", version: 1 },
     { id: "rol_s", key: "store", label: "Store", version: 1 },
   ] as never);
+  const setlist = await createMockRepository();
+  const member = await createMockRepository();
+  seedMembers(member, members);
+  const album = await createMockRepository();
   return {
-    setlist: createMockRepository(),
+    setlist,
     role,
-    member: createMockRepository(members as never),
-    album: createMockRepository(),
+    member,
+    album,
   };
 };
 
 describe("setlistSongsHandler", () => {
   it("unions a parent's children, tags role, hydrates the matched Song", async () => {
-    const repos = base([
+    const repos = await base([
       matched("stl_o", "sng_1", "The Who", "Baba O'Riley"),
       matched("stl_s", "sng_2", "Foo", "DLC Track"),
     ]);
@@ -100,7 +133,7 @@ describe("setlistSongsHandler", () => {
     ] as never);
     repos.album.find.mockResolvedValue([{ id: "alb_1", name: "Who's Next" }] as never);
 
-    const result = await setlistSongsHandler(makeCtx("stl_rb3", repos));
+    const result = await setlistSongsHandler(await makeCtx("stl_rb3", repos));
     if (!result?.body) throw new Error("handler returned no body");
 
     // union over both child ids, matched Song loaded via the relation
@@ -142,7 +175,7 @@ describe("setlistSongsHandler", () => {
   });
 
   it("hides an uncharted entry (songId null) — on the parent-union path", async () => {
-    const repos = base([
+    const repos = await base([
       matched("stl_o", "sng_1", "The Who", "Baba O'Riley"),
       uncharted("stl_o", "Missing Co", "Uncharted"),
     ]);
@@ -157,7 +190,7 @@ describe("setlistSongsHandler", () => {
     ] as never);
     repos.album.find.mockResolvedValue([{ id: "alb_1", name: "Who's Next" }] as never);
 
-    const result = await setlistSongsHandler(makeCtx("stl_rb3", repos));
+    const result = await setlistSongsHandler(await makeCtx("stl_rb3", repos));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(result.body.data.map((s) => s.name)).toEqual(["Baba O'Riley"]);
@@ -166,7 +199,7 @@ describe("setlistSongsHandler", () => {
   });
 
   it("hides an uncharted entry (songId null) — on the childless-leaf path", async () => {
-    const repos = base([
+    const repos = await base([
       uncharted("stl_csc", "Missing Co", "Uncharted"),
       matched("stl_csc", "sng_2", "Foo", "Custom Track"),
     ]);
@@ -179,7 +212,7 @@ describe("setlistSongsHandler", () => {
     repos.setlist.find.mockResolvedValue([] as never);
     repos.album.find.mockResolvedValue([] as never);
 
-    const result = await setlistSongsHandler(makeCtx("stl_csc", repos));
+    const result = await setlistSongsHandler(await makeCtx("stl_csc", repos));
     if (!result?.body) throw new Error("handler returned no body");
 
     expect(repos.member.findPaginated).toHaveBeenCalledWith(
@@ -191,13 +224,15 @@ describe("setlistSongsHandler", () => {
   });
 
   it("throws a NotFoundError (404) when the setlist is unknown", async () => {
-    const repos = base();
+    const repos = await base();
     repos.setlist.findOne.mockResolvedValue(null);
 
-    await expect(setlistSongsHandler(makeCtx("nope", repos))).rejects.toMatchObject({
-      name: "NotFoundError",
-      status: 404,
-    });
+    await expect(setlistSongsHandler(await makeCtx("nope", repos))).rejects.toMatchObject(
+      {
+        name: "NotFoundError",
+        status: 404,
+      },
+    );
   });
 
   it("throws when no proteus source is configured", async () => {
