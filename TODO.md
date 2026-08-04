@@ -308,6 +308,56 @@ never quote a roadmap without checking; see the corrected roadmap in `CLAUDE.md`
 
 ## In-flight features
 
+- **Song-detail chart sections: Downloaded → Pinned → All → Hidden (PO, 2026-08-03), building.** Bug: an
+  installed chart that fails required settings landed in the `hidden` bucket (collapsed by default in
+  `ChartTable`), so a downloaded-but-erroneous chart was invisible when inspecting the song. Fix + feature:
+  `buildChartRows` (`packages/app/src/utils/chart-rows.ts`) now keeps an installed chart ALWAYS visible
+  (`candidates = satisfiesRequired || isChartInstalled`; `hidden` = fails-required AND not-installed), and
+  suppresses the pinned highlight for installed charts. `ChartTable` (`packages/ui`) grows a **Downloaded**
+  section (derived from the `installed` flag, like Pinned is from `highlighted`) above Pinned/All, in both
+  the stacked-card and table layouts. PO decision: **"Downloaded wins"** — mutually-exclusive sections, an
+  installed chart shows under Downloaded even if it's the best pick (Pinned then holds the best NON-owned
+  chart). New i18n `song.downloadedCharts` × 12 locales. `pickBestChart`/SongDetailPage header untouched.
+
+- **Library negative-filters — BUILT (Phases 1–5, 2026-08-02), uncommitted; Phase 6 (tests) PENDING.** Desktop
+  Library page now has the three filter chips (fails required / fails preferred / not by a preferred author),
+  scanner emits per-instrument difficulties (`CACHE_VERSION` 3), `/library/resolve` returns catalog authors,
+  predicates + `useLibraryFilters` hook + `LibraryFilterBar` wired in, i18n in 12 locales. **UI refinements
+  (PO, 2026-08-03):** `LibraryFilterBar` is a segmented `ToggleButtonGroup` (matches `SortButtons` precedent,
+  NOT chips); an active filter **narrows the SAME song-card grid** (feeds the bucket's distinct matched songIds
+  into `useLibrarySongs` — NO separate table view), chip counts = distinct matched songs shown. Consolidated typecheck
+  - desktop build GREEN; predicate logic verified against the real BTS Expert-only shape (fails required/preferred
+    correctly). REMAINING: (a) **manual in-app verify** by PO (needs their real library + a sub-Expert tier in
+    settings); (b) **Phase 6 test/story sweep** — pick-best-chart predicates, use-library-filters hook, scanner
+    contentKey-invariance, LibraryFilterBar story/RTL, proxy resolve-library authors test. **Proxy async-mock
+    blocker RESOLVED** (PO: "deal with it, fix them all", 2026-08-02): all 32 proxy test/fixture files adapted to
+    `await` the now-async `@lindorm/proteus` mock factories (also absorbed a second intentional API change —
+    `createMockRepository(entity?, settings?)` first arg is now an entity ctor, not seed data); full proxy suite
+    green (65 files / 261 tests). Design details below (unchanged):
+- **Library negative-filters — DESIGN FINAL (PO, 2026-08-02).** Desktop
+  Library page gets **three** quick-filter links surfacing installed charts that fall short of settings:
+  (1) **fails required** — a REQUIRED instrument/tier from settings isn't charted; (2) **fails preferred** —
+  passes required but a selected (preferred) instrument/tier isn't charted (NON-OVERLAPPING with (1));
+  (3) **not by a preferred author** — matched chart's catalog author not among `settings.authorPriority`.
+  **Difficulty is folded into (1)/(2)** — no standalone tier picker; a song is "missing a difficulty" exactly
+  when a settings instrument+tier item isn't on the chart (so it's only as opinionated as the user's settings —
+  needs a sub-Expert tier configured to flag the Expert-only charts). **Client-only filtering** (settings never
+  leave the client). Data sources (PO-chosen): instruments+difficulties from **the SCANNER** (covers matched +
+  unmatched); authors from **the CATALOG via extending `POST /v1/library/resolve`** (rides the existing provider
+  call; matched-only). Build: (a) widen **`ScannedLibraryChart`** (`packages/platform/library-scanner.ts`) with
+  per-instrument difficulties — scanner (`apps/desktop/src/main/scanner.ts` ~line 85-133) already computes
+  `notesData.noteCounts` inside `contentKeyOf` and DISCARDS it; expose it, **bump `CACHE_VERSION`**, keep
+  `contentKey` INVARIANT. (b) `satisfiesRequired`/`satisfiesPreferred` for buckets (1)/(2) check inst+diff ONLY
+  (NO author clause — authors are bucket (3)). (c) Extend `LibraryChartMatch` (`contract/library-resolve.ts`)
+  with the matched chart's `authors:{id,name}[]` (NO DB migration — from existing ChartAuthor relation; batch-load,
+  no N+1; remember `npm run build -w @fretwork/contract`); resolve handler + `LibraryProvider`/`LibraryEntry`
+  carry them. Chip counts must agree with rendered rows (setlist "dead entries" discipline). Instrument-key
+  alignment VERIFIED: scan-chart keys == proxy `/config` lookups (no normalization map needed). Motivating
+  finding: **23 of 46 `.chart` files are Expert-only** (incl. all 7 BTS `oBLINKxONCEo` charts) — empty on any
+  lower difficulty; surfaces via (1)/(2) when a sub-Expert tier is in settings. (No chart in the library has the
+  "notes only at the end" pattern — verified across all 1707 `.mid` + 46 `.chart`; that perception was the
+  missing-tier issue.)
+
 - **Electron desktop app — PLAN READY (2026-07-10).** Full design + phased plan in
   `.tmp/docs/electron-plan.md` (architect + planner pass). v1 PUBLIC, macOS-first: reuse the web renderer
   wholesale + add download & local-library scan. Key moves: lift a source-only `packages/app` shared
