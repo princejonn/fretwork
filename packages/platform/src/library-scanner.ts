@@ -18,7 +18,9 @@ export interface ScannedLibraryChart {
   artist: string;
   /** Charter credit + charted instruments + audio length — display columns for the desktop Library page. */
   charter: string;
-  instruments: string[];
+  /** Each charted instrument with the difficulty tiers it charts (keys `easy|medium|hard|expert`) —
+   *  so a client-side filter can ask "does this installed chart have guitar+medium?" from disk truth. */
+  instruments: { instrument: string; difficulties: string[] }[];
   lengthSec: number | null;
   /** The chart already carries lyric events (scan-chart `notesData.hasLyrics`); false when it doesn't
    *  or didn't parse. THE gate for lyrics injection into an installed chart — injecting REPLACES the

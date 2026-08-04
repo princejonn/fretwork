@@ -37,6 +37,9 @@ export { LYRICS_ENABLED } from "./feature-flags";
 export {
   pickBestChart,
   satisfiesRequired,
+  satisfiesRequiredInstruments,
+  satisfiesPreferredInstruments,
+  scannedToChartLike,
   chartScore,
   type ChartLike,
 } from "./pick-best-chart";

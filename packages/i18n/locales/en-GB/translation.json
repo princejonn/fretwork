@@ -44,7 +44,13 @@
     "lyricsRetimed_one": "Re-timed {{count, number}} chart",
     "lyricsRetimed_other": "Re-timed {{count, number}} charts",
     "lyricsRemoved_one": "Removed lyrics from {{count, number}} chart",
-    "lyricsRemoved_other": "Removed lyrics from {{count, number}} charts"
+    "lyricsRemoved_other": "Removed lyrics from {{count, number}} charts",
+    "filters": {
+      "all": "All",
+      "required": "Missing required",
+      "preferred": "Missing preferred",
+      "authors": "Not a preferred charter"
+    }
   },
   "home": {
     "recent": "Recently updated",
@@ -144,6 +150,7 @@
   },
   "song": {
     "charts": "Charts",
+    "downloadedCharts": "Downloaded",
     "pinnedCharts": "Pinned",
     "allCharts": "All charts",
     "download": "Download",

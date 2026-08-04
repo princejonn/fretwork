@@ -45,10 +45,10 @@ export const UnmatchedChartsPage = () => {
           title: e.name,
           artist: e.artist,
           charter: e.charter,
-          instruments: e.instruments.map((key) => ({
-            key,
-            iconUrl: instrumentMap.get(key)?.iconUrl ?? null,
-            label: instrumentMap.get(key)?.label ?? key,
+          instruments: e.instruments.map(({ instrument }) => ({
+            key: instrument,
+            iconUrl: instrumentMap.get(instrument)?.iconUrl ?? null,
+            label: instrumentMap.get(instrument)?.label ?? instrument,
           })),
           lengthSec: e.lengthSec,
           matched: false,

@@ -108,6 +108,7 @@
   },
   "song": {
     "charts": "Noter",
+    "downloadedCharts": "Nedladdade",
     "pinnedCharts": "Fäst",
     "allCharts": "Alla noter",
     "download": "Ladda ner",
@@ -319,7 +320,13 @@
     "lyricsRetimed_one": "{{count, number}} chart justerad",
     "lyricsRetimed_other": "{{count, number}} charts justerade",
     "lyricsRemoved_one": "Låttext borttagen från {{count, number}} chart",
-    "lyricsRemoved_other": "Låttexter borttagna från {{count, number}} charts"
+    "lyricsRemoved_other": "Låttexter borttagna från {{count, number}} charts",
+    "filters": {
+      "all": "Alla",
+      "required": "Saknar obligatoriskt",
+      "preferred": "Saknar önskat",
+      "authors": "Inte en föredragen charter"
+    }
   },
   "download": {
     "title": "Nedladdningar",

@@ -108,6 +108,7 @@
   },
   "song": {
     "charts": "Partitions",
+    "downloadedCharts": "Téléchargées",
     "pinnedCharts": "Épinglé",
     "allCharts": "Toutes les partitions",
     "download": "Télécharger",
@@ -319,7 +320,13 @@
     "lyricsRetimed_one": "{{count, number}} chart recalé",
     "lyricsRetimed_other": "{{count, number}} charts recalés",
     "lyricsRemoved_one": "Paroles supprimées de {{count, number}} chart",
-    "lyricsRemoved_other": "Paroles supprimées de {{count, number}} charts"
+    "lyricsRemoved_other": "Paroles supprimées de {{count, number}} charts",
+    "filters": {
+      "all": "Tous",
+      "required": "Requis manquant",
+      "preferred": "Préféré manquant",
+      "authors": "Pas un charter préféré"
+    }
   },
   "download": {
     "title": "Téléchargements",

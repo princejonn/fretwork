@@ -3,8 +3,10 @@ import { LYRICS_ENABLED } from "@fretwork/platform";
 import {
   BrowseRow,
   GRID_PAGE_MAX_WIDTH,
+  LibraryFilterBar,
   PaginationBar,
   SONG_CARD_MIN_WIDTH,
+  type LibraryFilter,
 } from "@fretwork/ui";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import LyricsOutlinedIcon from "@mui/icons-material/LyricsOutlined";
@@ -28,6 +30,7 @@ import { useNavigate } from "react-router-dom";
 import { SongCardContainer } from "../containers/SongCardContainer";
 import { useSettings } from "../hooks/use-settings";
 import { useInstalledLibrary } from "../library/LibraryProvider";
+import { useLibraryFilters } from "../library/use-library-filters";
 import { useLibraryLyrics } from "../library/use-library-lyrics";
 import { usePlatform } from "../platform/platform-context";
 
@@ -49,13 +52,33 @@ export const LibraryPage = () => {
     useInstalledLibrary();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
+  // The active negative filter, or null for the default matched-song grid ("All").
+  const [activeFilter, setActiveFilter] = useState<LibraryFilter | null>(null);
 
   const songIds = useMemo(() => [...ownedSongIds], [ownedSongIds]);
   const unmatchedCount = useMemo(
     () => entries.filter((e) => e.songId == null).length,
     [entries],
   );
-  const songs = useLibrarySongs(songIds, page, pageSize);
+
+  // Negative filters over the installed charts (client-side, pure) — "what did I install that my
+  // settings say I wouldn't have picked?". Each bucket just NARROWS the same song grid to the songs
+  // that own a failing chart (not a different view); the bar shows each bucket's song count.
+  const filters = useLibraryFilters(entries, settings);
+  const filteredSongIds = useMemo(() => {
+    const distinct = (rows: typeof entries): string[] => [
+      ...new Set(rows.map((e) => e.songId).filter((id): id is string => id != null)),
+    ];
+    return {
+      required: distinct(filters.failsRequired),
+      preferred: distinct(filters.failsPreferred),
+      authors: distinct(filters.notByPreferredAuthor),
+    };
+  }, [filters]);
+
+  // Which song ids feed the grid: all owned ("All"), or the active bucket's failing songs.
+  const displaySongIds = activeFilter == null ? songIds : filteredSongIds[activeFilter];
+  const songs = useLibrarySongs(displaySongIds, page, pageSize);
 
   // "Add lyrics to the charts I already own" — a library built elsewhere (or downloaded before the
   // feature existed) never went through the download-time injection.
@@ -84,8 +107,9 @@ export const LibraryPage = () => {
     else setLyricsToast(t("library.lyricsRemoved", { count: changed }));
   };
 
-  // Reset to page 1 when the owned set changes (a re-scan) or the page size changes.
-  useEffect(() => setPage(1), [songIds, pageSize]);
+  // Reset to page 1 when the owned set changes (a re-scan), the page size changes, or the active
+  // filter switches (each bucket is a different, independently-paged list).
+  useEffect(() => setPage(1), [songIds, pageSize, activeFilter]);
 
   const header = (
     <Stack
@@ -177,6 +201,7 @@ export const LibraryPage = () => {
     );
   }
 
+  // The grid always pages server-side over `displaySongIds` (all owned, or the active bucket's songs).
   const totalPages = songs.data?.totalPages ?? 1;
 
   return (
@@ -246,6 +271,19 @@ export const LibraryPage = () => {
               sx={{ mb: 2 }}
             />
           ) : null}
+          {/* Negative filters just narrow the SAME grid — "All" shows everything, a segment restricts
+              it to the songs owning a chart that fails that slice of the user's settings. */}
+          <Box sx={{ mb: 2 }}>
+            <LibraryFilterBar
+              active={activeFilter}
+              counts={{
+                required: filteredSongIds.required.length,
+                preferred: filteredSongIds.preferred.length,
+                authors: filteredSongIds.authors.length,
+              }}
+              onChange={setActiveFilter}
+            />
+          </Box>
           <BrowseRow
             loading={songs.isPending}
             error={songs.isError}

@@ -108,6 +108,7 @@
   },
   "song": {
     "charts": "Noter",
+    "downloadedCharts": "Lastet ned",
     "pinnedCharts": "Festet",
     "allCharts": "Alle noter",
     "download": "Last ned",
@@ -319,7 +320,13 @@
     "lyricsRetimed_one": "{{count, number}} chart justert",
     "lyricsRetimed_other": "{{count, number}} charts justert",
     "lyricsRemoved_one": "Sangtekst fjernet fra {{count, number}} chart",
-    "lyricsRemoved_other": "Sangtekster fjernet fra {{count, number}} charts"
+    "lyricsRemoved_other": "Sangtekster fjernet fra {{count, number}} charts",
+    "filters": {
+      "all": "Alle",
+      "required": "Mangler påkrevd",
+      "preferred": "Mangler foretrukket",
+      "authors": "Ikke en foretrukken charter"
+    }
   },
   "download": {
     "title": "Nedlastinger",

@@ -1,6 +1,8 @@
 import type { LibraryChart, LibraryChartMatch } from "@fretwork/contract";
 import type { IProteusSession } from "@lindorm/proteus";
+import { uniq } from "@lindorm/utils";
 import type { PoolClient } from "pg";
+import { Author, ChartAuthor } from "../../../proteus/postgres/entities/index.js";
 
 export interface ResolvedLibrary {
   ownedSongIds: string[];
@@ -35,11 +37,14 @@ export const resolveLibrary = async (
     ...new Set(charts.map((c) => c.contentKey).filter((k): k is string => Boolean(k))),
   ];
 
+  // Representative exact-match per content key — kept out of the client block so its chart ids can
+  // batch-load authors after the raw client is released.
+  const matchByKey = new Map<string, LibraryChartMatch>();
+
   const client = await source.client<PoolClient>();
   try {
     // 1) Exact — indexed content_key containment. Keep the first chart per key as the representative
     // match (a key can map to several duplicate charts; they're content-identical).
-    const matchByKey = new Map<string, LibraryChartMatch>();
     if (contentKeys.length) {
       const exact = await client.query<{
         id: string;
@@ -60,6 +65,8 @@ export const resolveLibrary = async (
             // enchor's truth. The desktop compares it to the LOCAL file's lyrics to tell its own
             // injected lyrics from a charter's — see `libraryChartMatchSchema.hasLyrics`.
             hasLyrics: row.has_lyrics,
+            // Filled in below, once every representative chart id is known (batched author load).
+            authors: [],
           });
       }
       charts.forEach((c, i) => {
@@ -106,11 +113,41 @@ export const resolveLibrary = async (
           songId: row.song_id,
           chartId: null,
           hasLyrics: null,
+          authors: [],
         };
       }
     }
   } finally {
     client.release();
+  }
+
+  // Attach each exact match's catalog authors (so the desktop can flag "not by a preferred author"
+  // by intersecting `id` with the user's settings). Batched ChartAuthor→Author load, mirroring
+  // browse's `song-card-data`. Trigram matches keep `authors: []` — no single chart is identified.
+  const matches = [...matchByKey.values()];
+  const chartIds = matches
+    .map((m) => m.chartId)
+    .filter((id): id is string => Boolean(id));
+  if (chartIds.length) {
+    const chartAuthors = await source
+      .repository(ChartAuthor)
+      .find({ chartId: { $in: chartIds } });
+    const authorIds = uniq<string>(chartAuthors.map((ca) => ca.authorId));
+    const authors = authorIds.length
+      ? await source.repository(Author).find({ id: { $in: authorIds } })
+      : [];
+    const authorName = new Map(authors.map((a) => [a.id, a.name]));
+
+    const authorsByChart = new Map<string, LibraryChartMatch["authors"]>();
+    for (const ca of [...chartAuthors].sort((a, b) => a.position - b.position)) {
+      const name = authorName.get(ca.authorId);
+      if (!name) continue;
+      const arr = authorsByChart.get(ca.chartId) ?? [];
+      arr.push({ id: ca.authorId, name });
+      authorsByChart.set(ca.chartId, arr);
+    }
+    for (const m of matches)
+      if (m.chartId) m.authors = authorsByChart.get(m.chartId) ?? [];
   }
 
   return {

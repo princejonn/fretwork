@@ -108,6 +108,7 @@
   },
   "song": {
     "charts": "Charts",
+    "downloadedCharts": "Heruntergeladen",
     "pinnedCharts": "Angeheftet",
     "allCharts": "Alle Charts",
     "download": "Herunterladen",
@@ -319,7 +320,13 @@
     "lyricsRetimed_one": "{{count, number}} Chart neu getaktet",
     "lyricsRetimed_other": "{{count, number}} Charts neu getaktet",
     "lyricsRemoved_one": "Songtext aus {{count, number}} Chart entfernt",
-    "lyricsRemoved_other": "Songtexte aus {{count, number}} Charts entfernt"
+    "lyricsRemoved_other": "Songtexte aus {{count, number}} Charts entfernt",
+    "filters": {
+      "all": "Alle",
+      "required": "Erforderliches fehlt",
+      "preferred": "Bevorzugtes fehlt",
+      "authors": "Kein bevorzugter Charter"
+    }
   },
   "download": {
     "title": "Downloads",

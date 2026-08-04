@@ -1,5 +1,5 @@
 import { useApiClient } from "@fretwork/api-client";
-import type { LibraryResolveResponse } from "@fretwork/contract";
+import type { LibraryChartMatch, LibraryResolveResponse } from "@fretwork/contract";
 import type { ChartLike, ScanProgress, ScannedLibraryChart } from "@fretwork/platform";
 import {
   createContext,
@@ -43,6 +43,9 @@ export interface LibraryEntry extends ScannedLibraryChart {
    *  a chart is otherwise indistinguishable from one that always had lyrics, so nothing could find them
    *  again to re-apply an offset or remove them. */
   catalogHasLyrics: boolean | null;
+  /** Catalog authors of the matched chart (primary first) — for the preferred-author library filter.
+   *  Null when the chart is unmatched / only trigram-matched (no single chart, so no authorship to judge). */
+  authors: LibraryChartMatch["authors"] | null;
 }
 
 interface LibraryContextState {
@@ -173,6 +176,7 @@ export const LibraryProvider: FC<PropsWithChildren> = ({ children }) => {
               songId: data.resolved[i]?.songId ?? null,
               chartId: data.resolved[i]?.chartId ?? null,
               catalogHasLyrics: data.resolved[i]?.hasLyrics ?? null,
+              authors: data.resolved[i]?.authors ?? null,
             }));
             return {
               ...s,

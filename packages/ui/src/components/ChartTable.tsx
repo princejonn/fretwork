@@ -534,7 +534,7 @@ const ChartCard = ({
   </Box>
 );
 
-/** The caption heading a chart group ("Pinned" / "All charts"). */
+/** The caption heading a chart group ("Downloaded" / "Pinned" / "All charts"). */
 const SectionLabel = ({ label }: { label: string }) => (
   <Typography
     variant="overline"
@@ -557,9 +557,11 @@ const SectionRow = ({ label }: { label: string }) => (
 );
 
 /** A song's charts: instrument icons · author (flex) · difficulty · problems (severity badges →
- *  popover) · download. Presentational — instruments/issues are resolved by the caller. Any
- *  `highlighted` rows (the setlist-source match / top-author pick) group under a "Pinned" heading
- *  above the rest, so the stand-out chart to download is unmistakable.
+ *  popover) · download. Presentational — instruments/issues are resolved by the caller. The visible
+ *  rows group into three sections, top to bottom: **Downloaded** (`installed` — charts already in the
+ *  local library), **Pinned** (`highlighted` — the auto-download pick), then **All charts** (the
+ *  rest), so both the owned charts and the stand-out chart to download are unmistakable. Below them
+ *  sits the collapsed "N hidden charts" bar.
  *
  *  Responsive: the five-column table can't fit a phone, so below `sm` it renders as a stacked list of
  *  cards instead (icons wrap, fields stack). At `sm`+ it's the table, wrapped in a `TableContainer`
@@ -577,8 +579,11 @@ export const ChartTable = ({
   const theme = useTheme();
   const stacked = useMediaQuery(theme.breakpoints.down("sm"));
   const [showHidden, setShowHidden] = useState(false);
+  // Three visible sections, priority Downloaded > Pinned > All ("Downloaded wins"). `highlighted` is
+  // already suppressed on installed rows upstream, so an owned best-pick lands only in Downloaded.
+  const downloaded = rows.filter((r) => r.installed);
   const pinned = rows.filter((r) => r.highlighted);
-  const rest = rows.filter((r) => !r.highlighted);
+  const rest = rows.filter((r) => !r.installed && !r.highlighted);
 
   const renderCard = (row: ChartTableRow) => (
     <ChartCard
@@ -614,32 +619,54 @@ export const ChartTable = ({
       </TableContainer>
     );
 
+  // A section caption in the stacked layout — `lead` adds top padding when it follows another
+  // section (the first visible section rides the Stack's own spacing, like the old pinned label).
+  const sectionLabel = (label: string, lead: boolean) =>
+    lead ? (
+      <Box sx={{ pt: 1 }}>
+        <SectionLabel label={label} />
+      </Box>
+    ) : (
+      <SectionLabel label={label} />
+    );
+  // Whether any section precedes "All charts" — when none do (web, or one non-owned chart) the rest
+  // renders as a plain unlabelled list, exactly as before Downloaded/Pinned existed.
+  const hasLead = downloaded.length > 0 || pinned.length > 0;
+
   const main = stacked ? (
     <Stack spacing={1}>
-      {pinned.length > 0 && (
+      {downloaded.length > 0 && (
         <>
-          <SectionLabel label={t("song.pinnedCharts")} />
-          {pinned.map(renderCard)}
-          {rest.length > 0 && (
-            <Box sx={{ pt: 1 }}>
-              <SectionLabel label={t("song.allCharts")} />
-            </Box>
-          )}
+          {sectionLabel(t("song.downloadedCharts"), false)}
+          {downloaded.map(renderCard)}
         </>
       )}
+      {pinned.length > 0 && (
+        <>
+          {sectionLabel(t("song.pinnedCharts"), downloaded.length > 0)}
+          {pinned.map(renderCard)}
+        </>
+      )}
+      {rest.length > 0 && hasLead && sectionLabel(t("song.allCharts"), true)}
       {rest.map(renderCard)}
     </Stack>
   ) : (
     <TableContainer>
       <Table size="small">
         <TableBody>
+          {downloaded.length > 0 && (
+            <>
+              <SectionRow label={t("song.downloadedCharts")} />
+              {downloaded.map(renderRow)}
+            </>
+          )}
           {pinned.length > 0 && (
             <>
               <SectionRow label={t("song.pinnedCharts")} />
               {pinned.map(renderRow)}
-              {rest.length > 0 && <SectionRow label={t("song.allCharts")} />}
             </>
           )}
+          {rest.length > 0 && hasLead && <SectionRow label={t("song.allCharts")} />}
           {rest.map(renderRow)}
         </TableBody>
       </Table>

@@ -15,6 +15,11 @@ export {
   type LibraryFolderItem,
 } from "./components/LibraryFolders";
 export {
+  LibraryFilterBar,
+  type LibraryFilterBarProps,
+  type LibraryFilter,
+} from "./components/LibraryFilterBar";
+export {
   DownloadPreferences,
   type DownloadPreferencesProps,
   type DownloadPreferencesValue,

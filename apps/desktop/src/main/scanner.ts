@@ -13,7 +13,11 @@ const VIDEO_FILE = /\.(mp4|webm|avi|mpe?g|mkv|ogv|m4v|mov)$/i;
 
 // Bump when the record shape or the fingerprint algorithm changes, to invalidate stale caches.
 // 2: records gained `path` + `hasLyrics` (lyrics injection into already-installed charts).
-const CACHE_VERSION = 2;
+// 3: `instruments` gained per-instrument difficulties ({ instrument, difficulties }[]).
+const CACHE_VERSION = 3;
+
+// Canonical easy→expert tier order for a stable `difficulties` array (the /config difficulty keys).
+const DIFFICULTY_ORDER = ["easy", "medium", "hard", "expert"];
 
 interface ScanCacheEntry {
   /** Cheap folder fingerprint (per-file name:size:mtime) — unchanged ⇒ reuse `rec` without re-reading. */
@@ -103,6 +107,28 @@ const contentKeyOf = (scanned: ScannedChart): string | null => {
   });
 };
 
+// The charted instruments with their charted tiers, from `noteCounts` (count > 0). A SEPARATE read of
+// the same array `contentKeyOf` uses — it does NOT feed the fingerprint. Grouped by instrument, tiers
+// in canonical easy→expert order, instruments alphabetical, so the record is stable across scans.
+const instrumentsOf = (
+  scanned: ScannedChart,
+): { instrument: string; difficulties: string[] }[] => {
+  const byInstrument = new Map<string, Set<string>>();
+  for (const nc of scanned.notesData?.noteCounts ?? []) {
+    if (nc.count <= 0) continue;
+    (
+      byInstrument.get(nc.instrument) ??
+      byInstrument.set(nc.instrument, new Set()).get(nc.instrument)!
+    ).add(nc.difficulty);
+  }
+  return [...byInstrument.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([instrument, tiers]) => ({
+      instrument,
+      difficulties: DIFFICULTY_ORDER.filter((d) => tiers.has(d)),
+    }));
+};
+
 // Read + scan one chart folder. Skips video files (huge, irrelevant) and md5 hashing (dead weight —
 // contentKey does the matching). Null if the folder can't be scanned.
 const scanDir = async (dir: string): Promise<ScannedLibraryChart | null> => {
@@ -122,7 +148,7 @@ const scanDir = async (dir: string): Promise<ScannedLibraryChart | null> => {
       name: scanned.name ?? "",
       artist: scanned.artist ?? "",
       charter: scanned.charter ?? "",
-      instruments: scanned.notesData?.instruments ?? [],
+      instruments: instrumentsOf(scanned),
       lengthSec:
         typeof scanned.song_length === "number"
           ? Math.round(scanned.song_length / 1000)

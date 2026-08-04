@@ -108,6 +108,7 @@
   },
   "song": {
     "charts": "Nuotit",
+    "downloadedCharts": "Ladatut",
     "pinnedCharts": "Kiinnitetty",
     "allCharts": "Kaikki nuotit",
     "download": "Lataa",
@@ -319,7 +320,13 @@
     "lyricsRetimed_one": "{{count, number}} chart ajoitettu uudelleen",
     "lyricsRetimed_other": "{{count, number}} charttia ajoitettu uudelleen",
     "lyricsRemoved_one": "Sanoitukset poistettu {{count, number}} chartista",
-    "lyricsRemoved_other": "Sanoitukset poistettu {{count, number}} chartista"
+    "lyricsRemoved_other": "Sanoitukset poistettu {{count, number}} chartista",
+    "filters": {
+      "all": "Kaikki",
+      "required": "Pakollinen puuttuu",
+      "preferred": "Toivottu puuttuu",
+      "authors": "Ei toivottu tekijä"
+    }
   },
   "download": {
     "title": "Lataukset",

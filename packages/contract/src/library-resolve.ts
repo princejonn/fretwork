@@ -34,6 +34,10 @@ export const libraryChartMatchSchema = z.object({
    *  from one that always had lyrics, so neither "re-apply with a new offset" nor "remove" could find
    *  them again. */
   hasLyrics: z.boolean().nullable(),
+  /** Catalog authors of the matched chart — `id` matches `settings.authorPriority[].id` for the
+   *  client's preferred-author library filter. Empty for a trigram (song-only) match with no single
+   *  chart. Primary author first (credit order). */
+  authors: z.array(z.object({ id: z.string(), name: z.string() })).default([]),
 });
 export type LibraryChartMatch = z.infer<typeof libraryChartMatchSchema>;
 

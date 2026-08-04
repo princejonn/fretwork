@@ -108,6 +108,7 @@
   },
   "song": {
     "charts": "Noder",
+    "downloadedCharts": "Downloadet",
     "pinnedCharts": "Fastgjort",
     "allCharts": "Alle noder",
     "download": "Download",
@@ -319,7 +320,13 @@
     "lyricsRetimed_one": "{{count, number}} chart justeret",
     "lyricsRetimed_other": "{{count, number}} charts justeret",
     "lyricsRemoved_one": "Sangtekst fjernet fra {{count, number}} chart",
-    "lyricsRemoved_other": "Sangtekster fjernet fra {{count, number}} charts"
+    "lyricsRemoved_other": "Sangtekster fjernet fra {{count, number}} charts",
+    "filters": {
+      "all": "Alle",
+      "required": "Mangler påkrævet",
+      "preferred": "Mangler foretrukket",
+      "authors": "Ikke en foretrukken charter"
+    }
   },
   "download": {
     "title": "Downloads",

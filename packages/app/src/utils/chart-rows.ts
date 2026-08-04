@@ -82,31 +82,37 @@ const badgeDifficulty = (chart: ChartLike, requiredKeys: Set<string>): string[] 
     ? []
     : orderDifficulties([...new Set(chart.instruments.flatMap((i) => i.difficulties))]);
 
-/** The charts a song has, split by the required filter: `rows` = the ones that satisfy your settings
- *  (the visible table); `hidden` = the ones dropped by the filter (behind the "N hidden charts" bar).
- *  Same row mapping for both — only candidates can be pinned. */
+/** The charts a song has, split for the four ChartTable sections: `rows` = the visible charts (a
+ *  chart satisfying your settings OR one you have installed — installed charts are never hidden);
+ *  `hidden` = the ones the required filter drops AND you don't own (behind the "N hidden charts" bar).
+ *  Same row mapping for both. The ChartTable derives Downloaded / Pinned / All from the `rows` flags. */
 export interface ChartRows {
   rows: ChartTableRow[];
   hidden: ChartTableRow[];
 }
 
 /**
- * Turn a song's charts into {@link ChartTableRow}s under the user's settings, split into visible
- * candidates + the ones the required filter hides.
+ * Turn a song's charts into {@link ChartTableRow}s under the user's settings, split into the visible
+ * set + the ones the required filter hides. The ChartTable groups the visible set into four sections,
+ * top to bottom: **Downloaded → Pinned → All charts → Hidden** (priority Downloaded > Pinned > All >
+ * Hidden — "Downloaded wins", an installed chart shows under Downloaded even if it's the best pick).
  *
- * - **Filter ({@link satisfiesRequired})**: a chart is a candidate only if it clears every required
- *   constraint (instruments + their tiers + author). Non-candidates go to `hidden` — still rendered
- *   (behind the collapsible bar), just never pinned.
+ * - **Filter ({@link satisfiesRequired})**: a chart is visible if it clears every required constraint
+ *   (instruments + their tiers + author) **or is installed** — an installed/downloaded chart is
+ *   NEVER hidden, even when it fails the required filter. Everything else goes to `hidden` (behind the
+ *   collapsible bar).
  * - **Instrument tier**: green ring for a *required* instrument, purple for one merely on the
  *   user's list (not required).
  * - **Author tier**: only the chart's **primary** author (position 0) can highlight — green for the
  *   #0 author (`authorPriority[0]`), purple for a lower-priority one. A priority author credited on
  *   someone else's chart (e.g. "Community, Neversoft") is not a match, so it stays plain.
  * - **Pin (one chart)**: mark the single chart we'd auto-download — {@link pickBestChart}, the
- *   shared ranking, so the "Pinned" section and a download action agree. Only pinned when there's
- *   more than one candidate (nothing to prefer a lone chart over).
+ *   shared ranking, so the "Pinned" section and a download action agree. Picked from the REQUIRED
+ *   candidates only (an installed chart that fails the filter can't become "best"), and only when
+ *   there's more than one candidate (nothing to prefer a lone chart over). The pin is suppressed on
+ *   an installed chart so it shows only under Downloaded, never doubled into Pinned.
  *
- * Rows stay in the API's order; the ChartTable lifts the pinned one into its "Pinned" section.
+ * Rows stay in the API's order; the ChartTable lifts installed/pinned rows into their sections.
  */
 export const buildChartRows = (
   charts: SongChart[],
@@ -121,46 +127,60 @@ export const buildChartRows = (
   const priorityNames = new Set(settings.authorPriority.map((a) => a.name));
   const topAuthor = settings.authorPriority[0]?.name ?? null;
 
-  const candidates = charts.filter((c) => satisfiesRequired(c, settings));
+  // Visible = satisfies the required filter OR is installed (an owned chart is never hidden). The pin
+  // is chosen from the REQUIRED candidates only, so an installed chart failing the filter can't win.
+  const requiredCandidates = charts.filter((c) => satisfiesRequired(c, settings));
+  const candidates = charts.filter(
+    (c) => satisfiesRequired(c, settings) || isChartInstalled(c),
+  );
   const candidateIds = new Set(candidates.map((c) => c.id));
-  const pinnedId = candidates.length > 1 ? pickBestChart(candidates, settings)?.id : null;
+  const pinnedId =
+    requiredCandidates.length > 1
+      ? (pickBestChart(requiredCandidates, settings)?.id ?? null)
+      : null;
 
-  const toRow = (chart: SongChart): ChartTableRow => ({
-    id: chart.id,
-    source: chart.source,
-    authors: (chart.authors.length ? chart.authors : [chart.variant]).map((name, i) => ({
-      name,
-      // Only the primary author (position 0) of a real author list can carry a tier.
-      highlight:
-        i !== 0 || chart.authors.length === 0
-          ? undefined
-          : topAuthor != null && name === topAuthor
-            ? ("match" as const)
-            : priorityNames.has(name)
-              ? ("preferred" as const)
-              : undefined,
-    })),
-    instruments: chart.instruments.map((i) => ({
-      key: i.instrument,
-      iconUrl: instruments.get(i.instrument)?.iconUrl ?? null,
-      label: instruments.get(i.instrument)?.label ?? i.instrument,
-      highlight: requiredKeys.has(i.instrument)
-        ? ("match" as const)
-        : wantedKeys.has(i.instrument)
-          ? ("preferred" as const)
-          : undefined,
-      difficulties: i.difficulties,
-      rating: i.rating ?? null,
-    })),
-    difficulties: badgeDifficulty(chart, requiredKeys),
-    issues: chart.issues.map((iss) => ({
-      code: iss.code,
-      count: iss.count,
-      severity: iss.severity,
-    })),
-    highlighted: chart.id === pinnedId,
-    installed: isChartInstalled(chart),
-  });
+  const toRow = (chart: SongChart): ChartTableRow => {
+    const installed = isChartInstalled(chart);
+    return {
+      id: chart.id,
+      source: chart.source,
+      authors: (chart.authors.length ? chart.authors : [chart.variant]).map(
+        (name, i) => ({
+          name,
+          // Only the primary author (position 0) of a real author list can carry a tier.
+          highlight:
+            i !== 0 || chart.authors.length === 0
+              ? undefined
+              : topAuthor != null && name === topAuthor
+                ? ("match" as const)
+                : priorityNames.has(name)
+                  ? ("preferred" as const)
+                  : undefined,
+        }),
+      ),
+      instruments: chart.instruments.map((i) => ({
+        key: i.instrument,
+        iconUrl: instruments.get(i.instrument)?.iconUrl ?? null,
+        label: instruments.get(i.instrument)?.label ?? i.instrument,
+        highlight: requiredKeys.has(i.instrument)
+          ? ("match" as const)
+          : wantedKeys.has(i.instrument)
+            ? ("preferred" as const)
+            : undefined,
+        difficulties: i.difficulties,
+        rating: i.rating ?? null,
+      })),
+      difficulties: badgeDifficulty(chart, requiredKeys),
+      issues: chart.issues.map((iss) => ({
+        code: iss.code,
+        count: iss.count,
+        severity: iss.severity,
+      })),
+      // Suppress the pin on an installed chart: it belongs under Downloaded, never doubled into Pinned.
+      highlighted: !installed && chart.id === pinnedId,
+      installed,
+    };
+  };
 
   return {
     rows: candidates.map(toRow),

@@ -108,6 +108,7 @@
   },
   "song": {
     "charts": "Noten",
+    "downloadedCharts": "Gedownload",
     "pinnedCharts": "Vastgezet",
     "allCharts": "Alle noten",
     "download": "Downloaden",
@@ -319,7 +320,13 @@
     "lyricsRetimed_one": "{{count, number}} chart opnieuw getimed",
     "lyricsRetimed_other": "{{count, number}} charts opnieuw getimed",
     "lyricsRemoved_one": "Songtekst verwijderd uit {{count, number}} chart",
-    "lyricsRemoved_other": "Songteksten verwijderd uit {{count, number}} charts"
+    "lyricsRemoved_other": "Songteksten verwijderd uit {{count, number}} charts",
+    "filters": {
+      "all": "Alles",
+      "required": "Vereiste ontbreekt",
+      "preferred": "Voorkeur ontbreekt",
+      "authors": "Geen voorkeurscharter"
+    }
   },
   "download": {
     "title": "Downloads",

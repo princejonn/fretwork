@@ -1,3 +1,4 @@
+import type { ScannedLibraryChart } from "./library-scanner";
 import type { Settings } from "./settings-store";
 
 /** The minimal per-chart shape the pick needs. Satisfied by the full `SongChart` (detail) AND the
@@ -73,6 +74,66 @@ export const satisfiesRequired = (chart: ChartLike, settings: Settings): boolean
   const primary = chart.authors[0];
   return primary != null && requiredAuthors.includes(primary);
 };
+
+/** Shared instrument-coverage test: every `wanted` instrument must be charted, and every tier listed for
+ *  it must be among that instrument's charted tiers. The library's negative filters differ only in WHICH
+ *  instruments/tiers they hand in (required-only vs. every selected). */
+const instrumentsSatisfied = (
+  chart: ChartLike,
+  wanted: { key: string; tiers: string[] }[],
+): boolean =>
+  wanted.every((w) => {
+    const inst = chart.instruments.find((i) => i.instrument === w.key);
+    if (inst == null) return false;
+    return w.tiers.every((t) => inst.difficulties.includes(t));
+  });
+
+/**
+ * The instrument+difficulty half of {@link satisfiesRequired}, WITHOUT the author clause: for every
+ * REQUIRED instrument the chart charts it, AND charts every tier that instrument marks required. Used by
+ * the library negative-filter (which judges authorship separately, from the resolve match, not the scan).
+ */
+export const satisfiesRequiredInstruments = (
+  chart: ChartLike,
+  settings: Settings,
+): boolean =>
+  instrumentsSatisfied(
+    chart,
+    settings.instruments
+      .filter((pref) => pref.required)
+      .map((pref) => ({
+        key: pref.key,
+        tiers: pref.difficulties.filter((d) => d.required).map((d) => d.key),
+      })),
+  );
+
+/**
+ * The stricter library test: EVERY selected instrument and EVERY selected tier must be charted —
+ * `required` flags are IGNORED (a preferred selection is treated as mandatory here). No author clause.
+ * A chart that clears {@link satisfiesRequiredInstruments} but not this is "installed but under-charted
+ * vs. your preferences".
+ */
+export const satisfiesPreferredInstruments = (
+  chart: ChartLike,
+  settings: Settings,
+): boolean =>
+  instrumentsSatisfied(
+    chart,
+    settings.instruments.map((pref) => ({
+      key: pref.key,
+      tiers: pref.difficulties.map((d) => d.key),
+    })),
+  );
+
+/** Adapt a scanned installed chart to {@link ChartLike} so the library filters reuse the same
+ *  instrument/difficulty predicates as the pick. The scan carries no author/official/issue data —
+ *  authorship is judged separately (from the resolve match) — so those are empty. */
+export const scannedToChartLike = (rec: ScannedLibraryChart): ChartLike => ({
+  instruments: rec.instruments,
+  authors: [],
+  official: false,
+  issues: [],
+});
 
 // PO-approved weights for the preferred sub-score. Each term is normalised to 0..1 first (below), so
 // these express relative importance directly — coverage is the heavy term, instrument count a nudge.

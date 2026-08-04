@@ -108,6 +108,7 @@
   },
   "song": {
     "charts": "Partituras",
+    "downloadedCharts": "Baixadas",
     "pinnedCharts": "Fixado",
     "allCharts": "Todas as partituras",
     "download": "Baixar",
@@ -319,7 +320,13 @@
     "lyricsRetimed_one": "{{count, number}} chart reajustado",
     "lyricsRetimed_other": "{{count, number}} charts reajustados",
     "lyricsRemoved_one": "Letras removidas de {{count, number}} chart",
-    "lyricsRemoved_other": "Letras removidas de {{count, number}} charts"
+    "lyricsRemoved_other": "Letras removidas de {{count, number}} charts",
+    "filters": {
+      "all": "Todos",
+      "required": "Falta o obrigatório",
+      "preferred": "Falta o preferido",
+      "authors": "Não é um charter preferido"
+    }
   },
   "download": {
     "title": "Downloads",

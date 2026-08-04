@@ -108,6 +108,7 @@
   },
   "song": {
     "charts": "Spartiti",
+    "downloadedCharts": "Scaricati",
     "pinnedCharts": "Fissato",
     "allCharts": "Tutti gli spartiti",
     "download": "Scarica",
@@ -319,7 +320,13 @@
     "lyricsRetimed_one": "{{count, number}} chart risincronizzato",
     "lyricsRetimed_other": "{{count, number}} chart risincronizzati",
     "lyricsRemoved_one": "Testo rimosso da {{count, number}} chart",
-    "lyricsRemoved_other": "Testi rimossi da {{count, number}} chart"
+    "lyricsRemoved_other": "Testi rimossi da {{count, number}} chart",
+    "filters": {
+      "all": "Tutti",
+      "required": "Manca il richiesto",
+      "preferred": "Manca il preferito",
+      "authors": "Non un charter preferito"
+    }
   },
   "download": {
     "title": "Download",
